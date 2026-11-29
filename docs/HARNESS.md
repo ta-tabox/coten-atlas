@@ -89,6 +89,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 - **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
   job は二つで、`claude-review` が正しさを、`claude-style-review` が規約（`.claude/rules/` と skill `coding-standards`「レビューで繰り返し指摘される型」）を差分へ当てる
+  同じ起動の型で `claude-design-review.yml` が走り、差分を既存の同種の実装と比べて、揃い・拡張のたびに変わるファイル・外部への要求の量・認証情報の範囲を見る
 - **再レビューが要るなら PR コメントで `@claude` を名指しする**（起動するのは `claude.yml` の側）
   人間が `ready_for_review` か再オープンで掛け直す手もあるが、そちらは人間の操作である
 - **歴史の裏どり（`claude-history-review.yml`）は自動では走らない**

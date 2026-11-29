@@ -1,0 +1,73 @@
+name: Claude Design Review
+
+# claude-code-review.yml の二つの job は、正しさ（/code-review）と規約（命名・コメント）を差分の中だけで見る。
+# 人間のレビューが拾ってきた、既存の同種の実装との不揃い・拡張のたびに同じファイルが変わる構造・外部への要求の量・認証情報の範囲は、差分の外の既存のコードと比べないと見えない。
+# 比べる相手を探す手順が要り、プラグインのコマンドの手順にも規約の job の手順にも入らないので、ワークフローを分ける。
+# claude-code-review.yml は共有の雛形からの写しなので、そこへ job を足さずにこのリポジトリ固有のファイルとして置く。
+on:
+  pull_request:
+    # 起動の型と、ラベル claude-review で掛け直す運用は claude-code-review.yml と同じ（理由はそちらのコメント）。
+    types: [opened, ready_for_review, reopened, labeled]
+
+jobs:
+  claude-design-review:
+    # 絞りは claude-code-review.yml と同じ（同一リポジトリ由来の PR・同期の PR を除く・ラベル claude-review の labeled に限る）。
+    if: |
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'sync/episodes' &&
+      (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: claude-design-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      # claude-code-action の native installer は ~/.local/bin が無いと実体を置かないまま success 扱いになる（claude.yml のコメント）。
+      - run: mkdir -p "$HOME/.local/bin"
+
+      # 既存のコードと比べるので Read・Glob・Grep を開け、書き込みと実行は開けない。
+      # 指摘が無くても比べた相手を残すために tag mode を強制する（claude-code-review.yml と同じ理由）。
+      - name: Run Claude design review
+        id: claude-design-review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          track_progress: true
+          prompt: |
+            PR #${{ github.event.pull_request.number }} の差分を、リポジトリに既に在るコードと比べて、設計と構造の観点でレビューする。
+            1. `.claude/rules/coding.md`「関数・メソッド」「置き場と依存の向き」「全体」、`.claude/rules/layers.md`、`.claude/skills/coding-standards/SKILL.md`「関数分割の判断基準」「凝集・結合の判断基準」を Read する。
+            2. `gh pr view ${{ github.event.pull_request.number }}` で本文を、`gh pr diff ${{ github.event.pull_request.number }}` で差分を取る。
+            3. 差分が足した・変えた関数・モジュール・スクリプト・ワークフローごとに、同じ役割を持つ既存の実装（同じディレクトリの兄弟、名前の型が同じもの、同じエントリポイントから呼ばれるもの）を Glob と Grep で探し、Read する。
+            4. 次の観点を当てる。
+               - 既存の同種の実装との揃い: 名前・引数と戻り値の形・置き場のディレクトリ・失敗の形・呼び出しの流れが、同じ役割の既存の実装と違い、違う理由が差分にも PR 本文にも無い
+               - エントリポイントの読みやすさ: スクリプトの main・ルート・コンポーネントで、入力の受け取り・各処理の呼び出し・出力が並んで読めず、同種の処理が別々の形で呼ばれている
+               - 拡張のたびに変わるファイル: 同種のものを一つ足しただけで、中央の表・分岐・一覧が複数行変わり、次に足すときも同じ箇所が変わる
+               - 外部への要求の量: 定期実行や毎回の経路が、取得済みで変わらない値を取り直している、または全件を取得している
+               - 認証情報と実行環境の範囲: 認証情報を読めるワークフローの段・環境・ファイルが、使う箇所より広い
+               - 重複: 既存のヘルパやモジュールで済む処理を書き直している、またはほぼ同じ形の写しを足している
+            5. 指摘は、比べた既存の実装のパスと行、または要求の回数・変わる行数といった具体の値を挙げられるものだけにする。挙げられないものは書かない。
+            6. 当たった行に mcp__github_inline_comment__create_inline_comment でインラインコメントを付ける。本文は、観点の名前・比べた既存の箇所と違い・直し方の三文にする。直すとこの PR の外のファイルへ広がる構造の整理は、直し方の代わりに「別 issue に切り出す候補」と書き、整理の範囲を一文で添える。
+            7. 正しさ（バグ・境界）と、命名とコメントの規約への適合は見ない。claude-code-review.yml の二つの job が見る。
+            8. 指摘が無い場合も、どの変更をどの既存の実装と比べて揃っていると判断したかをトラッキングコメントへ書く。
+          claude_args: '--allowedTools "Read,Glob,Grep,TodoWrite,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git fetch:*),Bash(git merge-base:*)" --append-system-prompt "レビューの本文・要約・インラインコメントはすべて日本語で書く。文体は だ・である調。識別子・ルール名・パス・引用したコードは原文のまま残す。レビュー結果は gh pr comment でなくトラッキングコメントへ書く。"'
+
+      # 拒否の中身を読める artifact を短い保持期間で残す（理由は claude-code-review.yml のコメント）。
+      - name: Upload Claude execution output
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: claude-design-review-execution-output
+          path: ${{ runner.temp }}/claude-execution-output.json
+          retention-days: 2
