@@ -40,7 +40,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
-import { fetchAppleBackfill, fetchAppleLookup } from "@scripts/apple-podcasts";
+import { fetchAppleAll, fetchAppleLookup } from "@scripts/apple-podcasts";
 import {
   assertCatalogDir,
   EPISODES_FILE,
@@ -49,7 +49,7 @@ import {
 } from "@scripts/catalog-files";
 import { readJsonFile, writeJsonFile } from "@scripts/json-file";
 import { fetchSpotifyAll, fetchSpotifyLatest } from "@scripts/spotify";
-import { listUnlinkedEpisodes, setAppleUrls } from "@/lib/feed/apple-links";
+import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
   listUncorrectedSeasonMismatches,
   seasonKeyOf,
@@ -478,21 +478,13 @@ async function main(): Promise<void> {
   const episodesFromFeed = assignments.map((assignment) =>
     toEpisode(assignment, previous),
   );
-  const latestAppleEpisodes = await fetchAppleLookup();
-  const episodesWithLatestApple = setAppleUrls(
-    episodesFromFeed,
-    latestAppleEpisodes,
-  );
-  const backfilledAppleEpisodes = options.backfill
-    ? await fetchAppleBackfill(listUnlinkedEpisodes(episodesWithLatestApple))
-    : [];
-  const episodesWithApple = setAppleUrls(
-    episodesWithLatestApple,
-    backfilledAppleEpisodes,
-  );
+  const appleEpisodes = options.backfill
+    ? await fetchAppleAll(episodesFromFeed)
+    : await fetchAppleLookup();
   const spotifyEpisodes = options.backfill
     ? await fetchSpotifyAll()
     : await fetchSpotifyLatest();
+  const episodesWithApple = setAppleUrls(episodesFromFeed, appleEpisodes);
   const episodes = setSpotifyUrls(episodesWithApple, spotifyEpisodes);
 
   writeJsonFile(EPISODES_FILE, parseEpisodes({ syncedAt, episodes }));

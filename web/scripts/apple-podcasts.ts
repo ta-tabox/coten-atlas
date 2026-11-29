@@ -4,7 +4,7 @@
  *
  * 取得を二つに分ける。
  * - `fetchAppleLookup`: 最新の 200 回（定期実行の同期）
- * - `fetchAppleBackfill`: URL を持たない回を題で 1 回ずつ検索する（`pnpm sync --backfill`）
+ * - `fetchAppleAll`: lookup API の後に、URL を持たない回を題で 1 回ずつ検索する（`pnpm sync --backfill`）
  *
  * lookup API は新しい順に最新の 200 回までしか返さない（`offset` を付けても同じ 200 回が返る）ので、それより前の回は Search API で取る。
  * 回を `links` へ結ぶ処理は持たず、`src/lib/feed/apple-links.ts` が持つ。
@@ -14,7 +14,11 @@
  * 回の `links` は前回の値のまま残り、次の実行が取り直す。
  */
 
-import { findAppleEpisode } from "@/lib/feed/apple-links";
+import {
+  findAppleEpisode,
+  listUnlinkedEpisodes,
+  setAppleUrls,
+} from "@/lib/feed/apple-links";
 import {
   type AppleEpisode,
   parseAppleResponse,
@@ -128,13 +132,17 @@ async function fetchAppleSearch(term: string): Promise<AppleEpisode[]> {
 }
 
 /**
- * 回（`targets`）を題で 1 回ずつ Search API へ検索し、`guid` が一致した回だけを返す。
+ * 番組の全回の URL を、lookup API の後に、URL を持たない回を題で 1 回ずつ Search API へ検索して取得する。
+ * 回（`episodes`）のうち lookup API が返さず、`links` にも URL が無い回だけを検索する。
  * 検索語に近い他の回の URL を混ぜないために、検索結果のうち `guid` が一致する回だけを残す。
+ *
  * 検索に失敗した回は、警告を出して読み飛ばす。
  */
-export async function fetchAppleBackfill(
-  targets: readonly Episode[],
+export async function fetchAppleAll(
+  episodes: readonly Episode[],
 ): Promise<AppleEpisode[]> {
+  const latestEpisodes = await fetchAppleLookup();
+  const targets = listUnlinkedEpisodes(setAppleUrls(episodes, latestEpisodes));
   const matchedEpisodes: AppleEpisode[] = [];
 
   for (const target of targets) {
@@ -146,5 +154,5 @@ export async function fetchAppleBackfill(
     }
   }
 
-  return matchedEpisodes;
+  return [...latestEpisodes, ...matchedEpisodes];
 }

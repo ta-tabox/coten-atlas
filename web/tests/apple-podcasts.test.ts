@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchAppleBackfill } from "@scripts/apple-podcasts";
+import { fetchAppleAll } from "@scripts/apple-podcasts";
 import type { Episode } from "@/lib/schema/episode";
 
 const COLLECTION_ID = 1450522865;
@@ -32,32 +32,56 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("fetchAppleBackfill", () => {
-  it("検索結果のうち guid が一致する回だけを返し、検索語に近い他の回を混ぜない", async () => {
-    const response = { results: [row("guid-other", 1), row("guid-target", 2)] };
+/**
+ * URL ごとに応答を返す `fetch` の代役。
+ * lookup API と Search API を見分ける。
+ */
+function stubFetch(lookupRows: unknown[], searchRows: unknown[], status = 200) {
+  const fetchMock = vi.fn((url: string) =>
+    Promise.resolve(
+      url.includes("/lookup")
+        ? new Response(JSON.stringify({ results: lookupRows }))
+        : new Response(JSON.stringify({ results: searchRows }), { status }),
+    ),
+  );
 
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response(JSON.stringify(response))),
+  vi.stubGlobal("fetch", fetchMock);
+
+  return fetchMock;
+}
+
+describe("fetchAppleAll", () => {
+  it("lookup API が返した回に加え、検索結果のうち guid が一致する回だけを返す", async () => {
+    stubFetch(
+      [row("guid-latest", 1)],
+      [row("guid-other", 2), row("guid-target", 3)],
     );
 
-    expect(await fetchAppleBackfill([TARGET])).toEqual([
-      {
-        guid: "guid-target",
-        url: `https://podcasts.apple.com/jp/podcast/x/id${COLLECTION_ID}?i=2`,
-      },
+    const episodes = await fetchAppleAll([
+      { ...TARGET, guid: "guid-latest" },
+      TARGET,
     ]);
+
+    expect(episodes.map(({ guid }) => guid)).toEqual([
+      "guid-latest",
+      "guid-target",
+    ]);
+  });
+
+  it("lookup API が返した回は検索しない", async () => {
+    const fetchMock = stubFetch([row("guid-target", 1)], []);
+
+    await fetchAppleAll([TARGET]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("検索に失敗した回は、警告を出して読み飛ばす", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response("{}", { status: 500 })),
-    );
+    stubFetch([], [], 500);
 
-    expect(await fetchAppleBackfill([TARGET])).toEqual([]);
+    expect(await fetchAppleAll([TARGET])).toEqual([]);
     expect(error).toHaveBeenCalledWith(expect.stringContaining("500"));
   });
 });

@@ -17,7 +17,7 @@ paths:
 |---|---|---|---|
 | `catalog/` のファイル | アプリのビルドと管理画面は `src/lib/catalog-dir.ts`（読みは `loadSeries`・`loadLoci`・`loadEras`、最後のコミットの版の読みは `loadCommittedLoci`、書きは `saveLoci`）、同期は `scripts/sync-feed.ts`（`catalog/ のパスは `scripts/catalog-files.ts`、JSON の構文の検査は `scripts/json-file.ts`） | 呼ばない | スキーマを通した `SeriesList`・`LocusCollection`・`EraList`・`EpisodeCollection`・`SeasonCorrectionList` |
 | RSS（ネットワーク） | `scripts/sync-feed.ts` の `fetchFeed` | 呼ぶ | XML の文字列。`src/lib/feed/parse.ts` の `parseFeed` が検査済みの `FeedItem` の配列にする |
-| Apple Podcasts の API（ネットワーク） | `scripts/apple-podcasts.ts` の `fetchAppleLookup`・`fetchAppleBackfill` | 呼ぶ | `src/lib/schema/apple-podcasts.ts` の `parseAppleResponse` を通した `AppleEpisode` の配列 |
+| Apple Podcasts の API（ネットワーク） | `scripts/apple-podcasts.ts` の `fetchAppleLookup`・`fetchAppleAll` | 呼ぶ | `src/lib/schema/apple-podcasts.ts` の `parseAppleResponse` を通した `AppleEpisode` の配列 |
 | Spotify の API（ネットワーク） | `scripts/spotify.ts` の `fetchSpotifyLatest`・`fetchSpotifyAll` | 呼ぶ | `src/lib/schema/spotify.ts` の `parseSpotifyEpisodesPage` を通した `SpotifyEpisode` の配列（取得に失敗したら空配列） |
 | 配信した `episodes.json`（ブラウザの fetch） | `src/lib/episodes.ts` の `fetchEpisodes` | 呼ぶ | `EpisodesResult`（`parseEpisodes` を通した `Episode` の配列か、取得の失敗） |
 | ベースマップのスタイル（ブラウザの fetch） | `src/components/map/use-basemap-style.ts` の `useBasemapStyle` | 呼ぶ | 地名を日本語にしたスタイルか、取得に失敗したときの `BASEMAP_STYLE_URL` |
