@@ -15,7 +15,11 @@ import {
   positionToYear,
   yearToPosition,
 } from "@/lib/era/scale";
-import type { SeriesTimeRange } from "@/lib/schema/series";
+import {
+  type Series,
+  type SeriesTimeRange,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
 
 /**
  * スライダーの位置の周りに取る現在窓の幅を、era 空間の区間の数で表した値。
@@ -28,6 +32,29 @@ export type CurrentWindow = {
   start: number;
   end: number;
 };
+
+/**
+ * 地図と一覧パネルが使う現在窓を返す。
+ * 時期を持つシリーズ（`selectedSeries`）を選んでいる間は、その `timeRange` を返し、スライダーの位置（`position`）を使わない。
+ * 選択が無いか、選択中のシリーズが時期を持たなければ、`position` の周りに取る現在窓を返す。
+ *
+ * 選択中は `position` を読まないので、呼び出し側が `position` を書き換えなければ、選択を外したときに選択の前の窓へ戻る。
+ */
+export function eraWindowOf({
+  position,
+  eras,
+  presentEnd,
+  selectedSeries,
+}: EraSpacePosition & { selectedSeries: Series | null }): CurrentWindow {
+  if (
+    selectedSeries !== null &&
+    selectedSeries.timeRange !== TIME_RANGE_UNTIMED
+  ) {
+    return selectedSeries.timeRange;
+  }
+
+  return currentWindow({ position, eras, presentEnd });
+}
 
 /** 現在窓の両端を、era 空間の位置（0..1）で表したもの。 */
 export type CurrentWindowPositions = {

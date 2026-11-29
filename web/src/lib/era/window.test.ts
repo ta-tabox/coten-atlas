@@ -1,5 +1,5 @@
 /**
- * `currentWindowPositions`・`currentWindow`・`overlapRatio`・`fadeOpacity` の戻り値を検証する。
+ * `currentWindowPositions`・`currentWindow`・`eraWindowOf`・`overlapRatio`・`fadeOpacity` の戻り値を検証する。
  *
  * 窓も `timeRange` も両端を含む閉区間なので、端の 1 年を数えるかどうかで結果が変わる。
  * 窓の外側に接するだけの `timeRange` と、端の 1 年だけ重なる `timeRange` を並べて置く。
@@ -10,11 +10,17 @@ import {
   type CurrentWindow,
   currentWindow,
   currentWindowPositions,
+  eraWindowOf,
   fadeOpacity,
   overlapRatio,
   positionShowing,
 } from "@/lib/era/window";
 import { ERA_END_PRESENT, parseEras } from "@/lib/schema/era";
+import {
+  ANCHOR_UNLOCATED,
+  type Series,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
 
 /** `docs/ARCHITECTURE.md` §3 が挙げている 7 区分。 */
 const ERAS = parseEras([
@@ -73,6 +79,59 @@ describe("currentWindow", () => {
       start: -10000,
       end: -7700,
     });
+  });
+});
+
+describe("eraWindowOf", () => {
+  /** `timeRange` の年を持つシリーズを 1 件作る。 */
+  function seriesOf(timeRange: Series["timeRange"]): Series {
+    return {
+      id: "selected",
+      title: "selected",
+      season: 1,
+      anchor: ANCHOR_UNLOCATED,
+      timeRange,
+      region: "ヨーロッパ",
+      links: {},
+      tags: ["人物"],
+    };
+  }
+
+  const POSITION_IN_19C = 4.5 / 7;
+
+  it("選択中のシリーズが時期を持てば、スライダーの位置によらずその timeRange を窓にする", () => {
+    const sparta = seriesOf({ start: -900, end: -200 });
+
+    expect(
+      eraWindowOf({
+        position: POSITION_IN_19C,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+        selectedSeries: sparta,
+      }),
+    ).toEqual({ start: -900, end: -200 });
+  });
+
+  it("選択が無ければ、スライダーの位置の周りの現在窓を返す", () => {
+    expect(
+      eraWindowOf({
+        position: POSITION_IN_19C,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+        selectedSeries: null,
+      }),
+    ).toEqual(windowAt(POSITION_IN_19C));
+  });
+
+  it("選択中のシリーズが時期を持たなければ、スライダーの位置の周りの現在窓を返す", () => {
+    expect(
+      eraWindowOf({
+        position: POSITION_IN_19C,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+        selectedSeries: seriesOf(TIME_RANGE_UNTIMED),
+      }),
+    ).toEqual(windowAt(POSITION_IN_19C));
   });
 });
 
