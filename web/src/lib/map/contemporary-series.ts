@@ -7,6 +7,7 @@
  * 割合は並べるためだけに使い、呼び出し側へ返さない。
  */
 
+import { overlapYearsOf } from "@/lib/era/window";
 import {
   type Series,
   type SeriesList,
@@ -19,9 +20,9 @@ import {
  * 重なる年が 1 年も無ければ 0 を返す。
  */
 function overlapShareOf(a: SeriesTimeRange, b: SeriesTimeRange): number {
-  const overlapYears = Math.min(a.end, b.end) - Math.max(a.start, b.start) + 1;
+  const overlapYears = overlapYearsOf(a, b);
 
-  if (overlapYears <= 0) {
+  if (overlapYears === 0) {
     return 0;
   }
 

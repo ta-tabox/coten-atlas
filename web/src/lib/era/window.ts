@@ -98,6 +98,18 @@ export function currentWindow({
 }
 
 /**
+ * 二つの年の範囲（`a` と `b`）が重なる年数を返す。
+ * 重なる年が 1 年も無ければ 0 を返す。
+ *
+ * どちらも両端を含む閉区間として数えるので、端の年だけを共有する範囲は 1 を返す。
+ */
+export function overlapYearsOf(a: CurrentWindow, b: CurrentWindow): number {
+  const overlapYears = Math.min(a.end, b.end) - Math.max(a.start, b.start) + 1;
+
+  return Math.max(overlapYears, 0);
+}
+
+/**
  * `window` と `timeRange` が重なる年数の割合を、0..1 で返す。
  * 重なる年が 1 年も無ければ 0 を返す。
  *
@@ -108,11 +120,9 @@ export function overlapRatio(
   window: CurrentWindow,
   timeRange: SeriesTimeRange,
 ): number {
-  const start = Math.max(window.start, timeRange.start);
-  const end = Math.min(window.end, timeRange.end);
-  const overlapYears = end - start + 1;
+  const overlapYears = overlapYearsOf(window, timeRange);
 
-  if (overlapYears <= 0) {
+  if (overlapYears === 0) {
     return 0;
   }
 
