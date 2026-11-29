@@ -12,7 +12,12 @@
  * - 各回の `links`: 前回の `episodes.json` の同じ guid の回から引き継ぐ（理由は `src/lib/feed/episode.ts` が持つ）
  *   - Apple Podcasts: lookup API が返した回だけ書き換える
  *   - Spotify: 最新の 50 回のうち、URL を持たない回にだけ書く
- *   - 古い回の補完: `scripts/backfill-apple-podcasts.ts` と `scripts/backfill-spotify.ts` が補う
+ *
+ * `--backfill` を渡すと、定期実行では取らない古い回の URL も取得する。
+ * - Apple Podcasts: lookup API の後に、URL を持たない回を題で 1 回ずつ Search API へ検索する
+ * - Spotify: 最新の 50 回でなく、全回を取得する
+ *
+ * 基盤を足すときは、取得（最新と補完）を境界のモジュールへ置き、ここで同じ形に並べる。
  *
  * 前回との差分を取るのは、新着を数えるためと、割当が外れた回と別のシリーズへ移った回を報せるためである。
  *
@@ -35,7 +40,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
-import { fetchAppleLookup } from "@scripts/apple-podcasts";
+import { fetchAppleBackfill, fetchAppleLookup } from "@scripts/apple-podcasts";
 import {
   assertCatalogDir,
   EPISODES_FILE,
@@ -43,8 +48,8 @@ import {
   SERIES_FILE,
 } from "@scripts/catalog-files";
 import { readJsonFile, writeJsonFile } from "@scripts/json-file";
-import { fetchSpotifyLatest } from "@scripts/spotify";
-import { setAppleUrls } from "@/lib/feed/apple-links";
+import { fetchSpotifyAll, fetchSpotifyLatest } from "@scripts/spotify";
+import { listUnlinkedEpisodes, setAppleUrls } from "@/lib/feed/apple-links";
 import {
   listUncorrectedSeasonMismatches,
   seasonKeyOf,
@@ -354,6 +359,7 @@ type SurveyIssueOptions = {
 type SyncOptions = {
   surveyIssue: SurveyIssueOptions | null;
   reportOutFile: string | null;
+  backfill: boolean;
 };
 
 /**
@@ -367,17 +373,19 @@ function readSyncOptions(args: readonly string[]): SyncOptions {
       "existing-issue-titles": { type: "string" },
       "survey-issues-out": { type: "string" },
       "report-out": { type: "string" },
+      backfill: { type: "boolean" },
     },
   });
   const existingIssueTitlesFile = values["existing-issue-titles"];
   const surveyIssuesOutFile = values["survey-issues-out"];
   const reportOutFile = values["report-out"] ?? null;
+  const backfill = values.backfill ?? false;
 
   if (
     existingIssueTitlesFile === undefined &&
     surveyIssuesOutFile === undefined
   ) {
-    return { surveyIssue: null, reportOutFile };
+    return { surveyIssue: null, reportOutFile, backfill };
   }
 
   if (
@@ -392,6 +400,7 @@ function readSyncOptions(args: readonly string[]): SyncOptions {
   return {
     surveyIssue: { existingIssueTitlesFile, surveyIssuesOutFile },
     reportOutFile,
+    backfill,
   };
 }
 
@@ -470,9 +479,21 @@ async function main(): Promise<void> {
     toEpisode(assignment, previous),
   );
   const latestAppleEpisodes = await fetchAppleLookup();
-  const latestSpotifyEpisodes = await fetchSpotifyLatest();
-  const episodesWithApple = setAppleUrls(episodesFromFeed, latestAppleEpisodes);
-  const episodes = setSpotifyUrls(episodesWithApple, latestSpotifyEpisodes);
+  const episodesWithLatestApple = setAppleUrls(
+    episodesFromFeed,
+    latestAppleEpisodes,
+  );
+  const backfilledAppleEpisodes = options.backfill
+    ? await fetchAppleBackfill(listUnlinkedEpisodes(episodesWithLatestApple))
+    : [];
+  const episodesWithApple = setAppleUrls(
+    episodesWithLatestApple,
+    backfilledAppleEpisodes,
+  );
+  const spotifyEpisodes = options.backfill
+    ? await fetchSpotifyAll()
+    : await fetchSpotifyLatest();
+  const episodes = setSpotifyUrls(episodesWithApple, spotifyEpisodes);
 
   writeJsonFile(EPISODES_FILE, parseEpisodes({ syncedAt, episodes }));
 

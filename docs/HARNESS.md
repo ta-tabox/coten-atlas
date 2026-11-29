@@ -191,17 +191,17 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 リモートのコンテナは外向き通信が許可制で、許可するドメインはクラウド環境のネットワーク設定が持つ。
 設定は「カスタム」で既定のリストを含め、下の表の「足す」の行を加える。
 
-| 先                                        | 許可               | 使う場面                                                                                                           |
-| ----------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `registry.npmjs.org`                      | 既定のリストにある | mise 本体と依存の取得                                                                                              |
-| `cdn.playwright.dev`                      | 足す               | smoke テストのブラウザの取得                                                                                       |
-| `anchor.fm`                               | 足す               | `pnpm sync` が RSS を取得する（`web/scripts/sync-feed.ts`）                                                        |
-| `itunes.apple.com`                        | 足す               | `pnpm sync` が lookup API で、`pnpm backfill-apple-podcasts` が Search API で Apple Podcasts の回の URL を取得する |
-| `accounts.spotify.com`・`api.spotify.com` | 足す               | `pnpm sync` と `pnpm backfill-spotify` が Spotify の Web API で回の URL を取得する（`web/scripts/spotify.ts`）     |
-| `tiles.openfreemap.org`                   | 足す               | ベースマップのスタイルとタイル（`web/src/lib/map/config.ts`）。ブラウザで地図を開くときに取得する                  |
-| `open.spotify.com`・`coten.co.jp`         | 足す               | 画面のリンク先。コンテナのブラウザでリンクを押し、遷移先が開くかを確かめるときに取得する                           |
-| `mise.run`                                | 足さない           | mise は npm から入れるので要らない                                                                                 |
-| `mise-versions.jdx.dev`                   | 足さない           | 届かなくても `mise install` は別の経路で版の一覧を取得する                                                         |
+| 先                                        | 許可               | 使う場面                                                                                                   |
+| ----------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `registry.npmjs.org`                      | 既定のリストにある | mise 本体と依存の取得                                                                                      |
+| `cdn.playwright.dev`                      | 足す               | smoke テストのブラウザの取得                                                                               |
+| `anchor.fm`                               | 足す               | `pnpm sync` が RSS を取得する（`web/scripts/sync-feed.ts`）                                                |
+| `itunes.apple.com`                        | 足す               | `pnpm sync` が lookup API で、`pnpm sync --backfill` が Search API で Apple Podcasts の回の URL を取得する |
+| `accounts.spotify.com`・`api.spotify.com` | 足す               | `pnpm sync` が Spotify の Web API で回の URL を取得する（`web/scripts/spotify.ts`）                        |
+| `tiles.openfreemap.org`                   | 足す               | ベースマップのスタイルとタイル（`web/src/lib/map/config.ts`）。ブラウザで地図を開くときに取得する          |
+| `open.spotify.com`・`coten.co.jp`         | 足す               | 画面のリンク先。コンテナのブラウザでリンクを押し、遷移先が開くかを確かめるときに取得する                   |
+| `mise.run`                                | 足さない           | mise は npm から入れるので要らない                                                                         |
+| `mise-versions.jdx.dev`                   | 足さない           | 届かなくても `mise install` は別の経路で版の一覧を取得する                                                 |
 
 ## 5. 設定の置き場
 
@@ -239,16 +239,16 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 
 ### Spotify の認証情報
 
-環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）を読むのは、`pnpm sync` と `pnpm backfill-spotify` である。
+環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）を読むのは、`pnpm sync` である。
 認証情報を置くのは、クラウド環境と GitHub Actions だけにする。
 ローカルの PC には置かない。
 
 - クラウド環境: 環境の Network secrets に `accounts.spotify.com`（Basic）を保存し、2 つの変数を設定する（プロキシが認証ヘッダを置き換えるので、値は仮でよい）
   Node の `fetch` はプロキシの環境変数を既定で使わないので、`NODE_USE_ENV_PROXY=1` も渡す
 - GitHub Actions: Settings → Secrets and variables → Actions に、同名の secret を 2 つ置く
-  渡し先は job `sync` のうち、`pnpm backfill-spotify` と `pnpm sync` の段だけである
+  渡し先は job `sync` のうち、`pnpm sync` の段だけである
 - 定期実行: `pnpm sync` が最新の 50 回を取得する
-- 全回の補完: 「Sync feed」を手動で起動し、入力 `backfill_spotify` を選ぶ
+- 古い回の補完: 「Sync feed」を手動で起動し、入力 `backfill` を選ぶ（`pnpm sync --backfill`。Apple Podcasts は検索、Spotify は全回の取得）
 - 認証情報が無いか取得に失敗したとき: 標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま続ける
 
 ### 権限の規則

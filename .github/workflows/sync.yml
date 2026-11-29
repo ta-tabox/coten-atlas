@@ -17,11 +17,11 @@ on:
   # 使うのは、マージ直後の動作確認・series.json へシリーズを足した直後の割当の更新・失敗した run の走らせ直しである。
   # 起動できるのは書き込み権限を持つ人で、Actions タブの「Sync feed」の「Run workflow」か、gh workflow run sync.yml --ref main で起動する。
   # main 以外のブランチを選ぶと、job sync の if で全 job が skipped になる。
-  # 入力 backfill_spotify を選ぶと、同期の前に pnpm backfill-spotify を走らせ、最新の 50 回より前の回の Spotify の URL を補う。
+  # 入力 backfill を選ぶと、pnpm sync --backfill で、定期実行では取らない古い回の配信基盤の URL も取得する。
   workflow_dispatch:
     inputs:
-      backfill_spotify:
-        description: 同期の前に、全回の取得で Spotify の URL を補う
+      backfill:
+        description: 古い回の配信基盤の URL も取得する（Apple Podcasts の検索と、Spotify の全回）
         type: boolean
         default: false
 
@@ -80,22 +80,16 @@ jobs:
           gh issue list --state all --limit 1000 \
             --json title --jq '[.[].title]' > "$RUNNER_TEMP/issue-titles.json"
 
-      # Spotify の認証情報（docs/HARNESS.md §5）は、依存のコードを走らせるステップのうち、このステップと「Sync feed」にだけ渡す。
-      - name: Backfill Spotify episode links
-        if: inputs.backfill_spotify
-        env:
-          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
-          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
-        run: pnpm backfill-spotify
-
       # 同期の前後の差（report.md）と、同期のサマリと警告（sync-summary.txt）は PR の本文に載せるので、ファイルに残す。
+      # Spotify の認証情報（docs/HARNESS.md §5）は、依存のコードを走らせるステップのうちこのステップにだけ渡す。
       - name: Sync feed
         env:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          BACKFILL_FLAG: ${{ inputs.backfill && '--backfill' || '' }}
         run: |
           mkdir -p "$RUNNER_TEMP/sync-result"
-          pnpm sync --existing-issue-titles "$RUNNER_TEMP/issue-titles.json" --survey-issues-out "$RUNNER_TEMP/sync-result/survey-issues.json" \
+          pnpm sync $BACKFILL_FLAG --existing-issue-titles "$RUNNER_TEMP/issue-titles.json" --survey-issues-out "$RUNNER_TEMP/sync-result/survey-issues.json" \
             --report-out "$RUNNER_TEMP/sync-result/report.md" \
             2>&1 | tee "$RUNNER_TEMP/sync-result/sync-summary.txt"
           cp ../catalog/episodes.json "$RUNNER_TEMP/sync-result/episodes.json"

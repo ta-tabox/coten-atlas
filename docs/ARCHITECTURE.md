@@ -377,6 +377,10 @@ catalog/
      Apple Podcasts と Spotify の回の URL を持つ回と結べなかった回も、基盤ごとに数える
   6. `--existing-issue-titles`（既存の issue の題の入力）と `--survey-issues-out`（書き出し先）を渡したときだけ、「シリーズ未作成」の season のうちシーズン調査の issue がまだ無いものについて、issue の題と本文を JSON のファイルへ書く
   7. `--report-out`（書き出し先）を渡したときだけ、前回の episodes.json との差（新しい回・割当が変わった回・フィードから消えた回）を、題とシリーズ名の表の Markdown で書く
+  8. `--backfill` を渡したときだけ、定期実行では取らない古い回の URL も取得する
+     Apple Podcasts は、lookup API の後に URL を持たない回を題で 1 回ずつ Search API へ検索し、`guid` が一致した回の URL を書く
+     Spotify は最新の 50 回でなく全回を取得する
+     `sync.yml` の手動の起動の入力 `backfill` を選ぶと、この引数が渡る
 - 運用: `.github/workflows/sync.yml` が配信日（月曜と木曜）の夜に `pnpm sync` を走らせる
   `episodes.json` が `syncedAt` の外で変わったら、ブランチ `sync/episodes` から main への PR を開き、取り込むかは人間がマージで決める
   同じ run で、シリーズ未作成の season ごとにシーズン調査の issue を起票する
@@ -384,12 +388,6 @@ catalog/
   手を入れる先は手動層の `series.json`・`loci.geojson`・`season-corrections.json` だけで、`episodes.json` は毎回フィードから組み直すので編集しない
   例外は各回の `links` で、同期は前回の `episodes.json` の同じ guid の回から引き継ぎ、Apple Podcasts の URL は取得できた回だけ、Spotify の URL は URL を持たない回にだけ書く
   未割当を溜める置き場も持たず、いま何が未割当かは `episodes.json` の `seriesId` が持つ
-- `web/scripts/backfill-apple-podcasts.ts`（`pnpm backfill-apple-podcasts`）: 手で回す補完
-  lookup API が返さない古い回のうち、`links["apple-podcasts"]` を持たない回を 1 回ずつ題で Search API へ検索し、結果の `guid` が一致した回の URL を書く
-  定期実行の同期には入れない
-- `web/scripts/backfill-spotify.ts`（`pnpm backfill-spotify`）: 手動の起動で回す補完
-  最新の 50 回より前の回のうち、`links["spotify"]` を持たない回に、全回の取得で URL を書く
-  `sync.yml` の手動の起動の入力 `backfill_spotify` を選んだときだけ、同期の前に走る
 - 静的サイトなので、実行時に RSS を取得しない。同期は常にビルド前のデータ更新として行う
 
 ## 6. ディレクトリ構造
