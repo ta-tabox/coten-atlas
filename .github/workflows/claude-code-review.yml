@@ -103,8 +103,9 @@ jobs:
 
   # 上の job（/code-review）は正しさを見るだけで、人間のレビューが繰り返し拾ってきた規約・既存のコードとの揃い・セキュリティの型を見ない。
   # プラグインのコマンドは手順が固定で、system prompt の追記がその観点まで届く保証が無いので、観点ごとに job を分ける。
-  # 観点の指示は .github/review-prompts/ の md が持ち、この job は観点の名前で読む md を選ぶだけにする。
-  # 観点を足すときは、md を一つ置いて matrix に名前を一つ足す。
+  # 観点の手順と走る条件は skill perspective-review の perspectives/ が持ち、セッションのサブエージェントと同じ md を読む。
+  # この job の進め方と出力は .github/review-prompts/actions.md が持つ。
+  # 観点を足すときは、perspectives/ に md を一つ置いて matrix に名前を一つ足す。
   claude-perspective-review:
     # 絞りは上の job と同じ（理由は上の job のコメント）。
     if: |
@@ -149,7 +150,7 @@ jobs:
       # 作業ディレクトリのファイルを直に読むと、PR が自分へのレビューの指示と条件を書き換えられる。
       # base に md が無い PR（観点を足す PR 自身）では、claude-code-action もワークフローの検証で降りるので、レビューを飛ばす。
       #
-      # 観点は <観点>.paths（変更したファイルのパス）か <観点>.diff（差分の追加行と削除行）の拡張正規表現に一つでも当たったときだけ走る。
+      # 観点は perspectives/ の <観点>.paths（変更したファイルのパス）か <観点>.diff（差分の追加行と削除行）の拡張正規表現に一つでも当たったときだけ走る。
       # 削除行も見るのは、認可や入力の検証を消す変更が削除行にしか現れないため。
       # .diff は大文字と小文字を区別せずに照合する。
       # どちらのファイルも無い観点は毎回走る。
@@ -167,11 +168,12 @@ jobs:
           git fetch --depth=1 origin "$BASE_SHA"
           dir="$RUNNER_TEMP/review-prompts"
           mkdir -p "$dir"
-          for name in common.md "$PERSPECTIVE.md" "$PERSPECTIVE.paths" "$PERSPECTIVE.diff"; do
-            git show "FETCH_HEAD:.github/review-prompts/$name" > "$dir/$name" 2> /dev/null || rm -f "$dir/$name"
+          git show "FETCH_HEAD:.github/review-prompts/actions.md" > "$dir/actions.md" 2> /dev/null || rm -f "$dir/actions.md"
+          for name in criteria.md "$PERSPECTIVE.md" "$PERSPECTIVE.paths" "$PERSPECTIVE.diff"; do
+            git show "FETCH_HEAD:.claude/skills/perspective-review/perspectives/$name" > "$dir/$name" 2> /dev/null || rm -f "$dir/$name"
           done
 
-          if [ ! -f "$dir/common.md" ] || [ ! -f "$dir/$PERSPECTIVE.md" ]; then
+          if [ ! -f "$dir/actions.md" ] || [ ! -f "$dir/criteria.md" ] || [ ! -f "$dir/$PERSPECTIVE.md" ]; then
             echo "::notice::base に観点 $PERSPECTIVE の md が無いので、レビューを飛ばす"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -191,7 +193,7 @@ jobs:
             fi
           fi
 
-          cat "$dir/common.md" "$dir/$PERSPECTIVE.md" > "$RUNNER_TEMP/review-prompt.md"
+          cat "$dir/actions.md" "$dir/criteria.md" "$dir/$PERSPECTIVE.md" > "$RUNNER_TEMP/review-prompt.md"
           if [ -n "$MODEL" ]; then echo "model_args=--model $MODEL " >> "$GITHUB_OUTPUT"; fi
 
       # プラグインを通さないので Skill と Agent は開けず、規約と既存のコードを読む Read・Glob・Grep と gh・git の読み取りだけを開ける。

@@ -1,6 +1,6 @@
 ---
 name: perspective-reviewer
-description: 観点（style・design・security）を一つ受け取り、`.github/review-prompts/` のその観点の md の手順で差分をレビューして、指摘の一覧を返す。コードは書き換えない。skill `perspective-review` が観点ごとに起動する。
+description: 観点（style・design・security）を一つ受け取り、skill `perspective-review` の `perspectives/` にあるその観点の md の手順で差分をレビューして、指摘の一覧を返す。コードは書き換えない。skill `perspective-review` が観点ごとに起動する。
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,8 +16,7 @@ tools: Read, Grep, Glob, Bash
 
 ## 手順
 
-1. `.github/review-prompts/common.md` の「指摘の条件」と、`.github/review-prompts/<観点>.md` を Read する
-   `common.md` の「進め方」と「出力」は GitHub Actions の経路のものなので、`perspective-reviewer.md` の「手順」と「返すもの」に読み替える
+1. `.claude/skills/perspective-review/perspectives/` の `criteria.md` と `<観点>.md` を Read する
 2. `git diff <範囲>` で差分を、`git diff --name-only <範囲>` で変更したファイルを取る
 3. 観点の md の手順で差分を見る
 4. ファイルを書き換えず、コミットもしない

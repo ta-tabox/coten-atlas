@@ -5,7 +5,9 @@ description: 自動レビューと同じ観点（style・design・security）の
 
 # 観点ごとのレビューをサブエージェントに頼む
 
-観点の手順は `.github/review-prompts/` の md が持ち、GitHub Actions の自動レビュー（`claude-code-review.yml` の job `claude-perspective-review`）と同じ md を読ませる。
+観点の手順と指摘の条件は、このディレクトリの `perspectives/` が持つ。
+GitHub Actions の自動レビュー（`claude-code-review.yml` の job `claude-perspective-review`）も同じ md を読む。
+`perspectives/` の `<観点>.paths`・`<観点>.diff` は、自動レビューがその観点を走らせる条件で、セッションの手順は使わない。
 書いた本人が当てる表は skill `review-checklist` で、skill `perspective-review` はその後に、書いた本人の推論を見ていない文脈で読ませる。
 
 ## 手順
@@ -16,7 +18,7 @@ description: 自動レビューと同じ観点（style・design・security）の
    範囲の差分が空なら、レビューせずにそう伝える
 2. 観点を決める
    人間が観点を名指ししたらそれだけにし、名指しが無ければ `style`・`design`・`security` の 3 つにする
-   自動レビューと違い、`.github/review-prompts/<観点>.paths`・`.diff` の条件では絞らない
+   自動レビューと違い、`perspectives/<観点>.paths`・`.diff` の条件では絞らない
 3. 観点ごとに Agent ツールで `subagent_type: perspective-reviewer` を起動する
    観点が複数なら、同じ応答の中で並べて起動する
    指示には観点の名前と差分の範囲だけを書き、書いた本人の判断や意図は書かない

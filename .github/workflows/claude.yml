@@ -109,4 +109,4 @@ jobs:
           # md は作業ディレクトリ（PR の版）から読むので、PR が書き換えた md に従う。
           # 呼べるのは招かれた人だけで（上の if:）、自動レビューと違って起動した人が中身を見て呼ぶので、base の版へは固定しない。
           # 書き方は --allowedTools に揃える（--allowed-tools も通るが、二本で別の書き方を配らない）。
-          claude_args: '--allowedTools "Bash(pnpm --dir web check)" --append-system-prompt "応答はすべて日本語で書く。文体は だ・である調。識別子・ルール名・パス・引用したコードは原文のまま残す。判定の口を打つときは web/ の外から `pnpm --dir web check` と書く——アプリは web/ の中にあり、作業ディレクトリはリポジトリのルートである。PR のレビューを頼むコメントが観点 style・design・security のどれかを名指ししたら、`.github/review-prompts/common.md` の「進め方」「指摘の条件」と、名指しした観点の `.github/review-prompts/<観点>.md` を Read し、その手順と条件で見て、結果を応答のコメントへ書く。"'
+          claude_args: '--allowedTools "Bash(pnpm --dir web check)" --append-system-prompt "応答はすべて日本語で書く。文体は だ・である調。識別子・ルール名・パス・引用したコードは原文のまま残す。判定の口を打つときは web/ の外から `pnpm --dir web check` と書く——アプリは web/ の中にあり、作業ディレクトリはリポジトリのルートである。PR のレビューを頼むコメントが観点 style・design・security のどれかを名指ししたら、`.claude/skills/perspective-review/perspectives/` の `criteria.md` と、名指しした観点の `<観点>.md` を Read し、その手順と条件で見て、結果を応答のコメントへ書く。"'

@@ -89,7 +89,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 - **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
   `claude-review` が正しさを見て、`claude-perspective-review` が下の表の観点ごとに 1 つずつ走る
-  観点に共通する出力の形は `.github/review-prompts/common.md` が持ち、どの md も PR の base の版が読まれる
+  Actions の経路の進め方と出力は `.github/review-prompts/actions.md` が持ち、どの md も PR の base の版が読まれる
 - **再レビューが要るなら PR コメントで `@claude` を名指しする**（起動するのは `claude.yml` の側）
   人間が `ready_for_review` か再オープンで掛け直す手もあるが、そちらは人間の操作である
 - **歴史の裏どり（`claude-history-review.yml`）は自動では走らない**
@@ -105,7 +105,8 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 | `design`   | 既存の同種の実装との揃い・拡張のたびに変わるファイル・外部への要求の量・重複 | `design.paths` に当たるファイルを変えた PR                                               | 既定   |
 | `security` | 秘密情報・権限・ワークフローへの注入・入力の検証・認可・依存                 | `security.paths` に当たるファイルを変えたか、`security.diff` に当たる行を足すか消した PR | 既定   |
 
-指示は `.github/review-prompts/<観点>.md` が、走る条件は同じディレクトリの `<観点>.paths`（パス）と `<観点>.diff`（追加行と削除行。大文字と小文字を区別しない）の拡張正規表現が持つ。
+観点の手順は `.claude/skills/perspective-review/perspectives/<観点>.md` が、観点に共通する指摘の条件は同じディレクトリの `criteria.md` が持つ。
+走る条件は同じディレクトリの `<観点>.paths`（パス）と `<観点>.diff`（追加行と削除行。大文字と小文字を区別しない）の拡張正規表現が持つ。
 条件に当たらず飛んだ観点は、run の notice にそう出る。
 セッションの中では、skill `perspective-review` が同じ md をサブエージェント `perspective-reviewer` に読ませる。
 
