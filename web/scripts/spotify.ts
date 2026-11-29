@@ -1,13 +1,20 @@
 /**
- * Spotify の Web API から、番組の全回の URL を取得する。
+ * Spotify の Web API から、番組の回の URL を取得する。
  * ネットワークを叩く境界で、応答は `parseSpotifyToken`・`parseSpotifyEpisodesPage` を通した `SpotifyEpisode` の配列にして返す。
  * 回を `links` へ結ぶ処理と、認証情報を環境変数から読む処理は持たず、`src/lib/feed/spotify-links.ts` が持つ。
  *
- * 取得に失敗したら、標準エラーへ警告を出して null を返す。
+ * 取得は二つに分ける。
+ * - `fetchSpotifyLatest`: 最新の 50 回だけ（定期実行の同期）
+ * - `fetchSpotifyAll`: 全回（手で回す補完）
+ *
+ * 認証情報が無いか取得に失敗したら、標準エラーへ警告を出して空配列を返す。
  * Spotify は回の URL を足すだけの任意の情報源なので、呼び出し側は処理を続けられ、回の `links` は前回の値のまま残る。
  */
 
-import type { SpotifyCredentials } from "@/lib/feed/spotify-links";
+import {
+  readSpotifyCredentials,
+  type SpotifyCredentials,
+} from "@/lib/feed/spotify-links";
 import {
   parseSpotifyEpisodesPage,
   parseSpotifyToken,
@@ -74,44 +81,79 @@ async function fetchAccessToken({
 }
 
 /**
- * 回の一覧を、最初のページから `next` が null になるまで取得して返す。
+ * 回の一覧を、最初のページから最大 `maxPages` ページ取得して返す。
+ * 一覧は新しい順で、`maxPages` が尽きる前に最後のページへ届けば、そこで止める。
  * 応答が 2xx でなければ、スキーマに合わなければ throw する。
  */
-async function fetchAllEpisodes(token: string): Promise<SpotifyEpisode[]> {
+async function fetchEpisodePages(
+  token: string,
+  maxPages: number,
+): Promise<SpotifyEpisode[]> {
   const episodes: SpotifyEpisode[] = [];
   let url: string | null = FIRST_PAGE_URL;
 
-  while (url !== null) {
+  for (let page = 0; page < maxPages && url !== null; page += 1) {
     const response = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     const body = await readJsonResponse(response, "回の一覧");
-    const page = parseSpotifyEpisodesPage(body);
+    const parsed = parseSpotifyEpisodesPage(body);
 
-    episodes.push(...page.episodes);
-    url = page.nextUrl;
+    episodes.push(...parsed.episodes);
+    url = parsed.nextUrl;
   }
 
   return episodes;
 }
 
 /**
- * 番組の全回を取得する。
- * 取得に失敗したら、警告を出して null を返す。
+ * 環境変数（`env`）の認証情報で、回の一覧を最大 `maxPages` ページ取得する。
+ * 認証情報が無いか取得に失敗したら、警告を出して空配列を返す。
  */
-export async function fetchSpotifyEpisodes(
-  credentials: SpotifyCredentials,
-): Promise<SpotifyEpisode[] | null> {
+async function fetchSpotifyEpisodes(
+  env: Readonly<Record<string, string | undefined>>,
+  maxPages: number,
+): Promise<SpotifyEpisode[]> {
+  const credentials = readSpotifyCredentials(env);
+
+  if (credentials === null) {
+    console.error(
+      "SPOTIFY_CLIENT_ID・SPOTIFY_CLIENT_SECRET が未設定なので、Spotify の links を更新しない（設定は docs/HARNESS.md §5）",
+    );
+
+    return [];
+  }
+
   try {
     const token = await fetchAccessToken(credentials);
 
-    return await fetchAllEpisodes(token);
+    return await fetchEpisodePages(token, maxPages);
   } catch (error) {
     console.error(
       `Spotify の回の一覧を取得できず、links を更新しない: ${error instanceof Error ? error.message : String(error)}`,
     );
 
-    return null;
+    return [];
   }
+}
+
+/**
+ * 最新の 50 回を取得する。
+ * 新しく配信された回の URL を、定期実行の同期が足すために使う。
+ */
+export async function fetchSpotifyLatest(
+  env: Readonly<Record<string, string | undefined>>,
+): Promise<SpotifyEpisode[]> {
+  return fetchSpotifyEpisodes(env, 1);
+}
+
+/**
+ * 番組の全回を取得する。
+ * 最新の 50 回より前の回の URL を、手で回す補完が足すために使う。
+ */
+export async function fetchSpotifyAll(
+  env: Readonly<Record<string, string | undefined>>,
+): Promise<SpotifyEpisode[]> {
+  return fetchSpotifyEpisodes(env, Number.POSITIVE_INFINITY);
 }

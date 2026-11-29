@@ -4,23 +4,12 @@
  *
  * Spotify の応答は RSS の `<guid>` を持たないので、結ぶ鍵は公開日（UTC の日付）と題の組にする。
  * 題は前後の空白と全角半角の揺れを均してから比べる。
- * 鍵に当たる回が無い回と、鍵に当たる回が複数ある回は結ばず、`links` を前回の値のまま残す。
+ * 一度入れた URL は上書きしない。
+ * リンク切れの検出は、同期の外が持つ。
  */
 
 import type { Episode } from "@/lib/schema/episode";
 import type { SpotifyEpisode } from "@/lib/schema/spotify";
-
-/**
- * `linkSpotifyEpisodes` の結果。
- * `unmatched` と `ambiguous` の回の `links` は入力のままである。
- */
-export type SpotifyLinkResult = {
-  episodes: Episode[];
-  /** 鍵に当たる Spotify の回が無い回。 */
-  unmatched: Episode[];
-  /** 鍵に当たる Spotify の回が複数ある回と、同じ鍵を持つ別の回が `episodes` にある回。 */
-  ambiguous: Episode[];
-};
 
 /** Client Credentials フローに使う認証情報。 */
 export type SpotifyCredentials = {
@@ -57,42 +46,33 @@ function groupBy<T>(
 }
 
 /**
- * `spotifyEpisodes` の URL を、公開日と題が一致する回（`episodes`）の `links.spotify` へ入れる。
- * 結べなかった回と複数に当たった回は、`links` を変えずに `unmatched`・`ambiguous` へ分けて返す。
+ * `spotifyEpisodes` の URL を、公開日と題が一致する回（`episodes`）の `links.spotify` へ入れた配列を返す。
+ * URL を持つ回と、一致する回が無い回は、そのまま返す。
  *
- * `spotifyEpisodes` が null（認証情報が無いか取得に失敗した）なら、どの回の `links` も変えず、`unmatched`・`ambiguous` を空で返す。
- * 前回の値を残したまま同期を続けるために、null と空配列を区別する。
+ * 一致する Spotify の回が複数ある回と、同じ鍵を持つ別の回が `episodes` にある回は結ばない。
+ * どちらの URL かを選ぶと、別の回の URL を載せるおそれがある。
  */
-export function linkSpotifyEpisodes(
+export function setSpotifyUrls(
   episodes: readonly Episode[],
-  spotifyEpisodes: readonly SpotifyEpisode[] | null,
-): SpotifyLinkResult {
-  if (spotifyEpisodes === null) {
-    return { episodes: [...episodes], unmatched: [], ambiguous: [] };
-  }
-
+  spotifyEpisodes: readonly SpotifyEpisode[],
+): Episode[] {
   const spotifyByKey = groupBy(spotifyEpisodes, ({ releaseDate, title }) =>
     keyOf(releaseDate, title),
   );
   const episodesByKey = groupBy(episodes, ({ pubDate, title }) =>
     keyOf(pubDate.slice(0, 10), title),
   );
-  const unmatched: Episode[] = [];
-  const ambiguous: Episode[] = [];
 
-  const linked = episodes.map((episode) => {
+  return episodes.map((episode) => {
     const key = keyOf(episode.pubDate.slice(0, 10), episode.title);
     const candidates = spotifyByKey.get(key) ?? [];
+    const sameKeyEpisodes = episodesByKey.get(key) ?? [];
 
-    if (candidates.length === 0) {
-      unmatched.push(episode);
-
-      return episode;
-    }
-
-    if (candidates.length > 1 || (episodesByKey.get(key) ?? []).length > 1) {
-      ambiguous.push(episode);
-
+    if (
+      episode.links.spotify !== undefined ||
+      candidates.length !== 1 ||
+      sameKeyEpisodes.length > 1
+    ) {
       return episode;
     }
 
@@ -101,8 +81,6 @@ export function linkSpotifyEpisodes(
       links: { ...episode.links, spotify: candidates[0].url },
     };
   });
-
-  return { episodes: linked, unmatched, ambiguous };
 }
 
 /**

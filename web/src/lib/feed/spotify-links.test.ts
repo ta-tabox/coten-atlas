@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  linkSpotifyEpisodes,
   readSpotifyCredentials,
+  setSpotifyUrls,
 } from "@/lib/feed/spotify-links";
 import type { Episode } from "@/lib/schema/episode";
 import type { SpotifyEpisode } from "@/lib/schema/spotify";
@@ -36,55 +36,60 @@ function spotify(overrides: Partial<SpotifyEpisode>): SpotifyEpisode {
   };
 }
 
-describe("linkSpotifyEpisodes", () => {
+describe("setSpotifyUrls", () => {
   it("公開日と題が一致する回の links へ Spotify の URL を足し、他の基盤の URL を残す", () => {
-    const result = linkSpotifyEpisodes(
+    const result = setSpotifyUrls(
       [episode({ links: { "apple-podcasts": APPLE_URL } })],
       [spotify({})],
     );
 
-    expect(result.episodes[0].links).toEqual({
+    expect(result[0].links).toEqual({
       "apple-podcasts": APPLE_URL,
       spotify: URL_A,
     });
-    expect(result.unmatched).toEqual([]);
-    expect(result.ambiguous).toEqual([]);
   });
 
   it("題の前後の空白と全角半角の違いを均して結ぶ", () => {
-    const result = linkSpotifyEpisodes(
+    const result = setSpotifyUrls(
       [episode({ title: "【番外編＃150】質問を  浴びせた" })],
-      [
-        spotify({
-          title: " 【番外編#150】質問を 浴びせた ",
-          releaseDate: "2026-11-09",
-        }),
-      ],
+      [spotify({ title: " 【番外編#150】質問を 浴びせた " })],
     );
 
-    expect(result.episodes[0].links.spotify).toBe(URL_A);
+    expect(result[0].links.spotify).toBe(URL_A);
   });
 
-  it("API に無い回は unmatched へ入れ、前回の links を変えない", () => {
-    const previous = episode({ links: { spotify: URL_B } });
-    const result = linkSpotifyEpisodes([previous], []);
+  it("一度入れた URL は、API の URL が違っても上書きしない", () => {
+    const result = setSpotifyUrls(
+      [episode({ links: { spotify: URL_B } })],
+      [spotify({ url: URL_A })],
+    );
 
-    expect(result.unmatched).toEqual([previous]);
-    expect(result.episodes[0].links).toEqual({ spotify: URL_B });
+    expect(result[0].links.spotify).toBe(URL_B);
+  });
+
+  it("API に無い回は、前回の links を変えない", () => {
+    const result = setSpotifyUrls([episode({ links: { spotify: URL_B } })], []);
+
+    expect(result[0].links).toEqual({ spotify: URL_B });
+  });
+
+  it("API の回が空配列（認証情報が無い・取得に失敗した）なら、どの回の links も変えない", () => {
+    const episodes = [episode({}), episode({ guid: "g2" })];
+
+    expect(setSpotifyUrls(episodes, [])).toEqual(episodes);
   });
 
   it("公開日が違う回は、題が同じでも結ばない", () => {
-    const result = linkSpotifyEpisodes(
+    const result = setSpotifyUrls(
       [episode({})],
       [spotify({ releaseDate: "2026-11-10" })],
     );
 
-    expect(result.unmatched).toHaveLength(1);
-    expect(result.episodes[0].links).toEqual({});
+    expect(result[0].links).toEqual({});
   });
 
   it("同じ日に配信された別の題の 2 回を、それぞれの URL で結ぶ", () => {
-    const result = linkSpotifyEpisodes(
+    const result = setSpotifyUrls(
       [
         episode({ guid: "g1", title: "【特別編】前編" }),
         episode({ guid: "g2", title: "【特別編】後編" }),
@@ -95,50 +100,25 @@ describe("linkSpotifyEpisodes", () => {
       ],
     );
 
-    expect(result.episodes.map(({ links }) => links.spotify)).toEqual([
-      URL_A,
-      URL_B,
-    ]);
+    expect(result.map(({ links }) => links.spotify)).toEqual([URL_A, URL_B]);
   });
 
-  it("同じ日に同じ題の 2 回が API にあるときは ambiguous へ入れ、結ばない", () => {
-    const result = linkSpotifyEpisodes(
+  it("同じ日に同じ題の 2 回が API にあるときは、結ばない", () => {
+    const result = setSpotifyUrls(
       [episode({})],
       [spotify({ url: URL_A }), spotify({ url: URL_B })],
     );
 
-    expect(result.ambiguous).toHaveLength(1);
-    expect(result.episodes[0].links).toEqual({});
+    expect(result[0].links).toEqual({});
   });
 
-  it("同じ日に同じ題の 2 回が episodes にあるときは、どちらも ambiguous へ入れる", () => {
-    const result = linkSpotifyEpisodes(
+  it("同じ日に同じ題の 2 回が episodes にあるときは、どちらも結ばない", () => {
+    const result = setSpotifyUrls(
       [episode({ guid: "g1" }), episode({ guid: "g2" })],
       [spotify({})],
     );
 
-    expect(result.ambiguous).toHaveLength(2);
-    expect(
-      result.episodes.every(({ links }) => links.spotify === undefined),
-    ).toBe(true);
-  });
-});
-
-describe("linkSpotifyEpisodes（取得できなかったとき）", () => {
-  it("API の回が null なら、前回の値の links をどの回も変えず、結べなかった回も出さない", () => {
-    const kept = episode({ links: { spotify: URL_B } });
-    const result = linkSpotifyEpisodes([kept, episode({ guid: "g2" })], null);
-
-    expect(result.episodes[0].links).toEqual({ spotify: URL_B });
-    expect(result.episodes[1].links).toEqual({});
-    expect(result.unmatched).toEqual([]);
-    expect(result.ambiguous).toEqual([]);
-  });
-
-  it("API の回が空配列なら、結べなかった回として返す", () => {
-    const result = linkSpotifyEpisodes([episode({})], []);
-
-    expect(result.unmatched).toHaveLength(1);
+    expect(result.every(({ links }) => links.spotify === undefined)).toBe(true);
   });
 });
 

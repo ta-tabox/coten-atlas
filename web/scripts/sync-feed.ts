@@ -7,8 +7,7 @@
  *
  * `episodes.json` はフィードから毎回組み直す。
  * 自動層なので人手の加筆を前提にせず、シリーズの割当も `series.json` と `season-corrections.json` の現状から決め直す。
- * 例外は各回の `links` で、前回の `episodes.json` の同じ guid の回から引き継ぎ、Apple Podcasts の URL は lookup API が返した回だけ、Spotify の URL は公開日と題が一致した回だけ書き換える。
- * Spotify は環境変数 `SPOTIFY_CLIENT_ID`・`SPOTIFY_CLIENT_SECRET` があるときだけ取得し、無いか取得に失敗したときは標準エラーへ理由を出して前回の値のまま続ける。
+ * 例外は各回の `links` で、前回の `episodes.json` の同じ guid の回から引き継ぎ、Apple Podcasts の URL は lookup API が返した回だけ、Spotify の URL は最新の 50 回のうち、URL を持たない回にだけ書く。
  * 引き継ぎの理由は `src/lib/feed/episode.ts` が持つ。
  * lookup API が返さない古い回の URL は、`scripts/backfill-apple-podcasts.ts` が Search API で補う。
  * 未割当を溜める置き場も持たない。
@@ -41,7 +40,7 @@ import {
   SERIES_FILE,
 } from "@scripts/catalog-files";
 import { readJsonFile, writeJsonFile } from "@scripts/json-file";
-import { fetchSpotifyEpisodes } from "@scripts/spotify";
+import { fetchSpotifyLatest } from "@scripts/spotify";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
   listUncorrectedSeasonMismatches,
@@ -51,10 +50,7 @@ import {
 import { type Assignment, toEpisode } from "@/lib/feed/episode";
 import { parseFeed } from "@/lib/feed/parse";
 import type { FeedItem } from "@/lib/feed/schema";
-import {
-  linkSpotifyEpisodes,
-  readSpotifyCredentials,
-} from "@/lib/feed/spotify-links";
+import { setSpotifyUrls } from "@/lib/feed/spotify-links";
 import { toSurveyIssue } from "@/lib/feed/survey-issue";
 import { formatSyncReport } from "@/lib/feed/sync-report";
 import {
@@ -330,35 +326,6 @@ function reportLinkSummary(
 }
 
 /**
- * Spotify の回の URL を取得して `episodes` の回へ結ぶ。
- * 認証情報が無いか取得に失敗したら、標準エラーへ理由を出し、`links` を変えずに返す。
- * 複数の回に当たって結べなかった回は、標準エラーへ guid を出す。
- */
-async function linkSpotify(episodes: readonly Episode[]): Promise<Episode[]> {
-  const credentials = readSpotifyCredentials(process.env);
-
-  if (credentials === null) {
-    console.error(
-      "SPOTIFY_CLIENT_ID・SPOTIFY_CLIENT_SECRET が未設定なので、Spotify の links を更新しない（設定は docs/HARNESS.md §5）",
-    );
-  }
-
-  const spotifyEpisodes =
-    credentials === null ? null : await fetchSpotifyEpisodes(credentials);
-  const result = linkSpotifyEpisodes(episodes, spotifyEpisodes);
-
-  if (result.ambiguous.length > 0) {
-    console.error(
-      `Spotify の回が複数に当たり、結ばなかった回が ${result.ambiguous.length} 件ある: ${result.ambiguous
-        .map(({ guid }) => guid)
-        .join(", ")}`,
-    );
-  }
-
-  return result.episodes;
-}
-
-/**
  * シーズン調査の issue を書き出すときの、入力と出力のファイルのパス。
  * `readSyncOptions` が作り、`writeSurveyIssues` へ渡す。
  */
@@ -491,8 +458,9 @@ async function main(): Promise<void> {
     toEpisode(assignment, previous),
   );
   const latestAppleEpisodes = await fetchAppleLookup();
+  const latestSpotifyEpisodes = await fetchSpotifyLatest(process.env);
   const episodesWithApple = setAppleUrls(episodesFromFeed, latestAppleEpisodes);
-  const episodes = await linkSpotify(episodesWithApple);
+  const episodes = setSpotifyUrls(episodesWithApple, latestSpotifyEpisodes);
 
   writeJsonFile(EPISODES_FILE, parseEpisodes({ syncedAt, episodes }));
 
