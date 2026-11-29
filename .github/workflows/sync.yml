@@ -17,7 +17,13 @@ on:
   # 使うのは、マージ直後の動作確認・series.json へシリーズを足した直後の割当の更新・失敗した run の走らせ直しである。
   # 起動できるのは書き込み権限を持つ人で、Actions タブの「Sync feed」の「Run workflow」か、gh workflow run sync.yml --ref main で起動する。
   # main 以外のブランチを選ぶと、job sync の if で全 job が skipped になる。
+  # 入力 backfill を選ぶと、pnpm sync --backfill で、最新の取得の代わりに、URL を持たない古い回の配信基盤の URL だけを取得する。
   workflow_dispatch:
+    inputs:
+      backfill:
+        description: URL を持たない古い回の配信基盤の URL だけを取得する（取得済みの URL は取り直さない）
+        type: boolean
+        default: false
 
 # 前の run が起票し終える前に次の run が既存の issue の題を読むと、同じ season を二度起票するので、run 全体を直列にする。
 concurrency:
@@ -34,7 +40,8 @@ jobs:
     # 変化の判定は起動したブランチの episodes.json と比べ、PR は main へ開くので、main 以外から起動すると食い違った差分の PR が開く。
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 入力 backfill を選ぶと、Apple Podcasts の検索が URL を持たない回の数だけ 3.5 秒おきに続くので、上限を延ばす。
+    timeout-minutes: ${{ inputs.backfill && 120 || 10 }}
     outputs:
       episodes-changed: ${{ steps.episodes.outputs.changed }}
     permissions:
@@ -75,10 +82,15 @@ jobs:
             --json title --jq '[.[].title]' > "$RUNNER_TEMP/issue-titles.json"
 
       # 同期の前後の差（report.md）と、同期のサマリと警告（sync-summary.txt）は PR の本文に載せるので、ファイルに残す。
+      # Spotify の認証情報（docs/HARNESS.md §5）は、依存のコードを走らせるステップのうちこのステップにだけ渡す。
       - name: Sync feed
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          BACKFILL_FLAG: ${{ inputs.backfill && '--backfill' || '' }}
         run: |
           mkdir -p "$RUNNER_TEMP/sync-result"
-          pnpm sync --existing-issue-titles "$RUNNER_TEMP/issue-titles.json" --survey-issues-out "$RUNNER_TEMP/sync-result/survey-issues.json" \
+          pnpm sync $BACKFILL_FLAG --existing-issue-titles "$RUNNER_TEMP/issue-titles.json" --survey-issues-out "$RUNNER_TEMP/sync-result/survey-issues.json" \
             --report-out "$RUNNER_TEMP/sync-result/report.md" \
             2>&1 | tee "$RUNNER_TEMP/sync-result/sync-summary.txt"
           cp ../catalog/episodes.json "$RUNNER_TEMP/sync-result/episodes.json"

@@ -1,5 +1,5 @@
 /**
- * 同期の入口（`sync-feed.ts`・`backfill-apple-podcasts.ts`）が読み書きする `catalog/` のファイルのパスを置く。
+ * 同期の入口（`sync-feed.ts`）が読み書きする `catalog/` のファイルのパスを置く。
  * ファイルの中身の読み書きは持たず、`scripts/json-file.ts` が持つ。
  *
  * パスは `pnpm` の作業ディレクトリ（`web/`）から辿る。
