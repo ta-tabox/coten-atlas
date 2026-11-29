@@ -45,8 +45,9 @@
   実装・テスト追加・バグ修正・レビュー・リファクタのすべてが対象
 - 隣接ファイルを読まずに新規ファイルを書くときは、先に `.claude/rules/coding.md` と該当言語の `languages/<lang>.md`（画面へ触るなら `design.md` も）を Read する
 - 書き終えたら、PR の前に skill `review-checklist` の表を、変更した各コメント・名前・ファイルへ当てる
-- 自動レビューと同じ観点（style・design・security）を書いた本人と別の文脈で読ませるときは、skill `perspective-review` を開く
-  サブエージェント `perspective-reviewer`（`.claude/agents/`）が、自動レビューと同じ `.github/review-prompts/` の md を読む
+- `review-checklist` の後、PR を作る前に一度だけ skill `perspective-review` を回し、戻った指摘を確かめてから PR にする
+  サブエージェント `perspective-reviewer`（`.claude/agents/`）が、自動レビューと同じ観点（style・design・security）の `.github/review-prompts/` の md を、書いた本人と別の文脈で読む
+  PR を作った後の再レビューは、人間が頼んだときだけ回す
 - 同梱した外部由来の skill（`karpathy-guidelines`・`ponytail`）の出所と上流との差は、各 skill の `SOURCE.md` が持つ
 - `ponytail-review`・`ponytail-audit` は、差分や全体のレビューが要るときだけ呼ぶ
 

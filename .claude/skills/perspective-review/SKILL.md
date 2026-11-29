@@ -1,6 +1,6 @@
 ---
 name: perspective-review
-description: 自動レビューと同じ観点（style・design・security）のレビューを、セッションの中でサブエージェント `perspective-reviewer` に頼むときに開く。書いた本人と別の文脈で差分を読ませたいときが対象。「観点レビュー」「サブエージェントにレビューさせて」「design の観点で見て」「セキュリティを見て」「PR の前に観点で見て」が合図。
+description: 自動レビューと同じ観点（style・design・security）のレビューを、セッションの中でサブエージェント `perspective-reviewer` に頼むときに開く。**PR を作る前に一度だけ開く**（skill `review-checklist` の後）。PR を作った後は、人間が再レビューを頼んだときだけ開く。「PR にして」「PR を作る」「観点レビュー」「サブエージェントにレビューさせて」「design の観点で見て」「セキュリティを見て」「もう一度観点で見て」が合図。
 ---
 
 # 観点ごとのレビューをサブエージェントに頼む
