@@ -1,7 +1,8 @@
 /**
  * エピソード 1 回を、配信基盤ごとに別タブで開くリンクの並びを描く部品を置く。
  *
- * 開く URL は `listenUrlOf` が決め、この部品は `PLATFORMS` の順にリンクを描くだけにする。
+ * 開く URL は回の `links` だけから取り、`links` に URL を持たない基盤は、押せないグレーのアイコンで描く。
+ * 番組全体のページを代わりに開くと、利用者は遷移先で目的の回を探すことになるので、URL を持たない基盤は何も開かない。
  * Apple Podcasts の規定は、形と大きさの揃ったアイコンの並びの中でだけアイコン単体を認めるので、マークはどの基盤も同じ 32px の角丸の四角で描く。
  * 32px は、Spotify の四角の中のマークが規定の最小の 21px になる大きさである。
  */
@@ -9,7 +10,6 @@
 import type { ComponentType } from "react";
 import ApplePodcastsIcon from "@/components/icons/ApplePodcastsIcon";
 import SpotifyIcon from "@/components/icons/SpotifyIcon";
-import { listenUrlOf } from "@/lib/links/listen-url";
 import type { Episode } from "@/lib/schema/episode";
 import { PLATFORMS, type Platform } from "@/lib/schema/link";
 
@@ -37,11 +37,31 @@ export default function ListenLinks({
     <ul className="flex flex-none items-center">
       {PLATFORMS.map((platform) => {
         const Icon = PLATFORM_ICONS[platform];
+        const url = episode.links[platform];
+
+        if (url === undefined) {
+          return (
+            <li key={platform}>
+              {/* リンクでない span なので押せず、フォーカスも当たらない。マークは aria-hidden なので、リンクが無いことはスクリーンリーダーには文字で伝える。 */}
+              <span
+                aria-disabled="true"
+                data-unavailable-platform={platform}
+                title={`この回は ${PLATFORM_NAMES[platform]} のリンクが無い`}
+                className="flex size-10 items-center justify-center opacity-40 grayscale"
+              >
+                <Icon className="size-8" />
+                <span className="sr-only">
+                  {PLATFORM_NAMES[platform]}（この回のリンクは無い）
+                </span>
+              </span>
+            </li>
+          );
+        }
 
         return (
           <li key={platform}>
             <a
-              href={listenUrlOf(episode, platform)}
+              href={url}
               title={`${PLATFORM_NAMES[platform]} で開く`}
               // 地図の選択状態を残すため、配信基盤のページは別タブで開く。
               // noopener は開いたページに window.opener を渡さず、noreferrer は配信基盤へ Referer ヘッダを送らない。

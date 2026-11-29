@@ -6,7 +6,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
-import { listenUrlOf } from "@/lib/links/listen-url";
 import type { Episode } from "@/lib/schema/episode";
 import {
   ANCHOR_UNLOCATED,
@@ -59,15 +58,44 @@ const OSMAN: Series = {
   tags: ["集団", "帝国", "戦争"],
 };
 
-const EPISODE_URL = "https://open.spotify.com/episode/0000000000000000000000";
+const SPOTIFY_EPISODE_URL =
+  "https://open.spotify.com/episode/0000000000000000000000";
+
+const APPLE_EPISODE_URL =
+  "https://podcasts.apple.com/jp/podcast/id1450522865?i=1000000000000";
 
 const EPISODES: Episode[] = [
   episodeOf({
     guid: "sparta-1",
     title: "【2-1】スパルタ編1",
-    links: { spotify: EPISODE_URL },
+    links: {
+      spotify: SPOTIFY_EPISODE_URL,
+      "apple-podcasts": APPLE_EPISODE_URL,
+    },
   }),
 ];
+
+/** シリーズ `SPARTA` の詳細カードを、回の一覧を `episodes` にして描き、題が `title` の回の行を返す。 */
+function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
+  render(
+    <SeriesDetailCard
+      series={SPARTA}
+      placeName="スパルタ"
+      episodes={{ kind: "loaded", episodes }}
+      relatedSeries={[]}
+      onSelect={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+
+  const row = screen.getByText(title).closest("li");
+
+  if (row === null) {
+    throw new Error(`回の行が無い（title=${title}）`);
+  }
+
+  return row;
+}
 
 describe("SeriesDetailCard", () => {
   it("シリーズ名と、整形した年代と地名を出す", () => {
@@ -227,31 +255,14 @@ describe("SeriesDetailCard", () => {
     expect(labels.queryAllByRole("link")).toEqual([]);
   });
 
-  it("各回に配信基盤ごとのリンクが 2 本あり、回を基盤で開く URL を指す", () => {
-    render(
-      <SeriesDetailCard
-        series={SPARTA}
-        placeName="スパルタ"
-        episodes={{ kind: "loaded", episodes: EPISODES }}
-        relatedSeries={[]}
-        onSelect={vi.fn()}
-        onClose={vi.fn()}
-      />,
-    );
+  it("回の URL を持つ基盤は、その回の URL を開くリンクを基盤の順に出す", () => {
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
 
-    const row = screen.getByText("【2-1】スパルタ編1").closest("li");
-
-    if (row === null) {
-      throw new Error("回の行が無い");
-    }
-
-    const links = within(row).getAllByRole("link");
-
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      listenUrlOf(EPISODES[0], "spotify"),
-      listenUrlOf(EPISODES[0], "apple-podcasts"),
-    ]);
-    expect(links[0]).toHaveAttribute("href", EPISODE_URL);
+    expect(
+      within(row)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
   });
 
   it("リンクの名前は基盤名と、新しいタブで開くことを持つ", () => {
@@ -302,36 +313,42 @@ describe("SeriesDetailCard", () => {
     }
   });
 
-  it("配信リンクを持たない回は、2 本とも基盤の番組ページへ向ける", () => {
-    render(
-      <SeriesDetailCard
-        series={SPARTA}
-        placeName="スパルタ"
-        episodes={{
-          kind: "loaded",
-          episodes: [
-            episodeOf({ guid: "sparta-2", title: "リンク無しの回", links: {} }),
-          ],
-        }}
-        relatedSeries={[]}
-        onSelect={vi.fn()}
-        onClose={vi.fn()}
-      />,
+  it("Apple Podcasts の URL だけを持たない回は、Apple Podcasts を押せない形で出し、Spotify はリンクにする", () => {
+    const row = renderEpisodeRow(
+      [
+        episodeOf({
+          guid: "sparta-2",
+          title: "Spotify だけの回",
+          links: { spotify: SPOTIFY_EPISODE_URL },
+        }),
+      ],
+      "Spotify だけの回",
     );
 
-    const row = screen.getByText("リンク無しの回").closest("li");
+    const links = within(row).getAllByRole("link");
+    const unavailable = row.querySelectorAll("[data-unavailable-platform]");
 
-    if (row === null) {
-      throw new Error("回の行が無い");
-    }
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      SPOTIFY_EPISODE_URL,
+    ]);
+    expect([...unavailable].map((icon) => icon.textContent)).toEqual([
+      "Apple Podcasts（この回のリンクは無い）",
+    ]);
+    expect(unavailable[0]).toHaveAttribute("aria-disabled", "true");
+  });
 
-    expect(
-      within(row)
-        .getAllByRole("link")
-        .map((link) => link.getAttribute("href")),
-    ).toEqual([
-      "https://open.spotify.com/show/3qiAapMhh8UgWVfDWTSq2f",
-      "https://podcasts.apple.com/jp/podcast/id1450522865",
+  it("配信リンクを持たない回は、どの基盤も番組ページへ向けず、押せない形で出す", () => {
+    const row = renderEpisodeRow(
+      [episodeOf({ guid: "sparta-3", title: "リンク無しの回", links: {} })],
+      "リンク無しの回",
+    );
+
+    const unavailable = row.querySelectorAll("[data-unavailable-platform]");
+
+    expect(within(row).queryAllByRole("link")).toEqual([]);
+    expect([...unavailable].map((icon) => icon.textContent)).toEqual([
+      "Spotify（この回のリンクは無い）",
+      "Apple Podcasts（この回のリンクは無い）",
     ]);
   });
 
