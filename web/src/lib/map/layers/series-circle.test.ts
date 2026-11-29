@@ -9,9 +9,17 @@ import {
   fadeOpacity,
   overlapRatio,
 } from "@/lib/era/window";
-import { seriesCircleLayerIn } from "@/lib/map/layers/series-circle";
-import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import {
+  selectionCircleLayerIn,
+  seriesCircleLayerIn,
+} from "@/lib/map/layers/series-circle";
+import { MAP_COLORS, SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
+import {
+  ANCHOR_UNLOCATED,
+  type Series,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
 
 const WINDOW: CurrentWindow = { start: 100, end: 200 };
 
@@ -28,6 +36,20 @@ function locusOf(
     type: "Feature",
     geometry: { type: "Point", coordinates: [0, 0] },
     properties: { id, seriesId: id, name: id, timeStart, timeEnd },
+  };
+}
+
+/** `id` のシリーズを、`timeRange` の年で 1 件作る。 */
+function seriesOf(id: string, timeRange: Series["timeRange"]): Series {
+  return {
+    id,
+    title: id,
+    season: 1,
+    anchor: ANCHOR_UNLOCATED,
+    timeRange,
+    region: "ヨーロッパ",
+    links: {},
+    tags: ["人物"],
   };
 }
 
@@ -105,5 +127,70 @@ describe("seriesCircleLayerIn", () => {
     expect(layer.paint?.["circle-radius"]).toBe(
       SERIES_CIRCLE_LAYER.paint?.["circle-radius"],
     );
+  });
+});
+
+describe("selectionCircleLayerIn", () => {
+  const SELECTED = seriesOf("selected", { start: 100, end: 200 });
+  const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
+
+  it("選択中のシリーズと、年が重なるシリーズの事物だけを filter に残し、年が重ならないシリーズの事物を外す", () => {
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(
+        locusOf("selected", 120, 140),
+        locusOf("contemporary", 150, 250),
+        locusOf("apart", 150, 200),
+      ),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+
+    expect(layer.filter).toEqual([
+      "in",
+      ["get", "id"],
+      ["literal", ["selected", "contemporary"]],
+    ]);
+  });
+
+  it("選択中のシリーズが時期を持たなければ、どの事物も filter に残さない", () => {
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(locusOf("okane", 120, 140), locusOf("other", 120, 140)),
+      selectedSeries: seriesOf("okane", TIME_RANGE_UNTIMED),
+      contemporarySeries: [seriesOf("other", { start: 120, end: 140 })],
+    });
+
+    expect(layer.filter).toEqual(["in", ["get", "id"], ["literal", []]]);
+  });
+
+  it("選択中のシリーズの事物と、年が重なるシリーズの事物を、選択の無いときと別の色で塗り分ける", () => {
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+
+    expect(layer.paint?.["circle-color"]).toEqual([
+      "match",
+      ["get", "seriesId"],
+      "selected",
+      MAP_COLORS.selected,
+      MAP_COLORS.contemporary,
+    ]);
+    expect(MAP_COLORS.contemporary).not.toBe(MAP_COLORS.point);
+    expect(MAP_COLORS.selected).not.toBe(MAP_COLORS.point);
+  });
+
+  it("id は SERIES_CIRCLE_LAYER から変えず、クリックとホバーの対象のレイヤのままにする", () => {
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(),
+      selectedSeries: SELECTED,
+      contemporarySeries: [],
+    });
+
+    expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
   });
 });
