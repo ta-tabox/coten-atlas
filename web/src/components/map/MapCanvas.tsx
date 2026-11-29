@@ -325,8 +325,7 @@ export default function MapCanvas({
   /**
    * MapLibre が出した `event` の error を `console.error` に出力し、地図がスタイルを読めていなければ、ベースマップを読み込めなかった一文を出す。
    *
-   * スタイルが届いた後のタイルとソースの失敗では一文を出さない。
-   * タイルは 1 枚ずつ失敗し、残りのタイルが描けている地図の上に「読み込めなかった」と出すと、地図全体が失敗したように読める。
+   * タイルは 1 枚ずつ失敗し、残りのタイルが描けている地図の上に「読み込めなかった」と出すと地図全体の失敗に読めるので、スタイルが届いた後の失敗では一文を出さない。
    * `onError` を渡すと react-map-gl は error を `console.error` に出力しなくなるので、`scripts/smoke.ts` が失敗を検出できるように出力する。
    */
   function reportMapError(event: MapErrorEvent): void {
