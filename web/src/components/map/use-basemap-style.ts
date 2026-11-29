@@ -21,7 +21,7 @@ import { BASEMAP_STYLE_URL } from "@/lib/map/config";
  * URL を返すと MapLibre が同じスタイルを取得し直して英語の地名のまま描くので、スタイルの取得の失敗で地図が消えない。
  * 応答の形はスキーマで検査せず、MapLibre の検証に任せる。
  */
-async function fetchJapaneseLabelStyle(): Promise<StyleSpecification | string> {
+async function fetchSiteBasemapStyle(): Promise<StyleSpecification | string> {
   try {
     const response = await fetch(BASEMAP_STYLE_URL);
 
@@ -56,7 +56,7 @@ export function useBasemapStyle(): StyleSpecification | string | null {
   useEffect(() => {
     let mounted = true;
 
-    void fetchJapaneseLabelStyle().then((fetched) => {
+    void fetchSiteBasemapStyle().then((fetched) => {
       if (mounted) {
         setMapStyle(fetched);
       }
