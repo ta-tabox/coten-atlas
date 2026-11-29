@@ -61,7 +61,6 @@ import {
   listUnreportedSeasons,
 } from "@/lib/feed/uncreated-seasons";
 import { type Episode, parseEpisodes } from "@/lib/schema/episode";
-import type { Platform } from "@/lib/schema/link";
 import {
   parseSeasonCorrections,
   type SeasonCorrectionList,
@@ -313,18 +312,28 @@ function reportSummary(assignments: Assignment[], added: Assignment[]): void {
 }
 
 /**
- * 基盤（`platform`）の回の URL を持つ回と持たない回の数を、基盤の表示名（`label`）を添えて標準出力へ書く。
- * 持たない回は、その基盤のボタンが番組のページを開く回である。
+ * Apple Podcasts の回の URL を持つ回と持たない回の数を標準出力へ書く。
+ * 持たない回は、Apple Podcasts のボタンが番組のページを開く回である。
  */
-function reportLinkSummary(
-  episodes: readonly Episode[],
-  platform: Platform,
-  label: string,
-): void {
-  const linked = episodes.filter(({ links }) => links[platform] !== undefined);
+function reportAppleSummary(episodes: readonly Episode[]): void {
+  const linked = episodes.filter(
+    ({ links }) => links["apple-podcasts"] !== undefined,
+  );
 
   console.log(
-    `${label} の回の URL  ${linked.length} 件 / 結べなかった回 ${episodes.length - linked.length} 件`,
+    `Apple Podcasts の回の URL  ${linked.length} 件 / 結べなかった回 ${episodes.length - linked.length} 件`,
+  );
+}
+
+/**
+ * Spotify の回の URL を持つ回と持たない回の数を標準出力へ書く。
+ * 持たない回は、Spotify のボタンが番組のページを開く回である。
+ */
+function reportSpotifySummary(episodes: readonly Episode[]): void {
+  const linked = episodes.filter(({ links }) => links.spotify !== undefined);
+
+  console.log(
+    `Spotify の回の URL  ${linked.length} 件 / 結べなかった回 ${episodes.length - linked.length} 件`,
   );
 }
 
@@ -461,15 +470,15 @@ async function main(): Promise<void> {
     toEpisode(assignment, previous),
   );
   const latestAppleEpisodes = await fetchAppleLookup();
-  const latestSpotifyEpisodes = await fetchSpotifyLatest(process.env);
+  const latestSpotifyEpisodes = await fetchSpotifyLatest();
   const episodesWithApple = setAppleUrls(episodesFromFeed, latestAppleEpisodes);
   const episodes = setSpotifyUrls(episodesWithApple, latestSpotifyEpisodes);
 
   writeJsonFile(EPISODES_FILE, parseEpisodes({ syncedAt, episodes }));
 
   reportSummary(assignments, added);
-  reportLinkSummary(episodes, "apple-podcasts", "Apple Podcasts");
-  reportLinkSummary(episodes, "spotify", "Spotify");
+  reportAppleSummary(episodes);
+  reportSpotifySummary(episodes);
 
   if (options.surveyIssue !== null) {
     writeSurveyIssues(assignments, options.surveyIssue);

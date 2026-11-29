@@ -35,7 +35,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const spotifyEpisodes = await fetchSpotifyAll(process.env);
+  const spotifyEpisodes = await fetchSpotifyAll();
   const episodes = setSpotifyUrls(previous.episodes, spotifyEpisodes);
 
   writeJsonFile(

@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchSpotifyAll, fetchSpotifyLatest } from "@scripts/spotify";
 
-const ENV = { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "secret" };
+/** 認証情報の環境変数を設定する。 */
+function stubCredentials(): void {
+  vi.stubEnv("SPOTIFY_CLIENT_ID", "id");
+  vi.stubEnv("SPOTIFY_CLIENT_SECRET", "secret");
+}
 const NEXT = "https://api.spotify.com/v1/shows/x/episodes?offset=50";
 
 /**
@@ -32,6 +36,7 @@ function twoPageFetch() {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -39,9 +44,10 @@ describe("fetchSpotifyAll", () => {
   it("next をたどって全ページの回を集め、null の要素を読み飛ばす", async () => {
     const fetchMock = twoPageFetch();
 
+    stubCredentials();
     vi.stubGlobal("fetch", fetchMock);
 
-    const episodes = await fetchSpotifyAll(ENV);
+    const episodes = await fetchSpotifyAll();
 
     expect(episodes.map(({ url }) => url)).toEqual([
       "https://open.spotify.com/episode/a",
@@ -58,9 +64,10 @@ describe("fetchSpotifyLatest", () => {
   it("最初のページだけを取得し、次のページを取得しない", async () => {
     const fetchMock = twoPageFetch();
 
+    stubCredentials();
     vi.stubGlobal("fetch", fetchMock);
 
-    const episodes = await fetchSpotifyLatest(ENV);
+    const episodes = await fetchSpotifyLatest();
 
     expect(episodes).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -70,9 +77,11 @@ describe("fetchSpotifyLatest", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const fetchMock = vi.fn();
 
+    vi.stubEnv("SPOTIFY_CLIENT_ID", "");
+    vi.stubEnv("SPOTIFY_CLIENT_SECRET", "");
     vi.stubGlobal("fetch", fetchMock);
 
-    expect(await fetchSpotifyLatest({})).toEqual([]);
+    expect(await fetchSpotifyLatest()).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalledWith(
       expect.stringContaining("SPOTIFY_CLIENT_ID"),
@@ -82,9 +91,10 @@ describe("fetchSpotifyLatest", () => {
   it("取得に失敗したら、標準エラーへ理由を出して空配列を返す", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    stubCredentials();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({}, 401)));
 
-    expect(await fetchSpotifyLatest(ENV)).toEqual([]);
+    expect(await fetchSpotifyLatest()).toEqual([]);
     expect(error).toHaveBeenCalledWith(expect.stringContaining("401"));
   });
 });

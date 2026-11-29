@@ -108,14 +108,13 @@ async function fetchEpisodePages(
 }
 
 /**
- * 環境変数（`env`）の認証情報で、回の一覧を最大 `maxPages` ページ取得する。
+ * 環境変数の認証情報で、回の一覧を最大 `maxPages` ページ取得する。
  * 認証情報が無いか取得に失敗したら、警告を出して空配列を返す。
  */
 async function fetchSpotifyEpisodes(
-  env: Readonly<Record<string, string | undefined>>,
   maxPages: number,
 ): Promise<SpotifyEpisode[]> {
-  const credentials = readSpotifyCredentials(env);
+  const credentials = readSpotifyCredentials(process.env);
 
   if (credentials === null) {
     console.error(
@@ -142,18 +141,14 @@ async function fetchSpotifyEpisodes(
  * 最新の 50 回を取得する。
  * 新しく配信された回の URL を、定期実行の同期が足すために使う。
  */
-export async function fetchSpotifyLatest(
-  env: Readonly<Record<string, string | undefined>>,
-): Promise<SpotifyEpisode[]> {
-  return fetchSpotifyEpisodes(env, 1);
+export async function fetchSpotifyLatest(): Promise<SpotifyEpisode[]> {
+  return fetchSpotifyEpisodes(1);
 }
 
 /**
  * 番組の全回を取得する。
  * 最新の 50 回より前の回の URL を、`backfill-spotify.ts` が足すために使う。
  */
-export async function fetchSpotifyAll(
-  env: Readonly<Record<string, string | undefined>>,
-): Promise<SpotifyEpisode[]> {
-  return fetchSpotifyEpisodes(env, Number.POSITIVE_INFINITY);
+export async function fetchSpotifyAll(): Promise<SpotifyEpisode[]> {
+  return fetchSpotifyEpisodes(Number.POSITIVE_INFINITY);
 }
