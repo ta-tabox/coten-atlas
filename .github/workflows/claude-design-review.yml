@@ -11,7 +11,7 @@ on:
 
 jobs:
   claude-design-review:
-    # 絞りは claude-code-review.yml と同じ（同一リポジトリ由来の PR・同期の PR を除く・ラベル claude-review の labeled に限る）。
+    # 絞りは claude-code-review.yml と同じ（理由はそちらのコメント）。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&
