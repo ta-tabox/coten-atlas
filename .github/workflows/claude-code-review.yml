@@ -149,7 +149,9 @@ jobs:
       # 作業ディレクトリのファイルを直に読むと、PR が自分へのレビューの指示と条件を書き換えられる。
       # base に md が無い PR（観点を足す PR 自身）では、claude-code-action もワークフローの検証で降りるので、レビューを飛ばす。
       #
-      # 観点は <観点>.paths（変更したファイルのパス）か <観点>.diff（差分の追加行）の拡張正規表現に一つでも当たったときだけ走る。
+      # 観点は <観点>.paths（変更したファイルのパス）か <観点>.diff（差分の追加行と削除行）の拡張正規表現に一つでも当たったときだけ走る。
+      # 削除行も見るのは、認可や入力の検証を消す変更が削除行にしか現れないため。
+      # .diff は大文字と小文字を区別せずに照合する。
       # どちらのファイルも無い観点は毎回走る。
       # 当たらずに飛ばした観点は、PR コメントの @claude で観点の名前を挙げれば同じ md で見させられる（claude.yml の system prompt）。
       # grep -q をパイプの後ろに置くと、先に閉じたパイプで gh が SIGPIPE を受けて pipefail が偽を返すので、一度ファイルへ書いてから照合する。
@@ -177,13 +179,13 @@ jobs:
 
           if [ -f "$dir/$LANE.paths" ] || [ -f "$dir/$LANE.diff" ]; then
             gh pr diff "$PR_NUMBER" --name-only > "$dir/files.txt"
-            # ファイルの見出しの行（+++ b/<パス>）は追加行でなく、パスの語で .diff に当たるので外す。
-            gh pr diff "$PR_NUMBER" | grep -E '^\+' | grep -Ev '^\+\+\+ ' > "$dir/added.txt" || true
+            # ファイルの見出しの行（+++ b/<パス>・--- a/<パス>）は変更した行でなく、パスの語で .diff に当たるので外す。
+            gh pr diff "$PR_NUMBER" | grep -E '^[+-]' | grep -Ev '^(\+\+\+|---) ' > "$dir/changed.txt" || true
             hit=false
             if [ -f "$dir/$LANE.paths" ] && grep -Eqf "$dir/$LANE.paths" "$dir/files.txt"; then hit=true; fi
-            if [ -f "$dir/$LANE.diff" ] && grep -Eqf "$dir/$LANE.diff" "$dir/added.txt"; then hit=true; fi
+            if [ -f "$dir/$LANE.diff" ] && grep -Eiqf "$dir/$LANE.diff" "$dir/changed.txt"; then hit=true; fi
             if [ "$hit" = false ]; then
-              echo "::notice::変更したパスと追加行が観点 $LANE の条件に当たらないので、レビューを飛ばす。要るなら PR コメントで @claude に観点 $LANE を名指しする"
+              echo "::notice::変更したパスと行が観点 $LANE の条件に当たらないので、レビューを飛ばす。要るなら PR コメントで @claude に観点 $LANE を名指しする"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
