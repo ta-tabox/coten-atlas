@@ -83,6 +83,13 @@ export function setSpotifyUrls(
   });
 }
 
+/** Spotify の回の URL をまだ持たない回を、`episodes` から返す。 */
+export function listUnlinkedSpotifyEpisodes(
+  episodes: readonly Episode[],
+): Episode[] {
+  return episodes.filter((episode) => episode.links.spotify === undefined);
+}
+
 /**
  * 環境変数（`env`）から Spotify の認証情報を読む。
  * `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET` のどちらかが無いか空なら null を返す。

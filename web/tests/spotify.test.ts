@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchSpotifyAll, fetchSpotifyLatest } from "@scripts/spotify";
+import { fetchSpotifyLatest, fetchSpotifyUnlinked } from "@scripts/spotify";
+import type { Episode } from "@/lib/schema/episode";
 
 /** 認証情報の環境変数を設定する。 */
 function stubCredentials(): void {
@@ -12,10 +13,10 @@ const NEXT = "https://api.spotify.com/v1/shows/x/episodes?offset=50";
  * 応答の抜粋の 1 回。
  * 取得の検査に効くのは `name`・`release_date`・`external_urls` だけである。
  */
-function item(id: string, name: string) {
+function item(id: string, name: string, releaseDate = "2026-11-25") {
   return {
     name,
-    release_date: "2026-11-25",
+    release_date: releaseDate,
     external_urls: { spotify: `https://open.spotify.com/episode/${id}` },
   };
 }
@@ -25,13 +26,33 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
 }
 
-/** トークンの応答の後に、2 ページの回の一覧を返す `fetch` の代役。 */
-function twoPageFetch() {
+/** トークンの応答の後に、公開日の新しい順に 3 ページの回の一覧を返す `fetch` の代役。 */
+function threePageFetch() {
   return vi
     .fn()
     .mockResolvedValueOnce(json({ access_token: "token" }))
     .mockResolvedValueOnce(json({ items: [item("a", "一"), null], next: NEXT }))
-    .mockResolvedValueOnce(json({ items: [item("b", "二")], next: null }));
+    .mockResolvedValueOnce(
+      json({ items: [item("b", "二", "2026-11-10")], next: NEXT }),
+    )
+    .mockResolvedValueOnce(
+      json({ items: [item("c", "三", "2026-10-01")], next: null }),
+    );
+}
+
+/**
+ * Spotify の URL を持たない回。
+ * 取得を止める公開日にだけ効く。
+ */
+function unlinkedEpisode(pubDate: string): Episode {
+  return {
+    guid: "guid-1",
+    title: "題",
+    pubDate,
+    season: null,
+    seriesId: null,
+    links: {},
+  };
 }
 
 afterEach(() => {
@@ -40,29 +61,60 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("fetchSpotifyAll", () => {
-  it("next をたどって全ページの回を集め、null の要素を読み飛ばす", async () => {
-    const fetchMock = twoPageFetch();
+describe("fetchSpotifyUnlinked", () => {
+  it("URL を持たない回の公開日より前の回に届いたページで止め、null の要素を読み飛ばす", async () => {
+    const fetchMock = threePageFetch();
 
     stubCredentials();
     vi.stubGlobal("fetch", fetchMock);
 
-    const episodes = await fetchSpotifyAll();
+    const episodes = await fetchSpotifyUnlinked([
+      unlinkedEpisode("2026-11-20T21:00:00.000Z"),
+    ]);
 
     expect(episodes.map(({ url }) => url)).toEqual([
       "https://open.spotify.com/episode/a",
       "https://open.spotify.com/episode/b",
     ]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[2][0]).toBe(NEXT);
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe(
       "Bearer token",
     );
   });
+
+  it("URL を持たない回が最後のページにしか届かない古さなら、最後のページまで取得する", async () => {
+    const fetchMock = threePageFetch();
+
+    stubCredentials();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const episodes = await fetchSpotifyUnlinked([
+      unlinkedEpisode("2026-09-01T21:00:00.000Z"),
+    ]);
+
+    expect(episodes).toHaveLength(3);
+  });
+
+  it("URL を持たない回が無ければ、API を叩かない", async () => {
+    const fetchMock = vi.fn();
+
+    stubCredentials();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const linked = {
+      ...unlinkedEpisode("2026-11-20T21:00:00.000Z"),
+      links: { spotify: "https://open.spotify.com/episode/z" },
+    };
+
+    expect(await fetchSpotifyUnlinked([linked])).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
 
 describe("fetchSpotifyLatest", () => {
   it("最初のページだけを取得し、次のページを取得しない", async () => {
-    const fetchMock = twoPageFetch();
+    const fetchMock = threePageFetch();
 
     stubCredentials();
     vi.stubGlobal("fetch", fetchMock);

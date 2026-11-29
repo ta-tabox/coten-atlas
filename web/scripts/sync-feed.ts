@@ -13,9 +13,10 @@
  *   - Apple Podcasts: lookup API が返した回だけ書き換える
  *   - Spotify: 最新の 50 回のうち、URL を持たない回にだけ書く
  *
- * `--backfill` を渡すと、定期実行では取らない古い回の URL も取得する。
- * - Apple Podcasts: lookup API の後に、URL を持たない回を題で 1 回ずつ Search API へ検索する
- * - Spotify: 最新の 50 回でなく、全回を取得する
+ * `--backfill` を渡すと、最新の取得の代わりに、URL を持たない古い回だけの URL を取得する。
+ * 取得済みの URL は取り直さない。
+ * - Apple Podcasts: URL を持たない回を題で 1 回ずつ Search API へ検索する
+ * - Spotify: URL を持たない回のうち最も古い回の公開日まで、回の一覧をさかのぼる
  *
  * 基盤を足すときは、取得（最新と補完）を境界のモジュールへ置き、ここで同じ形に並べる。
  *
@@ -40,7 +41,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
-import { fetchAppleAll, fetchAppleLookup } from "@scripts/apple-podcasts";
+import { fetchAppleLookup, fetchAppleUnlinked } from "@scripts/apple-podcasts";
 import {
   assertCatalogDir,
   EPISODES_FILE,
@@ -48,7 +49,7 @@ import {
   SERIES_FILE,
 } from "@scripts/catalog-files";
 import { readJsonFile, writeJsonFile } from "@scripts/json-file";
-import { fetchSpotifyAll, fetchSpotifyLatest } from "@scripts/spotify";
+import { fetchSpotifyLatest, fetchSpotifyUnlinked } from "@scripts/spotify";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
   listUncorrectedSeasonMismatches,
@@ -479,10 +480,10 @@ async function main(): Promise<void> {
     toEpisode(assignment, previous),
   );
   const appleEpisodes = options.backfill
-    ? await fetchAppleAll(episodesFromFeed)
+    ? await fetchAppleUnlinked(episodesFromFeed)
     : await fetchAppleLookup();
   const spotifyEpisodes = options.backfill
-    ? await fetchSpotifyAll()
+    ? await fetchSpotifyUnlinked(episodesFromFeed)
     : await fetchSpotifyLatest();
   const episodesWithApple = setAppleUrls(episodesFromFeed, appleEpisodes);
   const episodes = setSpotifyUrls(episodesWithApple, spotifyEpisodes);

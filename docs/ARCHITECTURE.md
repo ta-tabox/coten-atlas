@@ -377,9 +377,10 @@ catalog/
      Apple Podcasts と Spotify の回の URL を持つ回と結べなかった回も、基盤ごとに数える
   6. `--existing-issue-titles`（既存の issue の題の入力）と `--survey-issues-out`（書き出し先）を渡したときだけ、「シリーズ未作成」の season のうちシーズン調査の issue がまだ無いものについて、issue の題と本文を JSON のファイルへ書く
   7. `--report-out`（書き出し先）を渡したときだけ、前回の episodes.json との差（新しい回・割当が変わった回・フィードから消えた回）を、題とシリーズ名の表の Markdown で書く
-  8. `--backfill` を渡したときだけ、定期実行では取らない古い回の URL も取得する
-     Apple Podcasts は、lookup API の後に URL を持たない回を題で 1 回ずつ Search API へ検索し、`guid` が一致した回の URL を書く
-     Spotify は最新の 50 回でなく全回を取得する
+  8. `--backfill` を渡したときだけ、3 と 4 の最新の取得の代わりに、URL を持たない古い回だけの URL を取得する
+     取得済みの URL は取り直さない
+     Apple Podcasts は、URL を持たない回を題で 1 回ずつ Search API へ検索し、`guid` が一致した回の URL を書く
+     Spotify は、URL を持たない回のうち最も古い回の公開日まで、回の一覧をさかのぼる
      `sync.yml` の手動の起動の入力 `backfill` を選ぶと、この引数が渡る
 - 運用: `.github/workflows/sync.yml` が配信日（月曜と木曜）の夜に `pnpm sync` を走らせる
   `episodes.json` が `syncedAt` の外で変わったら、ブランチ `sync/episodes` から main への PR を開き、取り込むかは人間がマージで決める

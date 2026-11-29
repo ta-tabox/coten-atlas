@@ -5,16 +5,18 @@
  *
  * 取得は二つに分ける。
  * - `fetchSpotifyLatest`: 最新の 50 回だけ（定期実行の同期）
- * - `fetchSpotifyAll`: 全回（`pnpm sync --backfill`）
+ * - `fetchSpotifyUnlinked`: URL を持たない回の公開日までさかのぼる（`pnpm sync --backfill`）
  *
  * 認証情報が無いか取得に失敗したら、標準エラーへ警告を出して空配列を返す。
  * Spotify は回の URL を足すだけの任意の情報源なので、呼び出し側は処理を続けられ、回の `links` は前回の値のまま残る。
  */
 
 import {
+  listUnlinkedSpotifyEpisodes,
   readSpotifyCredentials,
   type SpotifyCredentials,
 } from "@/lib/feed/spotify-links";
+import type { Episode } from "@/lib/schema/episode";
 import {
   parseSpotifyEpisodesPage,
   parseSpotifyToken,
@@ -81,13 +83,26 @@ async function fetchAccessToken({
 }
 
 /**
- * 回の一覧を、最初のページから最大 `maxPages` ページ取得して返す。
- * 一覧は新しい順で、`maxPages` が尽きる前に最後のページへ届けば、そこで止める。
+ * 回の一覧の取得を止める条件。
+ * `maxPages` ページに届くか、`sinceDate` より前の公開日の回を含むページに届くまで取得する。
+ */
+type PageLimit = {
+  maxPages: number;
+  /**
+   * `YYYY-MM-DD`。
+   * 一覧は新しい順なので、この日より前の回が出たページで止める。
+   */
+  sinceDate?: string;
+};
+
+/**
+ * 回の一覧を、最初のページから `limit` に届くまで取得して返す。
+ * 最後のページに届いたら、そこで止める。
  * 応答が 2xx でなければ、スキーマに合わなければ throw する。
  */
 async function fetchEpisodePages(
   token: string,
-  maxPages: number,
+  { maxPages, sinceDate }: PageLimit,
 ): Promise<SpotifyEpisode[]> {
   const episodes: SpotifyEpisode[] = [];
   let url: string | null = FIRST_PAGE_URL;
@@ -102,17 +117,24 @@ async function fetchEpisodePages(
 
     episodes.push(...parsed.episodes);
     url = parsed.nextUrl;
+
+    if (
+      sinceDate !== undefined &&
+      parsed.episodes.some(({ releaseDate }) => releaseDate < sinceDate)
+    ) {
+      break;
+    }
   }
 
   return episodes;
 }
 
 /**
- * 環境変数の認証情報で、回の一覧を最大 `maxPages` ページ取得する。
+ * 環境変数の認証情報で、回の一覧を `limit` に届くまで取得する。
  * 認証情報が無いか取得に失敗したら、警告を出して空配列を返す。
  */
 async function fetchSpotifyEpisodes(
-  maxPages: number,
+  limit: PageLimit,
 ): Promise<SpotifyEpisode[]> {
   const credentials = readSpotifyCredentials(process.env);
 
@@ -127,7 +149,7 @@ async function fetchSpotifyEpisodes(
   try {
     const token = await fetchAccessToken(credentials);
 
-    return await fetchEpisodePages(token, maxPages);
+    return await fetchEpisodePages(token, limit);
   } catch (error) {
     console.error(
       `Spotify の回の一覧を取得できず、links を更新しない: ${error instanceof Error ? error.message : String(error)}`,
@@ -142,13 +164,27 @@ async function fetchSpotifyEpisodes(
  * 新しく配信された回の URL を、定期実行の同期が足すために使う。
  */
 export async function fetchSpotifyLatest(): Promise<SpotifyEpisode[]> {
-  return fetchSpotifyEpisodes(1);
+  return fetchSpotifyEpisodes({ maxPages: 1 });
 }
 
 /**
- * 番組の全回を取得する。
+ * URL を持たない回（`episodes`）のうち最も古い回の公開日まで、回の一覧をさかのぼって取得する。
+ * 取得済みの URL を取り直さないために、URL を持たない回が無ければ API を叩かない。
  * 最新の 50 回より前の回の URL を、`pnpm sync --backfill` が足すために使う。
  */
-export async function fetchSpotifyAll(): Promise<SpotifyEpisode[]> {
-  return fetchSpotifyEpisodes(Number.POSITIVE_INFINITY);
+export async function fetchSpotifyUnlinked(
+  episodes: readonly Episode[],
+): Promise<SpotifyEpisode[]> {
+  const sinceDate = listUnlinkedSpotifyEpisodes(episodes)
+    .map(({ pubDate }) => pubDate.slice(0, 10))
+    .sort()[0];
+
+  if (sinceDate === undefined) {
+    return [];
+  }
+
+  return fetchSpotifyEpisodes({
+    maxPages: Number.POSITIVE_INFINITY,
+    sinceDate,
+  });
 }

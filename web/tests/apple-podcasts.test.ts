@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchAppleAll } from "@scripts/apple-podcasts";
+import { fetchAppleUnlinked } from "@scripts/apple-podcasts";
 import type { Episode } from "@/lib/schema/episode";
 
 const COLLECTION_ID = 1450522865;
+const URL_LINKED = "https://podcasts.apple.com/jp/podcast/x/id1450522865?i=9";
 
 /**
  * 検索の対象にする回。
@@ -32,56 +33,40 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/**
- * URL ごとに応答を返す `fetch` の代役。
- * lookup API と Search API を見分ける。
- */
-function stubFetch(lookupRows: unknown[], searchRows: unknown[], status = 200) {
-  const fetchMock = vi.fn((url: string) =>
-    Promise.resolve(
-      url.includes("/lookup")
-        ? new Response(JSON.stringify({ results: lookupRows }))
-        : new Response(JSON.stringify({ results: searchRows }), { status }),
-    ),
-  );
+describe("fetchAppleUnlinked", () => {
+  it("検索結果のうち guid が一致する回だけを返し、検索語に近い他の回を混ぜない", async () => {
+    const response = { results: [row("guid-other", 1), row("guid-target", 2)] };
 
-  vi.stubGlobal("fetch", fetchMock);
-
-  return fetchMock;
-}
-
-describe("fetchAppleAll", () => {
-  it("lookup API が返した回に加え、検索結果のうち guid が一致する回だけを返す", async () => {
-    stubFetch(
-      [row("guid-latest", 1)],
-      [row("guid-other", 2), row("guid-target", 3)],
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(response))),
     );
 
-    const episodes = await fetchAppleAll([
-      { ...TARGET, guid: "guid-latest" },
-      TARGET,
-    ]);
+    const episodes = await fetchAppleUnlinked([TARGET]);
 
-    expect(episodes.map(({ guid }) => guid)).toEqual([
-      "guid-latest",
-      "guid-target",
-    ]);
+    expect(episodes.map(({ guid }) => guid)).toEqual(["guid-target"]);
   });
 
-  it("lookup API が返した回は検索しない", async () => {
-    const fetchMock = stubFetch([row("guid-target", 1)], []);
+  it("URL を持つ回は検索せず、持たない回が無ければ API を叩かない", async () => {
+    const fetchMock = vi.fn();
 
-    await fetchAppleAll([TARGET]);
+    vi.stubGlobal("fetch", fetchMock);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const linked = { ...TARGET, links: { "apple-podcasts": URL_LINKED } };
+
+    expect(await fetchAppleUnlinked([linked])).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("検索に失敗した回は、警告を出して読み飛ばす", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    stubFetch([], [], 500);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("{}", { status: 500 })),
+    );
 
-    expect(await fetchAppleAll([TARGET])).toEqual([]);
+    expect(await fetchAppleUnlinked([TARGET])).toEqual([]);
     expect(error).toHaveBeenCalledWith(expect.stringContaining("500"));
   });
 });

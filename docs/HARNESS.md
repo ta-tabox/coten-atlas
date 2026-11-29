@@ -248,7 +248,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 - GitHub Actions: Settings → Secrets and variables → Actions に、同名の secret を 2 つ置く
   渡し先は job `sync` のうち、`pnpm sync` の段だけである
 - 定期実行: `pnpm sync` が最新の 50 回を取得する
-- 古い回の補完: 「Sync feed」を手動で起動し、入力 `backfill` を選ぶ（`pnpm sync --backfill`。Apple Podcasts は検索、Spotify は全回の取得）
+- 古い回の補完: 「Sync feed」を手動で起動し、入力 `backfill` を選ぶ（`pnpm sync --backfill`。URL を持たない回だけを、Apple Podcasts は検索、Spotify は一覧をさかのぼって取得する）
 - 認証情報が無いか取得に失敗したとき: 標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま続ける
 
 ### 権限の規則
