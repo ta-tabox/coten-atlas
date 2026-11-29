@@ -38,7 +38,7 @@ import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
-import { type CurrentWindow, currentWindow } from "@/lib/era/window";
+import { currentWindow } from "@/lib/era/window";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import {
   BASEMAP_STYLE_URL,
@@ -54,6 +54,7 @@ import {
   ANCHOR_UNLOCATED,
   type Series,
   type SeriesList,
+  type SeriesTimeRange,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
 
@@ -142,7 +143,7 @@ const SPARTA: Series = {
 };
 
 /** `SPARTA` の年代。 */
-const SPARTA_TIME_RANGE: CurrentWindow = { start: -900, end: -200 };
+const SPARTA_TIME_RANGE: SeriesTimeRange = { start: -900, end: -200 };
 
 /** 位置なしで時期を持たないシリーズ。 */
 const OKANE: Series = {
