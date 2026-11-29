@@ -74,7 +74,7 @@ const COLOR_NAME_BY_LAYER_ID = new Map<string, BasemapColorName>(
  * `layer` が色を置き換える対象なら、paint の色の欄を `BASEMAP_COLORS` の値にした新しいレイヤを返す。
  * 対象でないレイヤは `layer` をそのまま返す。
  */
-function toSiteColorLayer<Layer extends StyleLayer>(layer: Layer): Layer {
+function toBasemapColorLayer<Layer extends StyleLayer>(layer: Layer): Layer {
   const name = COLOR_NAME_BY_LAYER_ID.get(layer.id);
   const property = COLOR_PROPERTY_BY_TYPE[layer.type];
 
@@ -97,5 +97,5 @@ function toSiteColorLayer<Layer extends StyleLayer>(layer: Layer): Layer {
 export function toBasemapColorStyle<
   Style extends { layers: readonly StyleLayer[] },
 >(style: Style): Style {
-  return { ...style, layers: style.layers.map(toSiteColorLayer) };
+  return { ...style, layers: style.layers.map(toBasemapColorLayer) };
 }
