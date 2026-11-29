@@ -18,6 +18,7 @@ import {
   type Ref,
 } from "react";
 import type {
+  ErrorEvent as MapErrorEvent,
   MapLayerMouseEvent,
   MapProps,
   MapRef,
@@ -291,6 +292,38 @@ function childPropsOf<P extends object>(type: JSXElementConstructor<P>): P {
   return child.props;
 }
 
+/**
+ * `children` とその子孫の要素の、文字列の子をつないで返す。
+ * 要素の無い `children` には空文字列を返す。
+ */
+function textOf(children: ReactNode): string {
+  return Children.toArray(children)
+    .map((child) => {
+      if (typeof child === "string") {
+        return child;
+      }
+
+      if (isValidElement<{ children?: ReactNode }>(child)) {
+        return textOf(child.props.children);
+      }
+
+      return "";
+    })
+    .join("");
+}
+
+/**
+ * MapLibre の error のイベントを作る。
+ * MapCanvas が読むのは `error` と地図の `getStyle` だけなので、他の欄は埋めない。
+ * `style` は `getStyle` が返す値で、スタイルを読み終える前の地図なら undefined を渡す。
+ */
+function mapErrorEvent(style: unknown): MapErrorEvent {
+  return {
+    error: new Error("ベースマップの取得に失敗した"),
+    target: { getStyle: () => style },
+  } as unknown as MapErrorEvent;
+}
+
 /** 地図の children にある EraSlider の props を返す。 */
 function eraSliderProps(): ComponentProps<typeof EraSlider> {
   return childPropsOf(EraSlider);
@@ -413,6 +446,43 @@ describe("MapCanvas", () => {
         padding: expect.objectContaining({ left: PANEL_RIGHT_EDGE_PX }),
       }),
     );
+  });
+
+  it("スタイルを読み終える前に地図が error を出すと、地図を読み込めなかった一文を地図の上に出す", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await renderMapCanvas();
+
+    expect(textOf(lastProps().children)).not.toContain(
+      "地図を読み込めなかった。",
+    );
+
+    act(() => lastProps().onError?.(mapErrorEvent(undefined)));
+
+    expect(textOf(lastProps().children)).toContain("地図を読み込めなかった。");
+  });
+
+  it("スタイルを読み終えた後のタイルの error では、地図を読み込めなかった一文を出さない", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await renderMapCanvas();
+
+    act(() => lastProps().onError?.(mapErrorEvent(BASEMAP_STYLE)));
+
+    expect(textOf(lastProps().children)).not.toContain(
+      "地図を読み込めなかった。",
+    );
+  });
+
+  it("地図が出した error を console.error に出力する", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    await renderMapCanvas();
+
+    const event = mapErrorEvent(BASEMAP_STYLE);
+
+    act(() => lastProps().onError?.(event));
+
+    expect(consoleError).toHaveBeenCalledWith(event.error);
   });
 
   it("拡大の上限にズーム 10 を渡す", async () => {

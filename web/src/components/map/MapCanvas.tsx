@@ -9,6 +9,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type {
+  ErrorEvent as MapErrorEvent,
   MapLayerMouseEvent,
   MapRef,
   ViewStateChangeEvent,
@@ -166,6 +167,7 @@ export default function MapCanvas({
   const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
+  const [isBasemapFailed, setIsBasemapFailed] = useState(false);
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -320,6 +322,22 @@ export default function MapCanvas({
     hover.updateAnchor();
   }
 
+  /**
+   * MapLibre が出した `event` の error を `console.error` に出力し、地図がスタイルを読めていなければ、ベースマップを読み込めなかった一文を出す。
+   *
+   * スタイルが届いた後のタイルとソースの失敗では一文を出さない。
+   * タイルは 1 枚ずつ失敗し、残りのタイルが描けている地図の上に「読み込めなかった」と出すと、地図全体が失敗したように読める。
+   * `onError` を渡すと react-map-gl は error を `console.error` に出力しなくなるので、`scripts/smoke.ts` が失敗を検出できるように出力する。
+   */
+  function reportMapError(event: MapErrorEvent): void {
+    console.error(event.error);
+
+    // MapLibre の getStyle は、スタイルの JSON を読み終えるまで undefined を返す。
+    if (event.target.getStyle() === undefined) {
+      setIsBasemapFailed(true);
+    }
+  }
+
   /** マウスが代表点から離れたとき、カーソルの形を戻してツールチップを消す。 */
   function leaveLocus(): void {
     setIsHoveringLocus(false);
@@ -434,6 +452,7 @@ export default function MapCanvas({
       onMove={updateOverlayAnchors}
       onMouseMove={hover.showTooltipAt}
       onLoad={() => syncPadding(0)}
+      onError={reportMapError}
       // onMouseEnter と onMouseLeave は、interactiveLayerIds のレイヤの Locus に入った時と出た時にだけ呼ばれる。
       // cursor を undefined にすると、react-map-gl は canvas の style.cursor を空にし、MapLibre の既定の grab に戻す。
       cursor={isHoveringLocus ? "pointer" : undefined}
@@ -450,6 +469,16 @@ export default function MapCanvas({
       <div className="absolute inset-x-0 top-0 z-20">
         <SiteHeader />
       </div>
+      {isBasemapFailed && (
+        <div className="absolute inset-x-0 top-1/3 z-10 flex justify-center px-4">
+          <p
+            role="alert"
+            className="rounded-box border border-rule bg-paper px-4 py-2 text-ink shadow-sm"
+          >
+            地図を読み込めなかった。
+          </p>
+        </div>
+      )}
       {isDesktop ? (
         <>
           {/* 一覧パネルはヘッダーの下の左に置き、高さを画面の下に重なる era スライダーの上端までに収める。 */}
