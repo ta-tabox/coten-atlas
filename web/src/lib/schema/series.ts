@@ -72,7 +72,41 @@ export const SERIES_CATEGORY_TAGS = [
 ] as const;
 
 /**
- * 主題のタグのうち、多くのシリーズへ付き、共有していても主題が近いと読めない語。
+ * `tags` へ種別と並べて入れてよい主題の語の一覧。
+ * 関連シリーズ行は主題の語の等値の一致で関連を決めるので、同じ意味の新語や表記のゆれで関連が外れないよう、一覧に無い語を拒否する。
+ *
+ * 既存のどの語でも言えない主題に当たったら、シリーズを書く前にこの一覧へ語を足す。
+ */
+export const SERIES_TOPIC_TAGS = [
+  "戦争",
+  "政治",
+  "宗教",
+  "帝国",
+  "思想",
+  "技術",
+  "幕末",
+  "教育",
+  "経済",
+  "武士",
+  "科学",
+  "文学",
+  "メディア",
+  "遠征",
+  "福祉",
+  "性",
+  "旅",
+  "障害",
+  "死",
+  "外交",
+  "美術",
+  "三国志",
+  "開拓",
+  "虐殺",
+  "奴隷",
+] as const;
+
+/**
+ * 主題の語（`SERIES_TOPIC_TAGS`）のうち、多くのシリーズへ付き、共有していても主題が近いと読めない語。
  * 関連シリーズ行は、この語と種別の一致を関連として数えない。
  *
  * 主題の語を新しく足すときは、`戦争` のように多くのシリーズへ付く語かを判じ、そうならここへも足す。
@@ -83,7 +117,7 @@ export const SERIES_BROAD_TOPIC_TAGS = [
   "宗教",
   "帝国",
   "思想",
-] as const;
+] as const satisfies readonly (typeof SERIES_TOPIC_TAGS)[number][];
 
 /**
  * `tags` へ入れない時代名。
@@ -239,6 +273,17 @@ export const seriesSchema = z
       ctx.addIssue({
         code: "custom",
         message: `tags に era と同じ粒度の時代名がある: ${tag}`,
+      });
+    }
+
+    for (const tag of series.tags.filter(
+      (tag) =>
+        !SERIES_CATEGORY_TAGS.some((c) => c === tag) &&
+        !SERIES_TOPIC_TAGS.some((t) => t === tag),
+    )) {
+      ctx.addIssue({
+        code: "custom",
+        message: `tags に種別でも主題の一覧（SERIES_TOPIC_TAGS）の語でもない語がある: ${tag}`,
       });
     }
   });
