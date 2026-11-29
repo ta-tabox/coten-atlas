@@ -5,7 +5,7 @@
  *
  * 取得は二つに分ける。
  * - `fetchSpotifyLatest`: 最新の 50 回だけ（定期実行の同期）
- * - `fetchSpotifyAll`: 全回（手で回す補完）
+ * - `fetchSpotifyAll`: 全回（手で回す補完 `scripts/backfill-spotify.ts`）
  *
  * 認証情報が無いか取得に失敗したら、標準エラーへ警告を出して空配列を返す。
  * Spotify は回の URL を足すだけの任意の情報源なので、呼び出し側は処理を続けられ、回の `links` は前回の値のまま残る。

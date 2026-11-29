@@ -6,11 +6,14 @@
  * どのファイルをどの順で読み書きするかを決めるのがこの層の仕事で、その順序は main を上から読めば追える。
  *
  * `episodes.json` はフィードから毎回組み直す。
- * 自動層なので人手の加筆を前提にせず、シリーズの割当も `series.json` と `season-corrections.json` の現状から決め直す。
- * 例外は各回の `links` で、前回の `episodes.json` の同じ guid の回から引き継ぎ、Apple Podcasts の URL は lookup API が返した回だけ、Spotify の URL は最新の 50 回のうち、URL を持たない回にだけ書く。
- * 引き継ぎの理由は `src/lib/feed/episode.ts` が持つ。
- * lookup API が返さない古い回の URL は、`scripts/backfill-apple-podcasts.ts` が Search API で補う。
- * 未割当を溜める置き場も持たない。
+ * 自動層なので人手の加筆を前提にせず、次のように決める。
+ * - シリーズの割当: `series.json` と `season-corrections.json` の現状から決め直す
+ * - 未割当: 溜める置き場を持たない
+ * - 各回の `links`: 前回の `episodes.json` の同じ guid の回から引き継ぐ（理由は `src/lib/feed/episode.ts` が持つ）
+ *   - Apple Podcasts: lookup API が返した回だけ書き換える
+ *   - Spotify: 最新の 50 回のうち、URL を持たない回にだけ書く
+ *   - 古い回の補完: `scripts/backfill-apple-podcasts.ts` と `scripts/backfill-spotify.ts` が手で補う
+ *
  * 前回との差分を取るのは、新着を数えるためと、割当が外れた回と別のシリーズへ移った回を報せるためである。
  *
  * 次の二つの引数を両方渡したときだけ、シリーズが無いシリーズ番号について、起票するシーズン調査の issue の題と本文を書き出す。

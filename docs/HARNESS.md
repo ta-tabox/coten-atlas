@@ -197,7 +197,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 | `cdn.playwright.dev`                      | 足す               | smoke テストのブラウザの取得                                                                                       |
 | `anchor.fm`                               | 足す               | `pnpm sync` が RSS を取得する（`web/scripts/sync-feed.ts`）                                                        |
 | `itunes.apple.com`                        | 足す               | `pnpm sync` が lookup API で、`pnpm backfill-apple-podcasts` が Search API で Apple Podcasts の回の URL を取得する |
-| `accounts.spotify.com`・`api.spotify.com` | 足す               | `pnpm sync` が Spotify の Web API で回の URL を取得する（`web/scripts/spotify.ts`）                                |
+| `accounts.spotify.com`・`api.spotify.com` | 足す               | `pnpm sync` と `pnpm backfill-spotify` が Spotify の Web API で回の URL を取得する（`web/scripts/spotify.ts`）     |
 | `tiles.openfreemap.org`                   | 足す               | ベースマップのスタイルとタイル（`web/src/lib/map/config.ts`）。ブラウザで地図を開くときに取得する                  |
 | `open.spotify.com`・`coten.co.jp`         | 足す               | 画面のリンク先。コンテナのブラウザでリンクを押し、遷移先が開くかを確かめるときに取得する                           |
 | `mise.run`                                | 足さない           | mise は npm から入れるので要らない                                                                                 |
@@ -241,7 +241,8 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 ### Spotify の認証情報
 
 `pnpm sync` は、環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）が両方あるときだけ、Spotify の回の URL を取得する。
-どちらかが無いか取得に失敗したときは、標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま同期を続ける。
+`pnpm sync` は最新の 50 回だけを取得し、`pnpm backfill-spotify` は全回を取得する。
+どちらかが無いか取得に失敗したときは、標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま続ける。
 
 | 実行する場所         | 渡し方                                                                                                                                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
