@@ -6,11 +6,20 @@
  * どのファイルをどの順で読み書きするかを決めるのがこの層の仕事で、その順序は main を上から読めば追える。
  *
  * `episodes.json` はフィードから毎回組み直す。
- * 自動層なので人手の加筆を前提にせず、シリーズの割当も `series.json` と `season-corrections.json` の現状から決め直す。
- * 例外は各回の `links` で、前回の `episodes.json` の同じ guid の回から引き継ぎ、Apple Podcasts の URL は lookup API が返した回だけ書き換える。
- * 引き継ぎの理由は `src/lib/feed/episode.ts` が持つ。
- * lookup API が返さない古い回の URL は、`scripts/backfill-apple-podcasts.ts` が Search API で補う。
- * 未割当を溜める置き場も持たない。
+ * 自動層なので人手の加筆を前提にせず、次のように決める。
+ * - シリーズの割当: `series.json` と `season-corrections.json` の現状から決め直す
+ * - 未割当: 溜める置き場を持たない
+ * - 各回の `links`: 前回の `episodes.json` の同じ guid の回から引き継ぐ（理由は `src/lib/feed/episode.ts` が持つ）
+ *   - Apple Podcasts: lookup API が返した回だけ書き換える
+ *   - Spotify: 最新の 50 回のうち、URL を持たない回にだけ書く
+ *
+ * `--backfill` を渡すと、最新の取得の代わりに、URL を持たない古い回だけの URL を取得する。
+ * 取得済みの URL は取り直さない。
+ * - Apple Podcasts: URL を持たない回を題で 1 回ずつ Search API へ検索する
+ * - Spotify: URL を持たない回のうち最も古い回の公開日まで、回の一覧をさかのぼる
+ *
+ * 基盤を足すときは、取得（最新と補完）を境界のモジュールへ置き、ここで同じ形に並べる。
+ *
  * 前回との差分を取るのは、新着を数えるためと、割当が外れた回と別のシリーズへ移った回を報せるためである。
  *
  * 次の二つの引数を両方渡したときだけ、シリーズが無いシリーズ番号について、起票するシーズン調査の issue の題と本文を書き出す。
@@ -32,7 +41,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
-import { fetchAppleLookup } from "@scripts/apple-podcasts";
+import { fetchAppleLookup, fetchAppleUnlinked } from "@scripts/apple-podcasts";
 import {
   assertCatalogDir,
   EPISODES_FILE,
@@ -40,6 +49,7 @@ import {
   SERIES_FILE,
 } from "@scripts/catalog-files";
 import { readJsonFile, writeJsonFile } from "@scripts/json-file";
+import { fetchSpotifyLatest, fetchSpotifyUnlinked } from "@scripts/spotify";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
   listUncorrectedSeasonMismatches,
@@ -49,6 +59,7 @@ import {
 import { type Assignment, toEpisode } from "@/lib/feed/episode";
 import { parseFeed } from "@/lib/feed/parse";
 import type { FeedItem } from "@/lib/feed/schema";
+import { setSpotifyUrls } from "@/lib/feed/spotify-links";
 import { toSurveyIssue } from "@/lib/feed/survey-issue";
 import { formatSyncReport } from "@/lib/feed/sync-report";
 import {
@@ -321,6 +332,18 @@ function reportAppleSummary(episodes: readonly Episode[]): void {
 }
 
 /**
+ * Spotify の回の URL を持つ回と持たない回の数を標準出力へ書く。
+ * 持たない回は、Spotify のボタンが番組のページを開く回である。
+ */
+function reportSpotifySummary(episodes: readonly Episode[]): void {
+  const linked = episodes.filter(({ links }) => links.spotify !== undefined);
+
+  console.log(
+    `Spotify の回の URL  ${linked.length} 件 / 結べなかった回 ${episodes.length - linked.length} 件`,
+  );
+}
+
+/**
  * シーズン調査の issue を書き出すときの、入力と出力のファイルのパス。
  * `readSyncOptions` が作り、`writeSurveyIssues` へ渡す。
  */
@@ -337,6 +360,7 @@ type SurveyIssueOptions = {
 type SyncOptions = {
   surveyIssue: SurveyIssueOptions | null;
   reportOutFile: string | null;
+  backfill: boolean;
 };
 
 /**
@@ -350,17 +374,19 @@ function readSyncOptions(args: readonly string[]): SyncOptions {
       "existing-issue-titles": { type: "string" },
       "survey-issues-out": { type: "string" },
       "report-out": { type: "string" },
+      backfill: { type: "boolean" },
     },
   });
   const existingIssueTitlesFile = values["existing-issue-titles"];
   const surveyIssuesOutFile = values["survey-issues-out"];
   const reportOutFile = values["report-out"] ?? null;
+  const backfill = values.backfill ?? false;
 
   if (
     existingIssueTitlesFile === undefined &&
     surveyIssuesOutFile === undefined
   ) {
-    return { surveyIssue: null, reportOutFile };
+    return { surveyIssue: null, reportOutFile, backfill };
   }
 
   if (
@@ -375,6 +401,7 @@ function readSyncOptions(args: readonly string[]): SyncOptions {
   return {
     surveyIssue: { existingIssueTitlesFile, surveyIssuesOutFile },
     reportOutFile,
+    backfill,
   };
 }
 
@@ -452,13 +479,20 @@ async function main(): Promise<void> {
   const episodesFromFeed = assignments.map((assignment) =>
     toEpisode(assignment, previous),
   );
-  const latestAppleEpisodes = await fetchAppleLookup();
-  const episodes = setAppleUrls(episodesFromFeed, latestAppleEpisodes);
+  const appleEpisodes = options.backfill
+    ? await fetchAppleUnlinked(episodesFromFeed)
+    : await fetchAppleLookup();
+  const spotifyEpisodes = options.backfill
+    ? await fetchSpotifyUnlinked(episodesFromFeed)
+    : await fetchSpotifyLatest();
+  const episodesWithApple = setAppleUrls(episodesFromFeed, appleEpisodes);
+  const episodes = setSpotifyUrls(episodesWithApple, spotifyEpisodes);
 
   writeJsonFile(EPISODES_FILE, parseEpisodes({ syncedAt, episodes }));
 
   reportSummary(assignments, added);
   reportAppleSummary(episodes);
+  reportSpotifySummary(episodes);
 
   if (options.surveyIssue !== null) {
     writeSurveyIssues(assignments, options.surveyIssue);
