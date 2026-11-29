@@ -472,7 +472,7 @@ export default function MapCanvas({
         <div className="absolute inset-x-0 top-1/3 z-10 flex justify-center px-4">
           <p
             role="alert"
-            className="rounded-box border border-rule bg-paper px-4 py-2 text-ink shadow-sm"
+            className="rounded-box border border-rule bg-paper px-4 py-2 font-body text-ink shadow-sm"
           >
             地図を読み込めなかった。
           </p>
