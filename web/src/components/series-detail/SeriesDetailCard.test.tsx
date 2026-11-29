@@ -266,22 +266,7 @@ describe("SeriesDetailCard", () => {
   });
 
   it("リンクの名前は基盤名と、新しいタブで開くことを持つ", () => {
-    render(
-      <SeriesDetailCard
-        series={SPARTA}
-        placeName="スパルタ"
-        episodes={{ kind: "loaded", episodes: EPISODES }}
-        relatedSeries={[]}
-        onSelect={vi.fn()}
-        onClose={vi.fn()}
-      />,
-    );
-
-    const row = screen.getByText("【2-1】スパルタ編1").closest("li");
-
-    if (row === null) {
-      throw new Error("回の行が無い");
-    }
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
 
     expect(
       within(row)
