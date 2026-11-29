@@ -3,6 +3,7 @@
  *
  * ビルド時に `catalog/` を `node:fs` で読む `@/lib/catalog-dir` とは別経路である。
  * `"use client"` を付けたコンポーネントは `node:fs` に到達しないので、エピソードだけを実行時の fetch にする（docs/ARCHITECTURE.md §3「配り方」）。
+ * 同期とテストが検査済みの `episodes.json` をブラウザでも `parseEpisodes` に通すのは、外しても zod は `@/lib/schema/series` などの定数の import からクライアントのバンドルに残り、検査にかかる時間も長いタスクの境（50ms）を下回るからである。
  */
 
 import { BASE_PATH } from "@/lib/base-path";
