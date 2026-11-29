@@ -75,7 +75,7 @@ export const SERIES_CATEGORY_TAGS = [
  * `tags` へ種別と並べて入れてよい主題の語の一覧。
  * 関連シリーズ行は主題の語の等値の一致で関連を決めるので、同じ意味の新語や表記のゆれで関連が外れないよう、一覧に無い語を拒否する。
  *
- * 既存のどの語でも言えない主題に当たったら、シリーズを書く前にこの一覧へ語を足す。
+ * 語を足す手順は skill `series-vocabulary` の手順 4（`tags`）が持つ。
  */
 export const SERIES_TOPIC_TAGS = [
   "戦争",
