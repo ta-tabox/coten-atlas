@@ -39,7 +39,7 @@ import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
-import { toSiteColorStyle } from "@/lib/map/basemap-colors";
+import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import {
   BASEMAP_STYLE_URL,
@@ -348,7 +348,7 @@ describe("MapCanvas", () => {
 
     expect(fetch).toHaveBeenCalledWith(BASEMAP_STYLE_URL);
     expect(lastProps().mapStyle).toEqual(
-      toSiteColorStyle(toJapaneseLabelStyle(BASEMAP_STYLE)),
+      toBasemapColorStyle(toJapaneseLabelStyle(BASEMAP_STYLE)),
     );
   });
 

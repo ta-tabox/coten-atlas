@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { BASEMAP_COLORS, toSiteColorStyle } from "@/lib/map/basemap-colors";
+import { BASEMAP_COLORS, toBasemapColorStyle } from "@/lib/map/basemap-colors";
 
 const BACKGROUND = {
   id: "background",
@@ -48,9 +48,9 @@ function styleOf(...layers: { id: string; type: string }[]) {
   return { version: 8, sources: {}, layers };
 }
 
-describe("toSiteColorStyle", () => {
+describe("toBasemapColorStyle", () => {
   it("陸地・水域・境界・道路の縁のレイヤの色を、それぞれの色の値にする", () => {
-    const [background, water, boundary, casing] = toSiteColorStyle(
+    const [background, water, boundary, casing] = toBasemapColorStyle(
       styleOf(BACKGROUND, WATER, BOUNDARY, ROAD_CASING),
     ).layers;
 
@@ -74,13 +74,13 @@ describe("toSiteColorStyle", () => {
   it("対象にない id のレイヤ（道路の白い芯・地名）は書き換えない", () => {
     const style = styleOf(ROAD_INNER, COUNTRY_LABEL);
 
-    expect(toSiteColorStyle(style).layers).toEqual(style.layers);
+    expect(toBasemapColorStyle(style).layers).toEqual(style.layers);
   });
 
   it("渡したスタイルを書き換えない", () => {
     const style = styleOf(WATER);
 
-    toSiteColorStyle(style);
+    toBasemapColorStyle(style);
 
     expect(style.layers[0]).toBe(WATER);
     expect(WATER.paint["fill-color"]).toBe("rgb(194, 200, 202)");
@@ -88,7 +88,7 @@ describe("toSiteColorStyle", () => {
 
   it("layers が配列でなければ throw する", () => {
     expect(() =>
-      toSiteColorStyle({ layers: undefined } as unknown as { layers: [] }),
+      toBasemapColorStyle({ layers: undefined } as unknown as { layers: [] }),
     ).toThrow();
   });
 });

@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from "react";
 import type { StyleSpecification } from "react-map-gl/maplibre";
-import { toSiteColorStyle } from "@/lib/map/basemap-colors";
+import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import { BASEMAP_STYLE_URL } from "@/lib/map/config";
 
@@ -21,7 +21,7 @@ import { BASEMAP_STYLE_URL } from "@/lib/map/config";
  * URL を返すと MapLibre が同じスタイルを取得し直して英語の地名のまま描くので、スタイルの取得の失敗で地図が消えない。
  * 応答の形はスキーマで検査せず、MapLibre の検証に任せる。
  */
-async function fetchSiteBasemapStyle(): Promise<StyleSpecification | string> {
+async function fetchBasemapStyle(): Promise<StyleSpecification | string> {
   try {
     const response = await fetch(BASEMAP_STYLE_URL);
 
@@ -31,7 +31,7 @@ async function fetchSiteBasemapStyle(): Promise<StyleSpecification | string> {
 
     const style: StyleSpecification = await response.json();
 
-    return toSiteColorStyle(toJapaneseLabelStyle(style));
+    return toBasemapColorStyle(toJapaneseLabelStyle(style));
   } catch (cause) {
     console.error(
       `ベースマップのスタイルの取得に失敗した: ${BASEMAP_STYLE_URL}`,
@@ -56,7 +56,7 @@ export function useBasemapStyle(): StyleSpecification | string | null {
   useEffect(() => {
     let mounted = true;
 
-    void fetchSiteBasemapStyle().then((fetched) => {
+    void fetchBasemapStyle().then((fetched) => {
       if (mounted) {
         setMapStyle(fetched);
       }

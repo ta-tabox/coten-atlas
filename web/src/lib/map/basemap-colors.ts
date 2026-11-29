@@ -56,7 +56,7 @@ const COLOR_PROPERTY_BY_TYPE: Record<string, string> = {
   line: "line-color",
 };
 
-/** `toSiteColorStyle` が読むレイヤの欄だけを持つ形。 */
+/** `toBasemapColorStyle` が読むレイヤの欄だけを持つ形。 */
 type StyleLayer = {
   id: string;
   type: string;
@@ -97,7 +97,7 @@ function toSiteColorLayer<Layer extends StyleLayer>(layer: Layer): Layer {
  *
  * `style.layers` が配列でなければ throw する。
  */
-export function toSiteColorStyle<
+export function toBasemapColorStyle<
   Style extends { layers: readonly StyleLayer[] },
 >(style: Style): Style {
   return { ...style, layers: style.layers.map(toSiteColorLayer) };
