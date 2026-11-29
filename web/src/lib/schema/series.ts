@@ -276,10 +276,12 @@ export const seriesSchema = z
       });
     }
 
+    // era と同じ粒度の時代名は上の検査が専用の文言で報告するので、tags を z.enum にせずここで見て、時代名を除く。
     for (const tag of series.tags.filter(
       (tag) =>
         !SERIES_CATEGORY_TAGS.some((c) => c === tag) &&
-        !SERIES_TOPIC_TAGS.some((t) => t === tag),
+        !SERIES_TOPIC_TAGS.some((t) => t === tag) &&
+        !ERA_GRADE_TAGS.includes(tag),
     )) {
       ctx.addIssue({
         code: "custom",
