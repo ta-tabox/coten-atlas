@@ -88,14 +88,22 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
   同期のボットが開く PR（ブランチ `sync/episodes`）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
 - **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
-  job は二つで、`claude-review` が正しさを、`claude-style-review` が規約（`.claude/rules/` と skill `coding-standards`「レビューで繰り返し指摘される型」）を差分へ当てる
-  同じ起動の型で `claude-design-review.yml` が走り、差分を既存の同種の実装と比べて、揃い・拡張のたびに変わるファイル・外部への要求の量・認証情報の範囲を見る
+  `claude-review` が正しさを見て、`claude-lane-review` が下の表の観点ごとに 1 つずつ走る
+  観点に共通する出力の形は `.github/review-prompts/common.md` が持ち、どの md も PR の base の版が読まれる
 - **再レビューが要るなら PR コメントで `@claude` を名指しする**（起動するのは `claude.yml` の側）
   人間が `ready_for_review` か再オープンで掛け直す手もあるが、そちらは人間の操作である
 - **歴史の裏どり（`claude-history-review.yml`）は自動では走らない**
   `@historian` を含むコメントだけが起動する
 - **`Lint PR body`（`lint-pr-body.yml`）は PR を開いた回と本文を編集した回に走る**
   PR 本文の禁止語を `scripts/lint-vocabulary.sh` で報告する（語の正は `.claude/rules/writing.md`「語彙と読み手」節の表）
+
+`claude-lane-review` の観点は次の表である。
+
+| 観点       | 見るもの                                                                     | 指示の置き場                         |
+| ---------- | ---------------------------------------------------------------------------- | ------------------------------------ |
+| `style`    | 命名・コメント・文章の規約                                                   | `.github/review-prompts/style.md`    |
+| `design`   | 既存の同種の実装との揃い・拡張のたびに変わるファイル・外部への要求の量・重複 | `.github/review-prompts/design.md`   |
+| `security` | 秘密情報・権限・ワークフローへの注入・入力の検証・認可・依存                 | `.github/review-prompts/security.md` |
 
 ### レビューを掛け直す
 

@@ -101,20 +101,27 @@ jobs:
           path: ${{ runner.temp }}/claude-execution-output.json
           retention-days: 2
 
-  # 上の job（/code-review）は正しさを見るだけで、人間のレビューが繰り返し拾ってきた命名・コメント・構造の型を見ない。
-  # この job はリポジトリの規約（.claude/rules/ と skill review-checklist の表）を差分へ当て、当たった行にだけインラインコメントを付ける。
-  # プラグインのコマンドは手順が固定で、system prompt の追記が規約の側まで届く保証が無いので、job を分ける。
-  claude-style-review:
-    # 絞りは上の job と同じ（同一リポジトリ由来の PR・同期の PR を除く・ラベル claude-review の labeled に限る。理由は上の job のコメント）。
+  # 上の job（/code-review）は正しさを見るだけで、人間のレビューが繰り返し拾ってきた規約・既存のコードとの揃い・セキュリティの型を見ない。
+  # プラグインのコマンドは手順が固定で、system prompt の追記がその観点まで届く保証が無いので、観点ごとに job を分ける。
+  # 観点の指示は .github/review-prompts/ の md が持ち、この job は観点の名前で読む md を選ぶだけにする。
+  # 観点を足すときは、md を一つ置いて matrix に名前を一つ足す。
+  claude-lane-review:
+    # 絞りは上の job と同じ（理由は上の job のコメント）。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&
       (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
 
+    strategy:
+      # 一つの観点の失敗で、他の観点のレビューを止めない。
+      fail-fast: false
+      matrix:
+        lane: [style, design, security]
+
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      group: claude-style-review-${{ github.event.pull_request.number }}
+      group: claude-${{ matrix.lane }}-review-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -130,28 +137,41 @@ jobs:
 
       - run: mkdir -p "$HOME/.local/bin"
 
-      # プラグインを通さないので Skill と Agent は開けず、規約と差分を読む Read・Glob・Grep と gh の読み取りだけを開ける。
+      # 指示の md は PR の base の版を使う。
+      # 作業ディレクトリの md を直に読むと、PR が自分へのレビューの指示を書き換えられる。
+      # base に md が無い PR（観点を足す PR 自身）では、claude-code-action もワークフローの検証で降りるので、レビューを飛ばす。
+      - name: Prepare review prompt
+        id: prompt
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LANE: ${{ matrix.lane }}
+        run: |
+          git fetch --depth=1 origin "$BASE_SHA"
+          out="$RUNNER_TEMP/review-prompt.md"
+          for name in common "$LANE"; do
+            if ! git show "FETCH_HEAD:.github/review-prompts/$name.md" >> "$out"; then
+              echo "::notice::base に .github/review-prompts/$name.md が無いので、観点 $LANE のレビューを飛ばす"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+
+      # プラグインを通さないので Skill と Agent は開けず、規約と既存のコードを読む Read・Glob・Grep と gh・git の読み取りだけを開ける。
       # 指摘が無くても読んだものを残すために tag mode を強制する（上の job と同じ理由）。
-      - name: Run Claude style review
-        id: claude-style-review
+      - name: Run Claude review
+        if: steps.prompt.outputs.skip != 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           track_progress: true
-          prompt: |
-            PR #${{ github.event.pull_request.number }} の差分を、このリポジトリの命名・コメント・構造の規約に照らしてレビューする。
-            1. `.claude/rules/writing.md`「語彙と読み手」、`.claude/rules/coding.md`「命名」「コメント」、`.claude/skills/review-checklist/SKILL.md` を Read する。
-            2. `gh pr diff ${{ github.event.pull_request.number }}` で差分を取り、追加・変更した各コメント・名前（表・列・enum・型・関数・ファイル）・ファイルの分割に、表の「判定」を一行ずつ当てる。
-            3. 当たった行にだけ mcp__github_inline_comment__create_inline_comment でインラインコメントを付ける。本文は、型の名前・判定に当たった理由・直し方の三文にし、直し方は表の語で書く。
-            4. 正しさ（バグ・境界・性能）は見ない。別の job が見る。
-            5. 指摘が無い場合も、何を読んで問題無しと判断したかをトラッキングコメントへ書く。
-          claude_args: '--allowedTools "Read,Glob,Grep,TodoWrite,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git fetch:*),Bash(git merge-base:*)" --append-system-prompt "レビューの本文・要約・インラインコメントはすべて日本語で書く。文体は だ・である調。識別子・ルール名・パス・引用したコードは原文のまま残す。レビュー結果は gh pr comment でなくトラッキングコメントへ書く。"'
+          prompt: "PR #${{ github.event.pull_request.number }} を、system prompt の観点でレビューする。"
+          claude_args: '--allowedTools "Read,Glob,Grep,TodoWrite,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git fetch:*),Bash(git merge-base:*)" --append-system-prompt-file ${{ runner.temp }}/review-prompt.md'
 
       # 上の job と同じ理由で、拒否の中身を読める artifact を短い保持期間で残す。
       - name: Upload Claude execution output
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: claude-style-review-execution-output
+          name: claude-${{ matrix.lane }}-review-execution-output
           path: ${{ runner.temp }}/claude-execution-output.json
           retention-days: 2
