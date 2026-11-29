@@ -12,7 +12,7 @@
  * - 各回の `links`: 前回の `episodes.json` の同じ guid の回から引き継ぐ（理由は `src/lib/feed/episode.ts` が持つ）
  *   - Apple Podcasts: lookup API が返した回だけ書き換える
  *   - Spotify: 最新の 50 回のうち、URL を持たない回にだけ書く
- *   - 古い回の補完: `scripts/backfill-apple-podcasts.ts` と `scripts/backfill-spotify.ts` が手で補う
+ *   - 古い回の補完: `scripts/backfill-apple-podcasts.ts` と `scripts/backfill-spotify.ts` が補う
  *
  * 前回との差分を取るのは、新着を数えるためと、割当が外れた回と別のシリーズへ移った回を報せるためである。
  *

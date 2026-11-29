@@ -387,9 +387,9 @@ catalog/
 - `web/scripts/backfill-apple-podcasts.ts`（`pnpm backfill-apple-podcasts`）: 手で回す補完
   lookup API が返さない古い回のうち、`links["apple-podcasts"]` を持たない回を 1 回ずつ題で Search API へ検索し、結果の `guid` が一致した回の URL を書く
   定期実行の同期には入れない
-- `web/scripts/backfill-spotify.ts`（`pnpm backfill-spotify`）: 手で回す補完
+- `web/scripts/backfill-spotify.ts`（`pnpm backfill-spotify`）: 手動の起動で回す補完
   最新の 50 回より前の回のうち、`links["spotify"]` を持たない回に、全回の取得で URL を書く
-  定期実行の同期には入れない
+  `sync.yml` の手動の起動の入力 `backfill_spotify` を選んだときだけ、同期の前に走る
 - 静的サイトなので、実行時に RSS を取得しない。同期は常にビルド前のデータ更新として行う
 
 ## 6. ディレクトリ構造

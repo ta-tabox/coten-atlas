@@ -228,7 +228,6 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 | `.claude/skills/`                      | 同梱の規約 skill。外部由来のものの出所は各 skill の `SOURCE.md` が持つ                                    |
 | `mise.toml`（ルート）                  | `[tools]` のみ。ランタイム版の固定。`mise-action` もルートで読む                                          |
 | `web/package.json`                     | `pnpm check` を含む scripts                                                                               |
-| `web/.env.local`（git に入れない）     | 手元の `pnpm sync` が読む Spotify の認証情報（下の「Spotify の認証情報」）                                |
 | リポジトリの Actions の secrets        | 定期実行の同期が読む Spotify の認証情報（`.github/workflows/sync.yml` の job `sync` の「Sync feed」の段） |
 
 リモートで効かせたい設定はリポジトリに置く。
@@ -240,15 +239,14 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 
 ### Spotify の認証情報
 
-`pnpm sync` は、環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）が両方あるときだけ、Spotify の回の URL を取得する。
-`pnpm sync` は最新の 50 回だけを取得し、`pnpm backfill-spotify` は全回を取得する。
-どちらかが無いか取得に失敗したときは、標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま続ける。
+環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）を読めるのは、GitHub Actions の `.github/workflows/sync.yml` だけである。
+認証情報を持つ場所を一つにするので、手元とクラウドのセッションには置かない。
 
-| 実行する場所         | 渡し方                                                                                                                                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 手元                 | `web/.env.local` に 2 つの変数を書く（`pnpm sync` が読み、`.gitignore` が git から外す）                                                                                                                |
-| 定期実行の同期       | Settings → Secrets and variables → Actions に、同名の secret を 2 つ置く                                                                                                                                |
-| クラウドのセッション | 環境の Network secrets に `accounts.spotify.com`（Basic）を保存し、2 つの変数へ仮の値と `NODE_USE_ENV_PROXY=1` を渡して走らせる（Node の fetch はプロキシを既定で使わず、プロキシが仮の値を置き換える） |
+- 置き場: Settings → Secrets and variables → Actions に、同名の secret を 2 つ置く
+- 渡し先: job `sync` のうち、`pnpm backfill-spotify` と `pnpm sync` の段だけ
+- 定期実行: `pnpm sync` が最新の 50 回を取得する
+- 全回の補完: 「Sync feed」を手動で起動し、入力 `backfill_spotify` を選ぶ
+- 認証情報が無いか取得に失敗したとき: 標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま続ける
 
 ### 権限の規則
 

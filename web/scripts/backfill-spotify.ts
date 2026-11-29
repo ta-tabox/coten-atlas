@@ -1,6 +1,7 @@
 /**
  * Spotify の回の URL をまだ持たない回に、全回の取得で URL を補い、`catalog/episodes.json` を書き直す。
- * 定期実行の同期が取る最新の 50 回より前の回の URL を埋める手動の補完で、`pnpm backfill-spotify` から手で回す。
+ * 定期実行の同期が取る最新の 50 回より前の回の URL を埋める補完で、`pnpm backfill-spotify` で回す。
+ * 認証情報は GitHub Actions にだけ置くので、`.github/workflows/sync.yml` の手動の起動が、入力 `backfill_spotify` を選んだときに回す。
  *
  * RSS は取得せず、`episodes.json` の回のうち `links.spotify` を持たない回だけを書き換える。
  * 認証情報が無いか取得に失敗したときは、何も書き換えずに終わる。
