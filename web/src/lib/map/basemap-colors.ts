@@ -43,9 +43,6 @@ const LAYER_IDS_BY_COLOR: Record<BasemapColorName, readonly string[]> = {
     "highway_major_casing",
     "highway_motorway_casing",
     "highway_motorway_bridge_casing",
-    "railway",
-    "railway_service",
-    "railway_transit",
   ],
 };
 
