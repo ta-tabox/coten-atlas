@@ -6,7 +6,7 @@ name: Claude Design Review
 # claude-code-review.yml は共有の雛形からの写しなので、そこへ job を足さずにこのリポジトリ固有のファイルとして置く。
 on:
   pull_request:
-    # 起動の型と、ラベル claude-review で掛け直す運用は claude-code-review.yml と同じ（理由はそちらのコメント）。
+    # 起動の型と、ラベル claude-review を付け直して再実行する運用は claude-code-review.yml と同じ（理由はそちらのコメント）。
     types: [opened, ready_for_review, reopened, labeled]
 
 jobs:
