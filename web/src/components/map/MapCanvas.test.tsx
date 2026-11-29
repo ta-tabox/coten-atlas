@@ -39,6 +39,7 @@ import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
+import { toSiteColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import {
   BASEMAP_STYLE_URL,
@@ -342,11 +343,13 @@ describe("MapCanvas", () => {
     vi.restoreAllMocks();
   });
 
-  it("OpenFreeMap から取得したスタイルを、地名を日本語にしてから渡す", async () => {
+  it("OpenFreeMap から取得したスタイルを、地名を日本語に、色を公開画面のトークンにしてから渡す", async () => {
     await renderMapCanvas();
 
     expect(fetch).toHaveBeenCalledWith(BASEMAP_STYLE_URL);
-    expect(lastProps().mapStyle).toEqual(toJapaneseLabelStyle(BASEMAP_STYLE));
+    expect(lastProps().mapStyle).toEqual(
+      toSiteColorStyle(toJapaneseLabelStyle(BASEMAP_STYLE)),
+    );
   });
 
   it("スタイルの取得に失敗すると、書き換えないスタイルの URL を渡す", async () => {

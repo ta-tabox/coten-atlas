@@ -16,6 +16,8 @@ UI に当てる規則だけを置き、なぜこの見た目かの決定と経�
   色の名前は色相でなく役割（地・罫線・文字・見出し・点・選択）で付ける
 - 地図の円と輪の色のトークン（`--color-point`・`--color-selected`・`--color-contemporary`）を変えるときは、`web/src/lib/map/layers/shared.ts` の `MAP_COLORS` も同じ値に直す
   一致は `web/tests/map-colors.test.ts` が見る
+- ベースマップの色のトークン（`--color-basemap-*`）を変えるときは、`web/src/lib/map/basemap-colors.ts` の `BASEMAP_COLORS` も同じ値に直す
+  一致は同じテストが見る
 
 ## レイアウト
 - 余白の単位は `--spacing`（0.25rem）で、`p-3`・`gap-1.5` のように単位の倍数で書く
