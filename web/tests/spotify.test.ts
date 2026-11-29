@@ -112,6 +112,29 @@ describe("fetchSpotifyUnlinked", () => {
   });
 });
 
+describe("fetchSpotifyUnlinked（途中の失敗）", () => {
+  it("途中のページの取得に失敗したら、警告を出し、そこまでに取得した回を返す", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({ access_token: "token" }))
+      .mockResolvedValueOnce(json({ items: [item("a", "一")], next: NEXT }))
+      .mockResolvedValueOnce(json({}, 429));
+
+    stubCredentials();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const episodes = await fetchSpotifyUnlinked([
+      unlinkedEpisode("2026-01-01T21:00:00.000Z"),
+    ]);
+
+    expect(episodes.map(({ url }) => url)).toEqual([
+      "https://open.spotify.com/episode/a",
+    ]);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("429"));
+  });
+});
+
 describe("fetchSpotifyLatest", () => {
   it("最初のページだけを取得し、次のページを取得しない", async () => {
     const fetchMock = threePageFetch();

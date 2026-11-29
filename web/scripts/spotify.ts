@@ -82,6 +82,13 @@ async function fetchAccessToken({
   return parseSpotifyToken(body);
 }
 
+/** 取得に失敗した理由を標準エラーへ警告として書く。 */
+function warnFetchFailure(error: unknown): void {
+  console.error(
+    `Spotify の回の一覧を取得できず、取得できなかった分の links を更新しない: ${error instanceof Error ? error.message : String(error)}`,
+  );
+}
+
 /**
  * 回の一覧の取得を止める条件。
  * `maxPages` ページに届くか、`sinceDate` より前の公開日の回を含むページに届くまで取得する。
@@ -98,7 +105,9 @@ type PageLimit = {
 /**
  * 回の一覧を、最初のページから `limit` に届くまで取得して返す。
  * 最後のページに届いたら、そこで止める。
- * 応答が 2xx でなければ、スキーマに合わなければ throw する。
+ *
+ * ページの取得に失敗したら、警告を出し、そこまでに取得した回を返す。
+ * 一覧は多くのページに分かれるので、途中の失敗で取得済みの回を捨てると、次の実行が最初から取り直す。
  */
 async function fetchEpisodePages(
   token: string,
@@ -108,20 +117,26 @@ async function fetchEpisodePages(
   let url: string | null = FIRST_PAGE_URL;
 
   for (let page = 0; page < maxPages && url !== null; page += 1) {
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    const body = await readJsonResponse(response, "回の一覧");
-    const parsed = parseSpotifyEpisodesPage(body);
+    try {
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+      const body = await readJsonResponse(response, "回の一覧");
+      const parsed = parseSpotifyEpisodesPage(body);
 
-    episodes.push(...parsed.episodes);
-    url = parsed.nextUrl;
+      episodes.push(...parsed.episodes);
+      url = parsed.nextUrl;
 
-    if (
-      sinceDate !== undefined &&
-      parsed.episodes.some(({ releaseDate }) => releaseDate < sinceDate)
-    ) {
+      if (
+        sinceDate !== undefined &&
+        parsed.episodes.some(({ releaseDate }) => releaseDate < sinceDate)
+      ) {
+        break;
+      }
+    } catch (error) {
+      warnFetchFailure(error);
+
       break;
     }
   }
@@ -131,7 +146,7 @@ async function fetchEpisodePages(
 
 /**
  * 環境変数の認証情報で、回の一覧を `limit` に届くまで取得する。
- * 認証情報が無いか取得に失敗したら、警告を出して空配列を返す。
+ * 認証情報が無いかトークンの取得に失敗したら、警告を出して空配列を返す。
  */
 async function fetchSpotifyEpisodes(
   limit: PageLimit,
@@ -151,9 +166,7 @@ async function fetchSpotifyEpisodes(
 
     return await fetchEpisodePages(token, limit);
   } catch (error) {
-    console.error(
-      `Spotify の回の一覧を取得できず、links を更新しない: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    warnFetchFailure(error);
 
     return [];
   }
