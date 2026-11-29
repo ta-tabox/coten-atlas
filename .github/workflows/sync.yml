@@ -40,7 +40,8 @@ jobs:
     # 変化の判定は起動したブランチの episodes.json と比べ、PR は main へ開くので、main 以外から起動すると食い違った差分の PR が開く。
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 入力 backfill を選ぶと、Apple Podcasts の検索が URL を持たない回の数だけ 3.5 秒おきに続くので、上限を延ばす。
+    timeout-minutes: ${{ inputs.backfill && 120 || 10 }}
     outputs:
       episodes-changed: ${{ steps.episodes.outputs.changed }}
     permissions:
