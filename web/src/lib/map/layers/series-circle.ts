@@ -73,6 +73,7 @@ export function seriesCircleLayerIn(
  * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
  * 選択中のシリーズの事物は `MAP_COLORS.selected`、年が重なるシリーズの事物は `MAP_COLORS.contemporary` で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
+ * `selectedSeries` が null なら、`seriesCircleLayerIn` の円をそのまま返す。
  *
  * `contemporarySeries` は `@/lib/map/contemporary-series` の `contemporarySeriesOf` が返した値を渡す。
  */
@@ -84,9 +85,13 @@ export function selectionCircleLayerIn({
 }: {
   currentWindow: CurrentWindow;
   loci: MapLocusCollection;
-  selectedSeries: Series;
+  selectedSeries: Series | null;
   contemporarySeries: readonly Series[];
 }): SeriesLayerSpecification {
+  if (selectedSeries === null) {
+    return seriesCircleLayerIn(currentWindow, loci);
+  }
+
   const shownSeriesIds: ReadonlySet<string> =
     selectedSeries.timeRange === TIME_RANGE_UNTIMED
       ? new Set()

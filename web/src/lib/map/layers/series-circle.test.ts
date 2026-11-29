@@ -183,6 +183,19 @@ describe("selectionCircleLayerIn", () => {
     expect(MAP_COLORS.selected).not.toBe(MAP_COLORS.point);
   });
 
+  it("選択が無ければ、seriesCircleLayerIn の円をそのまま返す", () => {
+    const loci = lociOf(locusOf("inside", 120, 140));
+
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci,
+      selectedSeries: null,
+      contemporarySeries: [],
+    });
+
+    expect(layer).toEqual(seriesCircleLayerIn(WINDOW, loci));
+  });
+
   it("id は SERIES_CIRCLE_LAYER から変えず、クリックとホバーの対象のレイヤのままにする", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,

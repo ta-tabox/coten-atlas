@@ -8,10 +8,7 @@
 
 import { Layer } from "react-map-gl/maplibre";
 import type { CurrentWindow } from "@/lib/era/window";
-import {
-  selectionCircleLayerIn,
-  seriesCircleLayerIn,
-} from "@/lib/map/layers/series-circle";
+import { selectionCircleLayerIn } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
@@ -39,15 +36,12 @@ export default function SeriesCircleLayer({
   selectedSeries,
   contemporarySeries,
 }: SeriesCircleLayerProps) {
-  const layer =
-    selectedSeries === null
-      ? seriesCircleLayerIn(currentWindow, loci)
-      : selectionCircleLayerIn({
-          currentWindow,
-          loci,
-          selectedSeries,
-          contemporarySeries,
-        });
+  const layer = selectionCircleLayerIn({
+    currentWindow,
+    loci,
+    selectedSeries,
+    contemporarySeries,
+  });
 
   return <Layer {...layer} source={SERIES_SOURCE_ID} />;
 }
