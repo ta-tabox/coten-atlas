@@ -137,9 +137,10 @@ async function fetchAppleSearch(term: string): Promise<AppleEpisode[]> {
 export async function fetchAppleUnlinked(
   episodes: readonly Episode[],
 ): Promise<AppleEpisode[]> {
+  const targets = listUnlinkedEpisodes(episodes);
   const matchedEpisodes: AppleEpisode[] = [];
 
-  for (const target of listUnlinkedEpisodes(episodes)) {
+  for (const target of targets) {
     const found = await fetchAppleSearch(target.title);
     const matched = findAppleEpisode(found, target.guid);
 
