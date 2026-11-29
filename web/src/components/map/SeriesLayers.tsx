@@ -12,7 +12,6 @@
  */
 
 import { Source } from "react-map-gl/maplibre";
-import ContemporarySeriesRingLayer from "@/components/map/layers/ContemporarySeriesRingLayer";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
@@ -25,16 +24,19 @@ type SeriesLayersProps = {
   /** 円の不透明度を決める、era スライダーの現在窓。 */
   currentWindow: CurrentWindow;
   /**
-   * 輪で囲み、年の重なりで同時代のシリーズを決める起点のシリーズ。
+   * 輪で囲み、選択モードで描く事物を決める起点のシリーズ。
    * 選択が無ければ null。
    *
    * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
+  /** `selectedSeries` と年が重なるシリーズで、選択が無ければ空配列。 */
+  contemporarySeries: readonly Series[];
 };
 
 /**
- * `loci` を geojson の source へ載せ、`currentWindow` から不透明度を決めた円のレイヤと、`selectedSeries` と同時代のシリーズの事物を縁取る輪のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
+ * `loci` を geojson の source へ載せ、`currentWindow` から不透明度を決めた円のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
+ * シリーズを選んでいる間の円のレイヤは、`selectedSeries` と `contemporarySeries` の事物だけを描く。
  *
  * 輪のレイヤを円のレイヤより後に置くので、輪は円の上に描かれる。
  */
@@ -42,14 +44,15 @@ export default function SeriesLayers({
   loci,
   currentWindow,
   selectedSeries,
+  contemporarySeries,
 }: SeriesLayersProps) {
   return (
     <Source id={SERIES_SOURCE_ID} type="geojson" data={loci}>
-      <SeriesCircleLayer loci={loci} currentWindow={currentWindow} />
-      <ContemporarySeriesRingLayer
+      <SeriesCircleLayer
         loci={loci}
         currentWindow={currentWindow}
         selectedSeries={selectedSeries}
+        contemporarySeries={contemporarySeries}
       />
       <SelectedSeriesRingLayer
         loci={loci}

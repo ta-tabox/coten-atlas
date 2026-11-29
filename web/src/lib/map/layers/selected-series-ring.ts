@@ -1,6 +1,6 @@
 /**
  * 選択中のシリーズの事物を囲む輪のレイヤの定義と、描く事物を絞る `filter` を設定する関数を置く。
- * 同時代のシリーズを縁取る輪は持たず、`@/lib/map/layers/contemporary-series-ring` が持つ。
+ * 選択中のシリーズと年が重なるシリーズの点の描き分けは持たず、`@/lib/map/layers/series-circle` が持つ。
  */
 
 import type { CurrentWindow } from "@/lib/era/window";

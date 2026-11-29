@@ -13,14 +13,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import type { CurrentWindow } from "@/lib/era/window";
 import {
-  CONTEMPORARY_SERIES_RING_LAYER,
-  contemporarySeriesRingLayerIn,
-} from "@/lib/map/layers/contemporary-series-ring";
-import {
   SELECTED_SERIES_RING_LAYER,
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
-import { seriesCircleLayerIn } from "@/lib/map/layers/series-circle";
+import {
+  selectionCircleLayerIn,
+  seriesCircleLayerIn,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER, SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
@@ -99,6 +98,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        contemporarySeries={[]}
       />,
     );
 
@@ -114,6 +114,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        contemporarySeries={[]}
       />,
     );
     const before = seriesCircleLayerIn(WINDOW_INSIDE, LOCI).paint?.[
@@ -125,6 +126,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_ACROSS_END}
         selectedSeries={null}
+        contemporarySeries={[]}
       />,
     );
 
@@ -144,6 +146,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        contemporarySeries={[]}
       />,
     );
 
@@ -157,20 +160,22 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("選択中のシリーズから組んだ同時代の輪のレイヤを Layer へ渡す", () => {
+  it("シリーズを選んでいる間は、選択モードの円のレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        contemporarySeries={[]}
       />,
     );
 
-    expect(lastLayerPropsOf(CONTEMPORARY_SERIES_RING_LAYER.id)).toEqual({
-      ...contemporarySeriesRingLayerIn({
+    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
+      ...selectionCircleLayerIn({
         currentWindow: WINDOW_INSIDE,
         loci: LOCI,
         selectedSeries: SPARTA,
+        contemporarySeries: [],
       }),
       source: SERIES_SOURCE_ID,
     });

@@ -7,25 +7,46 @@
 
 import { Layer } from "react-map-gl/maplibre";
 import type { CurrentWindow } from "@/lib/era/window";
-import { seriesCircleLayerIn } from "@/lib/map/layers/series-circle";
+import {
+  selectionCircleLayerIn,
+  seriesCircleLayerIn,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
+import type { Series } from "@/lib/schema/series";
 
 type SeriesCircleLayerProps = {
   loci: MapLocusCollection;
   /** 円の不透明度を決める、era スライダーの現在窓。 */
   currentWindow: CurrentWindow;
+  /**
+   * 選択モードで描く事物を決める起点のシリーズ。
+   * 選択が無ければ null。
+   */
+  selectedSeries: Series | null;
+  /** `selectedSeries` と年が重なるシリーズで、選択が無ければ空配列。 */
+  contemporarySeries: readonly Series[];
 };
 
-/** 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを不透明度にした円で描く。 */
+/**
+ * 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを不透明度にした円で描く。
+ * シリーズを選んでいる間は、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを、選択の無いときと別の色で描く。
+ */
 export default function SeriesCircleLayer({
   loci,
   currentWindow,
+  selectedSeries,
+  contemporarySeries,
 }: SeriesCircleLayerProps) {
-  return (
-    <Layer
-      {...seriesCircleLayerIn(currentWindow, loci)}
-      source={SERIES_SOURCE_ID}
-    />
-  );
+  const layer =
+    selectedSeries === null
+      ? seriesCircleLayerIn(currentWindow, loci)
+      : selectionCircleLayerIn({
+          currentWindow,
+          loci,
+          selectedSeries,
+          contemporarySeries,
+        });
+
+  return <Layer {...layer} source={SERIES_SOURCE_ID} />;
 }

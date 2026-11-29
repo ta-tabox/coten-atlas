@@ -36,13 +36,14 @@ import {
   fetchEpisodes,
 } from "@/lib/episodes";
 import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
-import { currentWindow, positionShowing } from "@/lib/era/window";
+import { eraWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
+import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
@@ -54,11 +55,7 @@ import { seriesPanelSectionsOf } from "@/lib/map/series-panel";
 import { listHeightPx, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { panelTagsOf, taggedSeriesOf } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
-import {
-  type Series,
-  type SeriesList,
-  TIME_RANGE_UNTIMED,
-} from "@/lib/schema/series";
+import type { Series, SeriesList } from "@/lib/schema/series";
 
 /**
  * 地図を開いたときに、era スライダーが指す era の id。
@@ -225,7 +222,17 @@ export default function MapCanvas({
   // find の undefined をそのまま保持すると、同じ状態が null と undefined の 2 通りで表れる。
   const selectedSeries: Series | null =
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
-  const eraWindow = currentWindow({ position: eraPosition, eras, presentEnd });
+
+  const eraWindow = eraWindowOf({
+    position: eraPosition,
+    eras,
+    presentEnd,
+    selectedSeries,
+  });
+  const contemporarySeries =
+    selectedSeries === null
+      ? []
+      : contemporarySeriesOf(seriesList, selectedSeries);
 
   const taggedSeries = taggedSeriesOf(seriesList, selectedTags);
   const taggedLoci = lociForSeries(loci, taggedSeries);
@@ -327,26 +334,13 @@ export default function MapCanvas({
   }
 
   /**
-   * 詳細カードの関連シリーズ行で押したシリーズ（`seriesId`）を選び、代表点へ地図の中心を移す。
-   * そのシリーズの年が現在窓の外なら、年の中点を指す位置へ era スライダーを動かす。
-   *
-   * 一覧パネルと地図は現在窓の中のシリーズしか出さないが、関連シリーズ行は窓の外のシリーズも出すので、スライダーを動かさないと移った先の点が地図に描かれない。
+   * 選択が無いときだけ、era スライダーの位置を `position` へ動かす。
+   * 選択中は窓を選択中のシリーズの期間に固定するので、スライダーを動かしても位置を変えない。
    */
-  function selectFromRelated(seriesId: string): void {
-    const related = seriesList.find((series) => series.id === seriesId);
-
-    if (related !== undefined && related.timeRange !== TIME_RANGE_UNTIMED) {
-      setEraPosition(
-        positionShowing({
-          timeRange: related.timeRange,
-          position: eraPosition,
-          eras,
-          presentEnd,
-        }),
-      );
+  function moveEraPosition(position: number): void {
+    if (selectedSeries === null) {
+      setEraPosition(position);
     }
-
-    selectAndPan(seriesId);
   }
 
   /** 候補の一覧の行で選んだシリーズを選択し、候補の一覧を閉じる。 */
@@ -389,7 +383,7 @@ export default function MapCanvas({
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-          onSelect={selectFromRelated}
+          onSelect={selectAndPan}
           onClose={() => setSelectedSeriesId(null)}
         />
       </div>
@@ -401,7 +395,7 @@ export default function MapCanvas({
       eras={eras}
       presentEnd={presentEnd}
       position={eraPosition}
-      onPositionChange={setEraPosition}
+      onPositionChange={moveEraPosition}
       zoomedEraCount={
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
@@ -444,6 +438,7 @@ export default function MapCanvas({
         loci={taggedLoci}
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
+        contemporarySeries={contemporarySeries}
       />
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}
@@ -476,7 +471,7 @@ export default function MapCanvas({
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-                onSelect={selectFromRelated}
+                onSelect={selectAndPan}
                 onClose={() => setSelectedSeriesId(null)}
               />
             </div>

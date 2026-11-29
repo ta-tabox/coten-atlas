@@ -38,7 +38,7 @@ import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
-import { currentWindow } from "@/lib/era/window";
+import { type CurrentWindow, currentWindow } from "@/lib/era/window";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import {
   BASEMAP_STYLE_URL,
@@ -141,8 +141,8 @@ const SPARTA: Series = {
   tags: ["集団"],
 };
 
-/** `SPARTA` の年代の終わりの年。 */
-const SPARTA_END = -200;
+/** `SPARTA` の年代。 */
+const SPARTA_TIME_RANGE: CurrentWindow = { start: -900, end: -200 };
 
 /** 位置なしで時期を持たないシリーズ。 */
 const OKANE: Series = {
@@ -635,33 +635,58 @@ describe("MapCanvas", () => {
     expect(seriesLayersProps().selectedSeries?.id).toBe("okane-no-rekishi");
   });
 
-  it("詳細カードで、年が現在窓の外のシリーズを押すと、era スライダーがそのシリーズの年を窓に入れる位置へ動く", async () => {
-    await renderMapCanvas();
-
-    act(() => seriesPanelProps().onSelect("okane-no-rekishi"));
-    act(() =>
-      childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
-        SeriesDetailCard,
-      ).onSelect("sparta"),
-    );
-
-    expect(eraSliderProps().position).not.toBe(INITIAL_POSITION);
-    expect(seriesLayersProps().currentWindow.start).toBeLessThanOrEqual(
-      SPARTA_END,
-    );
-  });
-
-  it("詳細カードで、時期を持たないシリーズを押しても、era スライダーは動かない", async () => {
+  it("シリーズを選ぶと、シリーズのレイヤと一覧パネルへ渡す現在窓を、そのシリーズの timeRange にする", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() =>
-      childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
-        SeriesDetailCard,
-      ).onSelect("okane-no-rekishi"),
+
+    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
+    expect(seriesPanelProps().sections).toEqual(
+      seriesPanelSectionsOf({
+        seriesList: SERIES,
+        loci: LOCI,
+        currentWindow: SPARTA_TIME_RANGE,
+      }),
     );
+  });
+
+  it("シリーズを選んでいる間は、era スライダーを動かしても位置と現在窓を変えない", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => eraSliderProps().onPositionChange(0.9));
 
     expect(eraSliderProps().position).toBe(INITIAL_POSITION);
+    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
+  });
+
+  it("選択を外すと、選択の前のスライダーの位置から求めた現在窓へ戻す", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnBlank()));
+
+    expect(seriesLayersProps().currentWindow).toEqual(
+      currentWindow({
+        position: INITIAL_POSITION,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+      }),
+    );
+  });
+
+  it("シリーズを選ぶと、そのシリーズと年が重なるシリーズを、シリーズのレイヤへ渡す", async () => {
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    act(() => seriesPanelProps().onSelect("sparta"));
+
+    expect(seriesLayersProps().contemporarySeries).toEqual([ATHENS]);
+  });
+
+  it("選択が無いうちは、年が重なるシリーズとして空配列をシリーズのレイヤへ渡す", async () => {
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    expect(seriesLayersProps().contemporarySeries).toEqual([]);
   });
 
   it("一覧パネルで代表点を持つシリーズを選ぶと、その代表点へ panTo する", async () => {

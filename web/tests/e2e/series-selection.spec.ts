@@ -111,11 +111,13 @@ async function findCirclePoint(page: Page): Promise<Point | null> {
 test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、行が選択中になる", async ({
   page,
 }) => {
-  const item = page
+  const items = page
     .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem")
-    .first()
-    .getByRole("button");
+    .getByRole("listitem");
+
+  // 選ぶと現在窓が選んだシリーズの期間になって一覧が並び替わるので、押す前の先頭の行を文字で指し直す。
+  const label = (await items.first().textContent()) ?? "";
+  const item = items.filter({ hasText: label }).getByRole("button");
 
   await item.click();
 
