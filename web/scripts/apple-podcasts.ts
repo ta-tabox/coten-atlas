@@ -3,18 +3,23 @@
  * ネットワークを叩く境界で、応答は `parseAppleResponse` を通した `AppleEpisode` の配列にして返す。
  *
  * 取得を二つに分ける。
+ * - `fetchAppleLookup`: 最新の 200 回（定期実行の同期）
+ * - `fetchAppleUnlinked`: URL を持たない回を題で 1 回ずつ検索する（`pnpm sync --backfill`）
+ *
  * lookup API は新しい順に最新の 200 回までしか返さない（`offset` を付けても同じ 200 回が返る）ので、それより前の回は Search API で取る。
- * 回を `links` へ結ぶ処理と、Search API の検索語を決める処理は持たず、`src/lib/feed/apple-links.ts` が持つ。
+ * 回を `links` へ結ぶ処理は持たず、`src/lib/feed/apple-links.ts` が持つ。
  *
  * 取得に失敗したら、`fetchAppleLookup`・`fetchAppleSearch` は標準エラーへ警告を出して空配列を返す。
  * Apple Podcasts は回の URL を足すだけの任意の情報源なので、落ちた日も呼び出し側は処理を続けられる。
  * 回の `links` は前回の値のまま残り、次の実行が取り直す。
  */
 
+import { findAppleEpisode, listUnlinkedEpisodes } from "@/lib/feed/apple-links";
 import {
   type AppleEpisode,
   parseAppleResponse,
 } from "@/lib/schema/apple-podcasts";
+import type { Episode } from "@/lib/schema/episode";
 
 /**
  * 番組の Apple Podcasts 上の識別子。
@@ -97,7 +102,7 @@ export async function fetchAppleLookup(): Promise<AppleEpisode[]> {
  * 前回の呼び出しから `SEARCH_INTERVAL_MS` 空くまで待ってから呼ぶので、続けて呼んでも制限に当たらない。
  * 取得に失敗したら、警告を出して空配列を返す。
  */
-export async function fetchAppleSearch(term: string): Promise<AppleEpisode[]> {
+async function fetchAppleSearch(term: string): Promise<AppleEpisode[]> {
   const wait = lastSearchStartedAt + SEARCH_INTERVAL_MS - Date.now();
 
   if (wait > 0) {
@@ -120,4 +125,29 @@ export async function fetchAppleSearch(term: string): Promise<AppleEpisode[]> {
 
     return [];
   }
+}
+
+/**
+ * URL を持たない回（`episodes`）を題で 1 回ずつ Search API へ検索し、`guid` が一致した回だけを返す。
+ * 取得済みの URL を取り直さないために、URL を持たない回だけを検索し、lookup API は呼ばない。
+ * 検索語に近い他の回の URL を混ぜないために、検索結果のうち `guid` が一致する回だけを残す。
+ *
+ * 検索に失敗した回は、警告を出して読み飛ばす。
+ */
+export async function fetchAppleUnlinked(
+  episodes: readonly Episode[],
+): Promise<AppleEpisode[]> {
+  const targets = listUnlinkedEpisodes(episodes);
+  const matchedEpisodes: AppleEpisode[] = [];
+
+  for (const target of targets) {
+    const found = await fetchAppleSearch(target.title);
+    const matched = findAppleEpisode(found, target.guid);
+
+    if (matched !== undefined) {
+      matchedEpisodes.push(matched);
+    }
+  }
+
+  return matchedEpisodes;
 }
