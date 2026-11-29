@@ -12,6 +12,7 @@ description: 自動レビューと同じ観点（style・design・security）の
 
 1. 差分の範囲を決める
    既定は `git fetch origin main` の後の `origin/main...HEAD` で、人間が範囲を指定したらそれに従う
+   `origin/main...HEAD` はコミット済みの差分だけを持つので、未コミットの変更があればコミットしてから範囲を決める
    範囲の差分が空なら、レビューせずにそう伝える
 2. 観点を決める
    人間が観点を名指ししたらそれだけにし、名指しが無ければ `style`・`design`・`security` の 3 つにする
