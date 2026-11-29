@@ -17,7 +17,7 @@ tools: Read, Grep, Glob, Bash
 ## 手順
 
 1. `.github/review-prompts/common.md` の「指摘の条件」と、`.github/review-prompts/<観点>.md` を Read する
-   `common.md` の「進め方」と「出力」は GitHub Actions の経路のものなので、この定義の手順と出力に読み替える
+   `common.md` の「進め方」と「出力」は GitHub Actions の経路のものなので、`perspective-reviewer.md` の「手順」と「返すもの」に読み替える
 2. `git diff <範囲>` で差分を、`git diff --name-only <範囲>` で変更したファイルを取る
 3. 観点の md の手順で差分を見る
 4. ファイルを書き換えず、コミットもしない

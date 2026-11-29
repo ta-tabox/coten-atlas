@@ -6,7 +6,7 @@ description: 自動レビューと同じ観点（style・design・security）の
 # 観点ごとのレビューをサブエージェントに頼む
 
 観点の手順は `.github/review-prompts/` の md が持ち、GitHub Actions の自動レビュー（`claude-code-review.yml` の job `claude-perspective-review`）と同じ md を読ませる。
-書いた本人が当てる表は skill `review-checklist` で、このスキルはその後に、書いた本人の推論を見ていない文脈で読ませる。
+書いた本人が当てる表は skill `review-checklist` で、skill `perspective-review` はその後に、書いた本人の推論を見ていない文脈で読ませる。
 
 ## 手順
 
