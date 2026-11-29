@@ -1,0 +1,94 @@
+/**
+ * ベースマップのスタイルの色を公開画面のトークンへ揃える関数のテストを置く。
+ * レイヤの形は OpenFreeMap の positron のスタイルから写した。
+ */
+
+import { describe, expect, it } from "vitest";
+import { BASEMAP_COLORS, toSiteColorStyle } from "@/lib/map/basemap-colors";
+
+const BACKGROUND = {
+  id: "background",
+  type: "background",
+  paint: { "background-color": "rgb(242,243,240)" },
+};
+
+const WATER = {
+  id: "water",
+  type: "fill",
+  "source-layer": "water",
+  paint: { "fill-antialias": true, "fill-color": "rgb(194, 200, 202)" },
+};
+
+const BOUNDARY = {
+  id: "boundary_2",
+  type: "line",
+  paint: { "line-color": "hsl(0,0%,70%)", "line-width": 1 },
+};
+
+const ROAD_CASING = {
+  id: "highway_major_casing",
+  type: "line",
+  paint: { "line-color": "rgb(213, 213, 213)", "line-width": 3 },
+};
+
+const ROAD_INNER = {
+  id: "highway_major_inner",
+  type: "line",
+  paint: { "line-color": "#fff", "line-width": 2 },
+};
+
+const COUNTRY_LABEL = {
+  id: "label_country_1",
+  type: "symbol",
+  layout: { "text-field": ["get", "name"] },
+};
+
+/** `layers` を持つスタイルを作る。 */
+function styleOf(...layers: { id: string; type: string }[]) {
+  return { version: 8, sources: {}, layers };
+}
+
+describe("toSiteColorStyle", () => {
+  it("陸地・水域・境界・道路の縁のレイヤの色を、それぞれの色の値にする", () => {
+    const [background, water, boundary, casing] = toSiteColorStyle(
+      styleOf(BACKGROUND, WATER, BOUNDARY, ROAD_CASING),
+    ).layers;
+
+    expect(background).toHaveProperty("paint", {
+      "background-color": BASEMAP_COLORS["basemap-land"],
+    });
+    expect(water).toHaveProperty("paint", {
+      "fill-antialias": true,
+      "fill-color": BASEMAP_COLORS["basemap-water"],
+    });
+    expect(boundary).toHaveProperty("paint", {
+      "line-color": BASEMAP_COLORS["basemap-boundary"],
+      "line-width": 1,
+    });
+    expect(casing).toHaveProperty("paint", {
+      "line-color": BASEMAP_COLORS["basemap-road"],
+      "line-width": 3,
+    });
+  });
+
+  it("対象にない id のレイヤ（道路の白い芯・地名）は書き換えない", () => {
+    const style = styleOf(ROAD_INNER, COUNTRY_LABEL);
+
+    expect(toSiteColorStyle(style).layers).toEqual(style.layers);
+  });
+
+  it("渡したスタイルを書き換えない", () => {
+    const style = styleOf(WATER);
+
+    toSiteColorStyle(style);
+
+    expect(style.layers[0]).toBe(WATER);
+    expect(WATER.paint["fill-color"]).toBe("rgb(194, 200, 202)");
+  });
+
+  it("layers が配列でなければ throw する", () => {
+    expect(() =>
+      toSiteColorStyle({ layers: undefined } as unknown as { layers: [] }),
+    ).toThrow();
+  });
+});
