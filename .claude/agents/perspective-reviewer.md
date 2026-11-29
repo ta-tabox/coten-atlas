@@ -1,6 +1,6 @@
 ---
-name: lane-reviewer
-description: 観点（style・design・security）を一つ受け取り、`.github/review-prompts/` のその観点の md の手順で差分をレビューして、指摘の一覧を返す。コードは書き換えない。skill `lane-review` が観点ごとに起動する。
+name: perspective-reviewer
+description: 観点（style・design・security）を一つ受け取り、`.github/review-prompts/` のその観点の md の手順で差分をレビューして、指摘の一覧を返す。コードは書き換えない。skill `perspective-review` が観点ごとに起動する。
 tools: Read, Grep, Glob, Bash
 ---
 

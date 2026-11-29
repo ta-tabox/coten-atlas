@@ -1,11 +1,11 @@
 ---
-name: lane-review
-description: 自動レビューと同じ観点（style・design・security）のレビューを、セッションの中でサブエージェント `lane-reviewer` に頼むときに開く。書いた本人と別の文脈で差分を読ませたいときが対象。「観点レビュー」「サブエージェントにレビューさせて」「design の観点で見て」「セキュリティを見て」「PR の前に観点で見て」が合図。
+name: perspective-review
+description: 自動レビューと同じ観点（style・design・security）のレビューを、セッションの中でサブエージェント `perspective-reviewer` に頼むときに開く。書いた本人と別の文脈で差分を読ませたいときが対象。「観点レビュー」「サブエージェントにレビューさせて」「design の観点で見て」「セキュリティを見て」「PR の前に観点で見て」が合図。
 ---
 
 # 観点ごとのレビューをサブエージェントに頼む
 
-観点の手順は `.github/review-prompts/` の md が持ち、GitHub Actions の自動レビュー（`claude-code-review.yml` の job `claude-lane-review`）と同じ md を読ませる。
+観点の手順は `.github/review-prompts/` の md が持ち、GitHub Actions の自動レビュー（`claude-code-review.yml` の job `claude-perspective-review`）と同じ md を読ませる。
 書いた本人が当てる表は skill `review-checklist` で、このスキルはその後に、書いた本人の推論を見ていない文脈で読ませる。
 
 ## 手順
@@ -16,7 +16,7 @@ description: 自動レビューと同じ観点（style・design・security）の
 2. 観点を決める
    人間が観点を名指ししたらそれだけにし、名指しが無ければ `style`・`design`・`security` の 3 つにする
    自動レビューと違い、`.github/review-prompts/<観点>.paths`・`.diff` の条件では絞らない
-3. 観点ごとに Agent ツールで `subagent_type: lane-reviewer` を起動する
+3. 観点ごとに Agent ツールで `subagent_type: perspective-reviewer` を起動する
    観点が複数なら、同じ応答の中で並べて起動する
    指示には観点の名前と差分の範囲だけを書き、書いた本人の判断や意図は書かない
    `style` は `model: haiku` を渡し、他の観点はモデルを渡さない

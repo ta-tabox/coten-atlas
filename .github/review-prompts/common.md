@@ -1,6 +1,6 @@
 # 自動レビューの共通の指示
 
-このファイルの本文は、`.github/workflows/claude-code-review.yml` の job `claude-lane-review` が、各観点のファイルの前へ連結して system prompt に読み込む。
+このファイルの本文は、`.github/workflows/claude-code-review.yml` の job `claude-perspective-review` が、各観点のファイルの前へ連結して system prompt に読み込む。
 説明でなく指示として書く。
 
 ## 進め方

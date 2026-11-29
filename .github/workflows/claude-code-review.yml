@@ -105,7 +105,7 @@ jobs:
   # プラグインのコマンドは手順が固定で、system prompt の追記がその観点まで届く保証が無いので、観点ごとに job を分ける。
   # 観点の指示は .github/review-prompts/ の md が持ち、この job は観点の名前で読む md を選ぶだけにする。
   # 観点を足すときは、md を一つ置いて matrix に名前を一つ足す。
-  claude-lane-review:
+  claude-perspective-review:
     # 絞りは上の job と同じ（理由は上の job のコメント）。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -119,17 +119,17 @@ jobs:
         # model は claude の --model へ渡す名前で、空なら既定のモデルで走る。
         # style は表の判定を行へ当てるだけで、既存のコードを辿らないので、安いモデルで足りる。
         include:
-          - lane: style
+          - perspective: style
             model: haiku
-          - lane: design
+          - perspective: design
             model: ""
-          - lane: security
+          - perspective: security
             model: ""
 
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      group: claude-${{ matrix.lane }}-review-${{ github.event.pull_request.number }}
+      group: claude-${{ matrix.perspective }}-review-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -159,7 +159,7 @@ jobs:
         id: prompt
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          LANE: ${{ matrix.lane }}
+          PERSPECTIVE: ${{ matrix.perspective }}
           MODEL: ${{ matrix.model }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
@@ -167,31 +167,31 @@ jobs:
           git fetch --depth=1 origin "$BASE_SHA"
           dir="$RUNNER_TEMP/review-prompts"
           mkdir -p "$dir"
-          for name in common.md "$LANE.md" "$LANE.paths" "$LANE.diff"; do
+          for name in common.md "$PERSPECTIVE.md" "$PERSPECTIVE.paths" "$PERSPECTIVE.diff"; do
             git show "FETCH_HEAD:.github/review-prompts/$name" > "$dir/$name" 2> /dev/null || rm -f "$dir/$name"
           done
 
-          if [ ! -f "$dir/common.md" ] || [ ! -f "$dir/$LANE.md" ]; then
-            echo "::notice::base に観点 $LANE の md が無いので、レビューを飛ばす"
+          if [ ! -f "$dir/common.md" ] || [ ! -f "$dir/$PERSPECTIVE.md" ]; then
+            echo "::notice::base に観点 $PERSPECTIVE の md が無いので、レビューを飛ばす"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          if [ -f "$dir/$LANE.paths" ] || [ -f "$dir/$LANE.diff" ]; then
+          if [ -f "$dir/$PERSPECTIVE.paths" ] || [ -f "$dir/$PERSPECTIVE.diff" ]; then
             gh pr diff "$PR_NUMBER" --name-only > "$dir/files.txt"
             # ファイルの見出しの行（+++ b/<パス>・--- a/<パス>）は変更した行でなく、パスの語で .diff に当たるので外す。
             gh pr diff "$PR_NUMBER" | grep -E '^[+-]' | grep -Ev '^(\+\+\+|---) ' > "$dir/changed.txt" || true
             hit=false
-            if [ -f "$dir/$LANE.paths" ] && grep -Eqf "$dir/$LANE.paths" "$dir/files.txt"; then hit=true; fi
-            if [ -f "$dir/$LANE.diff" ] && grep -Eiqf "$dir/$LANE.diff" "$dir/changed.txt"; then hit=true; fi
+            if [ -f "$dir/$PERSPECTIVE.paths" ] && grep -Eqf "$dir/$PERSPECTIVE.paths" "$dir/files.txt"; then hit=true; fi
+            if [ -f "$dir/$PERSPECTIVE.diff" ] && grep -Eiqf "$dir/$PERSPECTIVE.diff" "$dir/changed.txt"; then hit=true; fi
             if [ "$hit" = false ]; then
-              echo "::notice::変更したパスと行が観点 $LANE の条件に当たらないので、レビューを飛ばす。要るなら PR コメントで @claude に観点 $LANE を名指しする"
+              echo "::notice::変更したパスと行が観点 $PERSPECTIVE の条件に当たらないので、レビューを飛ばす。要るなら PR コメントで @claude に観点 $PERSPECTIVE を名指しする"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
 
-          cat "$dir/common.md" "$dir/$LANE.md" > "$RUNNER_TEMP/review-prompt.md"
+          cat "$dir/common.md" "$dir/$PERSPECTIVE.md" > "$RUNNER_TEMP/review-prompt.md"
           if [ -n "$MODEL" ]; then echo "model_args=--model $MODEL " >> "$GITHUB_OUTPUT"; fi
 
       # プラグインを通さないので Skill と Agent は開けず、規約と既存のコードを読む Read・Glob・Grep と gh・git の読み取りだけを開ける。
@@ -210,6 +210,6 @@ jobs:
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: claude-${{ matrix.lane }}-review-execution-output
+          name: claude-${{ matrix.perspective }}-review-execution-output
           path: ${{ runner.temp }}/claude-execution-output.json
           retention-days: 2
