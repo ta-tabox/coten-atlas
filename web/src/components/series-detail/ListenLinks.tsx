@@ -42,7 +42,10 @@ export default function ListenLinks({
         if (url === undefined) {
           return (
             <li key={platform}>
-              {/* リンクでない span なので押せず、フォーカスも当たらない。マークは aria-hidden なので、リンクが無いことはスクリーンリーダーには文字で伝える。 */}
+              {/*
+                リンクでない span なので押せず、フォーカスも当たらない。
+                マークは aria-hidden なので、リンクが無いことはスクリーンリーダーには文字で伝える。
+              */}
               <span
                 aria-disabled="true"
                 data-unavailable-platform={platform}
