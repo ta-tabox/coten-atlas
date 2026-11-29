@@ -239,11 +239,14 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 
 ### Spotify の認証情報
 
-環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）を読めるのは、GitHub Actions の `.github/workflows/sync.yml` だけである。
-認証情報を持つ場所を一つにするので、手元とクラウドのセッションには置かない。
+環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）を読むのは、`pnpm sync` と `pnpm backfill-spotify` である。
+認証情報を置くのは、クラウド環境と GitHub Actions だけにする。
+ローカルの PC には置かない。
 
-- 置き場: Settings → Secrets and variables → Actions に、同名の secret を 2 つ置く
-- 渡し先: job `sync` のうち、`pnpm backfill-spotify` と `pnpm sync` の段だけ
+- クラウド環境: 環境の Network secrets に `accounts.spotify.com`（Basic）を保存し、2 つの変数を設定する（プロキシが認証ヘッダを置き換えるので、値は仮でよい）
+  Node の `fetch` はプロキシの環境変数を既定で使わないので、`NODE_USE_ENV_PROXY=1` も渡す
+- GitHub Actions: Settings → Secrets and variables → Actions に、同名の secret を 2 つ置く
+  渡し先は job `sync` のうち、`pnpm backfill-spotify` と `pnpm sync` の段だけである
 - 定期実行: `pnpm sync` が最新の 50 回を取得する
 - 全回の補完: 「Sync feed」を手動で起動し、入力 `backfill_spotify` を選ぶ
 - 認証情報が無いか取得に失敗したとき: 標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま続ける
