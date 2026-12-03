@@ -23,7 +23,7 @@ export default function BasemapErrorNotice({
       <button
         type="button"
         onClick={onReload}
-        className="rounded-control bg-heading px-4 py-1.5 text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+        className="rounded-control bg-point px-4 py-1.5 text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
       >
         再読み込み
       </button>
