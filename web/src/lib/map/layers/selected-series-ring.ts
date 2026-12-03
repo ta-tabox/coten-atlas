@@ -25,6 +25,8 @@ export const SELECTED_SERIES_RING_LAYER: SeriesLayerSpecification = {
     "circle-opacity": 0,
     "circle-stroke-width": 3,
     "circle-stroke-color": MAP_COLORS.selected,
+    // 輪を半透明にして、中の朱の円より目立たせない。
+    "circle-stroke-opacity": 0.28,
   },
 };
 

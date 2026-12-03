@@ -33,11 +33,19 @@ export type SeriesLayerSpecification = Omit<CircleLayerSpecification, "source">;
  * 値は同じ名前のトークンと一致させ、一致は `tests/map-colors.test.ts` が確かめる。
  */
 export const MAP_COLORS = {
+  paper: "#ffffff",
   dot: "#8c4a32",
   selected: "#d94826",
 } as const;
 
 export const SERIES_SOURCE_ID = "series-loci";
+
+/**
+ * 事物の円の白い縁の幅（px）。
+ *
+ * 縁が無いと、薄く描いた円が海岸線や国境の線と重なったときに背景と見分けられない。
+ */
+export const HALO_WIDTH = 1.5;
 
 /**
  * 事物を 1 件ずつ円で描くレイヤの、不透明度と `filter` を除いた定義。
@@ -50,6 +58,10 @@ export const SERIES_CIRCLE_LAYER: SeriesLayerSpecification = {
   paint: {
     "circle-radius": 6,
     "circle-color": MAP_COLORS.dot,
+    "circle-stroke-color": MAP_COLORS.paper,
+    "circle-stroke-width": HALO_WIDTH,
+    // 縁は円の不透明度と別に濃く保ち、薄い円も背景から切り離す。
+    "circle-stroke-opacity": 0.85,
   },
 };
 

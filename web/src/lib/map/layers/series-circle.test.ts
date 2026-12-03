@@ -10,10 +10,15 @@ import {
   overlapRatio,
 } from "@/lib/era/window";
 import {
+  MIN_CIRCLE_OPACITY,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
 } from "@/lib/map/layers/series-circle";
-import { MAP_COLORS, SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import {
+  HALO_WIDTH,
+  MAP_COLORS,
+  SERIES_CIRCLE_LAYER,
+} from "@/lib/map/layers/shared";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
 import {
   ANCHOR_UNLOCATED,
@@ -59,19 +64,36 @@ function lociOf(...features: MapLocusFeature[]): MapLocusCollection {
 }
 
 describe("seriesCircleLayerIn", () => {
-  it("事物ごとの窓との重なりから求めた濃さを、そのまま不透明度にする", () => {
+  it("事物ごとの窓との重なりから求めた濃さを、不透明度にする", () => {
     const inside = locusOf("inside", 120, 140);
-    const partial = locusOf("partial", 190, 300);
+    const half = locusOf("half", 150, 250);
 
-    const layer = seriesCircleLayerIn(WINDOW, lociOf(inside, partial));
+    const layer = seriesCircleLayerIn(WINDOW, lociOf(inside, half));
 
     expect(layer.paint?.["circle-opacity"]).toEqual([
       "match",
       ["get", "id"],
       "inside",
       1,
-      "partial",
+      "half",
+      fadeOpacity(overlapRatio(WINDOW, { start: 150, end: 250 })),
+      0,
+    ]);
+  });
+
+  it("窓との重なりが小さい事物の不透明度を、MIN_CIRCLE_OPACITY より薄くしない", () => {
+    const edge = locusOf("edge", 190, 300);
+
+    const layer = seriesCircleLayerIn(WINDOW, lociOf(edge));
+
+    expect(
       fadeOpacity(overlapRatio(WINDOW, { start: 190, end: 300 })),
+    ).toBeLessThan(MIN_CIRCLE_OPACITY);
+    expect(layer.paint?.["circle-opacity"]).toEqual([
+      "match",
+      ["get", "id"],
+      "edge",
+      MIN_CIRCLE_OPACITY,
       0,
     ]);
   });
@@ -179,6 +201,27 @@ describe("selectionCircleLayerIn", () => {
       MAP_COLORS.selected,
       MAP_COLORS.dot,
     ]);
+  });
+
+  it("選択中のシリーズの事物の白い縁を、年が重なるシリーズの事物より太くする", () => {
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+    const width = layer.paint?.["circle-stroke-width"];
+
+    expect(width).toEqual([
+      "match",
+      ["get", "seriesId"],
+      "selected",
+      expect.any(Number),
+      HALO_WIDTH,
+    ]);
+    expect(
+      (width as [string, unknown, string, number, number])[3],
+    ).toBeGreaterThan(HALO_WIDTH);
   });
 
   it("選択が無ければ、seriesCircleLayerIn の円をそのまま返す", () => {

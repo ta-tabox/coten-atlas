@@ -9,6 +9,7 @@
 import type { CurrentWindow } from "@/lib/era/window";
 import {
   fadesOf,
+  HALO_WIDTH,
   type LocusFade,
   MAP_COLORS,
   SERIES_CIRCLE_LAYER,
@@ -21,31 +22,44 @@ type CircleOpacity = NonNullable<
   SeriesLayerSpecification["paint"]
 >["circle-opacity"];
 
+/** 選択中のシリーズの円の白い縁の幅（px）で、`HALO_WIDTH` より太くして選択中の円を浮かせる。 */
+const SELECTED_HALO_WIDTH = 1.8;
+
 /**
- * `fades` の濃さを事物の `id` で選ぶ式を返す。
+ * 地図に描く円の不透明度の下限。
+ *
+ * 窓との重なりが小さい事物の円を濃さのまま薄くすると、地図の陸地の色に溶けて見えなくなる。
+ */
+export const MIN_CIRCLE_OPACITY = 0.3;
+
+/**
+ * `fades` の濃さを `MIN_CIRCLE_OPACITY` で下から抑えた不透明度を、事物の `id` で選ぶ式を返す。
  * `fades` が空なら 0 を返す。
  *
  * MapLibre の `match` は入力と既定値の間に 1 組以上の「値と出力」を要求するので、空の `fades` から `match` を組むと式が不正になる。
  */
-function fadeByLocusId(fades: LocusFade[]): CircleOpacity {
+function opacityByLocusId(fades: LocusFade[]): CircleOpacity {
   if (fades.length === 0) {
     return 0;
   }
 
-  const [first, ...rest] = fades;
+  const [first, ...rest] = fades.map(({ id, fade }) => ({
+    id,
+    opacity: Math.max(fade, MIN_CIRCLE_OPACITY),
+  }));
 
   return [
     "match",
     ["get", "id"],
     first.id,
-    first.fade,
-    ...rest.flatMap(({ id, fade }) => [id, fade]),
+    first.opacity,
+    ...rest.flatMap(({ id, opacity }) => [id, opacity]),
     0,
   ];
 }
 
 /**
- * `SERIES_CIRCLE_LAYER` に、`currentWindow` と `loci` の各事物の年の重なりから求めた濃さを不透明度として設定したレイヤを返す。
+ * `SERIES_CIRCLE_LAYER` に、`currentWindow` と `loci` の各事物の年の重なりから求めた濃さを、`MIN_CIRCLE_OPACITY` を下限にした不透明度として設定したレイヤを返す。
  *
  * 濃さが 0 の事物は `filter` で地図から除く。
  * 不透明度が 0 の円も MapLibre はクリックとホバーの対象に含めるので、除かないと何も見えない場所で詳細カードが開く。
@@ -61,7 +75,7 @@ export function seriesCircleLayerIn(
     filter: ["in", ["get", "id"], ["literal", fades.map(({ id }) => id)]],
     paint: {
       ...SERIES_CIRCLE_LAYER.paint,
-      "circle-opacity": fadeByLocusId(fades),
+      "circle-opacity": opacityByLocusId(fades),
       // MapLibre は feature ごとに値が変わる式を遷移の途中で補間せず、遷移が終わるまで前の値を描き続ける。
       // 既定の 300ms を残すと、スライダーを動かしている間は円の濃さが変わらない。
       "circle-opacity-transition": { duration: 0 },
@@ -114,6 +128,13 @@ export function selectionCircleLayerIn({
         selectedSeries.id,
         MAP_COLORS.selected,
         MAP_COLORS.dot,
+      ],
+      "circle-stroke-width": [
+        "match",
+        ["get", "seriesId"],
+        selectedSeries.id,
+        SELECTED_HALO_WIDTH,
+        HALO_WIDTH,
       ],
     },
   };
