@@ -2,15 +2,14 @@
 
 /**
  * 地図の点を押した直後に、点の周りへ小さな粒を放射状に飛ばす部品を置く。
- * どの点を押したかの判定は持たず、親の `MapCanvas` が押した点を `TapBurstState` で渡す。
+ * どの点を押したかと、地図が動いたときの点の位置の取り直しは持たず、`@/components/map/use-tap-burst` が持つ。
  *
- * 粒は地図のデータでなく一度きりの飾りなので、MapLibre のレイヤでなく地図に重ねた要素で描き、地図が動くたびに点の画面上の位置へ置き直す。
+ * 粒は地図のデータでなく一度きりの飾りなので、MapLibre のレイヤでなく地図に重ねた要素で描く。
  * `prefers-reduced-motion` の端末では粒を描かない。
  */
 
-import { type CSSProperties, useEffect, useState } from "react";
-import { useMap } from "react-map-gl/maplibre";
-import type { ScreenPoint } from "@/lib/map/overlap-candidates";
+import { type CSSProperties, useEffect } from "react";
+import type { TapBurstView } from "@/components/map/use-tap-burst";
 
 /** 飛ばす粒の数。 */
 const PARTICLE_COUNT = 15;
@@ -41,19 +40,9 @@ const PARTICLE_SIZES = [
   { diameter: 3, distance: 22 },
 ] as const;
 
-/**
- * 粒を飛ばす点。
- * `id` は親が押すたびに増やす連番で、同じ点を続けて押したときにも粒を最初から飛ばし直す。
- */
-export type TapBurstState = {
-  id: number;
-  /** 押した点の経度と緯度。 */
-  coordinates: [number, number];
-};
-
 type TapBurstProps = {
   /** 粒を飛ばしていなければ null。 */
-  burst: TapBurstState | null;
+  burst: TapBurstView | null;
   /**
    * 最後の粒が消える時間が過ぎたときに呼ぶので、親は `burst` を null に戻す。
    * 呼ぶまでの時間を `burst` ごとに測るので、親は描画のたびに作り直さない関数を渡す。
@@ -63,10 +52,6 @@ type TapBurstProps = {
 
 /** `burst` の点の画面上の位置から、`PARTICLE_COUNT` 個の粒を大小交互に外へ飛ばし、縮ませて消す。 */
 export default function TapBurst({ burst, onEnd }: TapBurstProps) {
-  const { current: mapRef } = useMap();
-  const [anchor, setAnchor] = useState<ScreenPoint | null>(null);
-  const [longitude, latitude] = burst?.coordinates ?? [0, 0];
-  const isBursting = burst !== null;
   const burstId = burst?.id ?? null;
 
   // 動きを減らす設定の端末では粒を描かないが、そのときも同じ時間で `onEnd` を呼んで親の状態を戻す。
@@ -80,26 +65,7 @@ export default function TapBurst({ burst, onEnd }: TapBurstProps) {
     return () => clearTimeout(timer);
   }, [burstId, onEnd]);
 
-  useEffect(() => {
-    if (mapRef === undefined || !isBursting) {
-      return;
-    }
-
-    const updateAnchor = () => {
-      const { x, y } = mapRef.project([longitude, latitude]);
-
-      setAnchor({ x, y });
-    };
-
-    updateAnchor();
-    mapRef.on("move", updateAnchor);
-
-    return () => {
-      mapRef.off("move", updateAnchor);
-    };
-  }, [mapRef, isBursting, longitude, latitude]);
-
-  if (burst === null || anchor === null) {
+  if (burst === null) {
     return null;
   }
 
@@ -108,7 +74,7 @@ export default function TapBurst({ burst, onEnd }: TapBurstProps) {
       key={burst.id}
       data-tap-burst
       className="pointer-events-none absolute z-10 motion-reduce:hidden"
-      style={{ left: anchor.x, top: anchor.y }}
+      style={{ left: burst.anchor.x, top: burst.anchor.y }}
     >
       {Array.from({ length: PARTICLE_COUNT }, (_, index) => {
         const angle = (2 * Math.PI * index) / PARTICLE_COUNT;

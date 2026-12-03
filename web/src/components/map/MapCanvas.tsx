@@ -7,13 +7,7 @@
  * 画面の複数の部品が読む状態はこのコンポーネントが持ち、子へは props で渡す。
  */
 
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type {
   MapLayerMouseEvent,
   MapRef,
@@ -23,13 +17,13 @@ import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
-import { listPointsUnder } from "@/components/map/points-under";
 import SeriesLayers from "@/components/map/SeriesLayers";
-import TapBurst, { type TapBurstState } from "@/components/map/TapBurst";
+import TapBurst from "@/components/map/TapBurst";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
+import { useTapBurst } from "@/components/map/use-tap-burst";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -172,8 +166,7 @@ export default function MapCanvas({
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
 
-  const [burst, setBurst] = useState<TapBurstState | null>(null);
-  const clearBurst = useCallback(() => setBurst(null), []);
+  const burst = useTapBurst({ mapRef });
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -320,7 +313,7 @@ export default function MapCanvas({
     const seriesId = seriesIds[0] ?? null;
 
     if (seriesId !== null) {
-      burstAt(event, seriesId);
+      burst.burstAt(event, seriesId);
     }
 
     if (seriesId !== null && !isDesktop) {
@@ -332,36 +325,17 @@ export default function MapCanvas({
     select(seriesId);
   }
 
-  /** 地図のクリック（`event`）が当たった `seriesId` のシリーズの点から、粒を飛ばす。 */
-  function burstAt(event: MapLayerMouseEvent, seriesId: string): void {
-    const map = mapRef.current;
-    const point =
-      map === null
-        ? undefined
-        : listPointsUnder(map, event).find(
-            (under) => under.seriesId === seriesId,
-          );
-
-    if (point === undefined) {
-      return;
-    }
-
-    setBurst((current) => ({
-      id: (current?.id ?? 0) + 1,
-      coordinates: point.coordinates,
-    }));
-  }
-
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
   function closeOverlaysOnUserMove(event: ViewStateChangeEvent): void {
     overlap.closeOnUserMove(event);
     hover.clearOnUserMove(event);
   }
 
-  /** 地図が動くたびに、地図に重ねた候補の一覧とツールチップが指す代表点の位置を取り直す。 */
+  /** 地図が動くたびに、地図に重ねた候補の一覧・ツールチップ・粒が指す代表点の位置を取り直す。 */
   function updateOverlayAnchors(): void {
     overlap.updateAnchor();
     hover.updateAnchor();
+    burst.updateAnchor();
   }
 
   /** マウスが代表点から離れたとき、カーソルの形を戻してツールチップを消す。 */
@@ -531,7 +505,7 @@ export default function MapCanvas({
           </BottomSheet>
         </div>
       )}
-      <TapBurst burst={burst} onEnd={clearBurst} />
+      <TapBurst burst={burst.view} onEnd={burst.clear} />
       {/* ツールチップは代表点の上に置き、候補の一覧が開いている間は出さない。 */}
       {hover.view !== null && overlap.view === null && (
         <SeriesTooltipOverlay
