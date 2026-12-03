@@ -45,7 +45,7 @@ export default function AboutPage() {
 
         <p className="text-[0.95rem] text-zinc-500">
           コテンラジオ（COTEN
-          RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望するサイト。
+          RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望するサイトです。
         </p>
       </header>
 
@@ -55,19 +55,19 @@ export default function AboutPage() {
         </h2>
 
         <p className="mt-3.5">
-          番組公式とは関係の無い、非公式のファンサイトである。
+          番組公式とは関係のない、非公式のファンサイトです。
         </p>
 
         <p className="mt-3.5">
-          番組そのものの権利は制作元の COTEN に帰属する。
+          番組そのものの権利は制作元の COTEN に帰属します。
         </p>
 
         <p className="mt-3.5">
-          地図と時代区分の上への整理はこのプロジェクトが独自に行ったものであって、番組の見解ではない。
+          地図と時代区分の上への整理はこのプロジェクトが独自に行ったもので、番組の見解ではありません。
         </p>
 
         <p className="mt-3.5">
-          載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使わない。
+          載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使いません。
         </p>
 
         <p className="mt-6 flex items-baseline gap-3 rounded-md border border-zinc-200 px-3.5 py-2.5 text-[0.95rem] max-[30rem]:flex-col max-[30rem]:items-start max-[30rem]:gap-1.5">
@@ -89,7 +89,7 @@ export default function AboutPage() {
           ライセンス
         </h2>
 
-        <p className="mt-3.5">コードは MIT。</p>
+        <p className="mt-3.5">コードは MIT ライセンスです。</p>
 
         <p className="mt-3.5">
           <code className="font-mono text-[0.85em]">catalog/</code>{" "}
@@ -97,17 +97,17 @@ export default function AboutPage() {
           <code className="font-mono text-[0.85em]">series.json</code>・
           <code className="font-mono text-[0.85em]">loci.geojson</code>・
           <code className="font-mono text-[0.85em]">eras.json</code>）は CC BY
-          4.0 で、再利用には帰属表示が要る。
+          4.0 で、再利用には帰属表示が必要です。
         </p>
 
         <p className="mt-3.5">
           同じ <code className="font-mono text-[0.85em]">catalog/</code> でも{" "}
           <code className="font-mono text-[0.85em]">episodes.json</code>{" "}
-          は番組の RSS 由来なので、このリポジトリのライセンスは及ばない。
+          は番組の RSS 由来なので、このリポジトリのライセンスは及びません。
         </p>
 
         <p className="mt-3.5">
-          シリーズ名・エピソードタイトル・配信リンクも同じく範囲外で、権利は上の「出典と引用の範囲」のとおり制作元に帰属する。
+          シリーズ名・エピソードタイトル・配信リンクも同じく範囲外で、権利は上の「出典と引用の範囲」のとおり制作元に帰属します。
         </p>
 
         <p className="mt-6 flex items-baseline gap-3 rounded-md border border-zinc-200 px-3.5 py-2.5 text-[0.95rem] max-[30rem]:flex-col max-[30rem]:items-start max-[30rem]:gap-1.5">

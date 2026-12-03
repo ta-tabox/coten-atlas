@@ -33,20 +33,20 @@ function overlapShareOf(a: SeriesTimeRange, b: SeriesTimeRange): number {
 
 /**
  * シリーズの全件（`seriesList`）のうち、選択中のシリーズ（`origin`）と年が重なるシリーズを、重なりの割合の大きい順に返す。
- * `origin` が時期を持たないか、重なるシリーズが無ければ空配列を返す。
+ * `origin` が null（選択が無い）か、時期を持たないか、重なるシリーズが無ければ空配列を返す。
  *
  * 割合が同じシリーズは `seriesList` の並び順を保つので、同じシリーズを選び直しても並びは入れ替わらない。
  * `origin` 自身と、時期を持たないシリーズは返さない。
  */
 export function contemporarySeriesOf(
   seriesList: SeriesList,
-  origin: Series,
+  origin: Series | null,
 ): Series[] {
-  const originRange = origin.timeRange;
-
-  if (originRange === TIME_RANGE_UNTIMED) {
+  if (origin === null || origin.timeRange === TIME_RANGE_UNTIMED) {
     return [];
   }
+
+  const originRange = origin.timeRange;
 
   return seriesList
     .filter((other) => other.id !== origin.id)

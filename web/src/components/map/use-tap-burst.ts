@@ -46,9 +46,9 @@ export function useTapBurst({ mapRef }: UseTapBurstArgs) {
 
   /**
    * 地図のクリック（`event`）が当たった点のうち、`seriesId` のシリーズの点から粒を飛ばす。
-   * その点が見つからなければ何もしない。
+   * `seriesId` が null か、その点が見つからなければ何もしない。
    */
-  function burstAt(event: MapLayerMouseEvent, seriesId: string): void {
+  function burstAt(event: MapLayerMouseEvent, seriesId: string | null): void {
     const map = mapRef.current;
     const point =
       map === null

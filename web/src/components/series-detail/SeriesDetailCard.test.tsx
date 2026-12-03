@@ -372,7 +372,7 @@ describe("SeriesDetailCard", () => {
 
     expect(screen.getByRole("heading", { name: "スパルタ" })).toBeVisible();
     expect(
-      screen.getByText("配信一覧にこのシリーズの回がまだ無い。"),
+      screen.getByText("配信一覧にこのシリーズの回はまだありません。"),
     ).toBeVisible();
   });
 
@@ -388,7 +388,7 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    expect(screen.getByText("エピソードを読み込んでいる。")).toBeVisible();
+    expect(screen.getByText("エピソードを読み込んでいます。")).toBeVisible();
   });
 
   it("取得に失敗したら、回が無いのではなく取れなかったと言う", () => {
@@ -403,7 +403,9 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    expect(screen.getByText("エピソードの一覧を取れなかった。")).toBeVisible();
+    expect(
+      screen.getByText("エピソードの一覧を読み込めませんでした。"),
+    ).toBeVisible();
   });
 
   it("関連するシリーズを、渡された順に押せる名前で並べる", () => {

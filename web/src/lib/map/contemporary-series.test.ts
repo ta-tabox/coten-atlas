@@ -73,4 +73,8 @@ describe("contemporarySeriesOf", () => {
 
     expect(contemporarySeriesOf([apart, untimed, ORIGIN], ORIGIN)).toEqual([]);
   });
+
+  it("選択が無ければ空配列を返す", () => {
+    expect(contemporarySeriesOf([ORIGIN], null)).toEqual([]);
+  });
 });
