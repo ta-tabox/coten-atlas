@@ -471,8 +471,6 @@ export default function MapCanvas({
         <SiteHeader />
       </div>
       {isBasemapFailed && (
-        // ベースマップを表示できないと地図は白いまま残り、白い知らせが地に紛れるので、地図の全面をベースマップの水域の色で覆う。
-        // 陸地の色は白との差が小さく、知らせが浮かない。
         <div
           className="absolute inset-0 z-10"
           style={{ backgroundColor: BASEMAP_COLORS.water }}
