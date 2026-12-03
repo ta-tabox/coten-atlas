@@ -41,6 +41,14 @@ const COUNTRY_LABEL = {
   id: "label_country_1",
   type: "symbol",
   layout: { "text-field": ["get", "name"] },
+  paint: { "text-color": "#000", "text-halo-color": "#fff" },
+};
+
+const WATER_LABEL = {
+  id: "water_name_point_label",
+  type: "symbol",
+  layout: { "text-field": ["get", "name"] },
+  paint: { "text-color": "#495e91" },
 };
 
 /** `layers` を持つスタイルを作る。 */
@@ -71,8 +79,17 @@ describe("toBasemapColorStyle", () => {
     });
   });
 
-  it("対象にない id のレイヤ（道路の白い芯・地名）は書き換えない", () => {
-    const style = styleOf(ROAD_INNER, COUNTRY_LABEL);
+  it("国名の文字の色だけを置き換え、文字の縁の色は残す", () => {
+    const [label] = toBasemapColorStyle(styleOf(COUNTRY_LABEL)).layers;
+
+    expect(label).toHaveProperty("paint", {
+      "text-color": BASEMAP_COLORS["basemap-label"],
+      "text-halo-color": "#fff",
+    });
+  });
+
+  it("対象にない id のレイヤ（道路の白い芯・水域の名前）は書き換えない", () => {
+    const style = styleOf(ROAD_INNER, WATER_LABEL);
 
     expect(toBasemapColorStyle(style).layers).toEqual(style.layers);
   });

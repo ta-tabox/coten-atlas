@@ -21,10 +21,11 @@
   --color-link: #507db2;
   --color-selected: #b91900;
   --color-contemporary: #ec8a78;
-  --color-basemap-land: #f7f9fc;
-  --color-basemap-water: #d5e4f7;
-  --color-basemap-boundary: #9fb3cc;
-  --color-basemap-road: #e1eaf6;
+  --color-basemap-land: #f9f7f2;
+  --color-basemap-water: #dce6f2;
+  --color-basemap-boundary: #aeb9c7;
+  --color-basemap-road: #ece9e1;
+  --color-basemap-label: #3b322c;
 
   --font-heading:
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic,

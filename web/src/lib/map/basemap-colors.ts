@@ -1,5 +1,5 @@
 /**
- * ベースマップのスタイルの JSON から、水域・陸地・境界・道路の色を公開画面のトークンへ揃えたスタイルを作る純関数と、その色の定数を置く。
+ * ベースマップのスタイルの JSON から、水域・陸地・境界・道路・地名の文字の色を公開画面のトークンへ揃えたスタイルを作る純関数と、その色の定数を置く。
  * スタイルの取得は持たず、地図の部品が持つ。
  *
  * 取得したスタイルを描画の前に書き換える理由は `@/lib/map/basemap-labels` と同じである。
@@ -13,10 +13,11 @@
  * 一致は `web/tests/map-colors.test.ts` が見る。
  */
 export const BASEMAP_COLORS = {
-  "basemap-land": "#f7f9fc",
-  "basemap-water": "#d5e4f7",
-  "basemap-boundary": "#9fb3cc",
-  "basemap-road": "#e1eaf6",
+  "basemap-land": "#f9f7f2",
+  "basemap-water": "#dce6f2",
+  "basemap-boundary": "#aeb9c7",
+  "basemap-road": "#ece9e1",
+  "basemap-label": "#3b322c",
 } as const;
 
 type BasemapColorName = keyof typeof BASEMAP_COLORS;
@@ -36,6 +37,17 @@ const LAYER_IDS_BY_COLOR: Record<BasemapColorName, readonly string[]> = {
   ],
   "basemap-water": ["water", "waterway"],
   "basemap-boundary": ["boundary_2", "boundary_3", "boundary_disputed"],
+  "basemap-label": [
+    "label_other",
+    "label_village",
+    "label_town",
+    "label_state",
+    "label_city",
+    "label_city_capital",
+    "label_country_3",
+    "label_country_2",
+    "label_country_1",
+  ],
   "basemap-road": [
     "tunnel_motorway_casing",
     "highway_path",
@@ -51,6 +63,7 @@ const COLOR_PROPERTY_BY_TYPE: Record<string, string> = {
   background: "background-color",
   fill: "fill-color",
   line: "line-color",
+  symbol: "text-color",
 };
 
 /** `toBasemapColorStyle` が読むレイヤの欄だけを持つ形。 */
@@ -89,7 +102,7 @@ function toBasemapColorLayer<Layer extends StyleLayer>(layer: Layer): Layer {
 }
 
 /**
- * `style` の水域・陸地・境界・道路のレイヤの色を `BASEMAP_COLORS` に置き換えた、新しいスタイルを返す。
+ * `style` の水域・陸地・境界・道路・地名のレイヤの色を `BASEMAP_COLORS` に置き換えた、新しいスタイルを返す。
  * `style` は書き換えない。
  *
  * `style.layers` が配列でなければ throw する。
