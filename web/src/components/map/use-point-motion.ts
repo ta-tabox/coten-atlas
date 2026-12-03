@@ -10,6 +10,7 @@
 
 import { useEffect, useRef } from "react";
 import { useMap } from "react-map-gl/maplibre";
+import { prefersReducedMotion } from "@/components/map/prefers-reduced-motion";
 import {
   coreRadiusOf,
   POINT_MOTION,
@@ -19,13 +20,6 @@ import {
 } from "@/lib/map/layers/point-motion";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
-
-/** 端末が動きを減らす設定（`prefers-reduced-motion`）なら true を返す。 */
-function prefersReducedMotion(): boolean {
-  return (
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
-  );
-}
 
 /**
  * `step` を、始めてからの経過時間（ミリ秒）を渡して毎フレーム呼び、`step` が false を返したら止める。

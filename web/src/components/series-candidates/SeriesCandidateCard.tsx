@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "@/components/map/prefers-reduced-motion";
 import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRow";
 import type { Series } from "@/lib/schema/series";
 
@@ -64,7 +65,7 @@ export default function SeriesCandidateCard({
       return false;
     }
 
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       onSelect(seriesId);
 
       return true;
