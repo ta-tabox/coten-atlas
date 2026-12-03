@@ -2,7 +2,7 @@
 
 /**
  * シリーズの代表点を、現在窓から求めた濃さを不透明度にした円で描く部品を置く。
- * シリーズを選んでいる間は、選択中のシリーズと年が重なるシリーズの事物だけを、選択の無いときと別の色で描く。
+ * シリーズを選んでいる間は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物を選択の色で塗る。
  * source は持たず、`<Layer>` へ `SERIES_SOURCE_ID` を渡して、親の `SeriesLayers` の `<Source>` が載せた事物を描く。
  */
 
@@ -28,7 +28,7 @@ type SeriesCircleLayerProps = {
 
 /**
  * 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを不透明度にした円で描く。
- * シリーズを選んでいる間は、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを、選択の無いときと別の色で描く。
+ * シリーズを選んでいる間は、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描き、`selectedSeries` の事物を選択の色で塗る。
  */
 export default function SeriesCircleLayer({
   loci,

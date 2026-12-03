@@ -2,7 +2,7 @@
  * 代表点の円のレイヤへ、現在窓から求めた事物ごとの濃さを不透明度と `filter` として設定する関数を置く。
  * 円のレイヤそのものの定義と、濃さを求める `fadesOf` は持たず、`@/lib/map/layers/shared` が持つ。
  *
- * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選んでいない間と別の色で塗る。
+ * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物だけを別の色で塗る。
  * 選択モードでもレイヤの id を `SERIES_CIRCLE_LAYER` と同じにするので、クリックとホバーの判定は選択の有無で変わらない。
  */
 
@@ -71,7 +71,7 @@ export function seriesCircleLayerIn(
 
 /**
  * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
- * 選択中のシリーズの事物は `MAP_COLORS.selected`、年が重なるシリーズの事物は `MAP_COLORS.contemporary` で塗る。
+ * 選択中のシリーズの事物は `MAP_COLORS.selected`、年が重なるシリーズの事物は選択の無いときと同じ `MAP_COLORS.dot` で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
  * `selectedSeries` が null なら、`seriesCircleLayerIn` の円をそのまま返す。
  *
@@ -113,7 +113,7 @@ export function selectionCircleLayerIn({
         ["get", "seriesId"],
         selectedSeries.id,
         MAP_COLORS.selected,
-        MAP_COLORS.contemporary,
+        MAP_COLORS.dot,
       ],
     },
   };

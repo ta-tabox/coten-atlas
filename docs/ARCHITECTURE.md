@@ -338,7 +338,7 @@ catalog/
 
 - **関連シリーズ行**: 詳細カードの末尾に、主題のタグを共有するシリーズを数件並べる（判定の理由は [ADR-20261126-related-series-narrow-tags（関連シリーズ行の判定）](adr/20261126-related-series-narrow-tags.md)）
   クリックで選択がそのシリーズへ移る
-- **同時代ハイライト**: シリーズを選んでいる間は、選択中のシリーズと `timeRange` が重なるシリーズの点だけを、選択が無いときと別の色で地図に描く（理由は [ADR-20261129-contemporary-highlight-by-filtering（同時代ハイライトの絞り込み）](adr/20261129-contemporary-highlight-by-filtering.md)）
+- **同時代ハイライト**: シリーズを選んでいる間は、選択中のシリーズと `timeRange` が重なるシリーズの点だけを地図に描き、選択中のシリーズの点だけを選択の色で塗る（理由は [ADR-20261129-contemporary-highlight-by-filtering（同時代ハイライトの絞り込み）](adr/20261129-contemporary-highlight-by-filtering.md)）
   選択中の era の窓は選択中のシリーズの `timeRange` に固定し、利用者はスライダーで動かせず、選択を外すと選択の前の窓へ戻る
   一覧パネルの地図の区画は、描く点と同じシリーズを、選択中のシリーズを先頭に重なりの割合の大きい順で並べる
   `timeRange` が `"untimed"` のシリーズを選んだときは、どの点も描かない

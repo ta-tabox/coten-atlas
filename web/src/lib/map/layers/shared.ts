@@ -35,7 +35,6 @@ export type SeriesLayerSpecification = Omit<CircleLayerSpecification, "source">;
 export const MAP_COLORS = {
   dot: "#8c4a32",
   selected: "#d94826",
-  contemporary: "#9bb4d3",
 } as const;
 
 export const SERIES_SOURCE_ID = "series-loci";

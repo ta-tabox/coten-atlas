@@ -164,7 +164,7 @@ describe("selectionCircleLayerIn", () => {
     expect(layer.filter).toEqual(["in", ["get", "id"], ["literal", []]]);
   });
 
-  it("選択中のシリーズの事物と、年が重なるシリーズの事物を、選択の無いときと別の色で塗り分ける", () => {
+  it("選択中のシリーズの事物だけを選択の色で塗り、年が重なるシリーズの事物は選択の無いときの点の色のままにする", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(),
@@ -177,10 +177,8 @@ describe("selectionCircleLayerIn", () => {
       ["get", "seriesId"],
       "selected",
       MAP_COLORS.selected,
-      MAP_COLORS.contemporary,
+      MAP_COLORS.dot,
     ]);
-    expect(MAP_COLORS.contemporary).not.toBe(MAP_COLORS.dot);
-    expect(MAP_COLORS.selected).not.toBe(MAP_COLORS.dot);
   });
 
   it("選択が無ければ、seriesCircleLayerIn の円をそのまま返す", () => {
