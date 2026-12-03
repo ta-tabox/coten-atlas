@@ -50,7 +50,7 @@ export const SERIES_SOURCE_ID = "series-loci";
 export const HALO_WIDTH = 1.5;
 
 /**
- * 事物を 1 件ずつ円で描くレイヤの、濃さの色と `filter` を除いた定義。
+ * 事物を 1 件ずつ不透明な小さい円（芯）で描くレイヤの、濃さの色と `filter` を除いた定義。
  *
  * 現在窓から求めた濃さを色にしたレイヤは `@/lib/map/layers/series-circle` の `seriesCircleLayerIn` が返す。
  */
@@ -62,6 +62,23 @@ export const SERIES_CIRCLE_LAYER: SeriesLayerSpecification = {
     "circle-color": MAP_COLORS.dot,
     "circle-stroke-color": MAP_COLORS.paper,
     "circle-stroke-width": HALO_WIDTH,
+  },
+};
+
+/**
+ * 芯の下に敷く、芯と同じ色の半透明の大きい円（暈）のレイヤの、色と `filter` を除いた定義。
+ * 色と `filter` は `@/lib/map/layers/series-circle` の `auraLayerOf` が芯のレイヤから写す。
+ *
+ * 地図のクリックとホバーの判定はこのレイヤで取るので、押せる範囲は暈の半径になる。
+ * 暈の不透明度は見た目を軽くするための一定の値で、事物の濃さは芯の色の段だけが示す。
+ */
+export const SERIES_AURA_LAYER: SeriesLayerSpecification = {
+  id: "series-aura",
+  type: "circle",
+  paint: {
+    "circle-radius": 12,
+    "circle-color": MAP_COLORS.dot,
+    "circle-opacity": 0.25,
   },
 };
 

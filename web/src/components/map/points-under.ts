@@ -6,12 +6,12 @@
  */
 
 import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
-import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { SERIES_AURA_LAYER } from "@/lib/map/layers/shared";
 import type { CandidatePoint } from "@/lib/map/overlap-candidates";
 
 /**
  * タッチの入力で、押した位置の周りの判定の範囲の一辺の半分（px）。
- * 一辺 44px は Apple HIG の最小のタップ領域で、見える円（半径 6px）は変えない。
+ * 一辺 44px は Apple HIG の最小のタップ領域で、描く暈（半径 12px）は変えない。
  */
 const TOUCH_HIT_HALF_SIZE_PX = 22;
 
@@ -36,7 +36,7 @@ export function isTouchEvent(event: MapLayerMouseEvent): boolean {
  * 地図のマウスイベントが当たった代表点の、画面上の位置とシリーズを返す。
  *
  * タッチの入力はイベントの位置の周り 44px 四方、それ以外はイベントの位置の点だけを調べる。
- * `isTouchEvent` が false の入力は、そのような端末のタッチも含めて判定が円の大きさに留まる。
+ * `isTouchEvent` が false の入力は、そのような端末のタッチも含めて判定が暈の大きさに留まる。
  */
 export function listPointsUnder(
   map: MapRef,
@@ -49,7 +49,7 @@ export function listPointsUnder(
           [x - TOUCH_HIT_HALF_SIZE_PX, y - TOUCH_HIT_HALF_SIZE_PX],
           [x + TOUCH_HIT_HALF_SIZE_PX, y + TOUCH_HIT_HALF_SIZE_PX],
         ],
-        { layers: [SERIES_CIRCLE_LAYER.id] },
+        { layers: [SERIES_AURA_LAYER.id] },
       )
     : event.features;
 

@@ -1,14 +1,17 @@
 "use client";
 
 /**
- * シリーズの代表点を、現在窓から求めた濃さを 3 段の色にした円で描く部品を置く。
+ * シリーズの代表点を、現在窓から求めた濃さを 3 段の色にした芯と、その下に敷く半透明の暈の二重円で描く部品を置く。
  * シリーズを選んでいる間は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物を選択の色で塗る。
  * source は持たず、`<Layer>` へ `SERIES_SOURCE_ID` を渡して、親の `SeriesLayers` の `<Source>` が載せた事物を描く。
  */
 
 import { Layer } from "react-map-gl/maplibre";
 import type { CurrentWindow } from "@/lib/era/window";
-import { selectionCircleLayerIn } from "@/lib/map/layers/series-circle";
+import {
+  auraLayerOf,
+  selectionCircleLayerIn,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
@@ -27,7 +30,7 @@ type SeriesCircleLayerProps = {
 };
 
 /**
- * 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを 3 段の色にした円で描く。
+ * 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを 3 段の色にした芯と、同じ色の半透明の暈で描く。
  * シリーズを選んでいる間は、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描き、`selectedSeries` の事物を選択の色で塗る。
  */
 export default function SeriesCircleLayer({
@@ -43,5 +46,11 @@ export default function SeriesCircleLayer({
     contemporarySeries,
   });
 
-  return <Layer {...layer} source={SERIES_SOURCE_ID} />;
+  // 暈を先に置き、芯を暈の上に描く。
+  return (
+    <>
+      <Layer {...auraLayerOf(layer)} source={SERIES_SOURCE_ID} />
+      <Layer {...layer} source={SERIES_SOURCE_ID} />
+    </>
+  );
 }

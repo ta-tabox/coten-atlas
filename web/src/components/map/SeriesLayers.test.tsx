@@ -17,10 +17,15 @@ import {
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
 import {
+  auraLayerOf,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
 } from "@/lib/map/layers/series-circle";
-import { SERIES_CIRCLE_LAYER, SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
+import {
+  SERIES_AURA_LAYER,
+  SERIES_CIRCLE_LAYER,
+  SERIES_SOURCE_ID,
+} from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
 
@@ -179,5 +184,26 @@ describe("SeriesLayers", () => {
       }),
       source: SERIES_SOURCE_ID,
     });
+  });
+
+  it("芯から写した暈のレイヤを、芯より先に Layer へ渡す", () => {
+    render(
+      <SeriesLayers
+        loci={LOCI}
+        currentWindow={WINDOW_INSIDE}
+        selectedSeries={null}
+        contemporarySeries={[]}
+      />,
+    );
+
+    const ids = layer.mock.calls.map(([props]) => props.id);
+
+    expect(lastLayerPropsOf(SERIES_AURA_LAYER.id)).toEqual({
+      ...auraLayerOf(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
+      source: SERIES_SOURCE_ID,
+    });
+    expect(ids.indexOf(SERIES_AURA_LAYER.id)).toBeLessThan(
+      ids.indexOf(SERIES_CIRCLE_LAYER.id),
+    );
   });
 });

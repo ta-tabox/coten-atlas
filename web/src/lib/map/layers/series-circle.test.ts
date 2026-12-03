@@ -10,6 +10,7 @@ import {
   overlapRatio,
 } from "@/lib/era/window";
 import {
+  auraLayerOf,
   dotColorOf,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
@@ -17,6 +18,7 @@ import {
 import {
   HALO_WIDTH,
   MAP_COLORS,
+  SERIES_AURA_LAYER,
   SERIES_CIRCLE_LAYER,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
@@ -268,5 +270,64 @@ describe("selectionCircleLayerIn", () => {
     });
 
     expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
+  });
+});
+
+describe("auraLayerOf", () => {
+  const SELECTED = seriesOf("selected", { start: 100, end: 200 });
+  const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
+
+  it("芯と同じ filter と色で、芯より大きい半透明の円を描く", () => {
+    const core = seriesCircleLayerIn(
+      WINDOW,
+      lociOf(locusOf("inside", 120, 140), locusOf("edge", 190, 300)),
+    );
+
+    const aura = auraLayerOf(core);
+
+    expect(aura.id).toBe(SERIES_AURA_LAYER.id);
+    expect(aura.filter).toEqual(core.filter);
+    expect(aura.paint?.["circle-color"]).toEqual(core.paint?.["circle-color"]);
+    expect(aura.paint?.["circle-radius"]).toBeGreaterThan(
+      Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]),
+    );
+    expect(aura.paint?.["circle-opacity"]).toBeGreaterThan(0);
+    expect(aura.paint?.["circle-opacity"]).toBeLessThan(1);
+  });
+
+  it("芯の濃さの段によらず、暈の不透明度を同じ値にする", () => {
+    const aura = auraLayerOf(
+      seriesCircleLayerIn(WINDOW, lociOf(locusOf("edge", 190, 300))),
+    );
+
+    expect(aura.paint?.["circle-opacity"]).toBe(
+      SERIES_AURA_LAYER.paint?.["circle-opacity"],
+    );
+  });
+
+  it("選択モードでは、選択中のシリーズの暈を選択の色で塗り、芯と同じ事物だけを描く", () => {
+    const core = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(
+        locusOf("selected", 120, 140),
+        locusOf("contemporary", 150, 250),
+        locusOf("apart", 150, 200),
+      ),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+
+    const aura = auraLayerOf(core);
+
+    expect(aura.filter).toEqual(core.filter);
+    expect(aura.paint?.["circle-color"]).toEqual([
+      "match",
+      ["get", "id"],
+      "selected",
+      MAP_COLORS.selected,
+      "contemporary",
+      dotColorOf(fadeOpacity(overlapRatio(WINDOW, { start: 150, end: 250 }))),
+      MAP_COLORS.dot,
+    ]);
   });
 });

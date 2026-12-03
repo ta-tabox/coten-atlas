@@ -11,7 +11,7 @@ import type {
 } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
-import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { SERIES_AURA_LAYER } from "@/lib/map/layers/shared";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
 const queryRenderedFeatures = vi.fn();
@@ -155,7 +155,7 @@ describe("useOverlapCandidates", () => {
         [-22, -22],
         [22, 22],
       ],
-      { layers: [SERIES_CIRCLE_LAYER.id] },
+      { layers: [SERIES_AURA_LAYER.id] },
     );
     expect(seriesIds).toEqual(["sparta"]);
   });

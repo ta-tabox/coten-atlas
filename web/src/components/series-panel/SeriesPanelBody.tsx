@@ -44,7 +44,7 @@ export default function SeriesPanelBody({
   const [isOnMapExpanded, setIsOnMapExpanded] = useState(true);
   const [isUnlocatedExpanded, setIsUnlocatedExpanded] = useState(true);
 
-  // 地図の円（`SERIES_CIRCLE_LAYER` の `circle-color`）と同じ色で塗った丸で、地図に点があることを示す。
+  // 地図の円の芯（`SERIES_CIRCLE_LAYER` の `circle-color`）と同じ色で塗った丸で、地図に点があることを示す。
   const onMapMarker = <span className="block size-2.5 rounded-full bg-dot" />;
 
   // 塗りの無い点線の輪で、地図に点を持たないことを示す。

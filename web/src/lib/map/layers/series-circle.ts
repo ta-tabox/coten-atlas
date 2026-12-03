@@ -1,9 +1,9 @@
 /**
- * 代表点の円のレイヤへ、現在窓から求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
+ * 代表点の芯と暈のレイヤへ、現在窓から求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
  * 円のレイヤそのものの定義と、濃さを求める `fadesOf` は持たず、`@/lib/map/layers/shared` が持つ。
  *
  * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物だけを別の色で塗る。
- * 選択モードでもレイヤの id を `SERIES_CIRCLE_LAYER` と同じにするので、クリックとホバーの判定は選択の有無で変わらない。
+ * 選択モードでもレイヤの id を `SERIES_CIRCLE_LAYER`・`SERIES_AURA_LAYER` と同じにするので、クリックとホバーの判定は選択の有無で変わらない。
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
@@ -12,6 +12,7 @@ import {
   HALO_WIDTH,
   type LocusFade,
   MAP_COLORS,
+  SERIES_AURA_LAYER,
   SERIES_CIRCLE_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
@@ -151,6 +152,25 @@ export function selectionCircleLayerIn({
         SELECTED_HALO_WIDTH,
         HALO_WIDTH,
       ],
+    },
+  };
+}
+
+/**
+ * `core`（`seriesCircleLayerIn` か `selectionCircleLayerIn` が返した芯のレイヤ）と同じ事物を同じ色で描く、`SERIES_AURA_LAYER` の暈のレイヤを返す。
+ *
+ * 暈の色と `filter` を芯から写すので、選択モードの絞り込みと色の切り替えは芯と暈で食い違わない。
+ */
+export function auraLayerOf(
+  core: SeriesLayerSpecification,
+): SeriesLayerSpecification {
+  return {
+    ...SERIES_AURA_LAYER,
+    filter: core.filter,
+    paint: {
+      ...SERIES_AURA_LAYER.paint,
+      "circle-color": core.paint?.["circle-color"],
+      "circle-color-transition": core.paint?.["circle-color-transition"],
     },
   };
 }

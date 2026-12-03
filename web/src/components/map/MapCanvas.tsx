@@ -44,7 +44,7 @@ import {
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
-import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { SERIES_AURA_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
   lociForSeries,
@@ -424,7 +424,7 @@ export default function MapCanvas({
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
       style={{ width: "100%", height: "100dvh" }}
-      interactiveLayerIds={[SERIES_CIRCLE_LAYER.id]}
+      interactiveLayerIds={[SERIES_AURA_LAYER.id]}
       onClick={selectFromMap}
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
