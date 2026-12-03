@@ -51,7 +51,7 @@ import {
   type MapLocusCollection,
 } from "@/lib/map/loci";
 import { relatedSeriesOf } from "@/lib/map/related-series";
-import { seriesPanelSectionsOf } from "@/lib/map/series-panel";
+import { selectionPanelSectionsOf } from "@/lib/map/series-panel";
 import { listHeightPx, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { panelTagsOf, taggedSeriesOf } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
@@ -236,10 +236,12 @@ export default function MapCanvas({
 
   const taggedSeries = taggedSeriesOf(seriesList, selectedTags);
   const taggedLoci = lociForSeries(loci, taggedSeries);
-  const taggedSections = seriesPanelSectionsOf({
+  const taggedSections = selectionPanelSectionsOf({
     seriesList: taggedSeries,
     loci: taggedLoci,
     currentWindow: eraWindow,
+    selectedSeries,
+    contemporarySeries,
   });
 
   /**

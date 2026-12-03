@@ -47,7 +47,10 @@ import {
 } from "@/lib/map/config";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { seriesPanelSectionsOf } from "@/lib/map/series-panel";
+import {
+  selectionPanelSectionsOf,
+  seriesPanelSectionsOf,
+} from "@/lib/map/series-panel";
 import { panelTagsOf } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
 import {
@@ -636,17 +639,26 @@ describe("MapCanvas", () => {
     expect(seriesLayersProps().selectedSeries?.id).toBe("okane-no-rekishi");
   });
 
-  it("シリーズを選ぶと、シリーズのレイヤと一覧パネルへ渡す現在窓を、そのシリーズの timeRange にする", async () => {
+  it("シリーズを選ぶと、シリーズのレイヤへ渡す現在窓を、そのシリーズの timeRange にする", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
     expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
+  });
+
+  it("シリーズを選ぶと、選択中のシリーズを先頭にした区画を、そのシリーズの timeRange の窓で一覧パネルへ渡す", async () => {
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    act(() => seriesPanelProps().onSelect("sparta"));
+
     expect(seriesPanelProps().sections).toEqual(
-      seriesPanelSectionsOf({
-        seriesList: SERIES,
+      selectionPanelSectionsOf({
+        seriesList: OVERLAPPING_SERIES,
         loci: LOCI,
         currentWindow: SPARTA_TIME_RANGE,
+        selectedSeries: SPARTA,
+        contemporarySeries: [ATHENS],
       }),
     );
   });
