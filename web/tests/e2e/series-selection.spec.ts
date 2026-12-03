@@ -9,6 +9,14 @@
 import type http from "node:http";
 import { expect, type Page, test } from "@playwright/test";
 import { exportRoot, openExport } from "@scripts/smoke";
+import { MAP_COLORS } from "@/lib/map/layers/shared";
+
+/**
+ * 円の色とみなす画素の、`MAP_COLORS.dot` からの RGB の差の和の上限。
+ *
+ * 円は窓との重なりで薄く描かれて地の色と混ざるので、ちょうど同じ色の画素だけを探すと見つからないことがある。
+ */
+const DOT_COLOR_TOLERANCE = 60;
 
 /** CSS ピクセルで表した、ページの中の一点。 */
 type Point = { x: number; y: number };
@@ -41,71 +49,72 @@ async function findCirclePoint(page: Page): Promise<Point | null> {
       ".maplibregl-map > :not(.maplibregl-canvas-container) { visibility: hidden !important; }",
   });
 
-  return page.evaluate(async (base64) => {
-    const response = await fetch(`data:image/png;base64,${base64}`);
-    const bitmap = await createImageBitmap(await response.blob());
-    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
-      "2d",
-    );
+  return page.evaluate(
+    async ({ base64, dotColor, tolerance }) => {
+      const response = await fetch(`data:image/png;base64,${base64}`);
+      const bitmap = await createImageBitmap(await response.blob());
+      const context = new OffscreenCanvas(
+        bitmap.width,
+        bitmap.height,
+      ).getContext("2d");
 
-    if (context === null) {
-      throw new Error("スクリーンショットを読む 2d の context を作れなかった");
-    }
-
-    context.drawImage(bitmap, 0, 0);
-
-    const { data, width } = context.getImageData(
-      0,
-      0,
-      bitmap.width,
-      bitmap.height,
-    );
-    // スクリーンショットは端末の画素比で撮られるので、CSS ピクセルへ戻す比を持つ。
-    const scale = width / window.innerWidth;
-    const pixels = Array.from({ length: data.length / 4 }, (_, pixel) => ({
-      pixel,
-      rgb: [data[pixel * 4], data[pixel * 4 + 1], data[pixel * 4 + 2]],
-    }));
-
-    const counts = new Map<string, number>();
-
-    for (const { rgb } of pixels) {
-      const key = rgb.join(",");
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-
-    const background = [...counts]
-      .reduce((most, entry) => (entry[1] > most[1] ? entry : most))[0]
-      .split(",")
-      .map(Number);
-
-    const candidates = pixels
-      .map(({ pixel, rgb }) => ({
-        pixel,
-        distance: rgb.reduce(
-          (sum, channel, index) => sum + Math.abs(channel - background[index]),
-          0,
-        ),
-      }))
-      .filter((candidate) => candidate.distance > 0)
-      .sort((a, b) => b.distance - a.distance);
-
-    // 押すときは重なる要素を隠さないので、その下の円は候補から除く。
-    const mapCanvas = document.querySelector("canvas.maplibregl-canvas");
-
-    for (const { pixel } of candidates) {
-      const point = {
-        x: (pixel % width) / scale,
-        y: Math.floor(pixel / width) / scale,
-      };
-
-      if (document.elementFromPoint(point.x, point.y) === mapCanvas) {
-        return point;
+      if (context === null) {
+        throw new Error(
+          "スクリーンショットを読む 2d の context を作れなかった",
+        );
       }
-    }
 
-    return null;
-  }, screenshot.toString("base64"));
+      context.drawImage(bitmap, 0, 0);
+
+      const { data, width } = context.getImageData(
+        0,
+        0,
+        bitmap.width,
+        bitmap.height,
+      );
+      // スクリーンショットは端末の画素比で撮られるので、CSS ピクセルへ戻す比を持つ。
+      const scale = width / window.innerWidth;
+      const dot = [1, 3, 5].map((start) =>
+        Number.parseInt(dotColor.slice(start, start + 2), 16),
+      );
+
+      // 地名の文字のような濃い画素を押さないよう、背景から遠い画素でなく、円の色に近い画素を探す。
+      const candidates = Array.from(
+        { length: data.length / 4 },
+        (_, pixel) => ({
+          pixel,
+          distance: dot.reduce(
+            (sum, channel, index) =>
+              sum + Math.abs(channel - data[pixel * 4 + index]),
+            0,
+          ),
+        }),
+      )
+        .filter((candidate) => candidate.distance < tolerance)
+        .sort((a, b) => a.distance - b.distance);
+
+      // 押すときは重なる要素を隠さないので、その下の円は候補から除く。
+      const mapCanvas = document.querySelector("canvas.maplibregl-canvas");
+
+      for (const { pixel } of candidates) {
+        const point = {
+          x: (pixel % width) / scale,
+          y: Math.floor(pixel / width) / scale,
+        };
+
+        if (document.elementFromPoint(point.x, point.y) === mapCanvas) {
+          return point;
+        }
+      }
+
+      return null;
+    },
+    {
+      base64: screenshot.toString("base64"),
+      dotColor: MAP_COLORS.dot,
+      tolerance: DOT_COLOR_TOLERANCE,
+    },
+  );
 }
 
 test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、行が選択中になる", async ({
