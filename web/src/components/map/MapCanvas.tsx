@@ -7,7 +7,13 @@
  * 画面の複数の部品が読む状態はこのコンポーネントが持ち、子へは props で渡す。
  */
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type {
   MapLayerMouseEvent,
   MapRef,
@@ -17,7 +23,9 @@ import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
+import { listPointsUnder } from "@/components/map/points-under";
 import SeriesLayers from "@/components/map/SeriesLayers";
+import TapBurst, { type TapBurstState } from "@/components/map/TapBurst";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
@@ -163,6 +171,9 @@ export default function MapCanvas({
   const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
+
+  const [burst, setBurst] = useState<TapBurstState | null>(null);
+  const clearBurst = useCallback(() => setBurst(null), []);
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -308,6 +319,10 @@ export default function MapCanvas({
 
     const seriesId = seriesIds[0] ?? null;
 
+    if (seriesId !== null) {
+      burstAt(event, seriesId);
+    }
+
     if (seriesId !== null && !isDesktop) {
       selectAndPan(seriesId);
 
@@ -315,6 +330,26 @@ export default function MapCanvas({
     }
 
     select(seriesId);
+  }
+
+  /** 地図のクリック（`event`）が当たった `seriesId` のシリーズの点から、粒を飛ばす。 */
+  function burstAt(event: MapLayerMouseEvent, seriesId: string): void {
+    const map = mapRef.current;
+    const point =
+      map === null
+        ? undefined
+        : listPointsUnder(map, event).find(
+            (under) => under.seriesId === seriesId,
+          );
+
+    if (point === undefined) {
+      return;
+    }
+
+    setBurst((current) => ({
+      id: (current?.id ?? 0) + 1,
+      coordinates: point.coordinates,
+    }));
   }
 
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
@@ -496,6 +531,7 @@ export default function MapCanvas({
           </BottomSheet>
         </div>
       )}
+      <TapBurst burst={burst} onEnd={clearBurst} />
       {/* ツールチップは代表点の上に置き、候補の一覧が開いている間は出さない。 */}
       {hover.view !== null && overlap.view === null && (
         <SeriesTooltipOverlay
