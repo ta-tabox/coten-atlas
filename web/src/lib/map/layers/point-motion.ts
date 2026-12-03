@@ -51,7 +51,7 @@ function clampUnit(value: number): number {
 
 /**
  * 進み具合（`progress`、0 以上 1 以下）を、`POINT_MOTION["ease-tap"]` の 3 次ベジェ曲線で写した値を返す。
- * CSS の `cubic-bezier()` と同じく、x が `progress` になる媒介変数を二分法で求め、その点の y を返す。
+ * CSS の `cubic-bezier()` と同じく、曲線の x が `progress` になる点の y を返すので、CSS のトークン `--ease-tap` と同じ進み方になる。
  */
 export function easeTap(progress: number): number {
   const [x1, y1, x2, y2] = POINT_MOTION["ease-tap"];
