@@ -470,8 +470,11 @@ export default function MapCanvas({
         <SiteHeader />
       </div>
       {isBasemapFailed && (
-        <div className="absolute inset-x-0 top-1/3 z-10 flex justify-center px-4">
-          <BasemapErrorNotice onReload={() => window.location.reload()} />
+        // ベースマップを表示できないと地図は白いまま残り、白い知らせが地に紛れるので、地図の全面を罫線の色で覆う。
+        <div className="absolute inset-0 z-10 bg-rule">
+          <div className="absolute inset-x-0 top-1/3 flex justify-center px-4">
+            <BasemapErrorNotice onReload={() => window.location.reload()} />
+          </div>
         </div>
       )}
       {isDesktop ? (
