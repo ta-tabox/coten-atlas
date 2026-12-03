@@ -99,6 +99,6 @@ describe("SeriesPanelTagFilter", () => {
   it("tags が空なら、並べるタグが無いことを文で言う", () => {
     render(<SeriesPanelTagFilter {...PROPS} tags={[]} />);
 
-    expect(screen.getByText("並べるタグは無い。")).toBeVisible();
+    expect(screen.getByText("並べるタグはありません。")).toBeVisible();
   });
 });

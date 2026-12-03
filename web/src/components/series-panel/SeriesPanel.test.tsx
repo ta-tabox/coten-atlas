@@ -134,7 +134,7 @@ describe("SeriesPanel", () => {
 
     expect(
       within(onMapSection()).getByText(
-        "この時代に地図に出ているシリーズは無い。",
+        "この時代に地図に出ているシリーズはありません。",
       ),
     ).toBeVisible();
   });
@@ -152,7 +152,7 @@ describe("SeriesPanel", () => {
 
     expect(
       within(onMapSection()).getByText(
-        "この時代に地図に出ているシリーズに、「経済」を持つものは無い。",
+        "この時代に地図に出ているシリーズに、「経済」を持つものはありません。",
       ),
     ).toBeVisible();
   });

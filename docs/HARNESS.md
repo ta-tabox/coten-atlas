@@ -88,13 +88,27 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
   同期のボットが開く PR（ブランチ `sync/episodes`）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
 - **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
-  job は二つで、`claude-review` が正しさを、`claude-style-review` が規約（`.claude/rules/` と skill `coding-standards`「レビューで繰り返し指摘される型」）を差分へ当てる
+  `claude-review` が正しさを見て、`claude-perspective-review` が下の表の観点ごとに 1 つずつ走る
+  Actions の経路の進め方と出力は `.github/review-prompts/actions.md` が持ち、どの md も PR の base の版が読まれる
 - **再レビューが要るなら PR コメントで `@claude` を名指しする**（起動するのは `claude.yml` の側）
   人間が `ready_for_review` か再オープンで掛け直す手もあるが、そちらは人間の操作である
 - **歴史の裏どり（`claude-history-review.yml`）は自動では走らない**
   `@historian` を含むコメントだけが起動する
 - **`Lint PR body`（`lint-pr-body.yml`）は PR を開いた回と本文を編集した回に走る**
   PR 本文の禁止語を `scripts/lint-vocabulary.sh` で報告する（語の正は `.claude/rules/writing.md`「語彙と読み手」節の表）
+
+`claude-perspective-review` の観点は次の表である。
+
+| 観点       | 見るもの                                                                     | 走る PR                                                                                  | モデル |
+| ---------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------ |
+| `style`    | 命名・コメント・文章の規約                                                   | すべて                                                                                   | haiku  |
+| `design`   | 既存の同種の実装との揃い・拡張のたびに変わるファイル・外部への要求の量・重複 | `design.paths` に当たるファイルを変えた PR                                               | 既定   |
+| `security` | 秘密情報・権限・ワークフローへの注入・入力の検証・認可・依存                 | `security.paths` に当たるファイルを変えたか、`security.diff` に当たる行を足すか消した PR | 既定   |
+
+観点の手順は `.claude/skills/perspective-review/perspectives/<観点>.md` が、観点に共通する指摘の条件は同じディレクトリの `criteria.md` が持つ。
+走る条件は同じディレクトリの `<観点>.paths`（パス）と `<観点>.diff`（追加行と削除行。大文字と小文字を区別しない）の拡張正規表現が持つ。
+条件に当たらず飛んだ観点は、run の notice にそう出る。
+セッションの中では、skill `perspective-review` が同じ md をサブエージェント `perspective-reviewer` に読ませる。
 
 ### レビューを掛け直す
 
@@ -105,6 +119,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 2. 指摘ごとに関心が違えばコミットを分けて push し、各インラインコメントへ返信する（返信は push の後）
 3. `gh pr comment <PR番号> --body "@claude ..."` で掛け直す
    何を直したかと、どこを見てほしいかを書く
+   自動レビューで飛んだ観点は、コメントに観点の名前（`style`・`design`・`security`）を書けば、同じ md の手順で見る
 4. 完了は `gh run watch <run-id>` を**バックグラウンドで**待つ
    終了時に呼び戻されるので、状態を繰り返し叩くループを書かない
 5. 新しい指摘があれば 1 へ戻る
@@ -191,41 +206,44 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 リモートのコンテナは外向き通信が許可制で、許可するドメインはクラウド環境のネットワーク設定が持つ。
 設定は「カスタム」で既定のリストを含め、下の表の「足す」の行を加える。
 
-| 先                                | 許可               | 使う場面                                                                                          |
-| --------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------- |
-| `registry.npmjs.org`              | 既定のリストにある | mise 本体と依存の取得                                                                             |
-| `cdn.playwright.dev`              | 足す               | smoke テストのブラウザの取得                                                                      |
-| `anchor.fm`                       | 足す               | `pnpm sync` が RSS を取得する（`web/scripts/sync-feed.ts`）                                       |
-| `tiles.openfreemap.org`           | 足す               | ベースマップのスタイルとタイル（`web/src/lib/map/config.ts`）。ブラウザで地図を開くときに取得する |
-| `open.spotify.com`・`coten.co.jp` | 足す               | 画面のリンク先。コンテナのブラウザでリンクを押し、遷移先が開くかを確かめるときに取得する          |
-| `mise.run`                        | 足さない           | mise は npm から入れるので要らない                                                                |
-| `mise-versions.jdx.dev`           | 足さない           | 届かなくても `mise install` は別の経路で版の一覧を取得する                                        |
+| 先                                        | 許可               | 使う場面                                                                                                   |
+| ----------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `registry.npmjs.org`                      | 既定のリストにある | mise 本体と依存の取得                                                                                      |
+| `cdn.playwright.dev`                      | 足す               | smoke テストのブラウザの取得                                                                               |
+| `anchor.fm`                               | 足す               | `pnpm sync` が RSS を取得する（`web/scripts/sync-feed.ts`）                                                |
+| `itunes.apple.com`                        | 足す               | `pnpm sync` が lookup API で、`pnpm sync --backfill` が Search API で Apple Podcasts の回の URL を取得する |
+| `accounts.spotify.com`・`api.spotify.com` | 足す               | `pnpm sync` が Spotify の Web API で回の URL を取得する（`web/scripts/spotify.ts`）                        |
+| `tiles.openfreemap.org`                   | 足す               | ベースマップのスタイルとタイル（`web/src/lib/map/config.ts`）。ブラウザで地図を開くときに取得する          |
+| `open.spotify.com`・`coten.co.jp`         | 足す               | 画面のリンク先。コンテナのブラウザでリンクを押し、遷移先が開くかを確かめるときに取得する                   |
+| `mise.run`                                | 足さない           | mise は npm から入れるので要らない                                                                         |
+| `mise-versions.jdx.dev`                   | 足さない           | 届かなくても `mise install` は別の経路で版の一覧を取得する                                                 |
 
 ## 5. 設定の置き場
 
-| 置き場                                 | 持つもの                                                                                                 |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `.claude/settings.json`                | 権限（`permissions`。各規則の理由は下の「権限の規則」）・PreToolUse と `SessionStart` の配線             |
-| `.claude/hooks/session-start.sh`       | 実行環境を見分けて準備のスクリプトを呼ぶ順                                                               |
-| `scripts/cloud-session.sh`             | リモートのセッションごとの準備のうちクラウドでだけ要る分（名義と mise の検査・shims の PATH の受け渡し） |
-| `scripts/cloud-snapshot.sh`            | リモートのスナップショットに残す準備（mise の版・ランタイム・依存・smoke テストのブラウザ）              |
-| `scripts/setup.sh`                     | どの実行環境でも要る環境準備（§3「揃えるもの」）                                                         |
-| `web/pnpm-workspace.yaml`              | pnpm の store の置き場（`storeDir`）                                                                     |
-| `.claude/hooks/guard-force-push.sh`    | force push 系を ask へ回す PreToolUse フック                                                             |
-| `.claude/hooks/guard-gh-api.sh`        | `gh api` の戻せない書き込みを ask へ回す PreToolUse フック                                               |
-| `.githooks/commit-msg`                 | コミット本文の禁止語を commit の前で止める git フック                                                    |
-| `.githooks/pre-commit`                 | ステージした追加行の禁止語を、コミットを止めずに報告する git フック                                      |
-| `scripts/lint-vocabulary.sh`           | 禁止語の検査器。git の追加行・コミット本文・PR 本文を見る                                                |
-| `.github/workflows/lint-pr-body.yml`   | PR 本文の禁止語を CI で報告する                                                                          |
-| `scripts/diff-coding-standards.sh`     | 規約の写しと共有の雛形の差を、手で走らせて報告する                                                       |
-| `.vocabulary/banned.tsv`               | 禁止語の検査が読む、`.claude/rules/writing.md` の表の写し                                                |
-| `.vocabulary/allow`                    | このリポジトリが定義して使う名前で、禁止語の検査から外すもの（1 行 1 語）                                |
-| クラウド環境の環境変数欄               | `GIT_AUTHOR_NAME` / `GIT_AUTHOR_EMAIL`（リポジトリに置けない名義）                                       |
-| クラウド環境のセットアップスクリプト欄 | `bash /home/user/coten-atlas/scripts/cloud-snapshot.sh` の一行                                           |
-| クラウド環境のネットワーク設定         | 許可ドメイン（§4）                                                                                       |
-| `.claude/skills/`                      | 同梱の規約 skill。外部由来のものの出所は各 skill の `SOURCE.md` が持つ                                   |
-| `mise.toml`（ルート）                  | `[tools]` のみ。ランタイム版の固定。`mise-action` もルートで読む                                         |
-| `web/package.json`                     | `pnpm check` を含む scripts                                                                              |
+| 置き場                                 | 持つもの                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `.claude/settings.json`                | 権限（`permissions`。各規則の理由は下の「権限の規則」）・PreToolUse と `SessionStart` の配線              |
+| `.claude/hooks/session-start.sh`       | 実行環境を見分けて準備のスクリプトを呼ぶ順                                                                |
+| `scripts/cloud-session.sh`             | リモートのセッションごとの準備のうちクラウドでだけ要る分（名義と mise の検査・shims の PATH の受け渡し）  |
+| `scripts/cloud-snapshot.sh`            | リモートのスナップショットに残す準備（mise の版・ランタイム・依存・smoke テストのブラウザ）               |
+| `scripts/setup.sh`                     | どの実行環境でも要る環境準備（§3「揃えるもの」）                                                          |
+| `web/pnpm-workspace.yaml`              | pnpm の store の置き場（`storeDir`）                                                                      |
+| `.claude/hooks/guard-force-push.sh`    | force push 系を ask へ回す PreToolUse フック                                                              |
+| `.claude/hooks/guard-gh-api.sh`        | `gh api` の戻せない書き込みを ask へ回す PreToolUse フック                                                |
+| `.githooks/commit-msg`                 | コミット本文の禁止語を commit の前で止める git フック                                                     |
+| `.githooks/pre-commit`                 | ステージした追加行の禁止語を、コミットを止めずに報告する git フック                                       |
+| `scripts/lint-vocabulary.sh`           | 禁止語の検査器。git の追加行・コミット本文・PR 本文を見る                                                 |
+| `.github/workflows/lint-pr-body.yml`   | PR 本文の禁止語を CI で報告する                                                                           |
+| `scripts/diff-coding-standards.sh`     | 規約の写しと共有の雛形の差を、手で走らせて報告する                                                        |
+| `.vocabulary/banned.tsv`               | 禁止語の検査が読む、`.claude/rules/writing.md` の表の写し                                                 |
+| `.vocabulary/allow`                    | このリポジトリが定義して使う名前で、禁止語の検査から外すもの（1 行 1 語）                                 |
+| クラウド環境の環境変数欄               | `GIT_AUTHOR_NAME` / `GIT_AUTHOR_EMAIL`（リポジトリに置けない名義）                                        |
+| クラウド環境のセットアップスクリプト欄 | `bash /home/user/coten-atlas/scripts/cloud-snapshot.sh` の一行                                            |
+| クラウド環境のネットワーク設定         | 許可ドメイン（§4）                                                                                        |
+| `.claude/skills/`                      | 同梱の規約 skill。外部由来のものの出所は各 skill の `SOURCE.md` が持つ                                    |
+| `mise.toml`（ルート）                  | `[tools]` のみ。ランタイム版の固定。`mise-action` もルートで読む                                          |
+| `web/package.json`                     | `pnpm check` を含む scripts                                                                               |
+| リポジトリの Actions の secrets        | 定期実行の同期が読む Spotify の認証情報（`.github/workflows/sync.yml` の job `sync` の「Sync feed」の段） |
 
 リモートで効かせたい設定はリポジトリに置く。
 クラウド環境の設定画面には、名義のようにリポジトリへ置けないものと、リポジトリのスクリプトを呼ぶ一行と許可ドメインだけを置く。
@@ -233,6 +251,20 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 
 `.githooks/` のフックは git の既定の `.git/hooks/` に無いので、クローンごとに `git config core.hooksPath .githooks` で有効にする。
 どの実行環境でも `scripts/setup.sh` がこの設定を入れる。
+
+### Spotify の認証情報
+
+環境変数 `SPOTIFY_CLIENT_ID` と `SPOTIFY_CLIENT_SECRET`（Spotify for Developers のアプリの client id と client secret）を読むのは、`pnpm sync` である。
+認証情報を置くのは、クラウド環境と GitHub Actions だけにする。
+ローカルの PC には置かない。
+
+- クラウド環境: 環境の Network secrets に `accounts.spotify.com`（Basic）を保存し、2 つの変数を設定する（プロキシが認証ヘッダを置き換えるので、値は仮でよい）
+  Node の `fetch` はプロキシの環境変数を既定で使わないので、`NODE_USE_ENV_PROXY=1` も渡す
+- GitHub Actions: Settings → Secrets and variables → Actions に、同名の secret を 2 つ置く
+  渡し先は job `sync` のうち、`pnpm sync` の段だけである
+- 定期実行: `pnpm sync` が最新の 50 回を取得する
+- 古い回の補完: 「Sync feed」を手動で起動し、入力 `backfill` を選ぶ（`pnpm sync --backfill`。URL を持たない回だけを、Apple Podcasts は検索、Spotify は一覧をさかのぼって取得する）
+- 認証情報が無いか取得に失敗したとき: 標準エラーへ理由を出し、`links` の Spotify の URL を前回の値のまま続ける
 
 ### 権限の規則
 

@@ -128,21 +128,21 @@ Next.js (App Router) + TypeScript を static export する。
 
 ## 出典と引用の範囲
 
-番組公式とは関係の無い、非公式のファンサイトである。
-番組そのものの権利は制作元の COTEN に帰属する。
-地図と時代区分の上への整理はこのプロジェクトが独自に行ったものであって、番組の見解ではない。
+番組公式とは関係のない、非公式のファンサイトです。
+番組そのものの権利は制作元の COTEN に帰属します。
+地図と時代区分の上への整理はこのプロジェクトが独自に行ったもので、番組の見解ではありません。
 
-載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使わない（理由は [ADR-20261112-quote-titles-only-without-summary（引用は題号に限る）](docs/adr/20261112-quote-titles-only-without-summary.md)）。
+載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使いません（理由は [ADR-20261112-quote-titles-only-without-summary（引用は題号に限る）](docs/adr/20261112-quote-titles-only-without-summary.md)）。
 
 番組公式: <https://coten.co.jp/services/cotenradio/>
 
 ## ライセンス
 
-コードは MIT（[LICENSE](LICENSE)）。
+コードは MIT ライセンスです（[LICENSE](LICENSE)）。
 
-`catalog/` のキュレーション層（`series.json`・`loci.geojson`・`eras.json`）は CC BY 4.0 で、再利用には帰属表示が要る。
-同じ `catalog/` でも `episodes.json` は番組の RSS 由来なので、このリポジトリのライセンスは及ばない。
+`catalog/` のキュレーション層（`series.json`・`loci.geojson`・`eras.json`）は CC BY 4.0 で、再利用には帰属表示が必要です。
+同じ `catalog/` でも `episodes.json` は番組の RSS 由来なので、このリポジトリのライセンスは及びません。
 
-シリーズ名・エピソードタイトル・配信リンクも同じく範囲外で、権利は上の「出典と引用の範囲」のとおり制作元に帰属する。
+シリーズ名・エピソードタイトル・配信リンクも同じく範囲外で、権利は上の「出典と引用の範囲」のとおり制作元に帰属します。
 
-ライセンスをこの範囲に分ける理由は [ADR-20260827-license（ライセンスの範囲）](docs/adr/20260827-license.md) が持つ。
+ライセンスをこの範囲に分ける理由は [ADR-20260827-license（ライセンスの範囲）](docs/adr/20260827-license.md) にあります。

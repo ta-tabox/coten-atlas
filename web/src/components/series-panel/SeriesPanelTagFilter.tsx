@@ -37,7 +37,9 @@ export default function SeriesPanelTagFilter({
   onSelectedTagsChange,
 }: SeriesPanelTagFilterProps) {
   if (tags.length === 0) {
-    return <p className="text-[0.85rem] text-ink-muted">並べるタグは無い。</p>;
+    return (
+      <p className="text-[0.85rem] text-ink-muted">並べるタグはありません。</p>
+    );
   }
 
   return (

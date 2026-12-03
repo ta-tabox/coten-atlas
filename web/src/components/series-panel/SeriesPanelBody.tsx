@@ -71,8 +71,8 @@ export default function SeriesPanelBody({
           seriesList={sections.onMap}
           emptyNote={
             selectedTags.length === 0
-              ? "この時代に地図に出ているシリーズは無い。"
-              : `この時代に地図に出ているシリーズに、${formatTagCondition(selectedTags)}ものは無い。`
+              ? "この時代に地図に出ているシリーズはありません。"
+              : `この時代に地図に出ているシリーズに、${formatTagCondition(selectedTags)}ものはありません。`
           }
           selectedSeriesId={selectedSeriesId}
           onSelect={onSelect}
@@ -86,8 +86,8 @@ export default function SeriesPanelBody({
           seriesList={sections.unlocated}
           emptyNote={
             selectedTags.length === 0
-              ? "場所や時代をまたぐシリーズは無い。"
-              : `場所や時代をまたぐシリーズに、${formatTagCondition(selectedTags)}ものは無い。`
+              ? "場所や時代をまたぐシリーズはありません。"
+              : `場所や時代をまたぐシリーズに、${formatTagCondition(selectedTags)}ものはありません。`
           }
           selectedSeriesId={selectedSeriesId}
           onSelect={onSelect}
