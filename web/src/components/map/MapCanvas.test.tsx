@@ -26,6 +26,7 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
+import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
 import SeriesLayers from "@/components/map/SeriesLayers";
@@ -293,26 +294,6 @@ function childPropsOf<P extends object>(type: JSXElementConstructor<P>): P {
 }
 
 /**
- * `children` とその子孫の要素の、文字列の子をつないで返す。
- * 要素の無い `children` には空文字列を返す。
- */
-function textOf(children: ReactNode): string {
-  return Children.toArray(children)
-    .map((child) => {
-      if (typeof child === "string") {
-        return child;
-      }
-
-      if (isValidElement<{ children?: ReactNode }>(child)) {
-        return textOf(child.props.children);
-      }
-
-      return "";
-    })
-    .join("");
-}
-
-/**
  * MapLibre の error のイベントを作る。
  * MapCanvas が読むのは `error` と地図の `getStyle` だけなので、他の欄は埋めない。
  * `style` は `getStyle` が返す値で、スタイルを読み終える前の地図なら undefined を渡す。
@@ -448,28 +429,24 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("スタイルを読み終える前に地図が error を出すと、地図を読み込めなかった一文を地図の上に出す", async () => {
+  it("スタイルを読み終える前に地図が error を出すと、地図を表示できなかった知らせを地図の上に出す", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await renderMapCanvas();
 
-    expect(textOf(lastProps().children)).not.toContain(
-      "地図を読み込めなかった。",
-    );
+    expect(childOfType(BasemapErrorNotice)).toBeUndefined();
 
     act(() => lastProps().onError?.(mapErrorEvent(undefined)));
 
-    expect(textOf(lastProps().children)).toContain("地図を読み込めなかった。");
+    expect(childOfType(BasemapErrorNotice)).toBeDefined();
   });
 
-  it("スタイルを読み終えた後のタイルの error では、地図を読み込めなかった一文を出さない", async () => {
+  it("スタイルを読み終えた後のタイルの error では、地図を表示できなかった知らせを出さない", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await renderMapCanvas();
 
     act(() => lastProps().onError?.(mapErrorEvent(BASEMAP_STYLE)));
 
-    expect(textOf(lastProps().children)).not.toContain(
-      "地図を読み込めなかった。",
-    );
+    expect(childOfType(BasemapErrorNotice)).toBeUndefined();
   });
 
   it("地図が出した error を console.error に出力する", async () => {

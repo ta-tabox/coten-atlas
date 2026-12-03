@@ -17,6 +17,7 @@ import type {
 import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
+import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
@@ -323,9 +324,9 @@ export default function MapCanvas({
   }
 
   /**
-   * MapLibre が出した `event` の error を `console.error` に出力し、地図がスタイルを読めていなければ、ベースマップを読み込めなかった一文を出す。
+   * MapLibre が出した `event` の error を `console.error` に出力し、地図がスタイルを読めていなければ、ベースマップを表示できなかった知らせを出す。
    *
-   * タイルは 1 枚ずつ失敗し、残りのタイルが描けている地図の上に「読み込めなかった」と出すと地図全体の失敗に読めるので、スタイルが届いた後の失敗では一文を出さない。
+   * タイルは 1 枚ずつ失敗し、残りのタイルが描けている地図の上に知らせを出すと地図全体の失敗に読めるので、スタイルが届いた後の失敗では知らせを出さない。
    * `onError` を渡すと react-map-gl は error を `console.error` に出力しなくなるので、`scripts/smoke.ts` が失敗を検出できるように出力する。
    */
   function reportMapError(event: MapErrorEvent): void {
@@ -470,12 +471,7 @@ export default function MapCanvas({
       </div>
       {isBasemapFailed && (
         <div className="absolute inset-x-0 top-1/3 z-10 flex justify-center px-4">
-          <p
-            role="alert"
-            className="rounded-box border border-rule bg-paper px-4 py-2 font-body text-ink shadow-sm"
-          >
-            地図を読み込めなかった。
-          </p>
+          <BasemapErrorNotice onReload={() => window.location.reload()} />
         </div>
       )}
       {isDesktop ? (
