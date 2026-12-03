@@ -9,7 +9,8 @@
 
 @import "tailwindcss";
 
-/* `--color-dot`・`--color-dot-mid`・`--color-dot-faint`・`--color-selected` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
+/* `--color-dot`・`--color-dot-mid`・`--color-dot-faint`・`--color-selected` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。
+   `--ease-tap` と `--duration-tap`・`--duration-release`・`--duration-pulse` は地図の点の動きでもあり、`@/lib/map/layers/point-motion` の `POINT_MOTION` が同じ値を持つので、値を変えるときは両方を直す。 */
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d5e4f7;
@@ -37,6 +38,11 @@
   --radius-control: 0.875rem;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
+
+  --duration-tap: 420ms;
+  --duration-release: 200ms;
+  --duration-pulse: 1600ms;
 
   --animate-ripple: ripple 0.4s ease-out forwards;
 

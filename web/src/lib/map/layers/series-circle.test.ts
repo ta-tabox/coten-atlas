@@ -10,6 +10,10 @@ import {
   overlapRatio,
 } from "@/lib/era/window";
 import {
+  coreRadiusOf,
+  SELECTED_CORE_SCALE,
+} from "@/lib/map/layers/point-motion";
+import {
   auraLayerOf,
   dotColorOf,
   selectionCircleLayerIn,
@@ -270,6 +274,22 @@ describe("selectionCircleLayerIn", () => {
     });
 
     expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
+  });
+
+  it("選択中のシリーズの芯だけを、選択していない芯より大きく描く", () => {
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(locusOf("selected", 120, 140)),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+
+    expect(layer.paint?.["circle-radius"]).toEqual(
+      coreRadiusOf({
+        selectedSeriesId: "selected",
+        selectedScale: SELECTED_CORE_SCALE,
+      }),
+    );
   });
 });
 

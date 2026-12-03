@@ -8,6 +8,10 @@
 
 import type { CurrentWindow } from "@/lib/era/window";
 import {
+  coreRadiusOf,
+  SELECTED_CORE_SCALE,
+} from "@/lib/map/layers/point-motion";
+import {
   fadesOf,
   HALO_WIDTH,
   type LocusFade,
@@ -101,7 +105,7 @@ export function seriesCircleLayerIn(
 
 /**
  * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
- * 選択中のシリーズの事物は `MAP_COLORS.selected`、年が重なるシリーズの事物は選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
+ * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、年が重なるシリーズの事物は選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
  * `selectedSeries` が null なら、`seriesCircleLayerIn` の円をそのまま返す。
  *
@@ -145,6 +149,10 @@ export function selectionCircleLayerIn({
             ? MAP_COLORS.selected
             : dotColorOf(fade),
       ),
+      "circle-radius": coreRadiusOf({
+        selectedSeriesId: selectedSeries.id,
+        selectedScale: SELECTED_CORE_SCALE,
+      }),
       "circle-stroke-width": [
         "match",
         ["get", "seriesId"],
