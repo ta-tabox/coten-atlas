@@ -8,7 +8,10 @@
 import { describe, expect, it } from "vitest";
 import type { CurrentWindow } from "@/lib/era/window";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
-import { seriesPanelSectionsOf } from "@/lib/map/series-panel";
+import {
+  selectionPanelSectionsOf,
+  seriesPanelSectionsOf,
+} from "@/lib/map/series-panel";
 import {
   ANCHOR_UNLOCATED,
   type Series,
@@ -134,5 +137,59 @@ describe("seriesPanelSectionsOf", () => {
     });
 
     expect(onMap).toEqual([SPARTA]);
+  });
+});
+
+describe("selectionPanelSectionsOf", () => {
+  it("地図の区画に、選択中のシリーズを先頭に置き、年が重なるシリーズを渡された順で続ける", () => {
+    const { onMap } = selectionPanelSectionsOf({
+      seriesList: [SPARTA, ROUSHI, TEISEI_ROMA],
+      loci: lociOf(SPARTA, ROUSHI, TEISEI_ROMA),
+      currentWindow: { start: -571, end: -471 },
+      selectedSeries: ROUSHI,
+      contemporarySeries: [SPARTA],
+    });
+
+    expect(onMap).toEqual([ROUSHI, SPARTA]);
+  });
+
+  it("年が重なるシリーズでも、地図に事物が出ていなければ地図の区画に入れない", () => {
+    const { onMap } = selectionPanelSectionsOf({
+      seriesList: [ROUSHI],
+      loci: lociOf(ROUSHI),
+      currentWindow: { start: -571, end: -471 },
+      selectedSeries: ROUSHI,
+      contemporarySeries: [SPARTA],
+    });
+
+    expect(onMap).toEqual([ROUSHI]);
+  });
+
+  it("選択中のシリーズが時期を持たなければ、地図の区画を空にし、位置なしの区画は変えない", () => {
+    const sections = selectionPanelSectionsOf({
+      seriesList: [SPARTA, OKANE],
+      loci: lociOf(SPARTA),
+      currentWindow: WINDOW,
+      selectedSeries: OKANE,
+      contemporarySeries: [],
+    });
+
+    expect(sections).toEqual({ onMap: [], unlocated: [OKANE] });
+  });
+
+  it("選択が無ければ、seriesPanelSectionsOf の区画をそのまま返す", () => {
+    const input = {
+      seriesList: [ROUSHI, SPARTA, OKANE],
+      loci: lociOf(ROUSHI, SPARTA),
+      currentWindow: WINDOW,
+    };
+
+    expect(
+      selectionPanelSectionsOf({
+        ...input,
+        selectedSeries: null,
+        contemporarySeries: [],
+      }),
+    ).toEqual(seriesPanelSectionsOf(input));
   });
 });

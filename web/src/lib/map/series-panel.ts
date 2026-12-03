@@ -20,7 +20,8 @@ import {
 export type SeriesPanelSections = {
   /**
    * 現在窓と重なる事物を持つシリーズ。
-   * `timeRange` の `start` の昇順で、同じ年は `seriesList` の並び順を保つ。
+   * `seriesPanelSectionsOf` は `timeRange` の `start` の昇順で、同じ年は `seriesList` の並び順を保つ。
+   * `selectionPanelSectionsOf` は選択中のシリーズを先頭に、年が重なるシリーズを重なりの割合の大きい順に並べる。
    */
   onMap: Series[];
   /**
@@ -69,4 +70,43 @@ export function seriesPanelSectionsOf({
   );
 
   return { onMap, unlocated };
+}
+
+/**
+ * シリーズを選んでいる間の一覧パネルの区画を返す。
+ * 地図の区画には、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で並べ、`currentWindow` の地図に `loci` の事物が出ないシリーズは除く。
+ * `selectedSeries` が時期を持たなければ地図の区画を空にし、null なら `seriesPanelSectionsOf` の区画をそのまま返す。
+ *
+ * 選択中の地図は選択中のシリーズと年が重なるシリーズの点だけを描くので、地図の区画も同じシリーズに絞り、選択中のシリーズを探さずに読めるよう先頭へ置く。
+ * `contemporarySeries` は `@/lib/map/contemporary-series` の `contemporarySeriesOf` が重なりの割合の大きい順に返した値を渡す。
+ */
+export function selectionPanelSectionsOf({
+  seriesList,
+  loci,
+  currentWindow,
+  selectedSeries,
+  contemporarySeries,
+}: {
+  seriesList: SeriesList;
+  loci: MapLocusCollection;
+  currentWindow: CurrentWindow;
+  selectedSeries: Series | null;
+  contemporarySeries: readonly Series[];
+}): SeriesPanelSections {
+  const sections = seriesPanelSectionsOf({ seriesList, loci, currentWindow });
+
+  if (selectedSeries === null) {
+    return sections;
+  }
+
+  const shownSeries =
+    selectedSeries.timeRange === TIME_RANGE_UNTIMED
+      ? []
+      : [selectedSeries, ...contemporarySeries];
+  const idsOnMap = new Set(sections.onMap.map(({ id }) => id));
+
+  return {
+    ...sections,
+    onMap: shownSeries.filter(({ id }) => idsOnMap.has(id)),
+  };
 }
