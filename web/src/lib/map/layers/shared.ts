@@ -33,8 +33,8 @@ export type SeriesLayerSpecification = Omit<CircleLayerSpecification, "source">;
  * 値は同じ名前のトークンと一致させ、一致は `tests/map-colors.test.ts` が確かめる。
  */
 export const MAP_COLORS = {
-  point: "#507db2",
-  selected: "#b91900",
+  dot: "#8c4a32",
+  selected: "#d94826",
   contemporary: "#9bb4d3",
 } as const;
 
@@ -50,7 +50,7 @@ export const SERIES_CIRCLE_LAYER: SeriesLayerSpecification = {
   type: "circle",
   paint: {
     "circle-radius": 6,
-    "circle-color": MAP_COLORS.point,
+    "circle-color": MAP_COLORS.dot,
   },
 };
 

@@ -179,8 +179,8 @@ describe("selectionCircleLayerIn", () => {
       MAP_COLORS.selected,
       MAP_COLORS.contemporary,
     ]);
-    expect(MAP_COLORS.contemporary).not.toBe(MAP_COLORS.point);
-    expect(MAP_COLORS.selected).not.toBe(MAP_COLORS.point);
+    expect(MAP_COLORS.contemporary).not.toBe(MAP_COLORS.dot);
+    expect(MAP_COLORS.selected).not.toBe(MAP_COLORS.dot);
   });
 
   it("選択が無ければ、seriesCircleLayerIn の円をそのまま返す", () => {
