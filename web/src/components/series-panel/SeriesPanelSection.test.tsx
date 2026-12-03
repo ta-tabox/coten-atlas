@@ -37,7 +37,7 @@ const PROPS: ComponentProps<typeof SeriesPanelSection> = {
   heading: "地図に出ているシリーズ",
   marker: <span />,
   seriesList: [SPARTA, ROUSHI],
-  emptyNote: "この時代に地図に出ているシリーズは無い。",
+  emptyNote: "この時代に地図に出ているシリーズはありません。",
   selectedSeriesId: null,
   onSelect: () => {},
   isExpanded: true,

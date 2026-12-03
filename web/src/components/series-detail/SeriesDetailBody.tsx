@@ -37,15 +37,19 @@ const NOTE_CLASS = "mt-2 text-[0.9rem] text-ink-muted";
  */
 function EpisodeList({ state }: { state: EpisodesState }) {
   if (state.kind === EPISODES_KIND.loading) {
-    return <p className={NOTE_CLASS}>エピソードを読み込んでいる。</p>;
+    return <p className={NOTE_CLASS}>エピソードを読み込んでいます。</p>;
   }
 
   if (state.kind === EPISODES_KIND.error) {
-    return <p className={NOTE_CLASS}>エピソードの一覧を取れなかった。</p>;
+    return (
+      <p className={NOTE_CLASS}>エピソードの一覧を読み込めませんでした。</p>
+    );
   }
 
   if (state.episodes.length === 0) {
-    return <p className={NOTE_CLASS}>配信一覧にこのシリーズの回がまだ無い。</p>;
+    return (
+      <p className={NOTE_CLASS}>配信一覧にこのシリーズの回はまだありません。</p>
+    );
   }
 
   // 縦のスクロールはこの一覧だけに限る。
