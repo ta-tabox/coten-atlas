@@ -1,5 +1,5 @@
 /**
- * ベースマップのスタイルの色を公開画面のトークンへ揃える関数のテストを置く。
+ * ベースマップのスタイルの色を公開画面の配色へ揃える関数のテストを置く。
  * レイヤの形は OpenFreeMap の positron のスタイルから写した。
  */
 
@@ -63,18 +63,18 @@ describe("toBasemapColorStyle", () => {
     ).layers;
 
     expect(background).toHaveProperty("paint", {
-      "background-color": BASEMAP_COLORS["basemap-land"],
+      "background-color": BASEMAP_COLORS.land,
     });
     expect(water).toHaveProperty("paint", {
       "fill-antialias": true,
-      "fill-color": BASEMAP_COLORS["basemap-water"],
+      "fill-color": BASEMAP_COLORS.water,
     });
     expect(boundary).toHaveProperty("paint", {
-      "line-color": BASEMAP_COLORS["basemap-boundary"],
+      "line-color": BASEMAP_COLORS.boundary,
       "line-width": 1,
     });
     expect(casing).toHaveProperty("paint", {
-      "line-color": BASEMAP_COLORS["basemap-road"],
+      "line-color": BASEMAP_COLORS.road,
       "line-width": 3,
     });
   });
@@ -83,7 +83,7 @@ describe("toBasemapColorStyle", () => {
     const [label] = toBasemapColorStyle(styleOf(COUNTRY_LABEL)).layers;
 
     expect(label).toHaveProperty("paint", {
-      "text-color": BASEMAP_COLORS["basemap-label"],
+      "text-color": BASEMAP_COLORS.label,
       "text-halo-color": "#fff",
     });
   });

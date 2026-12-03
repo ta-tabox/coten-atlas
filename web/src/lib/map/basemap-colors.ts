@@ -1,5 +1,5 @@
 /**
- * ベースマップのスタイルの JSON から、水域・陸地・境界・道路・地名の文字の色を公開画面のトークンへ揃えたスタイルを作る純関数と、その色の定数を置く。
+ * ベースマップのスタイルの JSON から、水域・陸地・境界・道路・地名の文字の色を公開画面の配色へ揃えたスタイルを作る純関数と、その色の定数を置く。
  * スタイルの取得は持たず、地図の部品が持つ。
  *
  * 取得したスタイルを描画の前に書き換える理由は `@/lib/map/basemap-labels` と同じである。
@@ -7,17 +7,15 @@
  */
 
 /**
- * ベースマップの色の表。
- * 名前は `globals.css` の `@theme` の `--color-<名前>` と同じで、MapLibre の paint は CSS 変数を読めないので値も同じにする。
- * 値を変えるときは `globals.css` も直す。
- * 一致は `web/tests/map-colors.test.ts` が見る。
+ * ベースマップの色の表で、値の唯一の持ち主である。
+ * MapLibre の paint だけが読む値で、CSS は読まないので、`globals.css` にトークンを持たない。
  */
 export const BASEMAP_COLORS = {
-  "basemap-land": "#f9f7f2",
-  "basemap-water": "#dce6f2",
-  "basemap-boundary": "#aeb9c7",
-  "basemap-road": "#ece9e1",
-  "basemap-label": "#3b322c",
+  land: "#f9f7f2",
+  water: "#dce6f2",
+  boundary: "#aeb9c7",
+  road: "#ece9e1",
+  label: "#3b322c",
 } as const;
 
 type BasemapColorName = keyof typeof BASEMAP_COLORS;
@@ -29,15 +27,10 @@ type BasemapColorName = keyof typeof BASEMAP_COLORS;
  * 一覧に無い `id` のレイヤと、上流が名前を変えたレイヤは書き換わらず、元の灰色のまま残る。
  */
 const LAYER_IDS_BY_COLOR: Record<BasemapColorName, readonly string[]> = {
-  "basemap-land": [
-    "background",
-    "park",
-    "landuse_residential",
-    "landcover_wood",
-  ],
-  "basemap-water": ["water", "waterway"],
-  "basemap-boundary": ["boundary_2", "boundary_3", "boundary_disputed"],
-  "basemap-label": [
+  land: ["background", "park", "landuse_residential", "landcover_wood"],
+  water: ["water", "waterway"],
+  boundary: ["boundary_2", "boundary_3", "boundary_disputed"],
+  label: [
     "label_other",
     "label_village",
     "label_town",
@@ -48,7 +41,7 @@ const LAYER_IDS_BY_COLOR: Record<BasemapColorName, readonly string[]> = {
     "label_country_2",
     "label_country_1",
   ],
-  "basemap-road": [
+  road: [
     "tunnel_motorway_casing",
     "highway_path",
     "highway_minor",

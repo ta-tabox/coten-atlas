@@ -343,7 +343,7 @@ describe("MapCanvas", () => {
     vi.restoreAllMocks();
   });
 
-  it("OpenFreeMap から取得したスタイルを、地名を日本語に、色を公開画面のトークンにしてから渡す", async () => {
+  it("OpenFreeMap から取得したスタイルを、地名を日本語に、色を公開画面の配色にしてから渡す", async () => {
     await renderMapCanvas();
 
     expect(fetch).toHaveBeenCalledWith(BASEMAP_STYLE_URL);

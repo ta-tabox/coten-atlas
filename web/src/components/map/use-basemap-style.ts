@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ベースマップのスタイルを取得し、地名を日本語に、色を公開画面のトークンにして地図の `mapStyle` へ渡す値にするフックを置く。
+ * ベースマップのスタイルを取得し、地名を日本語に、色を公開画面の配色にして地図の `mapStyle` へ渡す値にするフックを置く。
  * 地名の書き換えは `@/lib/map/basemap-labels`、色の書き換えは `@/lib/map/basemap-colors` が持ち、このフックは持たない。
  *
  * 地図を描く部品は `BASEMAP_STYLE_URL` を `mapStyle` に直に渡さず、このフックの値を渡す。
@@ -15,7 +15,7 @@ import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import { BASEMAP_STYLE_URL } from "@/lib/map/config";
 
 /**
- * `BASEMAP_STYLE_URL` のスタイルを取得し、地名を日本語に、色を公開画面のトークンにしたスタイルを返す。
+ * `BASEMAP_STYLE_URL` のスタイルを取得し、地名を日本語に、色を公開画面の配色にしたスタイルを返す。
  * 取得か書き換えに失敗したら throw せず `BASEMAP_STYLE_URL` を返し、`console.error` に理由を出力する。
  *
  * URL を返すと MapLibre が同じスタイルを取得し直して英語の地名のまま描くので、スタイルの取得の失敗で地図が消えない。

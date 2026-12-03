@@ -9,8 +9,7 @@
 
 @import "tailwindcss";
 
-/* `--color-point`・`--color-selected`・`--color-contemporary` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。
-   `--color-basemap-*` はベースマップの色で、`@/lib/map/basemap-colors` の `BASEMAP_COLORS` が同じ値を持つ。 */
+/* `--color-point`・`--color-selected`・`--color-contemporary` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d5e4f7;
@@ -21,11 +20,6 @@
   --color-link: #507db2;
   --color-selected: #b91900;
   --color-contemporary: #ec8a78;
-  --color-basemap-land: #f9f7f2;
-  --color-basemap-water: #dce6f2;
-  --color-basemap-boundary: #aeb9c7;
-  --color-basemap-road: #ece9e1;
-  --color-basemap-label: #3b322c;
 
   --font-heading:
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic,
