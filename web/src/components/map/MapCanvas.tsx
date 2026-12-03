@@ -40,6 +40,7 @@ import {
 import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
 import { currentWindow, positionShowing } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
+import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
@@ -470,8 +471,12 @@ export default function MapCanvas({
         <SiteHeader />
       </div>
       {isBasemapFailed && (
-        // ベースマップを表示できないと地図は白いまま残り、白い知らせが地に紛れるので、地図の全面を罫線の色で覆う。
-        <div className="absolute inset-0 z-10 bg-rule">
+        // ベースマップを表示できないと地図は白いまま残り、白い知らせが地に紛れるので、地図の全面をベースマップの水域の色で覆う。
+        // 陸地の色は白との差が小さく、知らせが浮かない。
+        <div
+          className="absolute inset-0 z-10"
+          style={{ backgroundColor: BASEMAP_COLORS.water }}
+        >
           <div className="absolute inset-x-0 top-1/3 flex justify-center px-4">
             <BasemapErrorNotice onReload={() => window.location.reload()} />
           </div>
