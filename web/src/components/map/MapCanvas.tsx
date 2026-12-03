@@ -20,12 +20,12 @@ import EraSlider from "@/components/era-slider/EraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
 import SeriesLayers from "@/components/map/SeriesLayers";
-import TapBurst from "@/components/map/TapBurst";
+import TapParticles from "@/components/map/TapParticles";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
-import { useTapBurst } from "@/components/map/use-tap-burst";
+import { useTapParticles } from "@/components/map/use-tap-particles";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -169,7 +169,7 @@ export default function MapCanvas({
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
   const [isBasemapFailed, setIsBasemapFailed] = useState(false);
-  const burst = useTapBurst({ mapRef });
+  const tapParticles = useTapParticles({ mapRef });
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -312,7 +312,7 @@ export default function MapCanvas({
 
     const seriesId = seriesIds[0] ?? null;
 
-    burst.burstAt(event, seriesId);
+    tapParticles.scatterAt(event, seriesId);
 
     if (seriesId !== null && !isDesktop) {
       selectAndPan(seriesId);
@@ -333,7 +333,7 @@ export default function MapCanvas({
   function updateOverlayAnchors(): void {
     overlap.updateAnchor();
     hover.updateAnchor();
-    burst.updateAnchor();
+    tapParticles.updateAnchor();
   }
 
   /**
@@ -529,7 +529,7 @@ export default function MapCanvas({
           </BottomSheet>
         </div>
       )}
-      <TapBurst burst={burst.view} onEnd={burst.clear} />
+      <TapParticles origin={tapParticles.view} onEnd={tapParticles.clear} />
       {/* ツールチップは代表点の上に置き、候補の一覧が開いている間は出さない。 */}
       {hover.view !== null && overlap.view === null && (
         <SeriesTooltipOverlay

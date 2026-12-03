@@ -2,7 +2,7 @@
 
 /**
  * 粒を飛ばす点の状態を持ち、地図のクリックと移動から更新するフックを置く。
- * 粒の描き方は持たず、`@/components/map/TapBurst` が持つ。
+ * 粒の描き方は持たず、`@/components/map/TapParticles` が持つ。
  */
 
 import { type RefObject, useCallback, useState } from "react";
@@ -14,7 +14,7 @@ import type { ScreenPoint } from "@/lib/map/overlap-candidates";
  * 粒を飛ばしている点。
  * `anchor` は点の画面上の位置で、地図が動くたびに更新する。
  */
-type BurstState = {
+type ParticlesState = {
   id: number;
   coordinates: [number, number];
   anchor: ScreenPoint;
@@ -24,13 +24,13 @@ type BurstState = {
  * 粒を描くのに要る値。
  * `id` は押すたびに増やす連番で、同じ点を続けて押したときにも粒を最初から飛ばし直す。
  */
-export type TapBurstView = {
+export type TapParticlesView = {
   id: number;
   /** 粒を飛ばす点の、地図の左上からの位置。 */
   anchor: ScreenPoint;
 };
 
-type UseTapBurstArgs = {
+type UseTapParticlesArgs = {
   mapRef: RefObject<MapRef | null>;
 };
 
@@ -38,17 +38,17 @@ type UseTapBurstArgs = {
  * 粒を飛ばす点の状態を持つ。
  * `view` は粒を飛ばしている間だけ値を持ち、飛ばしていないときは null である。
  */
-export function useTapBurst({ mapRef }: UseTapBurstArgs) {
-  const [burst, setBurst] = useState<BurstState | null>(null);
+export function useTapParticles({ mapRef }: UseTapParticlesArgs) {
+  const [tapped, setTapped] = useState<ParticlesState | null>(null);
 
-  // `TapBurst` は粒が消える時間を `clear` の同一性ごとに測るので、描画のたびに作り直さない。
-  const clear = useCallback(() => setBurst(null), []);
+  // `TapParticles` は粒が消える時間を `clear` の同一性ごとに測るので、描画のたびに作り直さない。
+  const clear = useCallback(() => setTapped(null), []);
 
   /**
    * 地図のクリック（`event`）が当たった点のうち、`seriesId` のシリーズの点から粒を飛ばす。
    * `seriesId` が null か、その点が見つからなければ何もしない。
    */
-  function burstAt(event: MapLayerMouseEvent, seriesId: string | null): void {
+  function scatterAt(event: MapLayerMouseEvent, seriesId: string | null): void {
     const map = mapRef.current;
     const point =
       map === null
@@ -61,7 +61,7 @@ export function useTapBurst({ mapRef }: UseTapBurstArgs) {
       return;
     }
 
-    setBurst((current) => ({
+    setTapped((current) => ({
       id: (current?.id ?? 0) + 1,
       coordinates: point.coordinates,
       anchor: { x: point.x, y: point.y },
@@ -76,7 +76,7 @@ export function useTapBurst({ mapRef }: UseTapBurstArgs) {
       return;
     }
 
-    setBurst((current) => {
+    setTapped((current) => {
       if (current === null) {
         return null;
       }
@@ -87,8 +87,8 @@ export function useTapBurst({ mapRef }: UseTapBurstArgs) {
     });
   }
 
-  const view: TapBurstView | null =
-    burst === null ? null : { id: burst.id, anchor: burst.anchor };
+  const view: TapParticlesView | null =
+    tapped === null ? null : { id: tapped.id, anchor: tapped.anchor };
 
-  return { view, burstAt, updateAnchor, clear };
+  return { view, scatterAt, updateAnchor, clear };
 }

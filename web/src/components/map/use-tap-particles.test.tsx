@@ -6,7 +6,7 @@
 import { act, renderHook } from "@testing-library/react";
 import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useTapBurst } from "@/components/map/use-tap-burst";
+import { useTapParticles } from "@/components/map/use-tap-particles";
 
 let offset = 0;
 
@@ -33,48 +33,48 @@ beforeEach(() => {
   offset = 0;
 });
 
-describe("useTapBurst", () => {
+describe("useTapParticles", () => {
   it("クリックが当たった点のうち、選んだシリーズの点の画面上の位置から粒を飛ばす", () => {
-    const { result } = renderHook(() => useTapBurst({ mapRef }));
+    const { result } = renderHook(() => useTapParticles({ mapRef }));
 
     act(() => {
-      result.current.burstAt(clickOn("sparta", 120, 80), "sparta");
+      result.current.scatterAt(clickOn("sparta", 120, 80), "sparta");
     });
 
     expect(result.current.view?.anchor).toEqual({ x: 120, y: 80 });
   });
 
   it("選んだシリーズの点がクリックに当たっていなければ、粒を飛ばさない", () => {
-    const { result } = renderHook(() => useTapBurst({ mapRef }));
+    const { result } = renderHook(() => useTapParticles({ mapRef }));
 
     act(() => {
-      result.current.burstAt(clickOn("sparta", 120, 80), "athens");
+      result.current.scatterAt(clickOn("sparta", 120, 80), "athens");
     });
 
     expect(result.current.view).toBeNull();
   });
 
   it("同じ点を続けて押すと、粒を飛ばし直すために id を変える", () => {
-    const { result } = renderHook(() => useTapBurst({ mapRef }));
+    const { result } = renderHook(() => useTapParticles({ mapRef }));
 
     act(() => {
-      result.current.burstAt(clickOn("sparta", 120, 80), "sparta");
+      result.current.scatterAt(clickOn("sparta", 120, 80), "sparta");
     });
 
     const first = result.current.view?.id;
 
     act(() => {
-      result.current.burstAt(clickOn("sparta", 120, 80), "sparta");
+      result.current.scatterAt(clickOn("sparta", 120, 80), "sparta");
     });
 
     expect(result.current.view?.id).not.toBe(first);
   });
 
   it("地図が動くと、粒を飛ばしている点の画面上の位置を取り直す", () => {
-    const { result } = renderHook(() => useTapBurst({ mapRef }));
+    const { result } = renderHook(() => useTapParticles({ mapRef }));
 
     act(() => {
-      result.current.burstAt(clickOn("sparta", 120, 80), "sparta");
+      result.current.scatterAt(clickOn("sparta", 120, 80), "sparta");
     });
 
     offset = 10;
@@ -86,10 +86,10 @@ describe("useTapBurst", () => {
   });
 
   it("clear を呼ぶと、粒を飛ばしていない状態に戻る", () => {
-    const { result } = renderHook(() => useTapBurst({ mapRef }));
+    const { result } = renderHook(() => useTapParticles({ mapRef }));
 
     act(() => {
-      result.current.burstAt(clickOn("sparta", 120, 80), "sparta");
+      result.current.scatterAt(clickOn("sparta", 120, 80), "sparta");
     });
     act(() => {
       result.current.clear();
