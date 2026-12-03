@@ -48,7 +48,7 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
-import { SERIES_AURA_LAYER } from "@/lib/map/layers/shared";
+import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
   selectionPanelSectionsOf,
@@ -502,7 +502,7 @@ describe("MapCanvas", () => {
   it("クリックを拾う相手を代表点の暈のレイヤに限る", async () => {
     await renderMapCanvas();
 
-    expect(lastProps().interactiveLayerIds).toEqual([SERIES_AURA_LAYER.id]);
+    expect(lastProps().interactiveLayerIds).toEqual([SERIES_UNDERLAY_LAYER.id]);
   });
 
   it("Locus に入ったときだけ cursor を pointer にする", async () => {

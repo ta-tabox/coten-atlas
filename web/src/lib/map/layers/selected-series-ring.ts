@@ -7,7 +7,7 @@ import type { CurrentWindow } from "@/lib/era/window";
 import {
   fadesOf,
   MAP_COLORS,
-  SERIES_AURA_LAYER,
+  SERIES_UNDERLAY_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -23,7 +23,7 @@ export const SELECTED_SERIES_RING_LAYER: SeriesLayerSpecification = {
   type: "circle",
   paint: {
     // 線は半径の外側へ描かれるので、半径を暈と同じにすると輪の内側の縁が暈の外縁に合い、朱の暈と輪が重ならない。
-    "circle-radius": SERIES_AURA_LAYER.paint?.["circle-radius"],
+    "circle-radius": SERIES_UNDERLAY_LAYER.paint?.["circle-radius"],
     "circle-opacity": 0,
     "circle-stroke-width": 3,
     "circle-stroke-color": MAP_COLORS.selected,

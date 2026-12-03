@@ -6,7 +6,7 @@
  */
 
 import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
-import { SERIES_AURA_LAYER } from "@/lib/map/layers/shared";
+import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { CandidatePoint } from "@/lib/map/overlap-candidates";
 
 /**
@@ -49,7 +49,7 @@ export function listPointsUnder(
           [x - TOUCH_HIT_HALF_SIZE_PX, y - TOUCH_HIT_HALF_SIZE_PX],
           [x + TOUCH_HIT_HALF_SIZE_PX, y + TOUCH_HIT_HALF_SIZE_PX],
         ],
-        { layers: [SERIES_AURA_LAYER.id] },
+        { layers: [SERIES_UNDERLAY_LAYER.id] },
       )
     : event.features;
 

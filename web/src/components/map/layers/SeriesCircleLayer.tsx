@@ -9,8 +9,8 @@
 import { Layer } from "react-map-gl/maplibre";
 import type { CurrentWindow } from "@/lib/era/window";
 import {
-  auraLayerOf,
   selectionCircleLayerIn,
+  underlayLayerOf,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -49,7 +49,7 @@ export default function SeriesCircleLayer({
   // 暈を先に置き、芯を暈の上に描く。
   return (
     <>
-      <Layer {...auraLayerOf(layer)} source={SERIES_SOURCE_ID} />
+      <Layer {...underlayLayerOf(layer)} source={SERIES_SOURCE_ID} />
       <Layer {...layer} source={SERIES_SOURCE_ID} />
     </>
   );

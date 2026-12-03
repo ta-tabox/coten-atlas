@@ -14,16 +14,16 @@ import {
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
 import {
-  auraLayerOf,
   dotColorOf,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
+  underlayLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   HALO_WIDTH,
   MAP_COLORS,
-  SERIES_AURA_LAYER,
   SERIES_CIRCLE_LAYER,
+  SERIES_UNDERLAY_LAYER,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
 import {
@@ -293,7 +293,7 @@ describe("selectionCircleLayerIn", () => {
   });
 });
 
-describe("auraLayerOf", () => {
+describe("underlayLayerOf", () => {
   const SELECTED = seriesOf("selected", { start: 100, end: 200 });
   const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
 
@@ -303,25 +303,27 @@ describe("auraLayerOf", () => {
       lociOf(locusOf("inside", 120, 140), locusOf("edge", 190, 300)),
     );
 
-    const aura = auraLayerOf(core);
+    const underlay = underlayLayerOf(core);
 
-    expect(aura.id).toBe(SERIES_AURA_LAYER.id);
-    expect(aura.filter).toEqual(core.filter);
-    expect(aura.paint?.["circle-color"]).toEqual(core.paint?.["circle-color"]);
-    expect(aura.paint?.["circle-radius"]).toBeGreaterThan(
+    expect(underlay.id).toBe(SERIES_UNDERLAY_LAYER.id);
+    expect(underlay.filter).toEqual(core.filter);
+    expect(underlay.paint?.["circle-color"]).toEqual(
+      core.paint?.["circle-color"],
+    );
+    expect(underlay.paint?.["circle-radius"]).toBeGreaterThan(
       Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]),
     );
-    expect(aura.paint?.["circle-opacity"]).toBeGreaterThan(0);
-    expect(aura.paint?.["circle-opacity"]).toBeLessThan(1);
+    expect(underlay.paint?.["circle-opacity"]).toBeGreaterThan(0);
+    expect(underlay.paint?.["circle-opacity"]).toBeLessThan(1);
   });
 
   it("芯の濃さの段によらず、暈の不透明度を同じ値にする", () => {
-    const aura = auraLayerOf(
+    const underlay = underlayLayerOf(
       seriesCircleLayerIn(WINDOW, lociOf(locusOf("edge", 190, 300))),
     );
 
-    expect(aura.paint?.["circle-opacity"]).toBe(
-      SERIES_AURA_LAYER.paint?.["circle-opacity"],
+    expect(underlay.paint?.["circle-opacity"]).toBe(
+      SERIES_UNDERLAY_LAYER.paint?.["circle-opacity"],
     );
   });
 
@@ -337,10 +339,10 @@ describe("auraLayerOf", () => {
       contemporarySeries: [CONTEMPORARY],
     });
 
-    const aura = auraLayerOf(core);
+    const underlay = underlayLayerOf(core);
 
-    expect(aura.filter).toEqual(core.filter);
-    expect(aura.paint?.["circle-color"]).toEqual([
+    expect(underlay.filter).toEqual(core.filter);
+    expect(underlay.paint?.["circle-color"]).toEqual([
       "match",
       ["get", "id"],
       "selected",
