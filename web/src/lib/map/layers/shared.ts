@@ -35,7 +35,7 @@ export type SeriesLayerSpecification = Omit<CircleLayerSpecification, "source">;
 export const MAP_COLORS = {
   point: "#507db2",
   selected: "#b91900",
-  contemporary: "#ec8a78",
+  contemporary: "#9bb4d3",
 } as const;
 
 export const SERIES_SOURCE_ID = "series-loci";
