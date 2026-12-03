@@ -1,5 +1,5 @@
 /**
- * 地図の点の弾み・戻り・選択中の輪の脈動について、経過時間から芯の半径と輪の半径・不透明度を求める関数を置く。
+ * 選んだ点の芯を縮めてから大きくする動き・外した点の芯を戻す動き・選択中の輪を広げながら消すのを繰り返す動きについて、経過時間から芯の半径と輪の半径・不透明度を求める関数を置く。
  * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-motion` が持つ。
  *
  * MapLibre の paint は CSS 変数も CSS のイージングも読めないので、時間とイージングは `POINT_MOTION` に生の値で持つ。
@@ -29,13 +29,13 @@ export const POINT_MOTION = {
 /** 選択中のシリーズの芯の半径の、選択していない芯に対する倍率。 */
 export const SELECTED_CORE_SCALE = 1.3;
 
-/** 弾みの途中で芯が最も縮む倍率。 */
+/** 選んだ点の芯を大きくする前に、最も縮める倍率。 */
 const TAP_SHRUNK_SCALE = 0.8;
 
-/** 弾みの時間のうち、芯が縮み終わるまでの割合。 */
+/** 選んだ点の芯の動きの時間のうち、芯が縮み終わるまでの割合。 */
 const TAP_SHRINK_PART = 0.3;
 
-/** 脈動の輪が広がり終える半径の、静止した輪の半径に対する倍率。 */
+/** 選択中の輪が広がり終える半径の、静止した輪の半径に対する倍率。 */
 const PULSE_SPREAD_SCALE = 2;
 
 const CORE_RADIUS = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
@@ -76,7 +76,7 @@ export function easeTap(progress: number): number {
 
 /**
  * 選んだ瞬間からの経過時間（`elapsedMs`）での、芯の半径の倍率を返す。
- * 1 倍から `TAP_SHRUNK_SCALE` 倍へ縮んでから `SELECTED_CORE_SCALE` 倍へ弾み、`POINT_MOTION["duration-tap"]` を過ぎたら `SELECTED_CORE_SCALE` を返す。
+ * 1 倍から `TAP_SHRUNK_SCALE` 倍へ縮んでから `SELECTED_CORE_SCALE` 倍へ大きくなり、`POINT_MOTION["duration-tap"]` を過ぎたら `SELECTED_CORE_SCALE` を返す。
  */
 export function tapScaleAt(elapsedMs: number): number {
   const progress = clampUnit(elapsedMs / POINT_MOTION["duration-tap"]);
@@ -104,7 +104,7 @@ export function releaseScaleAt(elapsedMs: number): number {
 }
 
 /**
- * 脈動を始めてからの経過時間（`elapsedMs`）での、選択中の輪の半径と線の不透明度を返す。
+ * 輪を動かし始めてからの経過時間（`elapsedMs`）での、選択中の輪の半径と線の不透明度を返す。
  * 輪は `POINT_MOTION["duration-pulse"]` ごとに、静止した輪の半径と不透明度から広がりながら消え、また静止した輪の大きさから始まる。
  */
 export function pulseRingAt(elapsedMs: number): {

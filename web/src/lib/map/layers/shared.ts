@@ -62,7 +62,7 @@ export const SERIES_CIRCLE_LAYER: SeriesLayerSpecification = {
     "circle-color": MAP_COLORS.dot,
     "circle-stroke-color": MAP_COLORS.paper,
     "circle-stroke-width": HALO_WIDTH,
-    // 選んだ点の弾みは半径を毎フレーム設定し直すので、既定の 300ms の遷移を残すと半径が動かない。
+    // 選んだ点の芯は半径を毎フレーム設定し直すので、既定の 300ms の遷移を残すと半径が動かない。
     "circle-radius-transition": { duration: 0 },
   },
 };

@@ -29,7 +29,7 @@ export const SELECTED_SERIES_RING_LAYER: SeriesLayerSpecification = {
     "circle-stroke-color": MAP_COLORS.selected,
     // 輪を半透明にして、中の朱の円より目立たせない。
     "circle-stroke-opacity": 0.28,
-    // 脈動は半径と不透明度を毎フレーム設定し直すので、既定の 300ms の遷移を残すと輪が動きに遅れる。
+    // 選択中の輪は半径と不透明度を毎フレーム設定し直すので、既定の 300ms の遷移を残すと輪が動きに遅れる。
     "circle-radius-transition": { duration: 0 },
     "circle-stroke-opacity-transition": { duration: 0 },
   },

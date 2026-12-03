@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * シリーズの事物を、円と輪のレイヤで地図へ描く部品を置く。
+ * シリーズの事物を、芯と暈と輪のレイヤで地図へ描く部品を置く。
  *
  * source と、地図上の見た目ごとのレイヤの部品（`@/components/map/layers/`）を並べるだけで、地図そのものは持たない。
  * 置く先は `MapCanvas` の子で、react-map-gl は親の地図を context から取得する。
@@ -22,7 +22,7 @@ import type { Series } from "@/lib/schema/series";
 
 type SeriesLayersProps = {
   loci: MapLocusCollection;
-  /** 円の色の段を決める、era スライダーの現在窓。 */
+  /** 芯と暈の色の段を決める、era スライダーの現在窓。 */
   currentWindow: CurrentWindow;
   /**
    * 輪で囲み、選択モードで描く事物を決める起点のシリーズ。
@@ -36,12 +36,12 @@ type SeriesLayersProps = {
 };
 
 /**
- * `loci` を geojson の source へ載せ、`currentWindow` から色の段を決めた円のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
- * シリーズを選んでいる間の円のレイヤは、`selectedSeries` と `contemporarySeries` の事物だけを描く。
+ * `loci` を geojson の source へ載せ、`currentWindow` から色の段を決めた芯と暈のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
+ * シリーズを選んでいる間の芯と暈のレイヤは、`selectedSeries` と `contemporarySeries` の事物だけを描く。
  *
- * 選択が変わると芯を弾ませ、選択中の輪を脈動させる。
+ * 選択が変わると芯を一度縮めてから大きくし、選択中の輪を広げながら消すのを繰り返す。
  *
- * 輪のレイヤを円のレイヤより後に置くので、輪は円の上に描かれる。
+ * 輪のレイヤを芯と暈のレイヤより後に置くので、輪は芯と暈の上に描かれる。
  */
 export default function SeriesLayers({
   loci,

@@ -87,7 +87,7 @@ describe("usePointMotion", () => {
     expect(pendingFrames.length).toBeGreaterThan(0);
   });
 
-  it("シリーズを選ぶと、選んだシリーズの芯の半径を弾みの経過時間に合わせて設定する", () => {
+  it("シリーズを選ぶと、選んだシリーズの芯の半径を、縮めてから大きくする動きの経過時間に合わせて設定する", () => {
     setReducedMotion(false);
 
     const { rerender } = renderHook(
@@ -111,7 +111,7 @@ describe("usePointMotion", () => {
     ]);
   });
 
-  it("選択を外すと脈動を止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {
+  it("選択を外すと輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {
     setReducedMotion(false);
 
     const { rerender } = renderHook(
@@ -132,7 +132,7 @@ describe("usePointMotion", () => {
     );
   });
 
-  it("prefers-reduced-motion が有効なら、シリーズを選んでも脈動と弾みを始めず、paint を設定しない", () => {
+  it("prefers-reduced-motion が有効なら、シリーズを選んでも芯と輪の動きを始めず、paint を設定しない", () => {
     setReducedMotion(true);
 
     const { rerender } = renderHook(
