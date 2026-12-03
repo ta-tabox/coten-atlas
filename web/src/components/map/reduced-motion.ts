@@ -7,7 +7,7 @@
  * 端末が動きを減らす設定なら true を返す。
  * `matchMedia` を持たない環境では false を返す。
  */
-export function prefersReducedMotion(): boolean {
+export function readReducedMotion(): boolean {
   return (
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
   );

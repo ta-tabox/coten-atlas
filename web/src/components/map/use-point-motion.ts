@@ -10,7 +10,7 @@
 
 import { useEffect, useRef } from "react";
 import { useMap } from "react-map-gl/maplibre";
-import { prefersReducedMotion } from "@/components/map/prefers-reduced-motion";
+import { readReducedMotion } from "@/components/map/reduced-motion";
 import {
   coreRadiusOf,
   POINT_MOTION,
@@ -61,7 +61,7 @@ export function usePointMotion(selectedSeriesId: string | null): void {
     if (
       mapRef === undefined ||
       releasedSeriesId === selectedSeriesId ||
-      prefersReducedMotion()
+      readReducedMotion()
     ) {
       return;
     }
@@ -90,7 +90,7 @@ export function usePointMotion(selectedSeriesId: string | null): void {
     if (
       mapRef === undefined ||
       selectedSeriesId === null ||
-      prefersReducedMotion()
+      readReducedMotion()
     ) {
       return;
     }
