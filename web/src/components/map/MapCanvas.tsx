@@ -60,7 +60,7 @@ import type { Series, SeriesList } from "@/lib/schema/series";
 /**
  * 地図を開いたときに、era スライダーが指す era の id。
  * 地図に出るシリーズが最も多く重なる区間を選ぶ。
- * 基準の理由は docs/adr/20260911-era-fade-window-only.md が持つ。
+ * 基準の理由は docs/adr/20261203-era-fade-color-tiers.md が持つ。
  */
 const INITIAL_ERA_ID = "modern19";
 

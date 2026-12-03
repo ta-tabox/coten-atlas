@@ -21,7 +21,7 @@ import type { Series } from "@/lib/schema/series";
 
 type SeriesLayersProps = {
   loci: MapLocusCollection;
-  /** 円の不透明度を決める、era スライダーの現在窓。 */
+  /** 円の色の段を決める、era スライダーの現在窓。 */
   currentWindow: CurrentWindow;
   /**
    * 輪で囲み、選択モードで描く事物を決める起点のシリーズ。
@@ -35,7 +35,7 @@ type SeriesLayersProps = {
 };
 
 /**
- * `loci` を geojson の source へ載せ、`currentWindow` から不透明度を決めた円のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
+ * `loci` を geojson の source へ載せ、`currentWindow` から色の段を決めた円のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
  * シリーズを選んでいる間の円のレイヤは、`selectedSeries` と `contemporarySeries` の事物だけを描く。
  *
  * 輪のレイヤを円のレイヤより後に置くので、輪は円の上に描かれる。

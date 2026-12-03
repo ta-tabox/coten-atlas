@@ -108,7 +108,7 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("現在窓が動くと、Layer へ渡す circle-opacity が変わる", () => {
+  it("現在窓が動くと、Layer へ渡す circle-color が変わる", () => {
     const { rerender } = render(
       <SeriesLayers
         loci={LOCI}
@@ -118,7 +118,7 @@ describe("SeriesLayers", () => {
       />,
     );
     const before = seriesCircleLayerIn(WINDOW_INSIDE, LOCI).paint?.[
-      "circle-opacity"
+      "circle-color"
     ];
 
     rerender(
@@ -131,12 +131,12 @@ describe("SeriesLayers", () => {
     );
 
     const after = seriesCircleLayerIn(WINDOW_ACROSS_END, LOCI).paint?.[
-      "circle-opacity"
+      "circle-color"
     ];
 
     expect(after).not.toEqual(before);
     expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toMatchObject({
-      paint: { "circle-opacity": after },
+      paint: { "circle-color": after },
     });
   });
 

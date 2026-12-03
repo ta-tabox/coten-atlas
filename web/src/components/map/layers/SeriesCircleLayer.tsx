@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * シリーズの代表点を、現在窓から求めた濃さを不透明度にした円で描く部品を置く。
+ * シリーズの代表点を、現在窓から求めた濃さを 3 段の色にした円で描く部品を置く。
  * シリーズを選んでいる間は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物を選択の色で塗る。
  * source は持たず、`<Layer>` へ `SERIES_SOURCE_ID` を渡して、親の `SeriesLayers` の `<Source>` が載せた事物を描く。
  */
@@ -15,7 +15,7 @@ import type { Series } from "@/lib/schema/series";
 
 type SeriesCircleLayerProps = {
   loci: MapLocusCollection;
-  /** 円の不透明度を決める、era スライダーの現在窓。 */
+  /** 円の色の段を決める、era スライダーの現在窓。 */
   currentWindow: CurrentWindow;
   /**
    * 選択モードで描く事物を決める起点のシリーズ。
@@ -27,7 +27,7 @@ type SeriesCircleLayerProps = {
 };
 
 /**
- * 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを不透明度にした円で描く。
+ * 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを 3 段の色にした円で描く。
  * シリーズを選んでいる間は、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描き、`selectedSeries` の事物を選択の色で塗る。
  */
 export default function SeriesCircleLayer({

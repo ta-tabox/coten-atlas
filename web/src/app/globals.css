@@ -9,7 +9,7 @@
 
 @import "tailwindcss";
 
-/* `--color-dot`・`--color-selected` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
+/* `--color-dot`・`--color-dot-mid`・`--color-dot-faint`・`--color-selected` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d5e4f7;
@@ -18,6 +18,8 @@
   --color-heading: #6e4e48;
   --color-point: #507db2;
   --color-dot: #8c4a32;
+  --color-dot-mid: #ad7e6c;
+  --color-dot-faint: #c8a99c;
   --color-link: #507db2;
   --color-selected: #d94826;
 

@@ -10,7 +10,7 @@ import {
   overlapRatio,
 } from "@/lib/era/window";
 import {
-  MIN_CIRCLE_OPACITY,
+  dotColorOf,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
 } from "@/lib/map/layers/series-circle";
@@ -63,39 +63,58 @@ function lociOf(...features: MapLocusFeature[]): MapLocusCollection {
   return { type: "FeatureCollection", features };
 }
 
+describe("dotColorOf", () => {
+  it("濃い事物を MAP_COLORS.dot で塗る", () => {
+    expect(dotColorOf(1)).toBe(MAP_COLORS.dot);
+    expect(dotColorOf(2 / 3)).toBe(MAP_COLORS.dot);
+  });
+
+  it('中ほどの濃さの事物を MAP_COLORS["dot-mid"] で塗る', () => {
+    expect(dotColorOf(0.5)).toBe(MAP_COLORS["dot-mid"]);
+    expect(dotColorOf(1 / 3)).toBe(MAP_COLORS["dot-mid"]);
+  });
+
+  it('ごく薄い事物も消さず、MAP_COLORS["dot-faint"] で塗る', () => {
+    expect(dotColorOf(0.01)).toBe(MAP_COLORS["dot-faint"]);
+  });
+
+  it("3 段の色はどれも不透明で、互いに違う", () => {
+    const colors = [
+      MAP_COLORS.dot,
+      MAP_COLORS["dot-mid"],
+      MAP_COLORS["dot-faint"],
+    ];
+
+    expect(colors.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
+    expect(new Set(colors).size).toBe(3);
+  });
+});
+
 describe("seriesCircleLayerIn", () => {
-  it("事物ごとの窓との重なりから求めた濃さを、不透明度にする", () => {
+  it("事物ごとの窓との重なりから求めた濃さを、dotColorOf の色にする", () => {
     const inside = locusOf("inside", 120, 140);
-    const half = locusOf("half", 150, 250);
+    const edge = locusOf("edge", 190, 300);
 
-    const layer = seriesCircleLayerIn(WINDOW, lociOf(inside, half));
+    const layer = seriesCircleLayerIn(WINDOW, lociOf(inside, edge));
 
-    expect(layer.paint?.["circle-opacity"]).toEqual([
+    expect(layer.paint?.["circle-color"]).toEqual([
       "match",
       ["get", "id"],
       "inside",
-      1,
-      "half",
-      fadeOpacity(overlapRatio(WINDOW, { start: 150, end: 250 })),
-      0,
+      MAP_COLORS.dot,
+      "edge",
+      dotColorOf(fadeOpacity(overlapRatio(WINDOW, { start: 190, end: 300 }))),
+      MAP_COLORS.dot,
     ]);
   });
 
-  it("窓との重なりが小さい事物の不透明度を、MIN_CIRCLE_OPACITY より薄くしない", () => {
-    const edge = locusOf("edge", 190, 300);
+  it("円の不透明度を設定せず、どの事物も不透明な色で描く", () => {
+    const layer = seriesCircleLayerIn(
+      WINDOW,
+      lociOf(locusOf("edge", 190, 300)),
+    );
 
-    const layer = seriesCircleLayerIn(WINDOW, lociOf(edge));
-
-    expect(
-      fadeOpacity(overlapRatio(WINDOW, { start: 190, end: 300 })),
-    ).toBeLessThan(MIN_CIRCLE_OPACITY);
-    expect(layer.paint?.["circle-opacity"]).toEqual([
-      "match",
-      ["get", "id"],
-      "edge",
-      MIN_CIRCLE_OPACITY,
-      0,
-    ]);
+    expect(layer.paint?.["circle-opacity"]).toBeUndefined();
   });
 
   it("窓と重ならない事物を filter で除く", () => {
@@ -111,44 +130,42 @@ describe("seriesCircleLayerIn", () => {
     ]);
   });
 
-  it("窓と重なる事物が 1 件も無ければ、不透明度を 0 にする", () => {
+  it("窓と重なる事物が 1 件も無ければ、色を MAP_COLORS.dot にし、どの事物も filter に残さない", () => {
     const outside = locusOf("outside", 500, 600);
 
     const layer = seriesCircleLayerIn(WINDOW, lociOf(outside));
 
-    expect(layer.paint?.["circle-opacity"]).toBe(0);
+    expect(layer.paint?.["circle-color"]).toBe(MAP_COLORS.dot);
     expect(layer.filter).toEqual(["in", ["get", "id"], ["literal", []]]);
   });
 
-  it("窓が動くと circle-opacity が変わる", () => {
+  it("窓が動いて濃さの段が変わると circle-color が変わる", () => {
     const loci = lociOf(locusOf("partial", 190, 300));
 
     const before = seriesCircleLayerIn(WINDOW, loci);
     const after = seriesCircleLayerIn({ start: 150, end: 250 }, loci);
 
-    expect(after.paint?.["circle-opacity"]).not.toEqual(
-      before.paint?.["circle-opacity"],
+    expect(after.paint?.["circle-color"]).not.toEqual(
+      before.paint?.["circle-color"],
     );
   });
 
-  it("不透明度の遷移を 0 にする", () => {
+  it("色の遷移を 0 にする", () => {
     const layer = seriesCircleLayerIn(WINDOW, lociOf());
 
-    expect(layer.paint?.["circle-opacity-transition"]).toEqual({
+    expect(layer.paint?.["circle-color-transition"]).toEqual({
       duration: 0,
     });
   });
 
-  it("id と色と半径は SERIES_CIRCLE_LAYER から変えない", () => {
+  it("id と半径と白い縁は SERIES_CIRCLE_LAYER から変えない", () => {
     const layer = seriesCircleLayerIn(WINDOW, lociOf());
 
     expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
-    expect(layer.paint?.["circle-color"]).toBe(
-      SERIES_CIRCLE_LAYER.paint?.["circle-color"],
-    );
     expect(layer.paint?.["circle-radius"]).toBe(
       SERIES_CIRCLE_LAYER.paint?.["circle-radius"],
     );
+    expect(layer.paint?.["circle-stroke-width"]).toBe(HALO_WIDTH);
   });
 });
 
@@ -186,19 +203,24 @@ describe("selectionCircleLayerIn", () => {
     expect(layer.filter).toEqual(["in", ["get", "id"], ["literal", []]]);
   });
 
-  it("選択中のシリーズの事物だけを選択の色で塗り、年が重なるシリーズの事物は選択の無いときの点の色のままにする", () => {
+  it("選択中のシリーズの事物だけを選択の色で塗り、年が重なるシリーズの事物は選択の無いときと同じ段の色で塗る", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
-      loci: lociOf(),
+      loci: lociOf(
+        locusOf("selected", 120, 140),
+        locusOf("contemporary", 190, 300),
+      ),
       selectedSeries: SELECTED,
       contemporarySeries: [CONTEMPORARY],
     });
 
     expect(layer.paint?.["circle-color"]).toEqual([
       "match",
-      ["get", "seriesId"],
+      ["get", "id"],
       "selected",
       MAP_COLORS.selected,
+      "contemporary",
+      dotColorOf(fadeOpacity(overlapRatio(WINDOW, { start: 190, end: 300 }))),
       MAP_COLORS.dot,
     ]);
   });
