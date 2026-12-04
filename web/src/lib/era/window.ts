@@ -52,6 +52,18 @@ export function eraWindowOf({
   return currentWindow({ position, eras, presentEnd });
 }
 
+/**
+ * シリーズ（`selectedSeries`）を選んでいれば、era スライダーを固定して描かせる年の範囲（`window`）を返し、選択が無ければ null を返す。
+ *
+ * 選択中は窓を利用者が動かせないので、スライダーは `position` の周りでなく、地図と同じ `window` を描く。
+ */
+export function lockedWindowOf(
+  selectedSeries: Series | null,
+  window: CurrentWindow,
+): CurrentWindow | null {
+  return selectedSeries === null ? null : window;
+}
+
 /** 現在窓の両端を、era 空間の位置（0..1）で表したもの。 */
 export type CurrentWindowPositions = {
   start: number;

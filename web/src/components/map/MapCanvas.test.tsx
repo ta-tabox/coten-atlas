@@ -713,6 +713,18 @@ describe("MapCanvas", () => {
     );
   });
 
+  it("シリーズを選ぶと、era スライダーにそのシリーズの timeRange を固定して描かせ、選択を外すと固定を解く", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
+
+    act(() => lastProps().onClick?.(mouseEventOnBlank()));
+
+    expect(eraSliderProps().lockedWindow).toBeNull();
+  });
+
   it("シリーズを選んでいる間は、era スライダーを動かしても位置と現在窓を変えない", async () => {
     await renderMapCanvas();
 

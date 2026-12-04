@@ -12,6 +12,7 @@ import {
   currentWindowPositions,
   eraWindowOf,
   fadeOpacity,
+  lockedWindowOf,
   overlapRatio,
 } from "@/lib/era/window";
 import { ERA_END_PRESENT, parseEras } from "@/lib/schema/era";
@@ -131,6 +132,29 @@ describe("eraWindowOf", () => {
         selectedSeries: seriesOf(TIME_RANGE_UNTIMED),
       }),
     ).toEqual(windowAt(POSITION_IN_19C));
+  });
+});
+
+describe("lockedWindowOf", () => {
+  const WINDOW: CurrentWindow = { start: -900, end: -200 };
+
+  it("シリーズを選んでいれば、渡した年の範囲を返す", () => {
+    const selected = {
+      id: "sparta",
+      title: "スパルタ",
+      season: 1,
+      anchor: ANCHOR_UNLOCATED,
+      timeRange: WINDOW,
+      region: "ヨーロッパ",
+      links: {},
+      tags: ["人物"],
+    } satisfies Series;
+
+    expect(lockedWindowOf(selected, WINDOW)).toEqual(WINDOW);
+  });
+
+  it("選択が無ければ null を返す", () => {
+    expect(lockedWindowOf(null, WINDOW)).toBeNull();
   });
 });
 

@@ -38,7 +38,7 @@ import {
   fetchEpisodes,
 } from "@/lib/episodes";
 import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
-import { eraWindowOf } from "@/lib/era/window";
+import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import {
@@ -417,6 +417,7 @@ export default function MapCanvas({
       zoomedEraCount={
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
+      lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
       onClose={eraSliderCloseOf({
         isDesktop,
         sheetStage,

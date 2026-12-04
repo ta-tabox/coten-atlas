@@ -43,6 +43,7 @@ function renderAt(position: number, zoomedEraCount = 2) {
   const onPositionChange = vi.fn();
   const view = render(
     <EraSlider
+      lockedWindow={null}
       eras={ERAS}
       presentEnd={PRESENT_END}
       position={position}
@@ -57,6 +58,7 @@ function renderAt(position: number, zoomedEraCount = 2) {
     moveTo: (next: number) =>
       view.rerender(
         <EraSlider
+          lockedWindow={null}
           eras={ERAS}
           presentEnd={PRESENT_END}
           position={next}
@@ -107,6 +109,7 @@ function SliderWithPosition() {
 
   return (
     <EraSlider
+      lockedWindow={null}
       eras={ERAS}
       presentEnd={PRESENT_END}
       position={position}
@@ -409,6 +412,7 @@ describe("EraSlider", () => {
     const onClose = vi.fn();
     render(
       <EraSlider
+        lockedWindow={null}
         eras={ERAS}
         presentEnd={PRESENT_END}
         position={0}
@@ -459,6 +463,38 @@ describe("EraSlider", () => {
     fireEvent.change(slider, { target: { value: slider.max } });
 
     expect(firstCellLeftPercent()).toBeLessThan(before);
+  });
+
+  it("窓を固定すると、位置によらず固定した年の範囲を表示し、操作を受けない", () => {
+    const onPositionChange = vi.fn();
+
+    render(
+      <EraSlider
+        lockedWindow={{ start: -900, end: -200 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={MODERN19_CENTER}
+        onPositionChange={onPositionChange}
+        zoomedEraCount={2}
+        onClose={null}
+      />,
+    );
+
+    const slider = screen.getByRole("slider");
+
+    expect(slider).toHaveAttribute("aria-valuetext", "前900年〜前200年");
+    expect(slider).toBeDisabled();
+    expect(screen.getByTestId("era-slider-thumb")).not.toHaveAttribute(
+      "data-visible",
+    );
+
+    fireEvent.pointerDown(laidOutTrack(), {
+      button: 0,
+      clientX: TRACK_LEFT + 10,
+      pointerId: 1,
+    });
+
+    expect(onPositionChange).not.toHaveBeenCalled();
   });
 
   it("スライダーを動かすと、値を 0..1 の位置に直して onPositionChange へ渡す", () => {

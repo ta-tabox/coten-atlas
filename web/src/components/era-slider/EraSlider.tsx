@@ -25,7 +25,12 @@ import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
 import CloseIcon from "@/components/icons/CloseIcon";
 import ZoomInIcon from "@/components/icons/ZoomInIcon";
 import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
-import { eraIndexAt, positionToYear, STEPS_PER_ERA } from "@/lib/era/scale";
+import {
+  eraIndexAt,
+  positionToYear,
+  STEPS_PER_ERA,
+  yearToPosition,
+} from "@/lib/era/scale";
 import {
   FULL_VIEW,
   keepWindowInView,
@@ -37,6 +42,8 @@ import {
   zoomedSpanOf,
 } from "@/lib/era/view";
 import {
+  type CurrentWindow,
+  type CurrentWindowPositions,
   currentWindow,
   currentWindowPositions,
   WINDOW_WIDTH_IN_ERAS,
@@ -54,6 +61,17 @@ type EraSliderProps = {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
+  /**
+   * 窓を固定するときに描く年の範囲で、固定しなければ null。
+   * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
+   */
+  lockedWindow: CurrentWindow | null;
+};
+
+/** スライダーが描く窓の、両端の位置と年の範囲の文字。 */
+type DrawnWindow = {
+  positions: CurrentWindowPositions;
+  years: string;
 };
 
 /** 描く境目の年 1 つと、トラックの左端から測った、その年を中心に置く位置。 */
@@ -62,6 +80,40 @@ type BoundaryLabel = {
   year: number;
   leftPercent: number;
 };
+
+/**
+ * スライダーが描く窓を返す。
+ * `lockedWindow` があればその年の範囲を、無ければ `position` の周りの窓を描く。
+ */
+function drawnWindowOf({
+  position,
+  eras,
+  presentEnd,
+  lockedWindow,
+}: {
+  position: number;
+  eras: EraList;
+  presentEnd: number;
+  lockedWindow: CurrentWindow | null;
+}): DrawnWindow {
+  if (lockedWindow === null) {
+    return {
+      positions: currentWindowPositions({ position, eras }),
+      years: formatTimeRange(currentWindow({ position, eras, presentEnd })),
+    };
+  }
+
+  const positionOf = (year: number) =>
+    yearToPosition({ year, eras, presentEnd });
+
+  return {
+    positions: {
+      start: positionOf(lockedWindow.start),
+      end: positionOf(lockedWindow.end),
+    },
+    years: formatTimeRange(lockedWindow),
+  };
+}
 
 /** `eras` の `index` 番目の始まりの年を返す。 */
 function startYearOf(eras: EraList, index: number): number {
@@ -121,14 +173,18 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
+  lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
   const maxStep = eraCount * STEPS_PER_ERA;
   const zoomSpan = zoomedSpanOf(eraCount, zoomedEraCount);
-  const windowPositions = currentWindowPositions({ position, eras });
-  const windowYears = formatTimeRange(
-    currentWindow({ position, eras, presentEnd }),
-  );
+  const isLocked = lockedWindow !== null;
+  const { positions: windowPositions, years: windowYears } = drawnWindowOf({
+    position,
+    eras,
+    presentEnd,
+    lockedWindow,
+  });
   const emphasizedIndex = eraIndexAt(
     (windowPositions.start + windowPositions.end) / 2,
     eras,
@@ -171,7 +227,9 @@ export default function EraSlider({
     100,
   );
   const thumbPercent = viewPercentOf(position, view);
-  const isThumbVisible = thumbPercent >= 0 && thumbPercent <= 100;
+  const isThumbVisible = !isLocked && thumbPercent >= 0 && thumbPercent <= 100;
+  // 固定している間は、トラックとつまみにポインタの操作を渡さない。
+  const pointerHandlers = isLocked ? {} : trackHandlers;
   const boundaryLabels = isZoomed
     ? viewEdgeLabelsOf(view, eras, presentEnd)
     : emphasizedEraLabelsOf(eras, emphasizedIndex, presentEnd);
@@ -189,6 +247,7 @@ export default function EraSlider({
       data-testid="era-slider"
       data-dragging={isDragging ? "true" : undefined}
       data-zoomed={isZoomed ? "true" : undefined}
+      data-locked={isLocked ? "true" : undefined}
       className="group font-body text-ink"
     >
       {/* 画面にはスライダーの見出しを出さないが、スクリーンリーダーにはスライダーの名前として読ませる。 */}
@@ -258,8 +317,8 @@ export default function EraSlider({
             <div
               ref={trackRef}
               data-testid="era-slider-track"
-              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none"
-              {...trackHandlers}
+              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none group-data-[locked=true]:cursor-default"
+              {...pointerHandlers}
             >
               <ol className="absolute inset-0 m-0 list-none p-0">
                 {eras.map((era, index) => {
@@ -301,6 +360,7 @@ export default function EraSlider({
                 step={1}
                 value={Math.round(position * maxStep)}
                 aria-valuetext={windowYears}
+                disabled={isLocked}
                 onChange={(event) => {
                   onPositionChange(Number(event.target.value) / maxStep);
                 }}
@@ -334,7 +394,7 @@ export default function EraSlider({
             }}
             className="era-slider-thumb"
             data-visible={isThumbVisible ? "true" : undefined}
-            {...trackHandlers}
+            {...pointerHandlers}
           />
         </div>
 
