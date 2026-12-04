@@ -317,7 +317,7 @@ describe("SeriesDetailCard", () => {
       SPOTIFY_EPISODE_URL,
     ]);
     expect([...unavailable].map((icon) => icon.textContent)).toEqual([
-      "Apple Podcasts（この回のリンクは無い）",
+      "Apple Podcasts（この回のリンクはありません）",
     ]);
     expect(unavailable[0]).toHaveAttribute("aria-disabled", "true");
   });
@@ -332,9 +332,20 @@ describe("SeriesDetailCard", () => {
 
     expect(within(row).queryAllByRole("link")).toEqual([]);
     expect([...unavailable].map((icon) => icon.textContent)).toEqual([
-      "Spotify（この回のリンクは無い）",
-      "Apple Podcasts（この回のリンクは無い）",
+      "Spotify（この回のリンクはありません）",
+      "Apple Podcasts（この回のリンクはありません）",
     ]);
+  });
+
+  it("配信リンクを持たない基盤の空き枠は、基盤のマークを描かない", () => {
+    const row = renderEpisodeRow(
+      [episodeOf({ guid: "sparta-4", title: "マーク無しの回", links: {} })],
+      "マーク無しの回",
+    );
+
+    for (const slot of row.querySelectorAll("[data-unavailable-platform]")) {
+      expect(slot.querySelector("svg")).toBeNull();
+    }
   });
 
   it("YouTube は回ごとでなく、公式チャンネルへのリンクを 1 本だけ出す", () => {

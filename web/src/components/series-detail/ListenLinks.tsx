@@ -1,7 +1,7 @@
 /**
  * エピソード 1 回を、配信基盤ごとに別タブで開くリンクの並びを描く部品を置く。
  *
- * 開く URL は回の `links` だけから取り、`links` に URL を持たない基盤は、押せないグレーのアイコンで描く。
+ * 開く URL は回の `links` だけから取り、`links` に URL を持たない基盤は、マークを置かず、押せない空き枠を描く。
  * URL を持たない基盤で番組全体のページを開かない理由は `docs/adr/20261128-episode-links-disable-missing.md` が持つ。
  * Apple Podcasts の規定は、形と大きさの揃ったアイコンの並びの中でだけアイコン単体を認めるので、マークはどの基盤も同じ 32px の角丸の四角で描く。
  * 32px は、Spotify の四角の中のマークが規定の最小の 21px になる大きさである。
@@ -36,30 +36,31 @@ export default function ListenLinks({
   return (
     <ul className="flex flex-none items-center">
       {PLATFORMS.map((platform) => {
-        const Icon = PLATFORM_ICONS[platform];
         const url = episode.links[platform];
 
         if (url === undefined) {
           return (
             <li key={platform}>
               {/*
-                リンクでない span なので押せず、フォーカスも当たらない。
-                マークは aria-hidden なので、リンクが無いことはスクリーンリーダーには文字で伝える。
+                配信基盤の規定がマークの色と不透明度の改変を禁じるので、マークを薄くして描かず、同じ大きさの空き枠だけを置く。
+                空き枠はリンクでない span なので、押せず、フォーカスも当たらない。
               */}
               <span
                 aria-disabled="true"
                 data-unavailable-platform={platform}
-                title={`この回は ${PLATFORM_NAMES[platform]} のリンクが無い`}
-                className="flex size-10 items-center justify-center opacity-40 grayscale"
+                title={`この回は ${PLATFORM_NAMES[platform]} のリンクがありません`}
+                className="flex size-10 items-center justify-center"
               >
-                <Icon className="size-8" />
+                <span className="size-8 rounded-control border border-dashed border-rule" />
                 <span className="sr-only">
-                  {PLATFORM_NAMES[platform]}（この回のリンクは無い）
+                  {PLATFORM_NAMES[platform]}（この回のリンクはありません）
                 </span>
               </span>
             </li>
           );
         }
+
+        const Icon = PLATFORM_ICONS[platform];
 
         return (
           <li key={platform}>
