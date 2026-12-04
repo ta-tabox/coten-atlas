@@ -120,6 +120,20 @@ export const SERIES_BROAD_TOPIC_TAGS = [
 ] as const satisfies readonly (typeof SERIES_TOPIC_TAGS)[number][];
 
 /**
+ * タグ（`tag`）が種別の一覧（`SERIES_CATEGORY_TAGS`）の語なら true を返す。
+ *
+ * `as const` の並びの `includes` は引数に並びの語の型を要求するので、`string` の値は `some` で照らす。
+ */
+function isCategoryTag(tag: string): boolean {
+  return SERIES_CATEGORY_TAGS.some((category) => category === tag);
+}
+
+/** タグ（`tag`）が主題の一覧（`SERIES_TOPIC_TAGS`）の語なら true を返す。 */
+function isTopicTag(tag: string): boolean {
+  return SERIES_TOPIC_TAGS.some((topic) => topic === tag);
+}
+
+/**
  * `tags` へ入れない時代名。
  * `eras.json` の区分と同じ粒度の語で、`timeRange` と era スライダーが既に表す。
  * `幕末` や `三国志` のようにそれより細かい時代の名は、主題として入れてよい。
@@ -232,9 +246,7 @@ export const seriesSchema = z
     }
 
     if (series.timeRange === TIME_RANGE_UNTIMED) {
-      const categories = series.tags.filter((tag) =>
-        SERIES_CATEGORY_TAGS.some((c) => c === tag),
-      );
+      const categories = series.tags.filter(isCategoryTag);
 
       if (categories.length !== 1 || categories[0] !== "概念史") {
         ctx.addIssue({
@@ -251,9 +263,7 @@ export const seriesSchema = z
       }
     }
 
-    if (
-      !series.tags.some((tag) => SERIES_CATEGORY_TAGS.some((c) => c === tag))
-    ) {
+    if (!series.tags.some(isCategoryTag)) {
       ctx.addIssue({
         code: "custom",
         message: `tags に種別が 1 つも無い（${SERIES_CATEGORY_TAGS.join(" / ")} のどれかを入れる）`,
@@ -279,8 +289,8 @@ export const seriesSchema = z
     // era と同じ粒度の時代名は上の検査が専用の文言で報告するので、tags を z.enum にせずここで見て、時代名を除く。
     for (const tag of series.tags.filter(
       (tag) =>
-        !SERIES_CATEGORY_TAGS.some((c) => c === tag) &&
-        !SERIES_TOPIC_TAGS.some((t) => t === tag) &&
+        !isCategoryTag(tag) &&
+        !isTopicTag(tag) &&
         !ERA_GRADE_TAGS.includes(tag),
     )) {
       ctx.addIssue({
