@@ -67,6 +67,12 @@ describe("contemporarySeriesOf", () => {
     expect(contemporarySeriesOf([timed], untimed)).toEqual([]);
   });
 
+  it("選択が無ければ、空配列を返す", () => {
+    const timed = seriesOf("timed", { start: 1800, end: 1849 });
+
+    expect(contemporarySeriesOf([timed], null)).toEqual([]);
+  });
+
   it("年が重なるシリーズが無ければ、空配列を返す", () => {
     const apart = seriesOf("apart", { start: 1850, end: 1900 });
     const untimed = seriesOf("okane", TIME_RANGE_UNTIMED);

@@ -233,10 +233,7 @@ export default function MapCanvas({
     presentEnd,
     selectedSeries,
   });
-  const contemporarySeries =
-    selectedSeries === null
-      ? []
-      : contemporarySeriesOf(seriesList, selectedSeries);
+  const contemporarySeries = contemporarySeriesOf(seriesList, selectedSeries);
 
   const taggedSeries = taggedSeriesOf(seriesList, selectedTags);
   const taggedLoci = lociForSeries(loci, taggedSeries);
