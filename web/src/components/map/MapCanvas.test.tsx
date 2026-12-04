@@ -1384,6 +1384,24 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(eraSliderProps().position).toBe(INITIAL_POSITION);
   });
 
+  it("URL のシリーズで開くと、その代表点を初期の地図の中心にする", async () => {
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(lastProps().initialViewState).toMatchObject({
+      longitude: SPARTA_COORDINATES[0],
+      latitude: SPARTA_COORDINATES[1],
+    });
+  });
+
+  it("スマホの幅で URL のシリーズで開くと、シートを list の段にする", async () => {
+    stubDesktop(false);
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(bottomSheetProps().stage).toBe("list");
+  });
+
   it("URL が未知のシリーズの id を持てば、選択なしで開く", async () => {
     window.history.replaceState(null, "", "/?series=unknown");
     await renderMapCanvas();
