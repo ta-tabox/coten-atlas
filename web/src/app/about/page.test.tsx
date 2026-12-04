@@ -26,12 +26,12 @@ describe("出典と引用の範囲", () => {
   });
 
   it("番組の権利が制作元へ帰属する旨を書く", () => {
-    expect(renderedText()).toContain("権利は制作元の COTEN に帰属する");
+    expect(renderedText()).toContain("権利は制作元の COTEN に帰属します");
   });
 
   it("地図と時代区分への整理が独自である旨を書く", () => {
     expect(renderedText()).toContain(
-      "独自に行ったものであって、番組の見解ではない",
+      "独自に行ったもので、番組の見解ではありません",
     );
   });
 
@@ -58,7 +58,7 @@ describe("ライセンス", () => {
 
   it("episodes.json はライセンスが及ばないと書く", () => {
     expect(renderedText()).toContain(
-      "episodes.json は番組の RSS 由来なので、このリポジトリのライセンスは及ばない",
+      "episodes.json は番組の RSS 由来なので、このリポジトリのライセンスは及びません",
     );
   });
 
