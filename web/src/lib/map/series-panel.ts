@@ -7,6 +7,7 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
+import { shownSeriesOf } from "@/lib/map/contemporary-series";
 import { seriesIdsOnMapIn } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -99,10 +100,7 @@ export function selectionPanelSectionsOf({
     return sections;
   }
 
-  const shownSeries =
-    selectedSeries.timeRange === TIME_RANGE_UNTIMED
-      ? []
-      : [selectedSeries, ...contemporarySeries];
+  const shownSeries = shownSeriesOf(selectedSeries, contemporarySeries);
   const idsOnMap = new Set(sections.onMap.map(({ id }) => id));
 
   return {

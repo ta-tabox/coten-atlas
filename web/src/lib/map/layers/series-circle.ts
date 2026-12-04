@@ -7,6 +7,7 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
+import { shownSeriesOf } from "@/lib/map/contemporary-series";
 import {
   fadesOf,
   HALO_WIDTH,
@@ -16,7 +17,7 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
+import type { Series } from "@/lib/schema/series";
 
 type CircleColor = NonNullable<
   SeriesLayerSpecification["paint"]
@@ -121,10 +122,9 @@ export function selectionCircleLayerIn({
     return seriesCircleLayerIn(currentWindow, loci);
   }
 
-  const shownSeriesIds: ReadonlySet<string> =
-    selectedSeries.timeRange === TIME_RANGE_UNTIMED
-      ? new Set()
-      : new Set([selectedSeries.id, ...contemporarySeries.map(({ id }) => id)]);
+  const shownSeriesIds: ReadonlySet<string> = new Set(
+    shownSeriesOf(selectedSeries, contemporarySeries).map(({ id }) => id),
+  );
   const shownLoci: MapLocusCollection = {
     ...loci,
     features: loci.features.filter(({ properties }) =>

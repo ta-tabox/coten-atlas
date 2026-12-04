@@ -5,7 +5,10 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
+import {
+  contemporarySeriesOf,
+  shownSeriesOf,
+} from "@/lib/map/contemporary-series";
 import {
   ANCHOR_UNLOCATED,
   type Series,
@@ -78,5 +81,24 @@ describe("contemporarySeriesOf", () => {
     const untimed = seriesOf("okane", TIME_RANGE_UNTIMED);
 
     expect(contemporarySeriesOf([apart, untimed, ORIGIN], ORIGIN)).toEqual([]);
+  });
+});
+
+describe("shownSeriesOf", () => {
+  it("選択中のシリーズを先頭に、年が重なるシリーズを渡された順で続ける", () => {
+    const first = seriesOf("first", { start: 1810, end: 1850 });
+    const second = seriesOf("second", { start: 1299, end: 1922 });
+
+    expect(shownSeriesOf(ORIGIN, [first, second])).toEqual([
+      ORIGIN,
+      first,
+      second,
+    ]);
+  });
+
+  it("選択中のシリーズが時期を持たなければ、空配列を返す", () => {
+    const untimed = seriesOf("okane", TIME_RANGE_UNTIMED);
+
+    expect(shownSeriesOf(untimed, [ORIGIN])).toEqual([]);
   });
 });

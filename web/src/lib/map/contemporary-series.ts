@@ -64,3 +64,20 @@ export function contemporarySeriesOf(
     .toSorted((a, b) => b.share - a.share)
     .map(({ series }) => series);
 }
+
+/**
+ * シリーズを選んでいる間に地図と一覧パネルへ出すシリーズを、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で続けて返す。
+ * `selectedSeries` が時期を持たなければ空配列を返す。
+ *
+ * 地図の点と一覧パネルの地図の区画が同じシリーズを出すよう、どちらもこの関数で出すシリーズを決める。
+ */
+export function shownSeriesOf(
+  selectedSeries: Series,
+  contemporarySeries: readonly Series[],
+): Series[] {
+  if (selectedSeries.timeRange === TIME_RANGE_UNTIMED) {
+    return [];
+  }
+
+  return [selectedSeries, ...contemporarySeries];
+}
