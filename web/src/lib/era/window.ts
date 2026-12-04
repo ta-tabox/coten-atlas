@@ -174,12 +174,12 @@ export function overlapRatio(
 }
 
 /**
- * 重なり率 `ratio` を smoothstep（`r² (3 - 2r)`）へ通した opacity を、0..1 で返す。
+ * 重なり率 `ratio` を smoothstep（`r² (3 - 2r)`）へ通した濃さを、0..1 で返す。
  *
  * 0 と 1 で傾きが 0 になるので、シリーズが窓へ入る瞬間と窓から出る瞬間に濃さが跳ねない。
  * `ratio` が 0..1 の外なら 0 と 1 へ丸める。
  */
-export function fadeOpacity(ratio: number): number {
+export function fadeOf(ratio: number): number {
   const clamped = Math.min(Math.max(ratio, 0), 1);
 
   return clamped * clamped * (3 - 2 * clamped);

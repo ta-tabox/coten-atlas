@@ -158,7 +158,7 @@ export const seriesSchema = z
 
     /**
      * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
-     * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が、表示 opacity になる。
+     * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
      */
     timeRange: z.union([seriesTimeRangeSchema, z.literal(TIME_RANGE_UNTIMED)]),
 

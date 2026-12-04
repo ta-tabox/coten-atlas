@@ -13,11 +13,7 @@
  */
 
 import type { CircleLayerSpecification } from "react-map-gl/maplibre";
-import {
-  type CurrentWindow,
-  fadeOpacity,
-  overlapRatio,
-} from "@/lib/era/window";
+import { type CurrentWindow, fadeOf, overlapRatio } from "@/lib/era/window";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
 /**
@@ -86,7 +82,7 @@ export function fadesOf(
     .map((locus) => ({
       id: locus.properties.id,
       seriesId: locus.properties.seriesId,
-      fade: fadeOpacity(
+      fade: fadeOf(
         overlapRatio(currentWindow, {
           start: locus.properties.timeStart,
           end: locus.properties.timeEnd,

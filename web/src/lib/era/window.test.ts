@@ -1,5 +1,5 @@
 /**
- * `currentWindowPositions`・`currentWindow`・`eraWindowOf`・`overlapRatio`・`fadeOpacity` の戻り値を検証する。
+ * `currentWindowPositions`・`currentWindow`・`eraWindowOf`・`overlapRatio`・`fadeOf` の戻り値を検証する。
  *
  * 窓も `timeRange` も両端を含む閉区間なので、端の 1 年を数えるかどうかで結果が変わる。
  * 窓の外側に接するだけの `timeRange` と、端の 1 年だけ重なる `timeRange` を並べて置く。
@@ -11,7 +11,7 @@ import {
   currentWindow,
   currentWindowPositions,
   eraWindowOf,
-  fadeOpacity,
+  fadeOf,
   lockedWindowOf,
   overlapRatio,
   windowPositionsOf,
@@ -205,20 +205,20 @@ describe("overlapRatio", () => {
   });
 });
 
-describe("fadeOpacity", () => {
+describe("fadeOf", () => {
   it("両端は 0 と 1 のまま、真ん中も動かさない", () => {
-    expect(fadeOpacity(0)).toBe(0);
-    expect(fadeOpacity(1)).toBe(1);
-    expect(fadeOpacity(0.5)).toBe(0.5);
+    expect(fadeOf(0)).toBe(0);
+    expect(fadeOf(1)).toBe(1);
+    expect(fadeOf(0.5)).toBe(0.5);
   });
 
   it("両端の近くでは、重なり率より緩やかに動く", () => {
-    expect(fadeOpacity(0.1)).toBeLessThan(0.1);
-    expect(fadeOpacity(0.9)).toBeGreaterThan(0.9);
+    expect(fadeOf(0.1)).toBeLessThan(0.1);
+    expect(fadeOf(0.9)).toBeGreaterThan(0.9);
   });
 
   it("0..1 の外を渡したら 0 と 1 を返す", () => {
-    expect(fadeOpacity(-1)).toBe(0);
-    expect(fadeOpacity(2)).toBe(1);
+    expect(fadeOf(-1)).toBe(0);
+    expect(fadeOf(2)).toBe(1);
   });
 });
