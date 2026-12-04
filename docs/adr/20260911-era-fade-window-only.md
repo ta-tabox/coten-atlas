@@ -1,6 +1,6 @@
 # 地図の点の濃さは、現在窓との重なりから事物ごとに TypeScript で求めた数値をそのまま MapLibre の `circle-opacity` へ渡し、窓と重ならない事物は `filter` で除く（20260911-era-fade-wiring を supersede）
 
-- **状態**: supersede 済み（→ 20261203-era-fade-color-tiers）
+- **状態**: 採用
 - **決定日**: 2026-09-11（#137・#161）
 - **関係する ADR**: 20260911-era-fade-wiring（これを supersede する）、20260831-map-dom-boundary（地図の上に載せるもの）、20260902-two-phase-location（位置の二段階）、20260907-era-space-window（現在窓）、20260911-drop-series-kind（`kind` の廃止）
 
