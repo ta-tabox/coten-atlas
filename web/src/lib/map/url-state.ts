@@ -15,11 +15,8 @@ import {
 import { ERA_END_PRESENT } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
 
-/** 選択中のシリーズの id を持つクエリのキー。 */
-export const SERIES_PARAM = "series";
-
-/** era スライダーの位置を年で持つクエリのキー。 */
-export const ERA_YEAR_PARAM = "year";
+/** 地図の画面の状態を持つクエリのキー（`series` は選択中のシリーズの id、`year` は era スライダーの位置の年）。 */
+const QUERY_KEYS = { series: "series", year: "year" } as const;
 
 /** URL に持つ地図の画面の状態。 */
 export type MapUrlState = {
@@ -40,9 +37,9 @@ export function toUrlSearch(state: MapUrlState, scale: EraScale): string {
   if (state.seriesId === null) {
     const year = positionToYear({ position: state.eraPosition, ...scale });
 
-    params.set(ERA_YEAR_PARAM, String(year));
+    params.set(QUERY_KEYS.year, String(year));
   } else {
-    params.set(SERIES_PARAM, state.seriesId);
+    params.set(QUERY_KEYS.series, state.seriesId);
   }
 
   return `?${params.toString()}`;
@@ -65,7 +62,7 @@ export function urlStateOf({
   fallbackEraPosition: number;
 }): MapUrlState {
   const params = new URLSearchParams(search);
-  const seriesParam = params.get(SERIES_PARAM);
+  const seriesParam = params.get(QUERY_KEYS.series);
   const seriesId =
     seriesList.find((series) => series.id === seriesParam)?.id ?? null;
 
@@ -73,7 +70,7 @@ export function urlStateOf({
     return { seriesId, eraPosition: fallbackEraPosition };
   }
 
-  const year = Number(params.get(ERA_YEAR_PARAM) ?? Number.NaN);
+  const year = Number(params.get(QUERY_KEYS.year) ?? Number.NaN);
 
   if (!Number.isInteger(year) || !isWithinEras(year, scale)) {
     return { seriesId: null, eraPosition: fallbackEraPosition };
