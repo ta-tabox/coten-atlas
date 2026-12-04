@@ -10,7 +10,11 @@
  * 窓の幅・重なり率の分母・重なり率から濃さへの変換を選んだ理由は `docs/adr/20260907-era-space-window.md` が持つ。
  */
 
-import { type EraSpacePosition, positionToYear } from "@/lib/era/scale";
+import {
+  type EraSpacePosition,
+  positionToYear,
+  yearToPosition,
+} from "@/lib/era/scale";
 import {
   type Series,
   type SeriesTimeRange,
@@ -60,6 +64,7 @@ export function eraWindowOf({
  * シリーズ（`selectedSeries`）を選んでいれば、era スライダーを固定して描かせる年の範囲（`window`）を返し、選択が無ければ null を返す。
  *
  * 選択中は窓を利用者が動かせないので、スライダーは `position` の周りでなく、地図と同じ `window` を描く。
+ * 時期を持たないシリーズを選んでいる間も固定し、`eraWindowOf` が返すスライダーの位置の周りの窓のまま動かさない。
  */
 export function lockedWindowOf(
   selectedSeries: Series | null,
@@ -91,6 +96,24 @@ export function currentWindowPositions({
   return {
     start: Math.max(position - halfWindowWidth, 0),
     end: Math.min(position + halfWindowWidth, 1),
+  };
+}
+
+/**
+ * 年の範囲（`window`）の両端を、era 空間の位置（0..1）にして返す。
+ *
+ * 窓を固定している era スライダーが、年で決まった窓の帯をトラックの上に描くために呼ぶ。
+ */
+export function windowPositionsOf({
+  window,
+  eras,
+  presentEnd,
+}: Omit<EraSpacePosition, "position"> & {
+  window: CurrentWindow;
+}): CurrentWindowPositions {
+  return {
+    start: yearToPosition({ year: window.start, eras, presentEnd }),
+    end: yearToPosition({ year: window.end, eras, presentEnd }),
   };
 }
 

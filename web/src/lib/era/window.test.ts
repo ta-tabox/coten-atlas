@@ -14,6 +14,7 @@ import {
   fadeOpacity,
   lockedWindowOf,
   overlapRatio,
+  windowPositionsOf,
 } from "@/lib/era/window";
 import { ERA_END_PRESENT, parseEras } from "@/lib/schema/era";
 import {
@@ -132,6 +133,19 @@ describe("eraWindowOf", () => {
         selectedSeries: seriesOf(TIME_RANGE_UNTIMED),
       }),
     ).toEqual(windowAt(POSITION_IN_19C));
+  });
+});
+
+describe("windowPositionsOf", () => {
+  it("年の範囲の両端を、その年を含む区間の中の位置にする", () => {
+    const positions = windowPositionsOf({
+      window: { start: 1800, end: 1900 },
+      eras: ERAS,
+      presentEnd: PRESENT_END,
+    });
+
+    expect(positions.start).toBeCloseTo(4 / 7);
+    expect(positions.end).toBeCloseTo(5 / 7);
   });
 });
 

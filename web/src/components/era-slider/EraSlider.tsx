@@ -25,12 +25,7 @@ import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
 import CloseIcon from "@/components/icons/CloseIcon";
 import ZoomInIcon from "@/components/icons/ZoomInIcon";
 import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
-import {
-  eraIndexAt,
-  positionToYear,
-  STEPS_PER_ERA,
-  yearToPosition,
-} from "@/lib/era/scale";
+import { eraIndexAt, positionToYear, STEPS_PER_ERA } from "@/lib/era/scale";
 import {
   FULL_VIEW,
   keepWindowInView,
@@ -47,6 +42,7 @@ import {
   currentWindow,
   currentWindowPositions,
   WINDOW_WIDTH_IN_ERAS,
+  windowPositionsOf,
 } from "@/lib/era/window";
 import { formatTimeRange, formatYearWithoutUnit } from "@/lib/format";
 import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
@@ -130,14 +126,8 @@ function drawnWindowOf({
     };
   }
 
-  const positionOf = (year: number) =>
-    yearToPosition({ year, eras, presentEnd });
-
   return {
-    positions: {
-      start: positionOf(lockedWindow.start),
-      end: positionOf(lockedWindow.end),
-    },
+    positions: windowPositionsOf({ window: lockedWindow, eras, presentEnd }),
     years: formatTimeRange(lockedWindow),
   };
 }
