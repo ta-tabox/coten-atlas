@@ -1,6 +1,6 @@
 # エピソードの配信リンクを Spotify と Apple Podcasts で持ち、YouTube は公式チャンネルへのリンクを 1 つだけ置く（20260823-rss-link-as-episode-url を supersede）
 
-- **状態**: supersede 済み（→ 20261128-episode-links-disable-missing）
+- **状態**: 採用
 - **決定日**: 2026-11-09
 - **関係する ADR**: 20260823-rss-link-as-episode-url（これを supersede する）、20260904-two-layer-data-without-inbox（`episodes.json` は同期が毎回組み直す。`links` はその例外になる）、20260823-quote-titles-only（引用は題号に限る）
 
