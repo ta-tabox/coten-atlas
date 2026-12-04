@@ -21,8 +21,10 @@ type UrlStateSource = {
 };
 
 /** `useUrlState` が返す、URL と揃えた状態とその書き換え。 */
-type UrlStateHandle = MapUrlState & {
-  setSeriesId: (seriesId: string | null) => void;
+type UrlStateHandle = {
+  selectedSeriesId: string | null;
+  setSelectedSeriesId: (seriesId: string | null) => void;
+  eraPosition: number;
   setEraPosition: (position: number) => void;
 };
 
@@ -104,9 +106,10 @@ export function useUrlState(source: UrlStateSource): UrlStateHandle {
   }, []);
 
   return {
-    ...state,
-    setSeriesId: (seriesId) =>
+    selectedSeriesId: state.seriesId,
+    setSelectedSeriesId: (seriesId) =>
       setState((current) => ({ ...current, seriesId })),
+    eraPosition: state.eraPosition,
     setEraPosition: (eraPosition) =>
       setState((current) => ({ ...current, eraPosition })),
   };

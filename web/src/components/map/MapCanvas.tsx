@@ -180,17 +180,13 @@ export default function MapCanvas({
 }: MapCanvasProps) {
   const mapRef = useRef<MapRef>(null);
   const mapStyle = useBasemapStyle();
-  const {
-    seriesId: selectedSeriesId,
-    setSeriesId: setSelectedSeriesId,
-    eraPosition,
-    setEraPosition,
-  } = useUrlState({
-    seriesList,
-    eras,
-    presentEnd,
-    fallbackEraPosition: initialEraPositionOf(eras),
-  });
+  const { selectedSeriesId, setSelectedSeriesId, eraPosition, setEraPosition } =
+    useUrlState({
+      seriesList,
+      eras,
+      presentEnd,
+      fallbackEraPosition: initialEraPositionOf(eras),
+    });
 
   // 絞り込みに使うタグは、選択中のシリーズと別の state に持ち、どちらを変えてももう片方は変えない。
   // 絞り込みで選択中のシリーズが地図と一覧パネルから消えても選択は外さず詳細カードも開いたままなので、選択を移す操作は、移す先のシリーズが `selectedTags` のタグを持つかを確かめなくてよい。
