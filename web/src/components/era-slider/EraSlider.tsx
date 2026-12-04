@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * 時代区分を 1 本のトラックに並べ、現在窓の位置を選ばせる era スライダーの部品を置く。
+ * 時代区分を 1 本のトラックに並べ、カレントウィンドウの位置を選ばせる era スライダーの部品を置く。
  * 拡大すると、一部の era（`zoomedEraCount` 個）だけがトラックに入り、左右のボタンと指の送りで表示範囲をずらして細かく選べる。
  *
  * 位置を保持しない。
  * 表示するのは props で受け取った `position` で、動かされた位置は `onPositionChange` で返す。
  * 拡大しているか・表示範囲の左端だけを、この部品が持つ。
- * 現在窓の求め方は `@/lib/era/window`、表示範囲の求め方は `@/lib/era/view`、指の操作の受け方は `./use-era-track-gesture` が担当する。
+ * カレントウィンドウの求め方は `@/lib/era/window`、表示範囲の求め方は `@/lib/era/view`、指の操作の受け方は `./use-era-track-gesture` が担当する。
  *
- * 現在窓の中心が乗る era は、セルの幅を変えずに背景・太字・下線で強調する。
+ * カレントウィンドウの中心が乗る era は、セルの幅を変えずに背景・太字・下線で強調する。
  * セルの幅を変えると、指を止めていても下のセルが動き、指の位置と年の対応が崩れる。
  * `<input type="range">` はキーボードの操作と読み上げだけを受け、画面には出さない。
  *
@@ -163,8 +163,8 @@ function viewEdgeLabelsOf(
 }
 
 /**
- * `eras` の区間を 1 本のトラックに等幅で並べ、`position` の周りの現在窓を帯で重ねたスライダー。
- * 現在窓は、年の範囲の文字とトラックの上の帯の 2 つで示し、`position` が指す 1 点はつまみで示す。
+ * `eras` の区間を 1 本のトラックに等幅で並べ、`position` の周りのカレントウィンドウを帯で重ねたスライダー。
+ * カレントウィンドウは、年の範囲の文字とトラックの上の帯の 2 つで示し、`position` が指す 1 点はつまみで示す。
  */
 export default function EraSlider({
   eras,
@@ -194,7 +194,7 @@ export default function EraSlider({
   const [viewMin, setViewMin] = useState(0);
   const [syncedPosition, setSyncedPosition] = useState(position);
 
-  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲が現在窓を見失わないよう左端を直す。
+  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲がカレントウィンドウを見失わないよう左端を直す。
   // 左右のボタンは位置を動かさないので、窓を範囲の外へずらして見ることはできる。
   if (syncedPosition !== position) {
     setSyncedPosition(position);

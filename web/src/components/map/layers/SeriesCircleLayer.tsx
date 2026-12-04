@@ -20,7 +20,7 @@ import type { Series } from "@/lib/schema/series";
 
 type SeriesCircleLayerProps = {
   loci: MapLocusCollection;
-  /** 円の色の段を決める、era スライダーの現在窓。 */
+  /** 円の色の段を決める、era スライダーのカレントウィンドウ。 */
   currentWindow: CurrentWindow;
   /**
    * 選択モードで描く事物を決める起点のシリーズ。

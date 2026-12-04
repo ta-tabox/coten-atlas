@@ -3,7 +3,7 @@
  * 拡大すると、era のうち一部（`ZOOMED_ERA_COUNT`）だけがトラックに入り、残りは表示範囲を左右へずらして見る。
  *
  * 表示範囲の左端は `min`、幅は `span` で持ち、拡大していないときは全体（`FULL_VIEW`）である。
- * 現在窓の求め方は `window.ts`、位置と年の対応は `scale.ts` が持つ。
+ * カレントウィンドウの求め方は `window.ts`、位置と年の対応は `scale.ts` が持つ。
  */
 
 import type { CurrentWindowPositions } from "@/lib/era/window";
@@ -48,7 +48,7 @@ export function viewMinCenteredOn(position: number, span: number): number {
 }
 
 /**
- * 現在窓（`window`）が表示範囲から出ているときだけ、窓が入る最小の移動で左端を直して返す。
+ * カレントウィンドウ（`window`）が表示範囲から出ているときだけ、窓が入る最小の移動で左端を直して返す。
  * 位置が外部の操作で動いたとき、拡大した表示範囲が窓を見失わないために使う。
  */
 export function keepWindowInView(
@@ -76,7 +76,7 @@ export function panStepOf(eraCount: number): number {
 const EDGE_EPSILON = 1e-9;
 
 /**
- * 拡大した表示範囲の中で選べる位置を、現在窓（位置の前後 `halfWindow`）が範囲からはみ出さない範囲へ丸めて返す。
+ * 拡大した表示範囲の中で選べる位置を、カレントウィンドウ（位置の前後 `halfWindow`）が範囲からはみ出さない範囲へ丸めて返す。
  * 範囲の端が era 空間の端（0 と 1）に着いているときは、窓が era 空間の外へ丸められるので、その端までは丸めない。
  *
  * 指が範囲の端にあるとき、位置を丸めないと窓がはみ出し、`keepWindowInView` がはみ出した分だけ範囲をずらす。
@@ -119,7 +119,7 @@ export type AutoPanInput = {
  * 指がトラックの端に寄っているとき、表示範囲を動かす向きを返す。
  * 左端に寄り、まだ過去側へ動かせるなら -1、右端に寄り、まだ未来側へ動かせるなら 1、それ以外は 0 を返す。
  *
- * 現在窓の半分の幅を `edgeRatio` に渡すと、窓がトラックの端に着いたときに動き出す。
+ * カレントウィンドウの半分の幅を `edgeRatio` に渡すと、窓がトラックの端に着いたときに動き出す。
  */
 export function autoPanDirection({
   ratio,

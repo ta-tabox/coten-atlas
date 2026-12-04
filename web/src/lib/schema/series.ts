@@ -103,7 +103,7 @@ const ERA_GRADE_TAGS = [
 
 /**
  * 1 シリーズの `tags` の数の上限で、種別のタグも数に含める。
- * tag 絞り込みのパネルは現在窓のタグを全部並べるので、1 件あたりを絞らないと一覧が読めなくなる。
+ * tag 絞り込みのパネルはカレントウィンドウのタグを全部並べるので、1 件あたりを絞らないと一覧が読めなくなる。
  */
 const MAX_TAGS = 4;
 
@@ -157,8 +157,8 @@ export const seriesSchema = z
     anchor: trimmedNonEmptyStringSchema,
 
     /**
-     * era スライダーの現在窓と比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
-     * era スライダーの現在窓との重なり率（0..1）をイージングに通した値が、表示 opacity になる。
+     * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
+     * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が、表示 opacity になる。
      */
     timeRange: z.union([seriesTimeRangeSchema, z.literal(TIME_RANGE_UNTIMED)]),
 

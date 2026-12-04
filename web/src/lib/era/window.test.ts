@@ -39,7 +39,7 @@ const PRESENT_END = 2026;
 /** `modern19`（1800〜1900）の真ん中に取った窓。 */
 const WINDOW_IN_19C: CurrentWindow = { start: 1825, end: 1875 };
 
-/** `position` の周りの現在窓を、`ERAS` と `PRESENT_END` で求めて返す。 */
+/** `position` の周りのカレントウィンドウを、`ERAS` と `PRESENT_END` で求めて返す。 */
 function windowAt(position: number): CurrentWindow {
   return currentWindow({ position, eras: ERAS, presentEnd: PRESENT_END });
 }
@@ -112,7 +112,7 @@ describe("eraWindowOf", () => {
     ).toEqual({ start: -900, end: -200 });
   });
 
-  it("選択が無ければ、スライダーの位置の周りの現在窓を返す", () => {
+  it("選択が無ければ、スライダーの位置の周りのカレントウィンドウを返す", () => {
     expect(
       eraWindowOf({
         position: POSITION_IN_19C,
@@ -123,7 +123,7 @@ describe("eraWindowOf", () => {
     ).toEqual(windowAt(POSITION_IN_19C));
   });
 
-  it("選択中のシリーズが時期を持たなければ、スライダーの位置の周りの現在窓を返す", () => {
+  it("選択中のシリーズが時期を持たなければ、スライダーの位置の周りのカレントウィンドウを返す", () => {
     expect(
       eraWindowOf({
         position: POSITION_IN_19C,

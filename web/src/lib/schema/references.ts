@@ -10,7 +10,7 @@
  * - loci → series（brokenLocusSeriesReferences・lociOutsideSeriesTimeRange）: `seriesId` が実在すること、年を書いた事物がシリーズの年代に収まること。
  *   参照を外した事物は年を解決するシリーズを持たず、はみ出した年の事物はシリーズが一覧に出ない時代の地図へ現れる
  * - series → eras（seriesOutsideEraSpace）: `timeRange` が era 空間に収まること。
- *   はみ出した年はスライダーのどの位置でも現在窓に入らず、era 空間の完全に外にあるシリーズは地図に一度も現れない
+ *   はみ出した年はスライダーのどの位置でもカレントウィンドウに入らず、era 空間の完全に外にあるシリーズは地図に一度も現れない
  *
  * episode が `season` を持つのに `seriesId` が null の状態は見ない。
  * 同期は `series.json` にまだ無い season の回へ null を書くので、シリーズを足す前には正しく起きる状態である。

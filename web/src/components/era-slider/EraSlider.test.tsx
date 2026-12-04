@@ -134,7 +134,7 @@ describe("EraSlider", () => {
     ).toEqual(["先史", "古代", "中世", "近世", "19世紀", "〜WWII", "戦後"]);
   });
 
-  it("現在窓の中心が乗っている era だけを強調する", () => {
+  it("カレントウィンドウの中心が乗っている era だけを強調する", () => {
     renderAt(MODERN19_CENTER);
 
     const emphasized = screen
@@ -144,7 +144,7 @@ describe("EraSlider", () => {
     expect(emphasized.map((item) => item.textContent)).toEqual(["19世紀"]);
   });
 
-  it("現在窓の年の範囲を表示し、読み上げの値にも使う", () => {
+  it("カレントウィンドウの年の範囲を表示し、読み上げの値にも使う", () => {
     renderAt(MODERN19_CENTER);
 
     const slider = screen.getByRole("slider", { name: "時代" });
@@ -250,7 +250,7 @@ describe("EraSlider", () => {
     expect(onPositionChange).not.toHaveBeenCalled();
   });
 
-  it("表示範囲をずらして現在窓が範囲の外へ出たとき、つまみを隠す", () => {
+  it("表示範囲をずらしてカレントウィンドウが範囲の外へ出たとき、つまみを隠す", () => {
     renderAt(MODERN19_CENTER);
     zoomIn();
     const next = screen.getByRole("button", {
@@ -272,7 +272,7 @@ describe("EraSlider", () => {
     expect(next).toBeDisabled();
   });
 
-  it("拡大中に位置が外から動いて現在窓が範囲の外へ出たら、範囲が窓を追う", () => {
+  it("拡大中に位置が外から動いてカレントウィンドウが範囲の外へ出たら、範囲が窓を追う", () => {
     const { moveTo } = renderAt(MODERN19_CENTER);
     zoomIn();
     const before = firstCellLeftPercent();
