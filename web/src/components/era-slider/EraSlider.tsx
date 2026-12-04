@@ -82,6 +82,33 @@ type BoundaryLabel = {
 };
 
 /**
+ * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）の始まりと終わりの年を、帯の左端（`bandLeft`）と右端（`bandRight`）に置く境目の年として返す。
+ * 始まりと終わりが同じ年なら、1 つだけ返す。
+ *
+ * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
+ */
+function lockedEdgeLabelsOf(
+  lockedWindow: CurrentWindow,
+  bandLeft: number,
+  bandRight: number,
+): BoundaryLabel[] {
+  const start = {
+    key: "start",
+    year: lockedWindow.start,
+    leftPercent: bandLeft,
+  };
+
+  if (lockedWindow.start === lockedWindow.end) {
+    return [start];
+  }
+
+  return [
+    start,
+    { key: "end", year: lockedWindow.end, leftPercent: bandRight },
+  ];
+}
+
+/**
  * スライダーが描く窓を返す。
  * `lockedWindow` があればその年の範囲を、無ければ `position` の周りの窓を描く。
  */
@@ -230,9 +257,13 @@ export default function EraSlider({
   const isThumbVisible = !isLocked && thumbPercent >= 0 && thumbPercent <= 100;
   // 固定している間は、トラックとつまみにポインタの操作を渡さない。
   const pointerHandlers = isLocked ? {} : trackHandlers;
-  const boundaryLabels = isZoomed
+  const unlockedLabels = isZoomed
     ? viewEdgeLabelsOf(view, eras, presentEnd)
     : emphasizedEraLabelsOf(eras, emphasizedIndex, presentEnd);
+  const boundaryLabels =
+    lockedWindow === null
+      ? unlockedLabels
+      : lockedEdgeLabelsOf(lockedWindow, bandLeft, bandRight);
 
   function toggleZoom() {
     if (!isZoomed) {
@@ -257,10 +288,10 @@ export default function EraSlider({
 
       <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
         <div className="flex min-w-0 items-baseline gap-1.5">
-          {/* 右の年の範囲が、トラックの上の青い帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
+          {/* 右の年の範囲が、トラックの上の帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
           <span
             aria-hidden="true"
-            className="h-2.75 w-3 shrink-0 self-center rounded-xs border-x-2 border-point bg-point/15"
+            className="era-slider-window h-2.75 w-3 shrink-0 self-center rounded-xs"
           />
           <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
             表示中
@@ -317,7 +348,7 @@ export default function EraSlider({
             <div
               ref={trackRef}
               data-testid="era-slider-track"
-              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none group-data-[locked=true]:cursor-default"
+              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none group-data-[locked=true]:cursor-not-allowed"
               {...pointerHandlers}
             >
               <ol className="absolute inset-0 m-0 list-none p-0">
@@ -348,7 +379,7 @@ export default function EraSlider({
                   left: `${bandLeft}%`,
                   width: `${Math.max(0, bandRight - bandLeft)}%`,
                 }}
-                className="pointer-events-none absolute inset-y-0 z-10 border-x-2 border-point bg-point/15 transition-[left,width] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
+                className="era-slider-window pointer-events-none absolute inset-y-0 z-10 transition-[left,width] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
               />
 
               <input

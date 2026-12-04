@@ -117,6 +117,22 @@
   [data-dragging="true"] & {
     @apply transition-none;
   }
+
+  /* 窓を固定している間は、操作できないことを示すため、era のセルをグレーに沈め、強調も外す。 */
+  [data-locked="true"] & {
+    @apply bg-rule/40 font-medium text-ink-muted/60;
+    box-shadow: none;
+  }
+}
+
+/* `era-slider-window` は、トラックの上の窓の帯と、見出しの横の帯の見本に、窓の色を当てる。
+   窓を固定している間は、選択中のシリーズに合わせた窓であることを示すため、選択の色にする。 */
+@utility era-slider-window {
+  @apply border-x-2 border-point bg-point/15;
+
+  [data-locked="true"] & {
+    @apply border-selected bg-selected/15;
+  }
 }
 
 @utility era-slider-thumb {
