@@ -112,6 +112,20 @@ describe("手で書く欄の語彙の検査", () => {
     expect(result.success).toBe(false);
   });
 
+  it("主題の一覧に無い語を持つ tags を拒否する", () => {
+    const result = seriesListSchema.safeParse([
+      seriesWith({ tags: ["集団", "戦争史"] }),
+    ]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("主題の一覧に在る語だけを持つ tags を受ける", () => {
+    const parsed = parseSeries([seriesWith({ tags: ["人物", "教育"] })]);
+
+    expect(parsed[0].tags).toEqual(["人物", "教育"]);
+  });
+
   it("era より細かい時代名を持つ tags を受ける", () => {
     const parsed = parseSeries([seriesWith({ tags: ["人物", "幕末"] })]);
 

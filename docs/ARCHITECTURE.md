@@ -206,9 +206,9 @@ catalog/
 - `region` は陸地を重ならないように割った 12 区画と `地域なし` の 13 値で、区画を一つ選ぶと嘘になるシリーズが `地域なし` を書く（閉じた集合にする理由は [ADR-20261126-series-vocabulary-region-as-label（`region` を地域の表示とした語彙）](adr/20261126-series-vocabulary-region-as-label.md)）
   区画の境目の決め方は skill `series-vocabulary` の手順 6 が持つ
   値を足すときは、`web/src/lib/schema/series.ts` の `SERIES_REGIONS` と同じ skill の一覧を両方書き換え、足す理由を新しい ADR に書く
-  `tags` は種別（`人物` / `集団` / `出来事` / `概念史` の閉じた集合から最低 1 つ）と主題を合わせて 4 個以内で、`eras.json` の区分と同じ粒度の時代名と地域名を入れない
+  `tags` は種別（`人物` / `集団` / `出来事` / `概念史` の閉じた集合から最低 1 つ）と主題（`web/src/lib/schema/series.ts` の `SERIES_TOPIC_TAGS` の閉じた集合から 0 個以上）を合わせて 4 個以内で、`eras.json` の区分と同じ粒度の時代名と地域名を入れない
   `幕末` や `三国志` のように era より細かい時代の名は主題として入れてよい
-- `region` の 13 値・種別が最低 1 つ在ること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズの種別が `概念史` だけで位置なしであることは、`web/src/lib/schema/series.ts` が検査する
+- `region` の 13 値・種別が最低 1 つ在ること・主題が `SERIES_TOPIC_TAGS` の語であること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズの種別が `概念史` だけで位置なしであることは、`web/src/lib/schema/series.ts` が検査する
   外の知識が要る判定（区画を一つ選ぶと嘘になるか、`id` の表記が読みどおりか）は検査に入らない
 - スキーマの現物は `web/src/lib/schema/` の zod が持つ
   この節と食い違ったらスキーマが正で、`pnpm test`（`web/tests/catalog.test.ts`）が `catalog/` 全体をそれに掛ける
