@@ -186,6 +186,7 @@ export default function MapCanvas({
       eras,
       presentEnd,
       fallbackEraPosition: initialEraPositionOf(eras),
+      onHistorySelect: selectAndPan,
     });
 
   // 絞り込みに使うタグは、選択中のシリーズと別の state に持ち、どちらを変えてももう片方は変えない。

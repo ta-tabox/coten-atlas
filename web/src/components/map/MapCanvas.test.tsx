@@ -1451,4 +1451,31 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(window.location.search).toBe("?year=1850");
     expect(window.history.length).toBe(lengthBefore);
   });
+
+  it("ブラウザの戻るで URL がシリーズを指すと、一覧から選んだときと同じくその代表点へ地図の中心を移す", async () => {
+    await renderMapCanvas();
+    panTo.mockClear();
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(childOfType(SeriesDetailCard)).toMatchObject({
+      props: { series: SPARTA },
+    });
+    expect(panTo).toHaveBeenCalledWith(SPARTA_COORDINATES, expect.anything());
+  });
+
+  it("スマホの幅でブラウザの戻るで URL がシリーズを指すと、シートを list の段にする", async () => {
+    stubDesktop(false);
+    await renderMapCanvas();
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(bottomSheetProps().stage).toBe("list");
+  });
 });

@@ -18,6 +18,11 @@ type UrlStateSource = {
   presentEnd: number;
   /** URL が era の位置を持たないか、読めない値を持つときに使う era の位置。 */
   fallbackEraPosition: number;
+  /**
+   * ブラウザの戻る・進むで URL から読み直した選択がシリーズを指すときに、そのシリーズの id を渡して呼ぶ。
+   * 呼び出し側が、一覧から選んだときと同じくシートの段と地図の中心を合わせるために使う。
+   */
+  onHistorySelect: (seriesId: string) => void;
 };
 
 /** `useUrlState` が返す、URL と揃えた状態とその書き換え。 */
@@ -50,7 +55,7 @@ function readLocation({
 
 /**
  * 選択中のシリーズの id と era スライダーの位置を、最初は URL から読んで持ち、変わるたびに URL へ書いて返す。
- * 戻る・進むで URL が変わると、選択を URL から読み直し、URL がシリーズの id を持つときは era の位置を変えない。
+ * 戻る・進むで URL が変わると、選択を URL から読み直し、URL がシリーズの id を持つときは era の位置を変えずに `source.onHistorySelect` を呼ぶ。
  */
 export function useUrlState(source: UrlStateSource): UrlStateHandle {
   const [state, setState] = useState(() => readLocation(source));
@@ -80,24 +85,27 @@ export function useUrlState(source: UrlStateSource): UrlStateHandle {
     }
   }, [state, eras, presentEnd]);
 
-  // 読み直す処理は最新の `source` を使うので、購読を張り直さずに済むよう ref で渡す。
+  // 読み直す処理は最新の `source` と era の位置を使うので、購読を張り直さずに済むよう ref で渡す。
   const sourceRef = useRef(source);
+  const eraPositionRef = useRef(state.eraPosition);
 
   sourceRef.current = source;
+  eraPositionRef.current = state.eraPosition;
 
   useEffect(() => {
     function readOnPopState(): void {
-      setState((current) => {
-        const next = readLocation({
-          ...sourceRef.current,
-          fallbackEraPosition: current.eraPosition,
-        });
-
-        // 読み直した選択を揃えた値にして、次の書き込みが履歴を積み増さないようにする。
-        syncedSeriesId.current = next.seriesId;
-
-        return next;
+      const next = readLocation({
+        ...sourceRef.current,
+        fallbackEraPosition: eraPositionRef.current,
       });
+
+      // 読み直した選択を揃えた値にして、次の書き込みが履歴を積み増さないようにする。
+      syncedSeriesId.current = next.seriesId;
+      setState(next);
+
+      if (next.seriesId !== null) {
+        sourceRef.current.onHistorySelect(next.seriesId);
+      }
     }
 
     window.addEventListener("popstate", readOnPopState);
