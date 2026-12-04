@@ -60,7 +60,7 @@ Next.js を static export し、GitHub Pages から静的ファイルだけを�
 era スライダーは年でなく時代区分を等幅に並べた数直線の上を動き、選んだ位置の前後に時代区分の半分の幅の現在窓を取る。
 各点は現在窓との重なりが大きいほど濃く描き、濃さの計算は MapLibre の式でなく TypeScript の側が持ち、現在窓と重ならない点は地図に描かない。
 
-理由は [ADR-20260907-era-space-window（現在窓の幅と右端の年）](docs/adr/20260907-era-space-window.md) と [ADR-20260911-era-fade-window-only（点の濃さの渡し方）](docs/adr/20260911-era-fade-window-only.md) が持つ。
+理由は [ADR-20260907-era-space-window（現在窓の幅と右端の年）](docs/adr/20260907-era-space-window.md) と [ADR-20260911-era-fade-computed-in-typescript（点の濃さの渡し方）](docs/adr/20260911-era-fade-computed-in-typescript.md) が持つ。
 
 ### 地図の上の UI を React で書く
 

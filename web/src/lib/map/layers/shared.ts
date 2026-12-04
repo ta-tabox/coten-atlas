@@ -7,7 +7,7 @@
  *
  * 円の色の段は、era スライダーの現在窓から求めた事物ごとの濃さだけで決まり、シリーズの属性で変えない。
  * 事物ごとの濃さは `@/lib/era/window` の関数で求めて段の色を式へ埋め込み、同じ計算を MapLibre の式で書き直さない。
- * 書き直さない理由は docs/adr/20260911-era-fade-window-only.md、濃さを不透明度でなく色の段で描く理由は docs/adr/20261203-era-fade-color-tiers.md が持つ。
+ * 書き直さない理由は docs/adr/20260911-era-fade-computed-in-typescript.md、濃さを不透明度でなく色の段で描く理由は docs/adr/20261203-era-fade-color-tiers.md が持つ。
  *
  * MapLibre の paint は CSS 変数を読めないので、円と輪の色は `MAP_COLORS` に生の値で持つ。
  */
