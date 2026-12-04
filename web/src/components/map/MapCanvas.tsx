@@ -26,6 +26,7 @@ import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { useTapParticles } from "@/components/map/use-tap-particles";
+import { useUrlState } from "@/components/map/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -150,15 +151,22 @@ export default function MapCanvas({
 }: MapCanvasProps) {
   const mapRef = useRef<MapRef>(null);
   const mapStyle = useBasemapStyle();
-  const [selectedSeriesId, setSelectedSeriesId] = useState<string | null>(null);
+  const {
+    seriesId: selectedSeriesId,
+    setSeriesId: setSelectedSeriesId,
+    eraPosition,
+    setEraPosition,
+  } = useUrlState({
+    seriesList,
+    eras,
+    presentEnd,
+    fallbackEraPosition: initialEraPositionOf(eras),
+  });
 
   // 絞り込みに使うタグは、選択中のシリーズと別の state に持ち、どちらを変えてももう片方は変えない。
   // 絞り込みで選択中のシリーズが地図と一覧パネルから消えても選択は外さず詳細カードも開いたままなので、選択を移す操作は、移す先のシリーズが `selectedTags` のタグを持つかを確かめなくてよい。
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
-  const [eraPosition, setEraPosition] = useState(() =>
-    initialEraPositionOf(eras),
-  );
   const [episodes, setEpisodes] = useState<EpisodesState>({
     kind: EPISODES_KIND.loading,
   });

@@ -1,0 +1,113 @@
+/**
+ * 選択中のシリーズと era スライダーの位置を持ち、ブラウザの URL のクエリ文字列と揃えるフックを置く。
+ * クエリ文字列と状態の相互の写し方は持たず、`src/lib/map/url-state.ts` が持つ。
+ *
+ * 選択の変化は `history.pushState` で履歴に積み、ブラウザの戻る・進むで選択を移せるようにする。
+ * era の位置の変化は履歴に積まず `history.replaceState` で書き換え、スライダーを動かすたびに戻る先が増えないようにする。
+ * 戻る・進むで発火する `popstate` では URL から状態を読み直し、読み直した状態を履歴へ書き戻さない。
+ */
+
+import { useEffect, useRef, useState } from "react";
+import { type MapUrlState, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
+import type { EraList } from "@/lib/schema/era";
+import type { SeriesList } from "@/lib/schema/series";
+
+type UrlStateSource = {
+  seriesList: SeriesList;
+  eras: EraList;
+  presentEnd: number;
+  /** URL が era の位置を持たないか、読めない値を持つときに使う era の位置。 */
+  fallbackEraPosition: number;
+};
+
+/** `useUrlState` が返す、URL と揃えた状態とその書き換え。 */
+type UrlStateHandle = MapUrlState & {
+  setSeriesId: (seriesId: string | null) => void;
+  setEraPosition: (position: number) => void;
+};
+
+/**
+ * いまの URL のクエリ文字列から地図の画面の状態を読んで返す。
+ * プリレンダ中は URL が無いので、選択なしと `fallbackEraPosition` を返す。
+ */
+function readLocation({
+  seriesList,
+  eras,
+  presentEnd,
+  fallbackEraPosition,
+}: UrlStateSource): MapUrlState {
+  const search = typeof window === "undefined" ? "" : window.location.search;
+
+  return urlStateOf({
+    search,
+    seriesList,
+    scale: { eras, presentEnd },
+    fallbackEraPosition,
+  });
+}
+
+/**
+ * 選択中のシリーズの id と era スライダーの位置を、最初は URL から読んで持ち、変わるたびに URL へ書いて返す。
+ * 戻る・進むで URL が変わると、選択を URL から読み直し、URL がシリーズの id を持つときは era の位置を変えない。
+ */
+export function useUrlState(source: UrlStateSource): UrlStateHandle {
+  const [state, setState] = useState(() => readLocation(source));
+
+  // URL に最後に揃えた選択中のシリーズの id。
+  // 次に書く状態の id と違えば選択が変わったので、履歴に積む。
+  const syncedSeriesId = useRef(state.seriesId);
+
+  const { eras, presentEnd } = source;
+
+  useEffect(() => {
+    const isSelectionChanged = state.seriesId !== syncedSeriesId.current;
+    const search = toUrlSearch(state, { eras, presentEnd });
+
+    syncedSeriesId.current = state.seriesId;
+
+    if (search === window.location.search) {
+      return;
+    }
+
+    const url = `${window.location.pathname}${search}${window.location.hash}`;
+
+    if (isSelectionChanged) {
+      window.history.pushState(null, "", url);
+    } else {
+      window.history.replaceState(null, "", url);
+    }
+  }, [state, eras, presentEnd]);
+
+  // 読み直す処理は最新の `source` を使うので、購読を張り直さずに済むよう ref で渡す。
+  const sourceRef = useRef(source);
+
+  sourceRef.current = source;
+
+  useEffect(() => {
+    function readOnPopState(): void {
+      setState((current) => {
+        const next = readLocation({
+          ...sourceRef.current,
+          fallbackEraPosition: current.eraPosition,
+        });
+
+        // 読み直した選択を揃えた値にして、次の書き込みが履歴を積み増さないようにする。
+        syncedSeriesId.current = next.seriesId;
+
+        return next;
+      });
+    }
+
+    window.addEventListener("popstate", readOnPopState);
+
+    return () => window.removeEventListener("popstate", readOnPopState);
+  }, []);
+
+  return {
+    ...state,
+    setSeriesId: (seriesId) =>
+      setState((current) => ({ ...current, seriesId })),
+    setEraPosition: (eraPosition) =>
+      setState((current) => ({ ...current, eraPosition })),
+  };
+}
