@@ -14,7 +14,7 @@ import { type MapUrlState, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
 import type { EraList } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
 
-type UrlStateSource = {
+type UseUrlStateArgs = {
   seriesList: SeriesList;
   eras: EraList;
   presentEnd: number;
@@ -44,7 +44,7 @@ function readLocation({
   eras,
   presentEnd,
   fallbackEraPosition,
-}: UrlStateSource): MapUrlState {
+}: UseUrlStateArgs): MapUrlState {
   const search = typeof window === "undefined" ? "" : window.location.search;
 
   return urlStateOf({
@@ -59,7 +59,7 @@ function readLocation({
  * 選択中のシリーズの id と era スライダーの位置を、最初は URL から読んで持ち、変わるたびに URL へ書いて返す。
  * 戻る・進むで URL が変わると、選択を URL から読み直し、URL がシリーズの id を持つときは era の位置を変えずに `source.onHistorySelect` を呼ぶ。
  */
-export function useUrlState(source: UrlStateSource): UrlStateHandle {
+export function useUrlState(source: UseUrlStateArgs): UrlStateHandle {
   const [state, setState] = useState(() => readLocation(source));
 
   // URL に最後に揃えた選択中のシリーズの id。
