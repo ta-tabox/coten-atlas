@@ -18,6 +18,7 @@ import {
   type Ref,
 } from "react";
 import type {
+  ErrorEvent as MapErrorEvent,
   MapLayerMouseEvent,
   MapProps,
   MapRef,
@@ -25,6 +26,7 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
+import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
 import SeriesLayers from "@/components/map/SeriesLayers";
@@ -39,6 +41,7 @@ import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
+import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import {
   BASEMAP_STYLE_URL,
@@ -291,6 +294,18 @@ function childPropsOf<P extends object>(type: JSXElementConstructor<P>): P {
   return child.props;
 }
 
+/**
+ * MapLibre の error のイベントを作る。
+ * MapCanvas が読むのは `error` と地図の `getStyle` だけなので、他の欄は埋めない。
+ * `style` は `getStyle` が返す値で、スタイルを読み終える前の地図なら undefined を渡す。
+ */
+function mapErrorEvent(style: unknown): MapErrorEvent {
+  return {
+    error: new Error("ベースマップの取得に失敗した"),
+    target: { getStyle: () => style },
+  } as unknown as MapErrorEvent;
+}
+
 /** 地図の children にある EraSlider の props を返す。 */
 function eraSliderProps(): ComponentProps<typeof EraSlider> {
   return childPropsOf(EraSlider);
@@ -342,11 +357,13 @@ describe("MapCanvas", () => {
     vi.restoreAllMocks();
   });
 
-  it("OpenFreeMap から取得したスタイルを、地名を日本語にしてから渡す", async () => {
+  it("OpenFreeMap から取得したスタイルを、地名を日本語に、色を公開画面の配色にしてから渡す", async () => {
     await renderMapCanvas();
 
     expect(fetch).toHaveBeenCalledWith(BASEMAP_STYLE_URL);
-    expect(lastProps().mapStyle).toEqual(toJapaneseLabelStyle(BASEMAP_STYLE));
+    expect(lastProps().mapStyle).toEqual(
+      toBasemapColorStyle(toJapaneseLabelStyle(BASEMAP_STYLE)),
+    );
   });
 
   it("スタイルの取得に失敗すると、書き換えないスタイルの URL を渡す", async () => {
@@ -413,6 +430,39 @@ describe("MapCanvas", () => {
         padding: expect.objectContaining({ left: PANEL_RIGHT_EDGE_PX }),
       }),
     );
+  });
+
+  it("スタイルを読み終える前に地図が error を出すと、地図を表示できなかった知らせを地図の上に出す", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await renderMapCanvas();
+
+    expect(childOfType(BasemapErrorNotice)).toBeUndefined();
+
+    act(() => lastProps().onError?.(mapErrorEvent(undefined)));
+
+    expect(childOfType(BasemapErrorNotice)).toBeDefined();
+  });
+
+  it("スタイルを読み終えた後のタイルの error では、地図を表示できなかった知らせを出さない", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await renderMapCanvas();
+
+    act(() => lastProps().onError?.(mapErrorEvent(BASEMAP_STYLE)));
+
+    expect(childOfType(BasemapErrorNotice)).toBeUndefined();
+  });
+
+  it("地図が出した error を console.error に出力する", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    await renderMapCanvas();
+
+    const event = mapErrorEvent(BASEMAP_STYLE);
+
+    act(() => lastProps().onError?.(event));
+
+    expect(consoleError).toHaveBeenCalledWith(event.error);
   });
 
   it("拡大の上限にズーム 10 を渡す", async () => {
