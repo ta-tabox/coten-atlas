@@ -1,5 +1,5 @@
 /**
- * `positionToYear` が返す年・`eraIndexAt` が返す era の添字・`yearToPosition` が返す位置を検証する。
+ * `positionToYear` が返す年・`eraIndexAt` が返す era の添字・`yearToPosition` が返す位置・`isYearInEraSpace` が返す範囲の判定を検証する。
  *
  * 期待値は `docs/ARCHITECTURE.md` §3 が挙げている実例をそのまま使う。
  * 区間を等幅に並べて中を線形補間するので、区間内の同じ割合を指しても進む年数は区間ごとに違う。
@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   eraIndexAt,
+  isYearInEraSpace,
   positionToYear,
   presentEndOf,
   yearToPosition,
@@ -122,6 +123,23 @@ describe("yearToPosition", () => {
     expect(
       yearToPosition({ year: 2026, eras: ERAS, presentEnd: PRESENT_END }),
     ).toBe(1);
+  });
+});
+
+describe("isYearInEraSpace", () => {
+  /** `year` が `ERAS` と `PRESENT_END` の era 空間に入るかを返す。 */
+  function isIn(year: number): boolean {
+    return isYearInEraSpace({ year, eras: ERAS, presentEnd: PRESENT_END });
+  }
+
+  it("最初の era の左端と、終わっていない最後の era の右端（presentEnd）は範囲の内にする", () => {
+    expect(isIn(-10000)).toBe(true);
+    expect(isIn(2026)).toBe(true);
+  });
+
+  it("最初の era の左端より前と、presentEnd より後は範囲の外にする", () => {
+    expect(isIn(-10001)).toBe(false);
+    expect(isIn(2027)).toBe(false);
   });
 });
 

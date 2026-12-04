@@ -9,10 +9,10 @@
 
 import {
   type EraSpacePosition,
+  isYearInEraSpace,
   positionToYear,
   yearToPosition,
 } from "@/lib/era/scale";
-import { ERA_END_PRESENT } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
 
 /** 地図の画面の状態を持つクエリのキー（`series` は選択中のシリーズの id、`year` は era スライダーの位置の年）。 */
@@ -79,17 +79,9 @@ export function urlStateOf({
 
   const year = Number(yearParam);
 
-  if (!isWithinEras(year, scale)) {
+  if (!isYearInEraSpace({ year, ...scale })) {
     return { seriesId: null, eraPosition: fallbackEraPosition };
   }
 
   return { seriesId: null, eraPosition: yearToPosition({ year, ...scale }) };
-}
-
-/** `year` が `scale.eras` の最初の era の左端から最後の era の右端まで（両端を含む）に入るかを返す。 */
-function isWithinEras(year: number, { eras, presentEnd }: EraScale): boolean {
-  const last = eras[eras.length - 1];
-  const end = last.end === ERA_END_PRESENT ? presentEnd : last.end;
-
-  return eras[0].start <= year && year <= end;
 }

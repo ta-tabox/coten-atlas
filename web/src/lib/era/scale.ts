@@ -117,3 +117,20 @@ export function yearToPosition({
 
   return (index + withinEra) / eras.length;
 }
+
+/**
+ * 西暦の年（`year`）が、`eras` の最初の era の左端から最後の era の右端まで（両端を含む）に入るかを返す。
+ * 最後の era が終わっていなければ、右端は `presentEnd` である。
+ *
+ * `yearToPosition` は範囲の外の年を 0 か 1 へ丸めるので、外から来た年を位置にする前に範囲の外を見分けるために呼ぶ。
+ */
+export function isYearInEraSpace({
+  year,
+  eras,
+  presentEnd,
+}: Omit<EraSpacePosition, "position"> & { year: number }): boolean {
+  const first = yearsOf(eras[0], presentEnd);
+  const last = yearsOf(eras[eras.length - 1], presentEnd);
+
+  return first.start <= year && year <= last.end;
+}
