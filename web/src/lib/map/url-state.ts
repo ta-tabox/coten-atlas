@@ -1,6 +1,6 @@
 /**
  * 地図の画面の状態（選択中のシリーズと era スライダーの位置）と、URL のクエリ文字列を相互に写す純関数を置く。
- * `history` と `location` の読み書きは持たず、`src/components/map/MapCanvas.tsx` が持つ。
+ * `history` と `location` の読み書きは持たず、`src/components/map/use-url-state.ts` が持つ。
  *
  * 配信は static export でサーバがパスを解釈できないので、状態はクエリ文字列に置く。
  * era の位置は年で書き、`catalog/eras.json` の区間を足し引きしても、同じリンクが同じ年を指すようにする。
