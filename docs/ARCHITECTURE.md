@@ -88,7 +88,7 @@ catalog/
       "pubDate": "2026-08-19T21:00:00Z", // ISO 8601。RFC 822（フィードは全件 GMT）からの正規化は同期側
       "season": 66, // 割当に使った season（§5 の手順 2）。決まらない回（番外編・特別編・告知）は null
       "seriesId": "teisei-roma", // season から割当。未割当なら null
-      // 基盤ごとの回の URL。同期は前回の同じ guid の回から引き継ぎ、Apple Podcasts と Spotify の分は API から取り直す。フィードからは作らない。空なら詳細カードは番組ページを開く
+      // 基盤ごとの回の URL。同期は前回の同じ guid の回から引き継ぎ、Apple Podcasts と Spotify の分は API から取り直す。フィードからは作らない。空の基盤は、詳細カードがその回のボタンを押せない形で描く
       "links": {
         "apple-podcasts": "https://podcasts.apple.com/jp/podcast/id1450522865?i=…",
         "spotify": "https://open.spotify.com/episode/…"

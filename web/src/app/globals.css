@@ -35,6 +35,8 @@
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
+  /* 配信基盤のマークの角の丸みで、`SpotifyIcon` の四角の角（32px のときの `rx` 7）と同じ値を持つので、どちらかを変えるときは両方を直す。 */
+  --radius-mark: 0.4375rem;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
