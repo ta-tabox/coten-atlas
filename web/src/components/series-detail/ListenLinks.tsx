@@ -51,7 +51,7 @@ export default function ListenLinks({
                 title={`この回は ${PLATFORM_NAMES[platform]} のリンクがありません`}
                 className="flex size-10 items-center justify-center"
               >
-                <span className="size-8 rounded-control border border-dashed border-rule" />
+                <span className="size-8 rounded-mark border border-dashed border-rule" />
                 <span className="sr-only">
                   {PLATFORM_NAMES[platform]}（この回のリンクはありません）
                 </span>
