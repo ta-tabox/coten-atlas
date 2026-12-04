@@ -30,7 +30,6 @@ type SeriesLayersProps = {
    * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
-  /** `selectedSeries` と年が重なるシリーズで、選択が無ければ空配列。 */
   contemporarySeries: readonly Series[];
 };
 

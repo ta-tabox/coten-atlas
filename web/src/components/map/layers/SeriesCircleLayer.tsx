@@ -1,8 +1,13 @@
 "use client";
 
 /**
- * シリーズの代表点を、現在窓から求めた濃さを 3 段の色にした円で描く部品を置く。
- * シリーズを選んでいる間は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物を選択の色で塗る。
+ * シリーズの代表点を円で描く部品を置く。
+ *
+ * | 状態     | 描く事物                                   | 色                                         |
+ * | -------- | ------------------------------------------ | ------------------------------------------ |
+ * | 選択なし | era の窓と重なる事物                       | 窓との重なりで 3 段の色                    |
+ * | 選択中   | 選択中のシリーズと、年が重なるシリーズの事物 | 選択中のシリーズは選択の色、ほかは 3 段の色 |
+ *
  * source は持たず、`<Layer>` へ `SERIES_SOURCE_ID` を渡して、親の `SeriesLayers` の `<Source>` が載せた事物を描く。
  */
 
@@ -22,14 +27,10 @@ type SeriesCircleLayerProps = {
    * 選択が無ければ null。
    */
   selectedSeries: Series | null;
-  /** `selectedSeries` と年が重なるシリーズで、選択が無ければ空配列。 */
   contemporarySeries: readonly Series[];
 };
 
-/**
- * 事物（`loci`）の各件を、現在窓（`currentWindow`）との年の重なりから求めた濃さを 3 段の色にした円で描く。
- * シリーズを選んでいる間は、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描き、`selectedSeries` の事物を選択の色で塗る。
- */
+/** 事物（`loci`）を、選択の有無（`selectedSeries`）に応じて冒頭の表のとおりに円で描く。 */
 export default function SeriesCircleLayer({
   loci,
   currentWindow,
