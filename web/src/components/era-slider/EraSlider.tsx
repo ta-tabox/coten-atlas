@@ -211,7 +211,7 @@ export default function EraSlider({
   const [viewMin, setViewMin] = useState(0);
   const [syncedPosition, setSyncedPosition] = useState(position);
 
-  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲がカレントウィンドウを見失わないよう左端を直す。
+  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲がカレントウィンドウが表示範囲の外に出ないよう左端を直す。
   // 左右のボタンは位置を動かさないので、窓を範囲の外へずらして見ることはできる。
   if (syncedPosition !== position) {
     setSyncedPosition(position);

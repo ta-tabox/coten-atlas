@@ -118,7 +118,7 @@
     @apply transition-none;
   }
 
-  /* 窓を固定している間は、操作できないことを示すため、era のセルをグレーに沈め、強調も外す。 */
+  /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
   [data-locked="true"] & {
     @apply bg-rule/40 font-medium text-ink-muted/60;
     box-shadow: none;

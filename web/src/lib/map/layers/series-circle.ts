@@ -23,7 +23,7 @@ type CircleColor = NonNullable<
   SeriesLayerSpecification["paint"]
 >["circle-color"];
 
-/** 選択中のシリーズの円の白い縁の幅（px）で、`HALO_WIDTH` より太くして選択中の円を浮かせる。 */
+/** 選択中のシリーズの円の白い縁の幅（px）で、`HALO_WIDTH` より太くして選択中の円を際立たせる。 */
 const SELECTED_HALO_WIDTH = 1.8;
 
 /** 円を最も濃い `MAP_COLORS.dot` で描く、濃さの下限。 */
