@@ -80,6 +80,8 @@ describe("urlStateOf が読めない値", () => {
     ["最後の era の右端より後の年", "?year=2027"],
     ["整数でない年", "?year=1850.5"],
     ["数でない年", "?year=abc"],
+    ["空の年", "?year="],
+    ["空白だけの年", "?year=%20"],
   ])("%s は、era の位置を既定の値にする", (_, search) => {
     expect(read(search).eraPosition).toBe(FALLBACK);
   });

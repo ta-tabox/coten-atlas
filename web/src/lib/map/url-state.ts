@@ -70,9 +70,16 @@ export function urlStateOf({
     return { seriesId, eraPosition: fallbackEraPosition };
   }
 
-  const year = Number(params.get(QUERY_KEYS.year) ?? Number.NaN);
+  const yearParam = params.get(QUERY_KEYS.year) ?? "";
 
-  if (!Number.isInteger(year) || !isWithinEras(year, scale)) {
+  // `Number` は空文字と空白だけの文字列を 0 にするので、符号と数字だけの文字列に限ってから数にする。
+  if (!/^-?\d+$/.test(yearParam)) {
+    return { seriesId: null, eraPosition: fallbackEraPosition };
+  }
+
+  const year = Number(yearParam);
+
+  if (!isWithinEras(year, scale)) {
     return { seriesId: null, eraPosition: fallbackEraPosition };
   }
 
