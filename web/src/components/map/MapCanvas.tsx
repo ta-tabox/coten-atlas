@@ -19,13 +19,15 @@ import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
+import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
-import TapParticles from "@/components/map/TapParticles";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
-import { useTapParticles } from "@/components/map/use-tap-particles";
+import { usePointMotion } from "@/components/map/use-point-motion";
+import { useSelectionParticles } from "@/components/map/use-selection-particles";
+import { useSettledSelection } from "@/components/map/use-settled-selection";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -169,7 +171,6 @@ export default function MapCanvas({
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
   const [isBasemapFailed, setIsBasemapFailed] = useState(false);
-  const tapParticles = useTapParticles({ mapRef });
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -229,6 +230,12 @@ export default function MapCanvas({
   // find の undefined をそのまま保持すると、同じ状態が null と undefined の 2 通りで表れる。
   const selectedSeries: Series | null =
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
+
+  // 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこの選択の変化だけから始める。
+  const settled = useSettledSelection({ mapRef, loci, selectedSeries });
+  const particles = useSelectionParticles({ mapRef, settled });
+
+  usePointMotion({ mapRef, settled });
 
   const eraWindow = eraWindowOf({
     position: eraPosition,
@@ -312,8 +319,6 @@ export default function MapCanvas({
 
     const seriesId = seriesIds[0] ?? null;
 
-    tapParticles.scatterAt(event, seriesId);
-
     if (seriesId !== null && !isDesktop) {
       selectAndPan(seriesId);
 
@@ -333,7 +338,7 @@ export default function MapCanvas({
   function updateOverlayAnchors(): void {
     overlap.updateAnchor();
     hover.updateAnchor();
-    tapParticles.updateAnchor();
+    particles.updateAnchor();
   }
 
   /**
@@ -530,7 +535,7 @@ export default function MapCanvas({
           </BottomSheet>
         </div>
       )}
-      <TapParticles origin={tapParticles.view} onEnd={tapParticles.clear} />
+      <SelectionParticles origin={particles.view} onEnd={particles.clear} />
       {/* ツールチップは代表点の上に置き、候補の一覧が開いている間は出さない。 */}
       {hover.view !== null && overlap.view === null && (
         <SeriesTooltipOverlay

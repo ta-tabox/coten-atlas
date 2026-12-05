@@ -14,7 +14,6 @@
 import { Source } from "react-map-gl/maplibre";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
-import { usePointMotion } from "@/components/map/use-point-motion";
 import type { CurrentWindow } from "@/lib/era/window";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -38,8 +37,6 @@ type SeriesLayersProps = {
  * `loci` を geojson の source へ載せ、`currentWindow` から色の段を決めた芯と暈のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
  * シリーズを選んでいる間の芯と暈のレイヤは、`selectedSeries` と `contemporarySeries` の事物だけを描く。
  *
- * 選択が変わると芯を一度縮めてから大きくし、選択中の輪を広げながら消すのを繰り返す。
- *
  * 輪のレイヤを芯と暈のレイヤより後に置くので、輪は芯と暈の上に描かれる。
  */
 export default function SeriesLayers({
@@ -48,8 +45,6 @@ export default function SeriesLayers({
   selectedSeries,
   contemporarySeries,
 }: SeriesLayersProps) {
-  usePointMotion(selectedSeries?.id ?? null);
-
   return (
     <Source id={SERIES_SOURCE_ID} type="geojson" data={loci}>
       <SeriesCircleLayer

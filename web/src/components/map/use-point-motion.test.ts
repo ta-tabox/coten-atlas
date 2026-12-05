@@ -1,11 +1,13 @@
 /**
- * `useMap` が返す地図を、`getLayer` と `setPaintProperty` だけを持つ偽の地図に差し替え、フックが paint へ設定した値を見る。
+ * `mapRef` に `getLayer` と `setPaintProperty` だけを持つ偽の地図を渡し、フックが paint へ設定した値を見る。
  * `requestAnimationFrame` は呼ばれたフレームの関数を溜めるだけの偽物に差し替え、テストが時刻を渡して 1 フレームずつ進める。
  */
 
 import { renderHook } from "@testing-library/react";
+import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePointMotion } from "@/components/map/use-point-motion";
+import type { SettledSelection } from "@/components/map/use-settled-selection";
 import { pulseRingAt, tapScaleAt } from "@/lib/map/layers/point-motion";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
@@ -13,9 +15,23 @@ import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 const setPaintProperty = vi.fn();
 const fakeMap = { getLayer: () => ({}), setPaintProperty };
 
-vi.mock("react-map-gl/maplibre", () => ({
-  useMap: () => ({ current: { getMap: () => fakeMap } }),
-}));
+const mapRef = { current: { getMap: () => fakeMap } as unknown as MapRef };
+
+/** `seriesId` を選び、直前に `releasedSeriesId` を選んでいた選択の変化を、連番 `id` で作る。 */
+function settledOf(
+  id: number,
+  seriesId: string | null,
+  releasedSeriesId: string | null = null,
+): SettledSelection {
+  return { id, seriesId, releasedSeriesId, coordinates: null };
+}
+
+/** `settled` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
+function renderMotion(settled: SettledSelection | null) {
+  return renderHook((props) => usePointMotion({ mapRef, settled: props }), {
+    initialProps: settled,
+  });
+}
 
 /** `requestAnimationFrame` に渡され、まだ呼んでいないフレームの関数。 */
 let pendingFrames: FrameRequestCallback[] = [];
@@ -66,15 +82,12 @@ afterEach(() => {
 });
 
 describe("usePointMotion", () => {
-  it("シリーズを選ぶと、選択中の輪の半径と不透明度を経過時間に合わせて設定し続ける", () => {
+  it("選択の変化を受けると、選んだシリーズの輪の半径と不透明度を経過時間に合わせて設定し続ける", () => {
     setReducedMotion(false);
 
-    const { rerender } = renderHook(
-      ({ seriesId }) => usePointMotion(seriesId),
-      { initialProps: { seriesId: null as string | null } },
-    );
+    const { rerender } = renderMotion(null);
 
-    rerender({ seriesId: "sparta" });
+    rerender(settledOf(1, "sparta"));
     runFramesAt(1000);
     runFramesAt(1500);
 
@@ -87,15 +100,12 @@ describe("usePointMotion", () => {
     expect(pendingFrames.length).toBeGreaterThan(0);
   });
 
-  it("シリーズを選ぶと、選んだシリーズの芯の半径を、縮めてから大きくする動きの経過時間に合わせて設定する", () => {
+  it("選択の変化を受けると、選んだシリーズの芯の半径を、縮めてから大きくする動きの経過時間に合わせて設定する", () => {
     setReducedMotion(false);
 
-    const { rerender } = renderHook(
-      ({ seriesId }) => usePointMotion(seriesId),
-      { initialProps: { seriesId: null as string | null } },
-    );
+    const { rerender } = renderMotion(null);
 
-    rerender({ seriesId: "sparta" });
+    rerender(settledOf(1, "sparta"));
     runFramesAt(1000);
     runFramesAt(1100);
 
@@ -111,16 +121,13 @@ describe("usePointMotion", () => {
     ]);
   });
 
-  it("選択を外すと輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {
+  it("選択を外した変化を受けると輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {
     setReducedMotion(false);
 
-    const { rerender } = renderHook(
-      ({ seriesId }) => usePointMotion(seriesId),
-      { initialProps: { seriesId: "sparta" as string | null } },
-    );
+    const { rerender } = renderMotion(settledOf(1, "sparta"));
 
     runFramesAt(1000);
-    rerender({ seriesId: null });
+    rerender(settledOf(2, null, "sparta"));
 
     const ringId = SELECTED_SERIES_RING_LAYER.id;
     const paint = SELECTED_SERIES_RING_LAYER.paint;
@@ -132,15 +139,12 @@ describe("usePointMotion", () => {
     );
   });
 
-  it("prefers-reduced-motion が有効なら、シリーズを選んでも芯と輪の動きを始めず、paint を設定しない", () => {
+  it("prefers-reduced-motion が有効なら、選択の変化を受けても芯と輪の動きを始めず、paint を設定しない", () => {
     setReducedMotion(true);
 
-    const { rerender } = renderHook(
-      ({ seriesId }) => usePointMotion(seriesId),
-      { initialProps: { seriesId: null as string | null } },
-    );
+    const { rerender } = renderMotion(null);
 
-    rerender({ seriesId: "sparta" });
+    rerender(settledOf(1, "sparta"));
 
     expect(requestAnimationFrame).not.toHaveBeenCalled();
     expect(setPaintProperty).not.toHaveBeenCalled();

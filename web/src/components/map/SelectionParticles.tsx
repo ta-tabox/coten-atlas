@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * 地図の点を押した直後に、点の周りへ小さな粒を放射状に飛ばす部品を置く。
- * どの点を押したかと、地図が動いたときの点の位置の取り直しは持たず、`@/components/map/use-tap-particles` が持つ。
+ * シリーズを選んだ直後に、選んだ点の周りへ小さな粒を放射状に飛ばす部品を置く。
+ * どの点から飛ばすかと、地図が動いたときの点の位置の取り直しは持たず、`@/components/map/use-selection-particles` が持つ。
  *
  * 粒は地図のデータでなく一度きりの飾りなので、MapLibre のレイヤでなく地図に重ねた要素で描く。
  * `prefers-reduced-motion` の端末では粒を描かない。
  */
 
 import { type CSSProperties, useEffect } from "react";
-import type { TapParticlesView } from "@/components/map/use-tap-particles";
+import type { SelectionParticlesView } from "@/components/map/use-selection-particles";
 
 /** 飛ばす粒の数。 */
 const PARTICLE_COUNT = 15;
@@ -40,9 +40,9 @@ const PARTICLE_SIZES = [
   { diameter: 3, distance: 22 },
 ] as const;
 
-type TapParticlesProps = {
+type SelectionParticlesProps = {
   /** 粒を飛ばしていなければ null。 */
-  origin: TapParticlesView | null;
+  origin: SelectionParticlesView | null;
   /**
    * 最後の粒が消える時間が過ぎたときに呼ぶので、親は `origin` を null に戻す。
    * 呼ぶまでの時間を `origin` ごとに測るので、親は描画のたびに作り直さない関数を渡す。
@@ -51,7 +51,10 @@ type TapParticlesProps = {
 };
 
 /** `origin` の点の画面上の位置から、`PARTICLE_COUNT` 個の粒を大小交互に外へ飛ばし、縮ませて消す。 */
-export default function TapParticles({ origin, onEnd }: TapParticlesProps) {
+export default function SelectionParticles({
+  origin,
+  onEnd,
+}: SelectionParticlesProps) {
   const originId = origin?.id ?? null;
 
   // 動きを減らす設定の端末では粒を描かないが、そのときも同じ時間で `onEnd` を呼んで親の状態を戻す。
@@ -72,7 +75,7 @@ export default function TapParticles({ origin, onEnd }: TapParticlesProps) {
   return (
     <div
       key={origin.id}
-      data-tap-particles
+      data-selection-particles
       className="pointer-events-none absolute z-10 motion-reduce:hidden"
       style={{ left: origin.anchor.x, top: origin.anchor.y }}
     >

@@ -35,7 +35,6 @@ const layer = vi.hoisted(() => vi.fn<(props: LayerProps) => null>(() => null));
 vi.mock("react-map-gl/maplibre", () => ({
   Source: ({ children }: { children: ReactNode }) => children,
   Layer: layer,
-  useMap: () => ({ current: undefined }),
 }));
 
 /**
