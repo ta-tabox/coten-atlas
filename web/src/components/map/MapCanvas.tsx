@@ -256,27 +256,17 @@ export default function MapCanvas({
   });
 
   /**
-   * `seriesId` のシリーズを選び、選びを外すなら null を渡す。
-   * スマホの幅では、シリーズを選ぶとシートを `list` の段にして詳細カードを見せる。
-   * `full` の段で選んだときも `list` の段へ縮み、地図が見える領域を広げる。
+   * `seriesId` のシリーズを選択し、代表点を持つならその代表点へ地図の中心を移す。
+   * スマホの幅では、シートを `list` の段にして詳細カードを見せ、代表点を `list` の段のシートに隠れない領域の中央へ移す。
+   *
+   * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズのどこから選んでも、この関数だけを呼ぶ。
    */
-  function select(seriesId: string | null): void {
+  function select(seriesId: string): void {
     setSelectedSeriesId(seriesId);
 
-    if (seriesId !== null && !isDesktop) {
+    if (!isDesktop) {
       setSheetStage(SHEET_STAGE.list);
     }
-  }
-
-  /**
-   * `seriesId` のシリーズを選択し、代表点を持つならその代表点へ地図の中心を移す。
-   * スマホの幅では、`list` の段のシートに隠れない領域の中央へ移す。
-   *
-   * デスクトップの幅の地図のクリックで選んだ事物は既に画面に在るので、デスクトップの幅で呼ぶのは一覧からの選択だけにする。
-   * スマホの幅では、選択でシートが高くなって事物を覆うので、地図のクリックでも呼ぶ。
-   */
-  function selectAndPan(seriesId: string): void {
-    select(seriesId);
 
     const clicked = seriesList.find((series) => series.id === seriesId);
     const anchor =
@@ -308,7 +298,6 @@ export default function MapCanvas({
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
    * 2 シリーズ以上が重なっていれば、選択を変えず候補の一覧を出す。
    * 当たらなければ選択を外す。
-   * デスクトップの幅では地図を動かさず、スマホの幅ではシートに隠れない位置へ動かす。
    */
   function selectFromMap(event: MapLayerMouseEvent): void {
     const seriesIds = overlap.openCandidatesAt(event);
@@ -317,10 +306,10 @@ export default function MapCanvas({
       return;
     }
 
-    const seriesId = seriesIds[0] ?? null;
+    const [seriesId] = seriesIds;
 
-    if (seriesId !== null && !isDesktop) {
-      selectAndPan(seriesId);
+    if (seriesId === undefined) {
+      setSelectedSeriesId(null);
 
       return;
     }
@@ -375,14 +364,7 @@ export default function MapCanvas({
   /** 候補の一覧の行で選んだシリーズを選択し、候補の一覧を閉じる。 */
   function selectFromCandidates(seriesId: string): void {
     overlap.close();
-
-    if (isDesktop) {
-      select(seriesId);
-
-      return;
-    }
-
-    selectAndPan(seriesId);
+    select(seriesId);
   }
 
   if (mapStyle === null) {
@@ -397,7 +379,7 @@ export default function MapCanvas({
         <SeriesPanelBody
           sections={taggedSections}
           selectedSeriesId={selectedSeriesId}
-          onSelect={selectAndPan}
+          onSelect={select}
           tags={panelTagsOf(taggedSections, selectedTags)}
           selectedTags={selectedTags}
           onSelectedTagsChange={setSelectedTags}
@@ -412,7 +394,7 @@ export default function MapCanvas({
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-          onSelect={selectAndPan}
+          onSelect={select}
           onClose={() => setSelectedSeriesId(null)}
         />
       </div>
@@ -493,7 +475,7 @@ export default function MapCanvas({
             <SeriesPanel
               sections={taggedSections}
               selectedSeriesId={selectedSeriesId}
-              onSelect={selectAndPan}
+              onSelect={select}
               tags={panelTagsOf(taggedSections, selectedTags)}
               selectedTags={selectedTags}
               onSelectedTagsChange={setSelectedTags}
@@ -512,7 +494,7 @@ export default function MapCanvas({
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-                onSelect={selectAndPan}
+                onSelect={select}
                 onClose={() => setSelectedSeriesId(null)}
               />
             </div>

@@ -788,12 +788,15 @@ describe("MapCanvas", () => {
     expect(panTo).not.toHaveBeenCalled();
   });
 
-  it("事物のクリックで選んでも panTo しない", async () => {
+  it("事物のクリックで選んでも、一覧パネルで選んだときと同じくその代表点へ panTo する", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
-    expect(panTo).not.toHaveBeenCalled();
+    expect(panTo).toHaveBeenCalledExactlyOnceWith(
+      SPARTA_COORDINATES,
+      expect.anything(),
+    );
   });
 
   it("絞り込んでいなければ、区画のシリーズから数えたタグを一覧パネルへ渡す", async () => {
