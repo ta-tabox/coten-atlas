@@ -1,23 +1,19 @@
 /**
- * シリーズを描くどのレイヤも使う、source の id・円のレイヤ・現在窓から事物の濃さを求める関数を置く。
+ * シリーズを描くどのレイヤも使う、source の id・円のレイヤ・カレントウィンドウから事物の濃さを求める関数を置く。
  * レイヤごとの定義と `filter` を組む関数は持たず、同じディレクトリのレイヤごとのモジュールが持つ。
  *
  * 第一段階の geometry は Point だけなので、レイヤはどれも circle で足りる。
  * `['geometry-type']` で図形を分ける枝は第二段階まで無い。
  *
- * 不透明度は、era スライダーの現在窓から求めた事物ごとの濃さだけで決まり、シリーズの属性で濃さを変えない。
- * 事物ごとの濃さは `@/lib/era/window` の関数で求めて式へ数値で埋め込み、同じ計算を MapLibre の式で書き直さない。
- * 書き直さない理由は docs/adr/20260911-era-fade-window-only.md が持つ。
+ * 円の色の段は、era スライダーのカレントウィンドウから求めた事物ごとの濃さだけで決まり、シリーズの属性で変えない。
+ * 事物ごとの濃さは `@/lib/era/window` の関数で求めて段の色を式へ埋め込み、同じ計算を MapLibre の式で書き直さない。
+ * 書き直さない理由は docs/adr/20260911-era-fade-computed-in-typescript.md、濃さを不透明度でなく色の段で描く理由は docs/adr/20261203-era-fade-color-tiers.md が持つ。
  *
  * MapLibre の paint は CSS 変数を読めないので、円と輪の色は `MAP_COLORS` に生の値で持つ。
  */
 
 import type { CircleLayerSpecification } from "react-map-gl/maplibre";
-import {
-  type CurrentWindow,
-  fadeOpacity,
-  overlapRatio,
-} from "@/lib/era/window";
+import { type CurrentWindow, fadeOf, overlapRatio } from "@/lib/era/window";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
 /**
@@ -33,28 +29,39 @@ export type SeriesLayerSpecification = Omit<CircleLayerSpecification, "source">;
  * 値は同じ名前のトークンと一致させ、一致は `tests/map-colors.test.ts` が確かめる。
  */
 export const MAP_COLORS = {
-  point: "#507db2",
-  selected: "#b91900",
-  contemporary: "#ec8a78",
+  paper: "#ffffff",
+  dot: "#8c4a32",
+  "dot-mid": "#ad7e6c",
+  "dot-faint": "#c8a99c",
+  selected: "#d94826",
 } as const;
 
 export const SERIES_SOURCE_ID = "series-loci";
 
 /**
- * 事物を 1 件ずつ円で描くレイヤの、不透明度と `filter` を除いた定義。
+ * 事物の円の白い縁の幅（px）。
  *
- * 現在窓から求めた濃さを不透明度にしたレイヤは `@/lib/map/layers/series-circle` の `seriesCircleLayerIn` が返す。
+ * 縁が無いと、薄い色の円が海岸線や国境の線と重なったときに背景と見分けられない。
+ */
+export const HALO_WIDTH = 1.5;
+
+/**
+ * 事物を 1 件ずつ円で描くレイヤの、濃さの色と `filter` を除いた定義。
+ *
+ * カレントウィンドウから求めた濃さを色にしたレイヤは `@/lib/map/layers/series-circle` の `seriesCircleLayerIn` が返す。
  */
 export const SERIES_CIRCLE_LAYER: SeriesLayerSpecification = {
   id: "series-circle",
   type: "circle",
   paint: {
     "circle-radius": 6,
-    "circle-color": MAP_COLORS.point,
+    "circle-color": MAP_COLORS.dot,
+    "circle-stroke-color": MAP_COLORS.paper,
+    "circle-stroke-width": HALO_WIDTH,
   },
 };
 
-/** 現在窓と重なる事物 1 件の id・シリーズの id と、重なりから求めた濃さ（0 を超え 1 以下）。 */
+/** カレントウィンドウと重なる事物 1 件の id・シリーズの id と、重なりから求めた濃さ（0 を超え 1 以下）。 */
 export type LocusFade = {
   id: string;
   seriesId: string;
@@ -75,7 +82,7 @@ export function fadesOf(
     .map((locus) => ({
       id: locus.properties.id,
       seriesId: locus.properties.seriesId,
-      fade: fadeOpacity(
+      fade: fadeOf(
         overlapRatio(currentWindow, {
           start: locus.properties.timeStart,
           end: locus.properties.timeEnd,

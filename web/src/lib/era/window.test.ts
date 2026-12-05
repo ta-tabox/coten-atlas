@@ -1,5 +1,5 @@
 /**
- * `currentWindowPositions`・`currentWindow`・`overlapRatio`・`fadeOpacity` の戻り値を検証する。
+ * `currentWindowPositions`・`currentWindow`・`eraWindowOf`・`overlapRatio`・`fadeOf` の戻り値を検証する。
  *
  * 窓も `timeRange` も両端を含む閉区間なので、端の 1 年を数えるかどうかで結果が変わる。
  * 窓の外側に接するだけの `timeRange` と、端の 1 年だけ重なる `timeRange` を並べて置く。
@@ -10,11 +10,18 @@ import {
   type CurrentWindow,
   currentWindow,
   currentWindowPositions,
-  fadeOpacity,
+  eraWindowOf,
+  fadeOf,
+  lockedWindowOf,
   overlapRatio,
-  positionShowing,
+  windowPositionsOf,
 } from "@/lib/era/window";
 import { ERA_END_PRESENT, parseEras } from "@/lib/schema/era";
+import {
+  ANCHOR_UNLOCATED,
+  type Series,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
 
 /** `docs/ARCHITECTURE.md` §3 が挙げている 7 区分。 */
 const ERAS = parseEras([
@@ -33,7 +40,7 @@ const PRESENT_END = 2026;
 /** `modern19`（1800〜1900）の真ん中に取った窓。 */
 const WINDOW_IN_19C: CurrentWindow = { start: 1825, end: 1875 };
 
-/** `position` の周りの現在窓を、`ERAS` と `PRESENT_END` で求めて返す。 */
+/** `position` の周りのカレントウィンドウを、`ERAS` と `PRESENT_END` で求めて返す。 */
 function windowAt(position: number): CurrentWindow {
   return currentWindow({ position, eras: ERAS, presentEnd: PRESENT_END });
 }
@@ -76,6 +83,95 @@ describe("currentWindow", () => {
   });
 });
 
+describe("eraWindowOf", () => {
+  /** `timeRange` の年を持つシリーズを 1 件作る。 */
+  function seriesOf(timeRange: Series["timeRange"]): Series {
+    return {
+      id: "selected",
+      title: "selected",
+      season: 1,
+      anchor: ANCHOR_UNLOCATED,
+      timeRange,
+      region: "ヨーロッパ",
+      links: {},
+      tags: ["人物"],
+    };
+  }
+
+  const POSITION_IN_19C = 4.5 / 7;
+
+  it("選択中のシリーズが時期を持てば、スライダーの位置によらずその timeRange を窓にする", () => {
+    const sparta = seriesOf({ start: -900, end: -200 });
+
+    expect(
+      eraWindowOf({
+        position: POSITION_IN_19C,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+        selectedSeries: sparta,
+      }),
+    ).toEqual({ start: -900, end: -200 });
+  });
+
+  it("選択が無ければ、スライダーの位置の周りのカレントウィンドウを返す", () => {
+    expect(
+      eraWindowOf({
+        position: POSITION_IN_19C,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+        selectedSeries: null,
+      }),
+    ).toEqual(windowAt(POSITION_IN_19C));
+  });
+
+  it("選択中のシリーズが時期を持たなければ、スライダーの位置の周りのカレントウィンドウを返す", () => {
+    expect(
+      eraWindowOf({
+        position: POSITION_IN_19C,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+        selectedSeries: seriesOf(TIME_RANGE_UNTIMED),
+      }),
+    ).toEqual(windowAt(POSITION_IN_19C));
+  });
+});
+
+describe("windowPositionsOf", () => {
+  it("年の範囲の両端を、その年を含む区間の中の位置にする", () => {
+    const positions = windowPositionsOf({
+      window: { start: 1800, end: 1900 },
+      eras: ERAS,
+      presentEnd: PRESENT_END,
+    });
+
+    expect(positions.start).toBeCloseTo(4 / 7);
+    expect(positions.end).toBeCloseTo(5 / 7);
+  });
+});
+
+describe("lockedWindowOf", () => {
+  const WINDOW: CurrentWindow = { start: -900, end: -200 };
+
+  it("シリーズを選んでいれば、渡した年の範囲を返す", () => {
+    const selected = {
+      id: "sparta",
+      title: "スパルタ",
+      season: 1,
+      anchor: ANCHOR_UNLOCATED,
+      timeRange: WINDOW,
+      region: "ヨーロッパ",
+      links: {},
+      tags: ["人物"],
+    } satisfies Series;
+
+    expect(lockedWindowOf(selected, WINDOW)).toEqual(WINDOW);
+  });
+
+  it("選択が無ければ null を返す", () => {
+    expect(lockedWindowOf(null, WINDOW)).toBeNull();
+  });
+});
+
 describe("overlapRatio", () => {
   it("start と end が同じシリーズは、その 1 年を含む窓で 1.0 になる", () => {
     expect(overlapRatio(WINDOW_IN_19C, { start: 1850, end: 1850 })).toBe(1);
@@ -109,49 +205,20 @@ describe("overlapRatio", () => {
   });
 });
 
-describe("fadeOpacity", () => {
+describe("fadeOf", () => {
   it("両端は 0 と 1 のまま、真ん中も動かさない", () => {
-    expect(fadeOpacity(0)).toBe(0);
-    expect(fadeOpacity(1)).toBe(1);
-    expect(fadeOpacity(0.5)).toBe(0.5);
+    expect(fadeOf(0)).toBe(0);
+    expect(fadeOf(1)).toBe(1);
+    expect(fadeOf(0.5)).toBe(0.5);
   });
 
   it("両端の近くでは、重なり率より緩やかに動く", () => {
-    expect(fadeOpacity(0.1)).toBeLessThan(0.1);
-    expect(fadeOpacity(0.9)).toBeGreaterThan(0.9);
+    expect(fadeOf(0.1)).toBeLessThan(0.1);
+    expect(fadeOf(0.9)).toBeGreaterThan(0.9);
   });
 
   it("0..1 の外を渡したら 0 と 1 を返す", () => {
-    expect(fadeOpacity(-1)).toBe(0);
-    expect(fadeOpacity(2)).toBe(1);
-  });
-});
-
-describe("positionShowing", () => {
-  /** 19 世紀の区間の真ん中で、現在窓は 1825〜1875 年になる。 */
-  const POSITION_IN_19C = 4.5 / 7;
-
-  it("年の範囲が現在窓と重なれば、スライダーの位置を変えない", () => {
-    expect(
-      positionShowing({
-        timeRange: { start: 1830, end: 1859 },
-        position: POSITION_IN_19C,
-        eras: ERAS,
-        presentEnd: PRESENT_END,
-      }),
-    ).toBe(POSITION_IN_19C);
-  });
-
-  it("年の範囲が現在窓の外なら、その範囲と重なる現在窓を取る位置を返す", () => {
-    const timeRange = { start: 1889, end: 1945 };
-    const position = positionShowing({
-      timeRange,
-      position: POSITION_IN_19C,
-      eras: ERAS,
-      presentEnd: PRESENT_END,
-    });
-
-    expect(position).not.toBe(POSITION_IN_19C);
-    expect(overlapRatio(windowAt(position), timeRange)).toBeGreaterThan(0);
+    expect(fadeOf(-1)).toBe(0);
+    expect(fadeOf(2)).toBe(1);
   });
 });

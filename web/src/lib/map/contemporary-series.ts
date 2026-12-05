@@ -1,0 +1,83 @@
+/**
+ * 選択中のシリーズと年が重なるシリーズを、重なりの割合の大きい順に選ぶ純関数を置く。
+ * 地図の点の描き分けは持たず、`@/lib/map/layers/series-circle` が持つ。
+ *
+ * 重なりは、二つのシリーズの `timeRange` を両端を含む閉区間どうしとして比べる。
+ * 割合の分母を二つの期間を合わせた年数にするのは、長いシリーズ（オスマン帝国 1299〜1922 年など）が選択中の期間を丸ごと覆うだけで上位に来ないようにするためである。
+ * 割合は並べるためだけに使い、呼び出し側へ返さない。
+ */
+
+import { overlapYearsOf } from "@/lib/era/window";
+import {
+  type Series,
+  type SeriesList,
+  type SeriesTimeRange,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
+
+/**
+ * 二つの年の範囲（`a` と `b`）が重なる年数を、二つを合わせた期間の年数で割った値を、0..1 で返す。
+ * 重なる年が 1 年も無ければ 0 を返す。
+ */
+function overlapShareOf(a: SeriesTimeRange, b: SeriesTimeRange): number {
+  const overlapYears = overlapYearsOf(a, b);
+
+  if (overlapYears === 0) {
+    return 0;
+  }
+
+  const spanYears = Math.max(a.end, b.end) - Math.min(a.start, b.start) + 1;
+
+  return overlapYears / spanYears;
+}
+
+/**
+ * シリーズの全件（`seriesList`）のうち、選択中のシリーズ（`origin`）と年が重なるシリーズを、重なりの割合の大きい順に返す。
+ * `origin` が null か、時期を持たないか、重なるシリーズが無ければ空配列を返す。
+ *
+ * 割合が同じシリーズは `seriesList` の並び順を保つので、同じシリーズを選び直しても並びは入れ替わらない。
+ * `origin` 自身と、時期を持たないシリーズは返さない。
+ */
+export function contemporarySeriesOf(
+  seriesList: SeriesList,
+  origin: Series | null,
+): Series[] {
+  if (origin === null || origin.timeRange === TIME_RANGE_UNTIMED) {
+    return [];
+  }
+
+  const originRange = origin.timeRange;
+
+  return seriesList
+    .filter((other) => other.id !== origin.id)
+    .flatMap((other) =>
+      other.timeRange === TIME_RANGE_UNTIMED
+        ? []
+        : [
+            {
+              series: other,
+              share: overlapShareOf(originRange, other.timeRange),
+            },
+          ],
+    )
+    .filter(({ share }) => share > 0)
+    .toSorted((a, b) => b.share - a.share)
+    .map(({ series }) => series);
+}
+
+/**
+ * シリーズを選んでいる間に地図と一覧パネルへ出すシリーズを、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で続けて返す。
+ * `selectedSeries` が時期を持たなければ空配列を返す。
+ *
+ * 地図の点と一覧パネルの地図の区画が同じシリーズを出すよう、どちらもこの関数で出すシリーズを決める。
+ */
+export function shownSeriesOf(
+  selectedSeries: Series,
+  contemporarySeries: readonly Series[],
+): Series[] {
+  if (selectedSeries.timeRange === TIME_RANGE_UNTIMED) {
+    return [];
+  }
+
+  return [selectedSeries, ...contemporarySeries];
+}

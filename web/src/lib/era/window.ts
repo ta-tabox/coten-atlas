@@ -1,9 +1,9 @@
 /**
  * スライダーが指す時代に、各シリーズがどれだけ当てはまるかを扱う。
- * スライダーの位置の周りに年の範囲（現在窓）を取り、シリーズの `timeRange` と比べて 0..1 の値にする。
+ * スライダーの位置の周りに年の範囲（カレントウィンドウ）を取り、シリーズの `timeRange` と比べて 0..1 の値にする。
  *
- * 現在窓の取り方、窓とシリーズの重なり、重なりから表示の濃さへの変換はこのモジュールに置く。
- * 現在窓でシリーズを絞る処理や並べる処理も、窓とシリーズの比較なのでこのモジュールに置く。
+ * カレントウィンドウの取り方、窓とシリーズの重なり、重なりから表示の濃さへの変換はこのモジュールに置く。
+ * カレントウィンドウでシリーズを絞る処理や並べる処理も、窓とシリーズの比較なのでこのモジュールに置く。
  * 窓もシリーズの `timeRange` も、両端の年を含む範囲として比べる。
  *
  * 位置と年の対応は `scale.ts` に置き、描画（React・MapLibre）はどちらのモジュールにも置かない。
@@ -15,28 +15,72 @@ import {
   positionToYear,
   yearToPosition,
 } from "@/lib/era/scale";
-import type { SeriesTimeRange } from "@/lib/schema/series";
+import {
+  type Series,
+  type SeriesTimeRange,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
 
 /**
- * スライダーの位置の周りに取る現在窓の幅を、era 空間の区間の数で表した値。
+ * スライダーの位置の周りに取るカレントウィンドウの幅を、era 空間の区間の数で表した値。
  * era 空間の 1 区間の幅を 1.0 とした割合で持つので、`eras` の区間を細かく割れば窓が跨る年数も細かくなる。
  */
 export const WINDOW_WIDTH_IN_ERAS = 0.5;
 
-/** 現在窓の年範囲（両端を含む）。 */
+/**
+ * カレントウィンドウ（地図と一覧パネルが、シリーズを描くかと点の濃さを決めるのに使う年の範囲）の両端の年で、両端を含む。
+ *
+ * 選択が無いときは era スライダーの位置の周りに `WINDOW_WIDTH_IN_ERAS` 区間ぶん取り、シリーズを選んでいる間は選択中のシリーズの期間になる（`eraWindowOf` が正）。
+ */
 export type CurrentWindow = {
   start: number;
   end: number;
 };
 
-/** 現在窓の両端を、era 空間の位置（0..1）で表したもの。 */
+/**
+ * 地図と一覧パネルが使うカレントウィンドウを返す。
+ * 時期を持つシリーズ（`selectedSeries`）を選んでいる間は、その `timeRange` を返し、スライダーの位置（`position`）を使わない。
+ * 選択が無いか、選択中のシリーズが時期を持たなければ、`position` の周りに取るカレントウィンドウ（`currentWindow`）を返す。
+ *
+ * 選択中は `position` を読まないので、呼び出し側が `position` を書き換えなければ、選択を外したときに選択の前の窓へ戻る。
+ */
+export function eraWindowOf({
+  position,
+  eras,
+  presentEnd,
+  selectedSeries,
+}: EraSpacePosition & { selectedSeries: Series | null }): CurrentWindow {
+  if (
+    selectedSeries !== null &&
+    selectedSeries.timeRange !== TIME_RANGE_UNTIMED
+  ) {
+    return selectedSeries.timeRange;
+  }
+
+  return currentWindow({ position, eras, presentEnd });
+}
+
+/**
+ * シリーズ（`selectedSeries`）を選んでいれば、era スライダーを固定して描かせる年の範囲（`window`）を返し、選択が無ければ null を返す。
+ *
+ * 選択中は窓を利用者が動かせないので、スライダーは `position` の周りでなく、地図と同じ `window` を描く。
+ * 時期を持たないシリーズを選んでいる間も固定し、`eraWindowOf` が返すスライダーの位置の周りの窓のまま動かさない。
+ */
+export function lockedWindowOf(
+  selectedSeries: Series | null,
+  window: CurrentWindow,
+): CurrentWindow | null {
+  return selectedSeries === null ? null : window;
+}
+
+/** カレントウィンドウの両端を、era 空間の位置（0..1）で表したもの。 */
 export type CurrentWindowPositions = {
   start: number;
   end: number;
 };
 
 /**
- * `position` の周りに取る現在窓の両端を、era 空間の位置（0..1）で返す。
+ * `position` の周りに取るカレントウィンドウの両端を、era 空間の位置（0..1）で返す。
  *
  * 幅は era 空間で `WINDOW_WIDTH_IN_ERAS` 区間ぶんである。
  * `position` が 0 や 1 に近いと窓の端が era 空間の外へ出るので、その端は 0 と 1 へ丸める。
@@ -56,7 +100,25 @@ export function currentWindowPositions({
 }
 
 /**
- * `position` の周りに取る現在窓の、両端の年を返す。
+ * 年の範囲（`window`）の両端を、era 空間の位置（0..1）にして返す。
+ *
+ * 窓を固定している era スライダーが、年で決まった窓の帯をトラックの上に描くために呼ぶ。
+ */
+export function windowPositionsOf({
+  window,
+  eras,
+  presentEnd,
+}: Omit<EraSpacePosition, "position"> & {
+  window: CurrentWindow;
+}): CurrentWindowPositions {
+  return {
+    start: yearToPosition({ year: window.start, eras, presentEnd }),
+    end: yearToPosition({ year: window.end, eras, presentEnd }),
+  };
+}
+
+/**
+ * `position` の周りに取るカレントウィンドウの、両端の年を返す。
  *
  * `currentWindowPositions` が返す両端を、`positionToYear` で年へ変換する。
  * `position` が 0 や 1 に近いと窓の端が 0 と 1 へ丸められるぶん、窓が狭くなる。
@@ -75,6 +137,18 @@ export function currentWindow({
 }
 
 /**
+ * 二つの年の範囲（`a` と `b`）が重なる年数を返す。
+ * 重なる年が 1 年も無ければ 0 を返す。
+ *
+ * どちらも両端を含む閉区間として数えるので、端の年だけを共有する範囲は 1 を返す。
+ */
+export function overlapYearsOf(a: CurrentWindow, b: CurrentWindow): number {
+  const overlapYears = Math.min(a.end, b.end) - Math.max(a.start, b.start) + 1;
+
+  return Math.max(overlapYears, 0);
+}
+
+/**
  * `window` と `timeRange` が重なる年数の割合を、0..1 で返す。
  * 重なる年が 1 年も無ければ 0 を返す。
  *
@@ -85,11 +159,9 @@ export function overlapRatio(
   window: CurrentWindow,
   timeRange: SeriesTimeRange,
 ): number {
-  const start = Math.max(window.start, timeRange.start);
-  const end = Math.min(window.end, timeRange.end);
-  const overlapYears = end - start + 1;
+  const overlapYears = overlapYearsOf(window, timeRange);
 
-  if (overlapYears <= 0) {
+  if (overlapYears === 0) {
     return 0;
   }
 
@@ -102,37 +174,13 @@ export function overlapRatio(
 }
 
 /**
- * 重なり率 `ratio` を smoothstep（`r² (3 - 2r)`）へ通した opacity を、0..1 で返す。
+ * 重なり率 `ratio` を smoothstep（`r² (3 - 2r)`）へ通した濃さを、0..1 で返す。
  *
  * 0 と 1 で傾きが 0 になるので、シリーズが窓へ入る瞬間と窓から出る瞬間に濃さが跳ねない。
  * `ratio` が 0..1 の外なら 0 と 1 へ丸める。
  */
-export function fadeOpacity(ratio: number): number {
+export function fadeOf(ratio: number): number {
   const clamped = Math.min(Math.max(ratio, 0), 1);
 
   return clamped * clamped * (3 - 2 * clamped);
-}
-
-/**
- * 年の範囲（`timeRange`）が現在窓と重なるなら、スライダーの位置（`position`）をそのまま返す。
- * 重ならなければ、`timeRange` の中点の年を指す位置を返す。
- *
- * 窓の外のシリーズへ選択を移すときに、そのシリーズの点が地図に描かれる位置へスライダーを動かすために呼ぶ。
- * 窓と重なるときに動かさないのは、近い年代どうしの移動でスライダーを揺らさないためである。
- */
-export function positionShowing({
-  timeRange,
-  position,
-  eras,
-  presentEnd,
-}: EraSpacePosition & { timeRange: SeriesTimeRange }): number {
-  const window = currentWindow({ position, eras, presentEnd });
-
-  if (overlapRatio(window, timeRange) > 0) {
-    return position;
-  }
-
-  const midYear = (timeRange.start + timeRange.end) / 2;
-
-  return yearToPosition({ year: midYear, eras, presentEnd });
 }

@@ -113,7 +113,7 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
     expect(onEraSliderShownChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 
-  it("「時代を変える」ボタンに、現在窓の年の範囲を表示する", () => {
+  it("「時代を変える」ボタンに、カレントウィンドウの年の範囲を表示する", () => {
     renderSheet("list", false);
 
     expect(

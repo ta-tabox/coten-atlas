@@ -52,7 +52,7 @@ type BottomSheetProps = {
   label: string;
   /** `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。 */
   eraSlider: ReactNode;
-  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、現在窓の年の範囲の文字。 */
+  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
   eraWindowLabel: string;
   /**
    * `list` の段で era スライダーを出すか。

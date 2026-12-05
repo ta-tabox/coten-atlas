@@ -8,7 +8,10 @@
 import { describe, expect, it } from "vitest";
 import type { CurrentWindow } from "@/lib/era/window";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
-import { seriesPanelSectionsOf } from "@/lib/map/series-panel";
+import {
+  selectionPanelSectionsOf,
+  seriesPanelSectionsOf,
+} from "@/lib/map/series-panel";
 import {
   ANCHOR_UNLOCATED,
   type Series,
@@ -53,7 +56,7 @@ function lociOf(...series: Series[]): MapLocusCollection {
   return { type: "FeatureCollection", features: series.map(anchorOf) };
 }
 
-/** 紀元前 500 年から紀元前 300 年までの現在窓。 */
+/** 紀元前 500 年から紀元前 300 年までのカレントウィンドウ。 */
 const WINDOW: CurrentWindow = { start: -500, end: -300 };
 
 const SPARTA = seriesOf({
@@ -86,7 +89,7 @@ const OKANE = seriesOf({
 
 /**
  * 年を持つ位置なしのシリーズ。
- * 年は現在窓と重ならない。
+ * 年はカレントウィンドウと重ならない。
  */
 const SEPPUKU = seriesOf({
   id: "seppuku",
@@ -96,7 +99,7 @@ const SEPPUKU = seriesOf({
 });
 
 describe("seriesPanelSectionsOf", () => {
-  it("現在窓と重なる事物を持つシリーズだけを地図の区画に入れる", () => {
+  it("カレントウィンドウと重なる事物を持つシリーズだけを地図の区画に入れる", () => {
     const { onMap } = seriesPanelSectionsOf({
       seriesList: [SPARTA, TEISEI_ROMA],
       loci: lociOf(SPARTA, TEISEI_ROMA),
@@ -116,7 +119,7 @@ describe("seriesPanelSectionsOf", () => {
     expect(onMap).toEqual([SPARTA, ROUSHI]);
   });
 
-  it("位置なしのシリーズは、時期を持たなくても年が現在窓と重ならなくても、別区画に入る", () => {
+  it("位置なしのシリーズは、時期を持たなくても年がカレントウィンドウと重ならなくても、別区画に入る", () => {
     const { unlocated } = seriesPanelSectionsOf({
       seriesList: [SPARTA, OKANE, SEPPUKU],
       loci: lociOf(SPARTA),
@@ -134,5 +137,59 @@ describe("seriesPanelSectionsOf", () => {
     });
 
     expect(onMap).toEqual([SPARTA]);
+  });
+});
+
+describe("selectionPanelSectionsOf", () => {
+  it("地図の区画に、選択中のシリーズを先頭に置き、年が重なるシリーズを渡された順で続ける", () => {
+    const { onMap } = selectionPanelSectionsOf({
+      seriesList: [SPARTA, ROUSHI, TEISEI_ROMA],
+      loci: lociOf(SPARTA, ROUSHI, TEISEI_ROMA),
+      currentWindow: { start: -571, end: -471 },
+      selectedSeries: ROUSHI,
+      contemporarySeries: [SPARTA],
+    });
+
+    expect(onMap).toEqual([ROUSHI, SPARTA]);
+  });
+
+  it("年が重なるシリーズでも、地図に事物が出ていなければ地図の区画に入れない", () => {
+    const { onMap } = selectionPanelSectionsOf({
+      seriesList: [ROUSHI],
+      loci: lociOf(ROUSHI),
+      currentWindow: { start: -571, end: -471 },
+      selectedSeries: ROUSHI,
+      contemporarySeries: [SPARTA],
+    });
+
+    expect(onMap).toEqual([ROUSHI]);
+  });
+
+  it("選択中のシリーズが時期を持たなければ、地図の区画を空にし、位置なしの区画は変えない", () => {
+    const sections = selectionPanelSectionsOf({
+      seriesList: [SPARTA, OKANE],
+      loci: lociOf(SPARTA),
+      currentWindow: WINDOW,
+      selectedSeries: OKANE,
+      contemporarySeries: [],
+    });
+
+    expect(sections).toEqual({ onMap: [], unlocated: [OKANE] });
+  });
+
+  it("選択が無ければ、seriesPanelSectionsOf の区画をそのまま返す", () => {
+    const input = {
+      seriesList: [ROUSHI, SPARTA, OKANE],
+      loci: lociOf(ROUSHI, SPARTA),
+      currentWindow: WINDOW,
+    };
+
+    expect(
+      selectionPanelSectionsOf({
+        ...input,
+        selectedSeries: null,
+        contemporarySeries: [],
+      }),
+    ).toEqual(seriesPanelSectionsOf(input));
   });
 });
