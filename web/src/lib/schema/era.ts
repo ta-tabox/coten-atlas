@@ -12,6 +12,7 @@
  * 手書きの書き間違いは黙って捨てられるとどこにも映らないので、スキーマに無いキーは拒否する。
  *
  * 入口は parseEras。
+ * 終わっていない era の右端の年を埋める入口は endYearOf。
  */
 
 import * as z from "zod";
@@ -95,6 +96,27 @@ export const eraListSchema = z
 
 export type Era = z.infer<typeof eraSchema>;
 export type EraList = z.infer<typeof eraListSchema>;
+
+/**
+ * `era` の右端の年を返す。
+ * 終わっていない era は右端を `presentEnd` で埋める。
+ *
+ * `era.end` が `ERA_END_PRESENT` で、`presentEnd` が `era.start` 以下なら throw する。
+ * 年で書かれた区間の幅は `eraListSchema` が検証するが、`presentEnd` はどの検証も通っていない。
+ */
+export function endYearOf(era: Era, presentEnd: number): number {
+  if (era.end !== ERA_END_PRESENT) {
+    return era.end;
+  }
+
+  if (presentEnd <= era.start) {
+    throw new Error(
+      `presentEnd=${presentEnd} が era ${era.id} の始まり（${era.start}）より後ろに無い`,
+    );
+  }
+
+  return presentEnd;
+}
 
 /**
  * `catalog/eras.json` から読んだ値（`input`）を `eraListSchema` に通して返す。
