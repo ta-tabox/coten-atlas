@@ -66,9 +66,6 @@ import {
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
 
-/** MapLibreMap の `onLoad` が受け取るイベント。 */
-type MapLoadEvent = Parameters<NonNullable<MapProps["onLoad"]>>[0];
-
 /** MapLibreMap のモックが受け取る props。 */
 type MockMapProps = MapProps & { ref?: Ref<MapRef> };
 
@@ -349,14 +346,6 @@ function mouseEventOn(...seriesIds: string[]): MapLayerMouseEvent {
       geometry: { type: "Point", coordinates: [0, 0] },
     })),
   } as unknown as MapLayerMouseEvent;
-}
-
-/**
- * 地図の読み込みのイベントを作る。
- * MapCanvas はイベントの中身を読まないので、欄は埋めない。
- */
-function mapLoadEvent(): MapLoadEvent {
-  return {} as MapLoadEvent;
 }
 
 /** `Locus` が無い地点のマウスイベントを作る。 */
@@ -1426,32 +1415,34 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(eraSliderProps().position).toBe(INITIAL_POSITION);
   });
 
-  it("URL のシリーズで開くと、地図を読み込んだ時点で、一覧から選んだときと同じくその代表点へ panTo する", async () => {
+  it("URL のシリーズで開くと、その代表点を初期の地図の中心にする", async () => {
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
-    panTo.mockClear();
 
-    act(() => lastProps().onLoad?.(mapLoadEvent()));
-
-    expect(panTo).toHaveBeenCalledWith(SPARTA_COORDINATES, expect.anything());
+    expect(lastProps().initialViewState).toMatchObject({
+      longitude: SPARTA_COORDINATES[0],
+      latitude: SPARTA_COORDINATES[1],
+    });
   });
 
-  it("スマホの幅で URL のシリーズで開くと、地図を読み込んだ時点でシートを list の段にする", async () => {
+  it("スマホの幅で URL のシリーズで開くと、シートを list の段にする", async () => {
     stubDesktop(false);
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
 
-    act(() => lastProps().onLoad?.(mapLoadEvent()));
-
     expect(bottomSheetProps().stage).toBe("list");
   });
 
-  it("URL のシリーズで開いても、選択の変化として数えず、選択の動きを始めない", async () => {
+  it("URL のシリーズで開いても、地図を移さず、選択の動きも始めない", async () => {
+    panTo.mockClear();
+    easeTo.mockClear();
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
 
-    act(() => lastProps().onLoad?.(mapLoadEvent()));
-
+    expect(panTo).not.toHaveBeenCalled();
+    expect(easeTo).not.toHaveBeenCalledWith(
+      expect.objectContaining({ center: expect.anything() }),
+    );
     expect(childPropsOf(SelectionParticles).change).toBeNull();
   });
 
