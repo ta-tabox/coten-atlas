@@ -7,7 +7,7 @@ import { renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePointMotion } from "@/components/map/use-point-motion";
-import type { SettledSelection } from "@/components/map/use-settled-selection";
+import type { SelectionChange } from "@/components/map/use-selection-change";
 import { pulseRingAt, tapScaleAt } from "@/lib/map/layers/point-motion";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
@@ -22,12 +22,12 @@ function settledOf(
   id: number,
   seriesId: string | null,
   releasedSeriesId: string | null = null,
-): SettledSelection {
+): SelectionChange {
   return { id, seriesId, releasedSeriesId, coordinates: null };
 }
 
 /** `settled` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
-function renderMotion(settled: SettledSelection | null) {
+function renderMotion(settled: SelectionChange | null) {
   return renderHook((props) => usePointMotion({ mapRef, settled: props }), {
     initialProps: settled,
   });

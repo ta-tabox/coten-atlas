@@ -26,8 +26,8 @@ import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
+import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useSelectionParticles } from "@/components/map/use-selection-particles";
-import { useSettledSelection } from "@/components/map/use-settled-selection";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -232,8 +232,12 @@ export default function MapCanvas({
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
 
   // 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこの選択の変化だけから始める。
-  const settled = useSettledSelection({ mapRef, loci, selectedSeries });
-  const particles = useSelectionParticles({ mapRef, settled });
+  const { changed, settled } = useSelectionChange({
+    mapRef,
+    loci,
+    selectedSeries,
+  });
+  const particles = useSelectionParticles({ mapRef, changed });
 
   usePointMotion({ mapRef, settled });
 

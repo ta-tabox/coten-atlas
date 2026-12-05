@@ -6,8 +6,8 @@
 import { act, renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { SelectionChange } from "@/components/map/use-selection-change";
 import { useSelectionParticles } from "@/components/map/use-selection-particles";
-import type { SettledSelection } from "@/components/map/use-settled-selection";
 
 let offset = 0;
 
@@ -22,15 +22,15 @@ function settledOf(
   id: number,
   seriesId: string | null,
   coordinates: [number, number] | null,
-): SettledSelection {
+): SelectionChange {
   return { id, seriesId, releasedSeriesId: null, coordinates };
 }
 
-/** `settled` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
-function renderParticles(settled: SettledSelection | null) {
+/** `changed` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
+function renderParticles(changed: SelectionChange | null) {
   return renderHook(
-    (props) => useSelectionParticles({ mapRef, settled: props }),
-    { initialProps: settled },
+    (props) => useSelectionParticles({ mapRef, changed: props }),
+    { initialProps: changed },
   );
 }
 

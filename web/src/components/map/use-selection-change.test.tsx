@@ -1,12 +1,12 @@
 /**
- * 地図の実物を使わず、`isMoving`・`once`・`off` だけを持つ偽の地図を `mapRef` に渡して、選択の変化を返す時機を見る。
+ * 地図の実物を使わず、`isMoving`・`once`・`off` だけを持つ偽の地図を `mapRef` に渡して、選択の変化を `changed` と `settled` へ入れる時機を見る。
  * 偽の地図は `moving` が true の間だけ動いていると答え、`finishMove` で登録された `moveend` の関数を呼ぶ。
  */
 
 import { act, renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it } from "vitest";
-import { useSettledSelection } from "@/components/map/use-settled-selection";
+import { useSelectionChange } from "@/components/map/use-selection-change";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import { ANCHOR_UNLOCATED, type Series } from "@/lib/schema/series";
 
@@ -69,10 +69,10 @@ const LOCI: MapLocusCollection = {
 };
 
 /** `selectedSeries` を渡してフックを描画し、`rerender` で次の選択を渡せるようにする。 */
-function renderSettled(selectedSeries: Series | null) {
+function renderChange(selectedSeries: Series | null) {
   return renderHook(
     (props) =>
-      useSettledSelection({ mapRef, loci: LOCI, selectedSeries: props }),
+      useSelectionChange({ mapRef, loci: LOCI, selectedSeries: props }),
     { initialProps: selectedSeries },
   );
 }
@@ -82,45 +82,49 @@ beforeEach(() => {
   moveEndListeners = [];
 });
 
-describe("useSettledSelection", () => {
-  it("最初の描画では、選択が変わっていないので null を返す", () => {
-    const { result } = renderSettled(SPARTA);
+describe("useSelectionChange", () => {
+  it("最初の描画では、選択が変わっていないので changed も settled も null を返す", () => {
+    const { result } = renderChange(SPARTA);
 
-    expect(result.current).toBeNull();
+    expect(result.current).toEqual({ changed: null, settled: null });
   });
 
-  it("地図が動いていなければ、選択が変わるとすぐに、選んだシリーズと代表点を返す", () => {
-    const { result, rerender } = renderSettled(null);
+  it("地図が動いていなければ、選択が変わるとすぐに、changed と settled の両方へ同じ選択の変化を入れる", () => {
+    const { result, rerender } = renderChange(null);
 
     rerender(SPARTA);
 
-    expect(result.current).toEqual({
+    const expected = {
       id: 1,
       seriesId: "sparta",
       releasedSeriesId: null,
       coordinates: [22.43, 37.08],
-    });
+    };
+
+    expect(result.current.changed).toEqual(expected);
+    expect(result.current.settled).toEqual(expected);
   });
 
-  it("地図が動いている間に選択が変わると、移動が終わるまで返さない", () => {
-    const { result, rerender } = renderSettled(null);
+  it("地図が動いている間に選択が変わると、changed へはすぐに入れ、settled へは移動が終わってから入れる", () => {
+    const { result, rerender } = renderChange(null);
 
     moving = true;
     rerender(SPARTA);
 
-    expect(result.current).toBeNull();
+    expect(result.current.changed?.seriesId).toBe("sparta");
+    expect(result.current.settled).toBeNull();
 
     finishMove();
 
-    expect(result.current?.seriesId).toBe("sparta");
+    expect(result.current.settled).toBe(result.current.changed);
   });
 
   it("選択を外すと、外したシリーズを releasedSeriesId に持ち、代表点を null にする", () => {
-    const { result, rerender } = renderSettled(SPARTA);
+    const { result, rerender } = renderChange(SPARTA);
 
     rerender(null);
 
-    expect(result.current).toMatchObject({
+    expect(result.current.changed).toMatchObject({
       seriesId: null,
       releasedSeriesId: "sparta",
       coordinates: null,
@@ -128,24 +132,24 @@ describe("useSettledSelection", () => {
   });
 
   it("代表点の無いシリーズを選ぶと、代表点を null にする", () => {
-    const { result, rerender } = renderSettled(null);
+    const { result, rerender } = renderChange(null);
 
     rerender(ATHENS);
 
-    expect(result.current).toMatchObject({
+    expect(result.current.changed).toMatchObject({
       seriesId: "athens",
       coordinates: null,
     });
   });
 
-  it("移動が終わる前に次の選択へ変わると、前の選択を返さず、次の選択だけを返す", () => {
-    const { result, rerender } = renderSettled(null);
+  it("移動が終わる前に次の選択へ変わると、settled へは前の選択を入れず、次の選択だけを入れる", () => {
+    const { result, rerender } = renderChange(null);
 
     moving = true;
     rerender(SPARTA);
     rerender(ATHENS);
     finishMove();
 
-    expect(result.current).toMatchObject({ id: 1, seriesId: "athens" });
+    expect(result.current.settled).toMatchObject({ id: 2, seriesId: "athens" });
   });
 });

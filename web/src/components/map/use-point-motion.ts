@@ -3,7 +3,7 @@
 /**
  * 選択が変わったときに芯の半径を縮めてから大きくする動き・外したシリーズの芯を元の半径へ戻す動きと、選択中の輪を広げながら消すのを繰り返す動きを、`requestAnimationFrame` で地図の paint へ毎フレーム設定するフックを置く。
  * 経過時間から半径と不透明度を求める計算は持たず、`@/lib/map/layers/point-motion` が持つ。
- * いつ動きを始めるかは持たず、`@/components/map/use-settled-selection` が返す選択の変化を受けて始める。
+ * いつ動きを始めるかは持たず、`@/components/map/use-selection-change` が地図の移動が終わってから返す選択の変化を受けて始める。
  *
  * 動きの終わりの値（選択中の芯の大きさ・静止した輪）はレイヤの定義が持ち、このフックは動いている間だけ paint を上書きする。
  * `prefers-reduced-motion` が有効な端末では動きを始めず、レイヤの定義どおりの静止した芯と輪だけが描かれる。
@@ -12,7 +12,7 @@
 import { type RefObject, useEffect } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { readReducedMotion } from "@/components/map/reduced-motion";
-import type { SettledSelection } from "@/components/map/use-settled-selection";
+import type { SelectionChange } from "@/components/map/use-selection-change";
 import {
   coreRadiusOf,
   POINT_MOTION,
@@ -46,8 +46,8 @@ function runFrames(step: (elapsedMs: number) => boolean): () => void {
 
 type UsePointMotionArgs = {
   mapRef: RefObject<MapRef | null>;
-  /** `useSettledSelection` が返した選択の変化で、まだ選択が変わっていなければ null。 */
-  settled: SettledSelection | null;
+  /** `useSelectionChange` が地図の移動が終わってから返した選択の変化で、まだ選択が変わっていなければ null。 */
+  settled: SelectionChange | null;
 };
 
 /**
