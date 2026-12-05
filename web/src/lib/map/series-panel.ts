@@ -2,11 +2,12 @@
  * 一覧パネルに並べるシリーズを、地図に出ている区画と地図に出ない区画へ分ける。
  *
  * 地図に出ているかは `@/lib/map/layers/shared` の `seriesIdsOnMapIn` で決め、地図の円を描くレイヤと同じ判定を使う。
- * 位置なしのシリーズの大半は `timeRange` が `TIME_RANGE_UNTIMED` で現在窓と比べられないので、位置なしの区画は現在窓で絞らずに全件を入れる。
+ * 位置なしのシリーズの大半は `timeRange` が `TIME_RANGE_UNTIMED` でカレントウィンドウと比べられないので、位置なしの区画はカレントウィンドウで絞らずに全件を入れる。
  * 描画（React）と選択の状態はここに置かない。
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
+import { shownSeriesOf } from "@/lib/map/contemporary-series";
 import { seriesIdsOnMapIn } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -19,14 +20,14 @@ import {
 /** `seriesPanelSectionsOf` が作り、`SeriesPanel` が区画ごとに描く、一覧パネルの二つの区画のシリーズ。 */
 export type SeriesPanelSections = {
   /**
-   * 現在窓と重なる事物を持つシリーズ。
+   * カレントウィンドウと重なる事物を持つシリーズ。
    * `seriesPanelSectionsOf` は `timeRange` の `start` の昇順で、同じ年は `seriesList` の並び順を保つ。
    * `selectionPanelSectionsOf` は選択中のシリーズを先頭に、年が重なるシリーズを重なりの割合の大きい順に並べる。
    */
   onMap: Series[];
   /**
    * `anchor` が `ANCHOR_UNLOCATED` のシリーズの全件。
-   * 現在窓によらず、`seriesList` の並び順を保つ。
+   * カレントウィンドウによらず、`seriesList` の並び順を保つ。
    */
   unlocated: Series[];
 };
@@ -49,7 +50,7 @@ function startYearOf(series: Series): number {
 
 /**
  * `seriesList` を、`currentWindow` の地図に `loci` の事物が出ているシリーズと、位置なしのシリーズの二つの区画へ分けて返す。
- * どちらにも当たらないシリーズ（代表点を持つが現在窓と重ならない）は、どちらの区画にも入れない。
+ * どちらにも当たらないシリーズ（代表点を持つがカレントウィンドウと重ならない）は、どちらの区画にも入れない。
  */
 export function seriesPanelSectionsOf({
   seriesList,
@@ -99,10 +100,7 @@ export function selectionPanelSectionsOf({
     return sections;
   }
 
-  const shownSeries =
-    selectedSeries.timeRange === TIME_RANGE_UNTIMED
-      ? []
-      : [selectedSeries, ...contemporarySeries];
+  const shownSeries = shownSeriesOf(selectedSeries, contemporarySeries);
   const idsOnMap = new Set(sections.onMap.map(({ id }) => id));
 
   return {

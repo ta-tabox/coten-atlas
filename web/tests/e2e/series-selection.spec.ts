@@ -124,7 +124,7 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
     .getByRole("region", { name: /^地図に出ているシリーズ/ })
     .getByRole("listitem");
 
-  // 選ぶと現在窓が選んだシリーズの期間になって一覧が並び替わるので、押す前の先頭の行を文字で指し直す。
+  // 選ぶとカレントウィンドウが選んだシリーズの期間になって一覧が並び替わるので、押す前の先頭の行を文字で指し直す。
   const label = (await items.first().textContent()) ?? "";
   const item = items.filter({ hasText: label }).getByRole("button");
 

@@ -1,9 +1,9 @@
 /**
  * MapLibre 本体は jsdom で描画できないので、`react-map-gl/maplibre` の `Source` と `Layer` をモックに差し替える。
- * 検証するのは現在窓と選択から組んだレイヤの定義と source の id を `Layer` へ渡すことであって、地図の描画ではない。
+ * 検証するのはカレントウィンドウと選択から組んだレイヤの定義と source の id を `Layer` へ渡すことであって、地図の描画ではない。
  * モックの `Source` は子へ `source` を入れないので、`source` の欠けは本物と同じくこのテストでも赤になる。
  *
- * 現在窓と選択からレイヤを組む規則そのものは `@/lib/map/layers/` のレイヤごとのテストが検証する。
+ * カレントウィンドウと選択からレイヤを組む規則そのものは `@/lib/map/layers/` のレイヤごとのテストが検証する。
  */
 
 import { render } from "@testing-library/react";
@@ -35,7 +35,6 @@ const layer = vi.hoisted(() => vi.fn<(props: LayerProps) => null>(() => null));
 vi.mock("react-map-gl/maplibre", () => ({
   Source: ({ children }: { children: ReactNode }) => children,
   Layer: layer,
-  useMap: () => ({ current: undefined }),
 }));
 
 /**
@@ -71,10 +70,10 @@ const SPARTA: Series = {
   tags: ["古代ギリシア"],
 };
 
-/** スパルタの年に収まる現在窓。 */
+/** スパルタの年に収まるカレントウィンドウ。 */
 const WINDOW_INSIDE: CurrentWindow = { start: -500, end: -300 };
 
-/** スパルタの終わりの年を跨ぐ現在窓。 */
+/** スパルタの終わりの年を跨ぐカレントウィンドウ。 */
 const WINDOW_ACROSS_END: CurrentWindow = { start: -250, end: -150 };
 
 /**
@@ -98,7 +97,7 @@ describe("SeriesLayers", () => {
     layer.mockClear();
   });
 
-  it("現在窓から組んだ円のレイヤを Layer へ渡す", () => {
+  it("カレントウィンドウから組んだ円のレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}
@@ -114,7 +113,7 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("現在窓が動くと、Layer へ渡す circle-color が変わる", () => {
+  it("カレントウィンドウが動くと、Layer へ渡す circle-color が変わる", () => {
     const { rerender } = render(
       <SeriesLayers
         loci={LOCI}
@@ -187,7 +186,7 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("芯から写した暈のレイヤを、芯より先に Layer へ渡す", () => {
+  it("芯から写した淡い円のレイヤを、芯より先に Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}

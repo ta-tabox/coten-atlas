@@ -65,7 +65,7 @@ function lociOf(...series: Series[]): MapLocusCollection {
   return { type: "FeatureCollection", features: series.map(anchorOf) };
 }
 
-/** 紀元前 500 年から紀元前 300 年までの現在窓。 */
+/** 紀元前 500 年から紀元前 300 年までのカレントウィンドウ。 */
 const WINDOW: CurrentWindow = { start: -500, end: -300 };
 
 const SPARTA = seriesOf({
@@ -94,7 +94,7 @@ const ALEXANDER = seriesOf({
 
 /**
  * `戦争` のタグを持つシリーズ。
- * 年は現在窓と重ならない。
+ * 年はカレントウィンドウと重ならない。
  */
 const TEISEI_ROMA = seriesOf({
   id: "teisei-roma",

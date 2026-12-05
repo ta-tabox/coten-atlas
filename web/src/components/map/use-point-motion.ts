@@ -1,16 +1,18 @@
 "use client";
 
 /**
- * 選択が変わったときに芯の半径を縮めてから大きくする動き・外したシリーズの芯を元の半径へ戻す動きと、選択中の輪を広げながら消すのを繰り返す動きを、`requestAnimationFrame` で地図の paint へ毎フレーム設定するフックを置く。
- * 経過時間から半径と不透明度を求める計算は持たず、`@/lib/map/layers/point-motion` が持つ。
+ * 選択に応じた点のアニメーションを、`requestAnimationFrame` で地図の paint へ毎フレーム設定するフックを置く。
+ * どう動くかは持たず、経過時間から値を求める `@/lib/map/layers/point-motion` が持つ。
+ * いつ動きを始めるかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて始める。
  *
  * 動きの終わりの値（選択中の芯の大きさ・静止した輪）はレイヤの定義が持ち、このフックは動いている間だけ paint を上書きする。
  * `prefers-reduced-motion` が有効な端末では動きを始めず、レイヤの定義どおりの静止した芯と輪だけが描かれる。
  */
 
-import { useEffect, useRef } from "react";
-import { useMap } from "react-map-gl/maplibre";
+import { type RefObject, useEffect } from "react";
+import type { MapRef } from "react-map-gl/maplibre";
 import { readReducedMotion } from "@/components/map/reduced-motion";
+import type { SelectionChange } from "@/components/map/use-selection-change";
 import {
   coreRadiusOf,
   POINT_MOTION,
@@ -42,31 +44,27 @@ function runFrames(step: (elapsedMs: number) => boolean): () => void {
   return () => cancelAnimationFrame(frame);
 }
 
+type UsePointMotionArgs = {
+  mapRef: RefObject<MapRef | null>;
+  /** `useSelectionChange` が返した選択の変化で、まだ選択が変わっていなければ null。 */
+  change: SelectionChange | null;
+};
+
 /**
- * 選んだシリーズ（`selectedSeriesId`）の芯を一度縮めてから大きくし、直前に選んでいたシリーズの芯を元の大きさへ戻し、選択中の輪を広げながら消すのを繰り返す。
- * 選択が無い間は輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す。
+ * 選択の変化（`change`）を受けるたびに、選んだ点と外した点のアニメーションを始める。
+ * 選択を外したら輪の動きを止め、輪をレイヤの定義の形へ戻す。
  *
- * 地図の `<Map>` の子の部品から呼ぶ。
  * スタイルの読み込みの前でレイヤが無いフレームでは、paint を設定しない。
  */
-export function usePointMotion(selectedSeriesId: string | null): void {
-  const { current: mapRef } = useMap();
-  const previousSeriesId = useRef(selectedSeriesId);
-
+export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
   useEffect(() => {
-    const releasedSeriesId = previousSeriesId.current;
+    const map = mapRef.current?.getMap();
 
-    previousSeriesId.current = selectedSeriesId;
-
-    if (
-      mapRef === undefined ||
-      releasedSeriesId === selectedSeriesId ||
-      readReducedMotion()
-    ) {
+    if (map === undefined || change === null || readReducedMotion()) {
       return;
     }
 
-    const map = mapRef.getMap();
+    const { selectedSeriesId, previousSeriesId } = change;
 
     return runFrames((elapsedMs) => {
       if (map.getLayer(SERIES_CIRCLE_LAYER.id) !== undefined) {
@@ -76,26 +74,25 @@ export function usePointMotion(selectedSeriesId: string | null): void {
           coreRadiusOf({
             selectedSeriesId,
             selectedScale: tapScaleAt(elapsedMs),
-            releasedSeriesId,
-            releasedScale: releaseScaleAt(elapsedMs),
+            previousSeriesId,
+            previousScale: releaseScaleAt(elapsedMs),
           }),
         );
       }
 
       return elapsedMs < POINT_MOTION["duration-tap"];
     });
-  }, [mapRef, selectedSeriesId]);
+  }, [mapRef, change]);
+
+  const pulsingSeriesId = change?.selectedSeriesId ?? null;
 
   useEffect(() => {
-    if (
-      mapRef === undefined ||
-      selectedSeriesId === null ||
-      readReducedMotion()
-    ) {
+    const map = mapRef.current?.getMap();
+
+    if (map === undefined || pulsingSeriesId === null || readReducedMotion()) {
       return;
     }
 
-    const map = mapRef.getMap();
     const ringId = SELECTED_SERIES_RING_LAYER.id;
     const stop = runFrames((elapsedMs) => {
       if (map.getLayer(ringId) !== undefined) {
@@ -122,5 +119,5 @@ export function usePointMotion(selectedSeriesId: string | null): void {
         );
       }
     };
-  }, [mapRef, selectedSeriesId]);
+  }, [mapRef, pulsingSeriesId]);
 }

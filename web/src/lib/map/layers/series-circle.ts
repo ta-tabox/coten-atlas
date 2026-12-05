@@ -1,5 +1,5 @@
 /**
- * 代表点の芯と暈のレイヤへ、現在窓から求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
+ * 代表点の芯と淡い円のレイヤへ、カレントウィンドウから求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
  * 円のレイヤそのものの定義と、濃さを求める `fadesOf` は持たず、`@/lib/map/layers/shared` が持つ。
  *
  * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物だけを別の色で塗る。
@@ -7,6 +7,7 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
+import { shownSeriesOf } from "@/lib/map/contemporary-series";
 import {
   coreRadiusOf,
   SELECTED_CORE_SCALE,
@@ -21,13 +22,13 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
+import type { Series } from "@/lib/schema/series";
 
 type CircleColor = NonNullable<
   SeriesLayerSpecification["paint"]
 >["circle-color"];
 
-/** 選択中のシリーズの円の白い縁の幅（px）で、`HALO_WIDTH` より太くして選択中の円を浮かせる。 */
+/** 選択中のシリーズの円の白い縁の幅（px）で、`HALO_WIDTH` より太くして選択中の円を際立たせる。 */
 const SELECTED_HALO_WIDTH = 1.8;
 
 /** 円を最も濃い `MAP_COLORS.dot` で描く、濃さの下限。 */
@@ -105,7 +106,8 @@ export function seriesCircleLayerIn(
 
 /**
  * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
- * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、年が重なるシリーズの事物は選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
+ * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、重なったほかの事物より手前に描く。
+ * 年が重なるシリーズの事物は、選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
  * `selectedSeries` が null なら、`seriesCircleLayerIn` の円をそのまま返す。
  *
@@ -126,10 +128,9 @@ export function selectionCircleLayerIn({
     return seriesCircleLayerIn(currentWindow, loci);
   }
 
-  const shownSeriesIds: ReadonlySet<string> =
-    selectedSeries.timeRange === TIME_RANGE_UNTIMED
-      ? new Set()
-      : new Set([selectedSeries.id, ...contemporarySeries.map(({ id }) => id)]);
+  const shownSeriesIds: ReadonlySet<string> = new Set(
+    shownSeriesOf(selectedSeries, contemporarySeries).map(({ id }) => id),
+  );
   const shownLoci: MapLocusCollection = {
     ...loci,
     features: loci.features.filter(({ properties }) =>
@@ -140,6 +141,16 @@ export function selectionCircleLayerIn({
 
   return {
     ...layer,
+    layout: {
+      // circle レイヤは `circle-sort-key` の大きい事物を後に描くので、選択中のシリーズの事物が重なった事物の上に出る。
+      "circle-sort-key": [
+        "match",
+        ["get", "seriesId"],
+        selectedSeries.id,
+        1,
+        0,
+      ],
+    },
     paint: {
       ...layer.paint,
       "circle-color": colorByLocusId(
@@ -165,9 +176,9 @@ export function selectionCircleLayerIn({
 }
 
 /**
- * `core`（`seriesCircleLayerIn` か `selectionCircleLayerIn` が返した芯のレイヤ）と同じ事物を同じ色で描く、`SERIES_UNDERLAY_LAYER` の暈のレイヤを返す。
+ * `core`（`seriesCircleLayerIn` か `selectionCircleLayerIn` が返した芯のレイヤ）と同じ事物を同じ色で描く、`SERIES_UNDERLAY_LAYER` の淡い円のレイヤを返す。
  *
- * 暈の色と `filter` を芯から写すので、選択モードの絞り込みと色の切り替えは芯と暈で食い違わない。
+ * 色・描く順・`filter` を芯から写すので、選択モードの絞り込みと色の切り替えと重なりの順は芯と淡い円で食い違わない。
  */
 export function underlayLayerOf(
   core: SeriesLayerSpecification,
@@ -175,6 +186,8 @@ export function underlayLayerOf(
   return {
     ...SERIES_UNDERLAY_LAYER,
     filter: core.filter,
+    // MapLibre は値が undefined の `layout` の欄を拒否するので、芯が `layout` を持つときだけ写す。
+    ...(core.layout === undefined ? {} : { layout: core.layout }),
     paint: {
       ...SERIES_UNDERLAY_LAYER.paint,
       "circle-color": core.paint?.["circle-color"],
