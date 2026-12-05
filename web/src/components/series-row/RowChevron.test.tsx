@@ -23,7 +23,7 @@ const SPARTA: Series = {
   tags: ["集団"],
 };
 
-describe("RowChevron", () => {
+describe("シリーズの行の山形", () => {
   it("候補の一覧の行と一覧パネルの行は、同じ山形の部品を描く", () => {
     const candidate = render(
       <SeriesCandidateRow series={SPARTA} onPress={vi.fn()} />,
