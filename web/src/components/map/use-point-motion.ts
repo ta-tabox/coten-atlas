@@ -3,7 +3,7 @@
 /**
  * 選択が変わったときに芯の半径を縮めてから大きくする動き・外したシリーズの芯を元の半径へ戻す動きと、選択中の輪を広げながら消すのを繰り返す動きを、`requestAnimationFrame` で地図の paint へ毎フレーム設定するフックを置く。
  * 経過時間から半径と不透明度を求める計算は持たず、`@/lib/map/layers/point-motion` が持つ。
- * いつ動きを始めるかは持たず、`@/components/map/use-selection-change` が地図の移動が終わってから返す選択の変化を受けて始める。
+ * いつ動きを始めるかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて始める。
  *
  * 動きの終わりの値（選択中の芯の大きさ・静止した輪）はレイヤの定義が持ち、このフックは動いている間だけ paint を上書きする。
  * `prefers-reduced-motion` が有効な端末では動きを始めず、レイヤの定義どおりの静止した芯と輪だけが描かれる。
@@ -46,25 +46,25 @@ function runFrames(step: (elapsedMs: number) => boolean): () => void {
 
 type UsePointMotionArgs = {
   mapRef: RefObject<MapRef | null>;
-  /** `useSelectionChange` が地図の移動が終わってから返した選択の変化で、まだ選択が変わっていなければ null。 */
-  settled: SelectionChange | null;
+  /** `useSelectionChange` が返した選択の変化で、まだ選択が変わっていなければ null。 */
+  change: SelectionChange | null;
 };
 
 /**
- * 選択の変化（`settled`）を受けるたびに、選んだシリーズの芯を一度縮めてから大きくし、直前に選んでいたシリーズの芯を元の大きさへ戻し、選んだシリーズの輪を広げながら消すのを繰り返す。
+ * 選択の変化（`change`）を受けるたびに、選んだシリーズの芯を一度縮めてから大きくし、直前に選んでいたシリーズの芯を元の大きさへ戻し、選んだシリーズの輪を広げながら消すのを繰り返す。
  * 選択を外した変化を受けたら輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す。
  *
  * スタイルの読み込みの前でレイヤが無いフレームでは、paint を設定しない。
  */
-export function usePointMotion({ mapRef, settled }: UsePointMotionArgs): void {
+export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
   useEffect(() => {
     const map = mapRef.current?.getMap();
 
-    if (map === undefined || settled === null || readReducedMotion()) {
+    if (map === undefined || change === null || readReducedMotion()) {
       return;
     }
 
-    const { seriesId, releasedSeriesId } = settled;
+    const { seriesId, releasedSeriesId } = change;
 
     return runFrames((elapsedMs) => {
       if (map.getLayer(SERIES_CIRCLE_LAYER.id) !== undefined) {
@@ -82,9 +82,9 @@ export function usePointMotion({ mapRef, settled }: UsePointMotionArgs): void {
 
       return elapsedMs < POINT_MOTION["duration-tap"];
     });
-  }, [mapRef, settled]);
+  }, [mapRef, change]);
 
-  const pulsingSeriesId = settled?.seriesId ?? null;
+  const pulsingSeriesId = change?.seriesId ?? null;
 
   useEffect(() => {
     const map = mapRef.current?.getMap();

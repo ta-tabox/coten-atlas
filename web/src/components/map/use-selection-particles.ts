@@ -3,7 +3,7 @@
 /**
  * 選んだシリーズの代表点から粒を飛ばす状態を持ち、選択の変化と地図の移動から更新するフックを置く。
  * 粒の描き方は持たず、`@/components/map/SelectionParticles` が持つ。
- * いつ粒を飛ばすかは持たず、`@/components/map/use-selection-change` が選んだ時点で返す選択の変化を受けて飛ばす。
+ * いつ粒を飛ばすかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて飛ばす。
  */
 
 import { type RefObject, useCallback, useEffect, useState } from "react";
@@ -33,17 +33,17 @@ export type SelectionParticlesView = {
 
 type UseSelectionParticlesArgs = {
   mapRef: RefObject<MapRef | null>;
-  /** `useSelectionChange` が選んだ時点で返した選択の変化で、まだ選択が変わっていなければ null。 */
-  changed: SelectionChange | null;
+  /** `useSelectionChange` が返した選択の変化で、まだ選択が変わっていなければ null。 */
+  change: SelectionChange | null;
 };
 
 /**
- * 選択の変化（`changed`）を受けるたびに、選んだシリーズの代表点から粒を飛ばす状態を持つ。
+ * 選択の変化（`change`）を受けるたびに、選んだシリーズの代表点から粒を飛ばす状態を持つ。
  * `view` は粒を飛ばしている間だけ値を持ち、選択を外した変化と、代表点の無いシリーズの選択では null のままである。
  */
 export function useSelectionParticles({
   mapRef,
-  changed,
+  change,
 }: UseSelectionParticlesArgs) {
   const [particles, setParticles] = useState<ParticlesState | null>(null);
 
@@ -52,16 +52,16 @@ export function useSelectionParticles({
 
   useEffect(() => {
     const map = mapRef.current;
-    const coordinates = changed?.coordinates ?? null;
+    const coordinates = change?.coordinates ?? null;
 
-    if (map === null || changed === null || coordinates === null) {
+    if (map === null || change === null || coordinates === null) {
       return;
     }
 
     const { x, y } = map.project(coordinates);
 
-    setParticles({ id: changed.id, coordinates, anchor: { x, y } });
-  }, [mapRef, changed]);
+    setParticles({ id: change.id, coordinates, anchor: { x, y } });
+  }, [mapRef, change]);
 
   /** 地図が動くたびに、粒を飛ばしている点の画面上の位置を取り直す。 */
   function updateAnchor(): void {

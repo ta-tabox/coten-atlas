@@ -18,7 +18,7 @@ const fakeMap = { getLayer: () => ({}), setPaintProperty };
 const mapRef = { current: { getMap: () => fakeMap } as unknown as MapRef };
 
 /** `seriesId` を選び、直前に `releasedSeriesId` を選んでいた選択の変化を、連番 `id` で作る。 */
-function settledOf(
+function changeOf(
   id: number,
   seriesId: string | null,
   releasedSeriesId: string | null = null,
@@ -26,10 +26,10 @@ function settledOf(
   return { id, seriesId, releasedSeriesId, coordinates: null };
 }
 
-/** `settled` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
-function renderMotion(settled: SelectionChange | null) {
-  return renderHook((props) => usePointMotion({ mapRef, settled: props }), {
-    initialProps: settled,
+/** `change` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
+function renderMotion(change: SelectionChange | null) {
+  return renderHook((props) => usePointMotion({ mapRef, change: props }), {
+    initialProps: change,
   });
 }
 
@@ -87,7 +87,7 @@ describe("usePointMotion", () => {
 
     const { rerender } = renderMotion(null);
 
-    rerender(settledOf(1, "sparta"));
+    rerender(changeOf(1, "sparta"));
     runFramesAt(1000);
     runFramesAt(1500);
 
@@ -105,7 +105,7 @@ describe("usePointMotion", () => {
 
     const { rerender } = renderMotion(null);
 
-    rerender(settledOf(1, "sparta"));
+    rerender(changeOf(1, "sparta"));
     runFramesAt(1000);
     runFramesAt(1100);
 
@@ -124,10 +124,10 @@ describe("usePointMotion", () => {
   it("選択を外した変化を受けると輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {
     setReducedMotion(false);
 
-    const { rerender } = renderMotion(settledOf(1, "sparta"));
+    const { rerender } = renderMotion(changeOf(1, "sparta"));
 
     runFramesAt(1000);
-    rerender(settledOf(2, null, "sparta"));
+    rerender(changeOf(2, null, "sparta"));
 
     const ringId = SELECTED_SERIES_RING_LAYER.id;
     const paint = SELECTED_SERIES_RING_LAYER.paint;
@@ -144,7 +144,7 @@ describe("usePointMotion", () => {
 
     const { rerender } = renderMotion(null);
 
-    rerender(settledOf(1, "sparta"));
+    rerender(changeOf(1, "sparta"));
 
     expect(requestAnimationFrame).not.toHaveBeenCalled();
     expect(setPaintProperty).not.toHaveBeenCalled();

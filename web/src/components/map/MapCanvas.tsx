@@ -232,14 +232,10 @@ export default function MapCanvas({
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
 
   // 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこの選択の変化だけから始める。
-  const { changed, settled } = useSelectionChange({
-    mapRef,
-    loci,
-    selectedSeries,
-  });
-  const particles = useSelectionParticles({ mapRef, changed });
+  const change = useSelectionChange({ loci, selectedSeries });
+  const particles = useSelectionParticles({ mapRef, change });
 
-  usePointMotion({ mapRef, settled });
+  usePointMotion({ mapRef, change });
 
   const eraWindow = eraWindowOf({
     position: eraPosition,

@@ -89,7 +89,7 @@ const project = vi.hoisted(() =>
 
 /**
  * `react-map-gl/maplibre` の既定の export と差し替えるモック関数。
- * 受け取った props を記録し、`ref` がオブジェクトなら `panTo`・`easeTo`・`project`・`queryRenderedFeatures` と、常に止まっていると答える `isMoving` と、レイヤを持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
+ * 受け取った props を記録し、`ref` がオブジェクトなら `panTo`・`easeTo`・`project`・`queryRenderedFeatures` と、レイヤを持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
  */
 const map = vi.hoisted(() =>
   vi.fn<(props: MockMapProps) => null>((props) => {
@@ -99,7 +99,6 @@ const map = vi.hoisted(() =>
         easeTo,
         project,
         queryRenderedFeatures,
-        isMoving: () => false,
         getMap: () => ({ getLayer: () => undefined }),
       } as unknown as MapRef;
     }

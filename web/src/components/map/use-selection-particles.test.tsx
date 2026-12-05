@@ -18,7 +18,7 @@ const mapRef = {
 };
 
 /** `seriesId` を選び、代表点が `coordinates` にある選択の変化を、連番 `id` で作る。 */
-function settledOf(
+function changeOf(
   id: number,
   seriesId: string | null,
   coordinates: [number, number] | null,
@@ -26,11 +26,11 @@ function settledOf(
   return { id, seriesId, releasedSeriesId: null, coordinates };
 }
 
-/** `changed` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
-function renderParticles(changed: SelectionChange | null) {
+/** `change` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */
+function renderParticles(change: SelectionChange | null) {
   return renderHook(
-    (props) => useSelectionParticles({ mapRef, changed: props }),
-    { initialProps: changed },
+    (props) => useSelectionParticles({ mapRef, change: props }),
+    { initialProps: change },
   );
 }
 
@@ -40,35 +40,35 @@ beforeEach(() => {
 
 describe("useSelectionParticles", () => {
   it("選択の変化を受けると、選んだシリーズの代表点の画面上の位置から粒を飛ばす", () => {
-    const { result } = renderParticles(settledOf(1, "sparta", [120, 80]));
+    const { result } = renderParticles(changeOf(1, "sparta", [120, 80]));
 
     expect(result.current.view?.anchor).toEqual({ x: 120, y: 80 });
   });
 
   it("選択を外した変化と、代表点の無いシリーズの選択では粒を飛ばさない", () => {
-    const { result, rerender } = renderParticles(settledOf(1, null, null));
+    const { result, rerender } = renderParticles(changeOf(1, null, null));
 
     expect(result.current.view).toBeNull();
 
-    rerender(settledOf(2, "unlocated", null));
+    rerender(changeOf(2, "unlocated", null));
 
     expect(result.current.view).toBeNull();
   });
 
   it("次の選択の変化を受けると、粒を飛ばし直すために id を変える", () => {
     const { result, rerender } = renderParticles(
-      settledOf(1, "sparta", [120, 80]),
+      changeOf(1, "sparta", [120, 80]),
     );
 
     const first = result.current.view?.id;
 
-    rerender(settledOf(2, "athens", [120, 80]));
+    rerender(changeOf(2, "athens", [120, 80]));
 
     expect(result.current.view?.id).not.toBe(first);
   });
 
   it("地図が動くと、粒を飛ばしている点の画面上の位置を取り直す", () => {
-    const { result } = renderParticles(settledOf(1, "sparta", [120, 80]));
+    const { result } = renderParticles(changeOf(1, "sparta", [120, 80]));
 
     offset = 10;
     act(() => {
@@ -79,7 +79,7 @@ describe("useSelectionParticles", () => {
   });
 
   it("clear を呼ぶと、粒を飛ばしていない状態に戻る", () => {
-    const { result } = renderParticles(settledOf(1, "sparta", [120, 80]));
+    const { result } = renderParticles(changeOf(1, "sparta", [120, 80]));
 
     act(() => {
       result.current.clear();

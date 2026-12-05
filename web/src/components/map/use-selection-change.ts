@@ -1,15 +1,14 @@
 "use client";
 
 /**
- * シリーズの選択が変わったことを、選んだ時点と地図の移動が終わった時点の二度知らせるフックを置く。
- * 選んだ時点の知らせを受けて粒を飛ばすのは `@/components/map/use-selection-particles`、移動が終わった時点の知らせを受けて芯と輪を動かすのは `@/components/map/use-point-motion` が持つ。
+ * シリーズの選択が変わったことを、選んだ時点で知らせるフックを置く。
+ * 知らせを受けて芯と輪を動かすのは `@/components/map/use-point-motion`、粒を飛ばすのは `@/components/map/use-selection-particles` が持つ。
  *
  * 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこのフックの知らせだけから始める。
- * 芯と輪の動きは、選んだ点へ地図を移す途中で終わって見えないので、移動が終わるのを待つ。
+ * 選んだ点へ地図を移す動きは選択の動きと別に `MapCanvas` が持ち、このフックは移動を待たない。
  */
 
-import { type RefObject, useEffect, useRef, useState } from "react";
-import type { MapRef } from "react-map-gl/maplibre";
+import { useEffect, useRef, useState } from "react";
 import { findAnchorLocus, type MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
 
@@ -28,27 +27,20 @@ export type SelectionChange = {
 };
 
 type UseSelectionChangeArgs = {
-  mapRef: RefObject<MapRef | null>;
   loci: MapLocusCollection;
   selectedSeries: Series | null;
 };
 
 /**
- * 選択中のシリーズ（`selectedSeries`）が変わるたびに、同じ選択の変化を `changed` へはすぐに、`settled` へは地図が動いていれば移動が終わってから入れて返す。
- * 最初の描画では選択が変わっていないので、どちらも null を返す。
+ * 選択中のシリーズ（`selectedSeries`）が変わるたびに、その選択の変化を返す。
+ * 最初の描画では選択が変わっていないので null を返す。
  */
 export function useSelectionChange({
-  mapRef,
   loci,
   selectedSeries,
-}: UseSelectionChangeArgs): {
-  changed: SelectionChange | null;
-  settled: SelectionChange | null;
-} {
-  const [changed, setChanged] = useState<SelectionChange | null>(null);
-  const [settled, setSettled] = useState<SelectionChange | null>(null);
+}: UseSelectionChangeArgs): SelectionChange | null {
+  const [change, setChange] = useState<SelectionChange | null>(null);
   const previousSeriesId = useRef(selectedSeries?.id ?? null);
-  const changeCount = useRef(0);
 
   useEffect(() => {
     const seriesId = selectedSeries?.id ?? null;
@@ -65,32 +57,13 @@ export function useSelectionChange({
         ? undefined
         : findAnchorLocus(loci, selectedSeries);
 
-    changeCount.current += 1;
-
-    const change: SelectionChange = {
-      id: changeCount.current,
+    setChange((current) => ({
+      id: (current?.id ?? 0) + 1,
       seriesId,
       releasedSeriesId,
       coordinates: anchor?.geometry.coordinates ?? null,
-    };
-    const settle = () => setSettled(change);
-    const map = mapRef.current;
+    }));
+  }, [loci, selectedSeries]);
 
-    setChanged(change);
-
-    // 選択と同じ操作の中で呼んだ地図の移動は、この effect の時点で既に始まっている。
-    if (map === null || !map.isMoving()) {
-      settle();
-
-      return;
-    }
-
-    map.once("moveend", settle);
-
-    return () => {
-      map.off("moveend", settle);
-    };
-  }, [mapRef, loci, selectedSeries]);
-
-  return { changed, settled };
+  return change;
 }
