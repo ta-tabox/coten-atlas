@@ -9,7 +9,7 @@
  * シリーズとカレントウィンドウは `window.ts` に置き、描画（React・MapLibre）はどちらのモジュールにも置かない。
  */
 
-import { ERA_END_PRESENT, type Era, type EraList } from "@/lib/schema/era";
+import { type Era, type EraList, endYearOf } from "@/lib/schema/era";
 
 /**
  * `positionToYear` と `currentWindow` が受け取る、era 空間の位置と変換に要る値の組。
@@ -45,22 +45,10 @@ export function presentEndOf(presentDate: Date): number {
 
 /**
  * `era` の区間を、終わっていない era の右端を `presentEnd` で埋めて、両端とも年で持つ形にして返す。
- *
- * `era.end` が `ERA_END_PRESENT` で、`presentEnd` が `era.start` 以下なら throw する。
- * 年で書かれた区間の幅は `eraListSchema` が検証するが、`presentEnd` はどの検証も通っていない。
+ * `presentEnd` の検査は `endYearOf` が持つ。
  */
 function yearsOf(era: Era, presentEnd: number): EraYears {
-  if (era.end !== ERA_END_PRESENT) {
-    return { start: era.start, end: era.end };
-  }
-
-  if (presentEnd <= era.start) {
-    throw new Error(
-      `presentEnd=${presentEnd} が era ${era.id} の始まり（${era.start}）より後ろに無い`,
-    );
-  }
-
-  return { start: era.start, end: presentEnd };
+  return { start: era.start, end: endYearOf(era, presentEnd) };
 }
 
 /**
