@@ -48,6 +48,7 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
+import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -774,6 +775,18 @@ describe("MapCanvas", () => {
       SPARTA_COORDINATES,
       expect.anything(),
     );
+  });
+
+  it("選んだ点の芯の動きの時間だけ待ってから、代表点へ地図を移し始める", async () => {
+    await renderMapCanvas();
+
+    act(() => seriesPanelProps().onSelect("sparta"));
+
+    const [, options] = panTo.mock.calls[0];
+    const delayPart = POINT_MOTION["duration-tap"] / options.duration;
+
+    expect(options.easing(delayPart)).toBe(0);
+    expect(options.easing(1)).toBeCloseTo(1);
   });
 
   it("一覧パネルで位置なしのシリーズを選んでも panTo しない", async () => {

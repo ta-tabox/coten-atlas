@@ -5,6 +5,7 @@
  * MapLibre の paint は CSS 変数も CSS のイージングも読めないので、時間とイージングは `POINT_MOTION` に生の値で持つ。
  */
 
+import { cubicBezierOf } from "@/lib/map/cubic-bezier";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import {
   SERIES_CIRCLE_LAYER,
@@ -51,28 +52,9 @@ function clampUnit(value: number): number {
 
 /**
  * 進み具合（`progress`、0 以上 1 以下）を、`POINT_MOTION["ease-tap"]` の 3 次ベジェ曲線で写した値を返す。
- * CSS の `cubic-bezier()` と同じく、曲線の x が `progress` になる点の y を返すので、CSS のトークン `--ease-tap` と同じ進み方になる。
+ * CSS の `cubic-bezier()` と同じ曲線なので、CSS のトークン `--ease-tap` と同じ進み方になる。
  */
-export function easeTap(progress: number): number {
-  const [x1, y1, x2, y2] = POINT_MOTION["ease-tap"];
-  const bezier = (t: number, p1: number, p2: number) =>
-    3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3;
-
-  let low = 0;
-  let high = 1;
-
-  for (let i = 0; i < 30; i += 1) {
-    const middle = (low + high) / 2;
-
-    if (bezier(middle, x1, x2) < progress) {
-      low = middle;
-    } else {
-      high = middle;
-    }
-  }
-
-  return bezier((low + high) / 2, y1, y2);
-}
+export const easeTap = cubicBezierOf(POINT_MOTION["ease-tap"]);
 
 /**
  * 選んだ瞬間からの経過時間（`elapsedMs`）での、芯の半径の倍率を返す。

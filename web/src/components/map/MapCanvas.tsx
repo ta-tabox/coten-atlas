@@ -44,12 +44,14 @@ import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
 import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
+import { delayedEasingOf } from "@/lib/map/camera-easing";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
+import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
@@ -70,8 +72,18 @@ import type { Series, SeriesList } from "@/lib/schema/series";
  */
 const INITIAL_ERA_ID = "modern19";
 
-/** 一覧パネルで選んだシリーズの代表点へ、地図の中心を移すのにかける時間（ミリ秒）。 */
+/** 選んだシリーズの代表点へ、地図の中心を移すのにかける時間（ミリ秒）。 */
 const PAN_DURATION_MS = 1200;
+
+/**
+ * 選んだシリーズの代表点へ地図を移し始めるまでの待ち時間（ミリ秒）。
+ *
+ * 選んだ点の芯が縮んでから大きくなる動きを止まった地図の上で見せてから移すので、その動きの時間と同じにする。
+ */
+const PAN_DELAY_MS = POINT_MOTION["duration-tap"];
+
+/** 地図の中心を代表点へ移す動きの、`PAN_DELAY_MS` だけ待ってから進むイージング。 */
+const PAN_EASING = delayedEasingOf(PAN_DELAY_MS, PAN_DURATION_MS);
 
 /** 一覧パネルの開閉に合わせて地図の視野をずらすのにかける時間（ミリ秒）。 */
 const PADDING_DURATION_MS = 300;
@@ -276,7 +288,8 @@ export default function MapCanvas({
 
     if (isDesktop) {
       mapRef.current?.panTo(anchor.geometry.coordinates, {
-        duration: PAN_DURATION_MS,
+        duration: PAN_DELAY_MS + PAN_DURATION_MS,
+        easing: PAN_EASING,
       });
 
       return;
@@ -288,7 +301,8 @@ export default function MapCanvas({
     mapRef.current?.easeTo({
       center: anchor.geometry.coordinates,
       padding: { top: 0, right: 0, left: paddingLeft, bottom },
-      duration: PAN_DURATION_MS,
+      duration: PAN_DELAY_MS + PAN_DURATION_MS,
+      easing: PAN_EASING,
     });
   }
 
