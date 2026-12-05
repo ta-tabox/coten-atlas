@@ -7,10 +7,11 @@
  * 選択の変化は `history.pushState` で履歴に積み、ブラウザの戻る・進むで選択を移せるようにする。
  * era の位置の変化は履歴に積まず `history.replaceState` で書き換え、スライダーを動かすたびに戻る先が増えないようにする。
  * 戻る・進むで発火する `popstate` では URL から状態を読み直し、読み直した状態を履歴へ書き戻さない。
+ * URL の値を読み捨てたときは、リンクの書き手が気付けるように、読み捨てた理由を `console.warn` へ出す。
  */
 
 import { useEffect, useRef, useState } from "react";
-import { type MapUrlState, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
+import { type MapUrlRead, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
 import type { EraList } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
 
@@ -36,7 +37,7 @@ type UrlStateHandle = {
 };
 
 /**
- * いまの URL のクエリ文字列から地図の画面の状態を読んで返す。
+ * いまの URL のクエリ文字列から地図の画面の状態を読み、読み捨てた値の理由と一緒に返す。
  * プリレンダ中は URL が無いので、選択なしと `fallbackEraPosition` を返す。
  */
 function readLocation({
@@ -44,7 +45,7 @@ function readLocation({
   eras,
   presentEnd,
   fallbackEraPosition,
-}: UseUrlStateArgs): MapUrlState {
+}: UseUrlStateArgs): MapUrlRead {
   const search = typeof window === "undefined" ? "" : window.location.search;
 
   return urlStateOf({
@@ -55,12 +56,25 @@ function readLocation({
   });
 }
 
+/** URL の値を読み捨てた理由の文（`warnings`）を、一文ずつ `console.warn` へ出す。 */
+function warnAll(warnings: string[]): void {
+  warnings.forEach((warning) => {
+    console.warn(warning);
+  });
+}
+
 /**
  * 選択中のシリーズの id と era スライダーの位置を、最初は URL から読んで持ち、変わるたびに URL へ書いて返す。
  * 戻る・進むで URL が変わると、選択を URL から読み直し、URL がシリーズの id を持つときは era の位置を変えずに `source.onHistorySelect` を呼ぶ。
  */
 export function useUrlState(source: UseUrlStateArgs): UrlStateHandle {
-  const [state, setState] = useState(() => readLocation(source));
+  const [initialRead] = useState(() => readLocation(source));
+  const [state, setState] = useState(initialRead.state);
+
+  // 描画の関数の中で出すと、開発時の StrictMode が描画を二度走らせて同じ警告が二度出るので、マウントした後に一度だけ出す。
+  useEffect(() => {
+    warnAll(initialRead.warnings);
+  }, [initialRead]);
 
   // URL に最後に揃えた選択中のシリーズの id。
   // 次に書く状態の id と違えば選択が変わったので、履歴に積む。
@@ -96,10 +110,12 @@ export function useUrlState(source: UseUrlStateArgs): UrlStateHandle {
 
   useEffect(() => {
     function readOnPopState(): void {
-      const next = readLocation({
+      const { state: next, warnings } = readLocation({
         ...sourceRef.current,
         fallbackEraPosition: eraPositionRef.current,
       });
+
+      warnAll(warnings);
 
       // 読み直した選択を揃えた値にして、次の書き込みが履歴を積み増さないようにする。
       syncedSeriesId.current = next.seriesId;

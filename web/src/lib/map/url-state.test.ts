@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { yearToPosition } from "@/lib/era/scale";
-import { type MapUrlState, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
+import { type MapUrlRead, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
 import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,
@@ -36,8 +36,8 @@ const SCALE = { eras: ERAS, presentEnd: 2026 };
 /** URL から読めなかったときに使う era の位置。 */
 const FALLBACK = 0.25;
 
-/** `search` を `SPARTA` だけのシリーズの全件と `SCALE` で読んだ状態を返す。 */
-function read(search: string): MapUrlState {
+/** `search` を `SPARTA` だけのシリーズの全件と `SCALE` で読んだ状態と理由の文を返す。 */
+function read(search: string): MapUrlRead {
   return urlStateOf({
     search,
     seriesList: [SPARTA],
@@ -51,7 +51,10 @@ describe("toUrlSearch と urlStateOf の往復", () => {
     const search = toUrlSearch({ seriesId: "sparta", eraPosition: 0.9 }, SCALE);
 
     expect(search).toBe("?series=sparta");
-    expect(read(search)).toEqual({ seriesId: "sparta", eraPosition: FALLBACK });
+    expect(read(search)).toEqual({
+      state: { seriesId: "sparta", eraPosition: FALLBACK },
+      warnings: [],
+    });
   });
 
   it("選択が無い状態の era の位置を書いて読むと、同じ年の位置に戻る", () => {
@@ -62,17 +65,26 @@ describe("toUrlSearch と urlStateOf の往復", () => {
     const search = toUrlSearch(state, SCALE);
 
     expect(search).toBe("?year=1850");
-    expect(read(search)).toEqual(state);
+    expect(read(search)).toEqual({ state, warnings: [] });
   });
 });
 
 describe("urlStateOf が読めない値", () => {
-  it("シリーズの全件に無い id は、選択なしとして読む", () => {
-    expect(read("?series=unknown").seriesId).toBeNull();
+  it("シリーズの全件に無い id は、選択なしとして年を読み、id を読み捨てた理由を返す", () => {
+    const { state, warnings } = read("?series=unknown&year=1850");
+
+    expect(state).toEqual({
+      seriesId: null,
+      eraPosition: yearToPosition({ year: 1850, ...SCALE }),
+    });
+    expect(warnings).toEqual([expect.stringContaining('"unknown"')]);
   });
 
-  it("シリーズの id が無く年も無いクエリは、era の位置を既定の値にする", () => {
-    expect(read("")).toEqual({ seriesId: null, eraPosition: FALLBACK });
+  it("シリーズの id も年も無いクエリは、era の位置を既定の値にし、理由を返さない", () => {
+    expect(read("")).toEqual({
+      state: { seriesId: null, eraPosition: FALLBACK },
+      warnings: [],
+    });
   });
 
   it.each([
@@ -82,16 +94,25 @@ describe("urlStateOf が読めない値", () => {
     ["数でない年", "?year=abc"],
     ["空の年", "?year="],
     ["空白だけの年", "?year=%20"],
-  ])("%s は、era の位置を既定の値にする", (_, search) => {
-    expect(read(search).eraPosition).toBe(FALLBACK);
-  });
+  ])(
+    "%s は、era の位置を既定の値にし、年を読み捨てた理由を返す",
+    (_, search) => {
+      const { state, warnings } = read(search);
+
+      expect(state.eraPosition).toBe(FALLBACK);
+      expect(warnings).toHaveLength(1);
+    },
+  );
 
   it("era の両端の年は範囲の内として読む", () => {
-    expect(read("?year=-800").eraPosition).toBe(0);
-    expect(read("?year=2026").eraPosition).toBe(1);
+    expect(read("?year=-800").state.eraPosition).toBe(0);
+    expect(read("?year=2026").state.eraPosition).toBe(1);
   });
 
-  it("シリーズの id を読めたときは、年が範囲の内でも era の位置を読まない", () => {
-    expect(read("?series=sparta&year=1850").eraPosition).toBe(FALLBACK);
+  it("シリーズの id を読めたときは、年が範囲の内でも era の位置を読まず、年を読み捨てた理由を返す", () => {
+    const { state, warnings } = read("?series=sparta&year=1850");
+
+    expect(state.eraPosition).toBe(FALLBACK);
+    expect(warnings).toEqual([expect.stringContaining('"1850"')]);
   });
 });

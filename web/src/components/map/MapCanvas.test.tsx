@@ -1431,11 +1431,23 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(bottomSheetProps().stage).toBe("list");
   });
 
-  it("URL が未知のシリーズの id を持てば、選択なしで開く", async () => {
+  it("URL が未知のシリーズの id を持てば、選択なしで開き、読み捨てた id を console.warn に出す", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
     window.history.replaceState(null, "", "/?series=unknown");
     await renderMapCanvas();
 
     expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"unknown"'));
+  });
+
+  it("URL が読める値だけを持てば、console.warn に出さない", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    window.history.replaceState(null, "", "/?year=1825");
+    await renderMapCanvas();
+
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("URL の年で開くと、era スライダーをその年の位置に置く", async () => {
