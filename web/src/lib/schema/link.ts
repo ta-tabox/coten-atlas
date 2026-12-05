@@ -20,9 +20,16 @@ export const PLATFORMS = platformSchema.options;
 export type Platform = z.infer<typeof platformSchema>;
 
 /**
+ * https の URL だけを通す zod スキーマ。
+ *
+ * 配信リンクの URL は詳細カードが `<a href>` へそのまま入れるので、`javascript:`・`data:`・`http:` の URL を拒否する。
+ */
+export const httpsUrlSchema = z.url({ protocol: /^https$/ });
+
+/**
  * 一つのシリーズ、または一つのエピソードが持つ配信リンク全部。
  * 各基盤の値は、その基盤でこの回、またはこのシリーズを開くページの URL で、URL を持たない基盤は鍵ごと持たない。
  */
-export const linksSchema = z.partialRecord(platformSchema, z.url());
+export const linksSchema = z.partialRecord(platformSchema, httpsUrlSchema);
 
 export type Links = z.infer<typeof linksSchema>;
