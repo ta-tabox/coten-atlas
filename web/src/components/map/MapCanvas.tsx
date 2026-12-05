@@ -242,7 +242,9 @@ export default function MapCanvas({
   const selectedSeries: Series | null =
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
 
-  // 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこの選択の変化だけから始める。
+  // 選択時のアニメーションは、この選択の変化（`change`）を受ける二か所で描く。
+  // 点の芯と輪は地図のレイヤの paint を書き換える `usePointMotion`、飛び散る粒は地図に重ねた要素の `SelectionParticles`（下の JSX）が描く。
+  // 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、どちらもこの変化だけから始める。
   const change = useSelectionChange({ loci, selectedSeries });
 
   usePointMotion({ mapRef, change });
@@ -528,6 +530,7 @@ export default function MapCanvas({
           </BottomSheet>
         </div>
       )}
+      {/* 選択時のアニメーションのうち、飛び散る粒を描く。点の芯と輪は `usePointMotion` が動かす。 */}
       <SelectionParticles change={change} />
       {/* ツールチップは代表点の上に置き、候補の一覧が開いている間は出さない。 */}
       {hover.view !== null && overlap.view === null && (
