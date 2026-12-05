@@ -23,16 +23,16 @@ type CircleRadius = NonNullable<
  */
 export const POINT_MOTION = {
   "ease-tap": [0.13, 0.91, 0.91, 1],
-  "duration-tap": 420,
+  "duration-tap": 640,
   "duration-release": 200,
   "duration-pulse": 1600,
 } as const;
 
 /** 選択中のシリーズの芯の半径の、選択していない芯に対する倍率。 */
-export const SELECTED_CORE_SCALE = 1.3;
+export const SELECTED_CORE_SCALE = 1.5;
 
 /** 選んだ点の芯が膨らむ前に、最も縮む倍率。 */
-const TAP_SHRUNK_SCALE = 0.8;
+const TAP_SHRUNK_SCALE = 0.75;
 
 /** 選んだ点の芯の動きのうち、縮み終わるまでの時間の割合。 */
 const TAP_SHRINK_PART = 0.3;

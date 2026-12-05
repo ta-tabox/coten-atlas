@@ -26,10 +26,10 @@ const PARTICLE_COLOR_CLASSES = [
 ] as const;
 
 /** 最も早く消える粒が消えるまでの時間（ミリ秒）。 */
-const SHORTEST_DURATION_MS = 500;
+const SHORTEST_DURATION_MS = 700;
 
 /** 粒ごとに消えるまでの時間をずらす幅（ミリ秒）で、粒の順に 0 倍から `DURATION_STEP_COUNT - 1` 倍まで足す。 */
-const DURATION_STEP_MS = 100;
+const DURATION_STEP_MS = 125;
 
 const DURATION_STEP_COUNT = 5;
 
@@ -39,8 +39,8 @@ const LONGEST_DURATION_MS =
 
 /** 大きい粒と小さい粒の、直径（px）と飛ぶ距離（px）。 */
 const PARTICLE_SIZES = [
-  { diameter: 6, distance: 30 },
-  { diameter: 3, distance: 22 },
+  { diameter: 8, distance: 42 },
+  { diameter: 4, distance: 30 },
 ] as const;
 
 type SelectionParticlesProps = {

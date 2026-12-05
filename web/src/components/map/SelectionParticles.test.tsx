@@ -100,7 +100,7 @@ describe("SelectionParticles", () => {
     expect(root?.style.top).toBe("90px");
   });
 
-  it("最も長く飛ぶ粒が消える 900ms が過ぎると粒を消し、その前には消さない", () => {
+  it("最も長く飛ぶ粒が消える 1200ms が過ぎると粒を消し、その前には消さない", () => {
     vi.useFakeTimers();
 
     const { container } = render(
@@ -108,7 +108,7 @@ describe("SelectionParticles", () => {
     );
 
     act(() => {
-      vi.advanceTimersByTime(899);
+      vi.advanceTimersByTime(1199);
     });
     expect(particlesRoot(container)).not.toBeNull();
 

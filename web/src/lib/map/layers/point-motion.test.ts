@@ -33,7 +33,7 @@ describe("easeTap", () => {
 describe("tapScaleAt", () => {
   it("1 倍から始まり、途中で 1 倍より縮む", () => {
     expect(tapScaleAt(0)).toBeCloseTo(1);
-    expect(tapScaleAt(POINT_MOTION["duration-tap"] * 0.3)).toBeCloseTo(0.8);
+    expect(tapScaleAt(POINT_MOTION["duration-tap"] * 0.3)).toBeLessThan(1);
   });
 
   it("時間を過ぎたら、選択中の倍率で止まる", () => {

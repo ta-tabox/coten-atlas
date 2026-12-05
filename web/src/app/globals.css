@@ -46,12 +46,12 @@
 
   /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/map/layers/point-motion` の `POINT_MOTION` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
-  --duration-tap: 420ms;
+  --duration-tap: 640ms;
   --duration-release: 200ms;
   --duration-pulse: 1600ms;
 
   --animate-ripple: ripple 0.4s ease-out forwards;
-  --animate-particle: particle 900ms var(--ease-tap) forwards;
+  --animate-particle: particle 1200ms var(--ease-tap) forwards;
 
   @keyframes ripple {
     from {
