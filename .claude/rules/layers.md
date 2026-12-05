@@ -22,7 +22,7 @@ paths:
 | 配信した `episodes.json`（ブラウザの fetch） | `src/lib/episodes.ts` の `fetchEpisodes` | 呼ぶ | `EpisodesResult`（`parseEpisodes` を通した `Episode` の配列か、取得の失敗） |
 | ベースマップのスタイル（ブラウザの fetch） | `src/components/map/use-basemap-style.ts` の `useBasemapStyle` | 呼ぶ | 地名を日本語に、色を公開画面の配色にしたスタイルか、取得に失敗したときの `BASEMAP_STYLE_URL` |
 | 管理画面の保存の API（HTTP） | 受け手は `src/app/admin/api/loci/route.dev.ts`、送り手は `src/lib/admin-api.ts` の `patchLocus` | 送り手だけが呼ぶ | 受け手は `parseLocusPatch` を通した `LocusPatch`、送り手は `parseSaveResult` を通した保存しなかった理由の文の配列 |
-| MapLibre の DOM とイベント | 公開の地図は `src/components/map/MapCanvas.tsx`（source と layer は子の `src/components/map/SeriesLayers.tsx`、押した位置の点の判定は子のフック `src/components/map/use-overlap-candidates.ts`、マウスを載せた点の判定は子のフック `src/components/map/use-hover-tooltip.ts`、どの点の取得も `src/components/map/points-under.ts`、選択の変化を知らせるのは子のフック `src/components/map/use-selection-change.ts`、その知らせを受けて選んだ点の動きを paint へ設定するのは子のフック `src/components/map/use-point-motion.ts`、同じ知らせを受けて粒を飛ばす点を持つのは子のフック `src/components/map/use-selection-particles.ts`）、管理画面の地図は `src/components/admin/map/**`（ベースマップは `EditorMap.tsx`、編集の機能ごとのレイヤはその子） | 呼ばない | 公開の地図は押した位置の候補の `seriesId` の配列、管理画面の地図はドラッグして離した事物の `LocusPatch` |
+| MapLibre の DOM とイベント | 公開の地図は `src/components/map/MapCanvas.tsx`（source と layer は子の `src/components/map/SeriesLayers.tsx`、押した位置の点の判定は子のフック `src/components/map/use-overlap-candidates.ts`、マウスを載せた点の判定は子のフック `src/components/map/use-hover-tooltip.ts`、どの点の取得も `src/components/map/points-under.ts`、選択の変化を知らせるのは子のフック `src/components/map/use-selection-change.ts`、その知らせを受けて選んだ点の動きを paint へ設定するのは子のフック `src/components/map/use-point-motion.ts`、同じ知らせを受けて粒を描くのは子の `src/components/map/SelectionParticles.tsx`）、管理画面の地図は `src/components/admin/map/**`（ベースマップは `EditorMap.tsx`、編集の機能ごとのレイヤはその子） | 呼ばない | 公開の地図は押した位置の候補の `seriesId` の配列、管理画面の地図はドラッグして離した事物の `LocusPatch` |
 
 ## 境界の禁止則
 
@@ -73,8 +73,7 @@ paths:
 | タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelBody` | `SeriesLayers`・`SeriesPanelBody` |
 | エピソードの取得の状態（`EpisodesState`） | `src/components/map/MapCanvas.tsx` | `MapCanvas` | `SeriesDetailBody` |
 | 重なった代表点の候補（`overlap`） | `src/components/map/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
-| 選択の変化（`change`） | `src/components/map/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`useSelectionParticles` |
-| 粒を飛ばす点（`particles`） | `src/components/map/use-selection-particles.ts` | `MapCanvas`・`SelectionParticles` | `SelectionParticles` |
+| 選択の変化（`change`） | `src/components/map/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
 | シートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`BottomSheet` | `BottomSheet` |
 | シートで era スライダーを出すか（`isEraSliderShown`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`BottomSheet` | `BottomSheet` |
 | シートの目標の高さ（`sheetTargetHeight`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |

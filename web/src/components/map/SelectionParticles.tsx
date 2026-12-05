@@ -1,15 +1,18 @@
 "use client";
 
 /**
- * シリーズを選んだ直後に、選んだ点の周りへ小さな粒を放射状に飛ばす部品を置く。
- * どの点から飛ばすかと、地図が動いたときの点の位置の取り直しは持たず、`@/components/map/use-selection-particles` が持つ。
+ * シリーズを選んだ直後に、選んだシリーズの代表点の周りへ小さな粒を放射状に飛ばす部品を置く。
+ * いつ選択が変わったかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて飛ばす。
  *
- * 粒は地図のデータでなく一度きりの飾りなので、MapLibre のレイヤでなく地図に重ねた要素で描く。
+ * 粒は地図のデータでなく一度きりの飾りなので、MapLibre のレイヤでなく地図に重ねた要素で描き、地図が動くたびに代表点の画面上の位置へ置き直す。
+ * 粒の位置はほかの部品が読まないので、位置の状態も地図の移動の購読もこの部品の中に閉じる。
  * `prefers-reduced-motion` の端末では粒を描かない。
  */
 
-import { type CSSProperties, useEffect } from "react";
-import type { SelectionParticlesView } from "@/components/map/use-selection-particles";
+import { type CSSProperties, useEffect, useState } from "react";
+import { useMap } from "react-map-gl/maplibre";
+import type { SelectionChange } from "@/components/map/use-selection-change";
+import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 
 /** 飛ばす粒の数。 */
 const PARTICLE_COUNT = 15;
@@ -41,34 +44,61 @@ const PARTICLE_SIZES = [
 ] as const;
 
 type SelectionParticlesProps = {
-  /** 粒を飛ばしていなければ null。 */
-  origin: SelectionParticlesView | null;
-  /**
-   * 最後の粒が消える時間が過ぎたときに呼ぶので、親は `origin` を null に戻す。
-   * 呼ぶまでの時間を `origin` ごとに測るので、親は描画のたびに作り直さない関数を渡す。
-   */
-  onEnd: () => void;
+  /** `useSelectionChange` が返した選択の変化で、まだ選択が変わっていなければ null。 */
+  change: SelectionChange | null;
 };
 
-/** `origin` の点の画面上の位置から、`PARTICLE_COUNT` 個の粒を大小交互に外へ飛ばし、縮ませて消す。 */
-export default function SelectionParticles({
-  origin,
-  onEnd,
-}: SelectionParticlesProps) {
-  const originId = origin?.id ?? null;
+/** 粒を飛ばしている代表点と、粒を飛ばし直すための選択の変化の連番。 */
+type Origin = { id: number; coordinates: [number, number] };
 
-  // 動きを減らす設定の端末では粒を描かないが、そのときも同じ時間で `onEnd` を呼んで親の状態を戻す。
+/**
+ * 選択の変化（`change`）を受けるたびに、選んだシリーズの代表点の画面上の位置から、`PARTICLE_COUNT` 個の粒を大小交互に外へ飛ばし、縮ませて消す。
+ * 選択を外した変化と、代表点の無いシリーズの選択では何も描かない。
+ */
+export default function SelectionParticles({
+  change,
+}: SelectionParticlesProps) {
+  const { current: mapRef } = useMap();
+  const [origin, setOrigin] = useState<Origin | null>(null);
+  const [anchor, setAnchor] = useState<ScreenPoint | null>(null);
+
+  // 動きを減らす設定の端末では粒を描かないが、そのときも同じ時間で粒の状態を消す。
   useEffect(() => {
-    if (originId === null) {
+    const coordinates = change?.coordinates ?? null;
+
+    if (change === null || coordinates === null) {
+      setOrigin(null);
+
       return;
     }
 
-    const timer = setTimeout(onEnd, LONGEST_DURATION_MS);
+    setOrigin({ id: change.id, coordinates });
+
+    const timer = setTimeout(() => setOrigin(null), LONGEST_DURATION_MS);
 
     return () => clearTimeout(timer);
-  }, [originId, onEnd]);
+  }, [change]);
 
-  if (origin === null) {
+  useEffect(() => {
+    if (mapRef === undefined || origin === null) {
+      return;
+    }
+
+    const updateAnchor = () => {
+      const { x, y } = mapRef.project(origin.coordinates);
+
+      setAnchor({ x, y });
+    };
+
+    updateAnchor();
+    mapRef.on("move", updateAnchor);
+
+    return () => {
+      mapRef.off("move", updateAnchor);
+    };
+  }, [mapRef, origin]);
+
+  if (origin === null || anchor === null) {
     return null;
   }
 
@@ -77,7 +107,7 @@ export default function SelectionParticles({
       key={origin.id}
       data-selection-particles
       className="pointer-events-none absolute z-10 motion-reduce:hidden"
-      style={{ left: origin.anchor.x, top: origin.anchor.y }}
+      style={{ left: anchor.x, top: anchor.y }}
     >
       {Array.from({ length: PARTICLE_COUNT }, (_, index) => {
         const angle = (2 * Math.PI * index) / PARTICLE_COUNT;

@@ -2,7 +2,7 @@
 
 /**
  * シリーズの選択が変わったことを、選んだ時点で知らせるフックを置く。
- * 知らせを受けて芯と輪を動かすのは `@/components/map/use-point-motion`、粒を飛ばすのは `@/components/map/use-selection-particles` が持つ。
+ * 知らせを受けて芯と輪を動かすのは `@/components/map/use-point-motion`、粒を飛ばすのは `@/components/map/SelectionParticles` が持つ。
  *
  * 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこのフックの知らせだけから始める。
  * 選んだ点へ地図を移す動きは選択の動きと別に `MapCanvas` が持ち、このフックは移動を待たない。

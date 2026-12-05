@@ -1,58 +1,115 @@
 /**
- * 粒の置き場所と数と、粒が消える時間が過ぎたときの `onEnd` の呼び出しを見る。
- * 地図が動いたときの位置の取り直しは `@/components/map/use-selection-particles` のテストが見る。
+ * `useMap` が返す地図を、`project`・`on`・`off` だけを持つ偽の地図に差し替え、粒の置き場所・数・消える時機を見る。
+ * 偽の地図の `project` は経度と緯度に `offset` を足した値を画面の位置（px）にするので、テストは `offset` で地図の移動を表せる。
  */
 
-import { render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SelectionParticles from "@/components/map/SelectionParticles";
+import type { SelectionChange } from "@/components/map/use-selection-change";
+
+let offset = 0;
+let moveListeners: (() => void)[] = [];
+
+const fakeMap = {
+  project: ([x, y]: [number, number]) => ({ x: x + offset, y: y + offset }),
+  on: (_: string, listener: () => void) => {
+    moveListeners.push(listener);
+  },
+  off: (_: string, listener: () => void) => {
+    moveListeners = moveListeners.filter((added) => added !== listener);
+  },
+};
+
+vi.mock("react-map-gl/maplibre", () => ({
+  useMap: () => ({ current: fakeMap }),
+}));
+
+/** `seriesId` を選び、代表点が `coordinates` にある選択の変化を、連番 `id` で作る。 */
+function changeOf(
+  id: number,
+  seriesId: string | null,
+  coordinates: [number, number] | null,
+): SelectionChange {
+  return { id, seriesId, releasedSeriesId: null, coordinates };
+}
+
+/** 描いた粒の根の要素を返し、描いていなければ null を返す。 */
+function particlesRoot(container: HTMLElement): HTMLElement | null {
+  return container.querySelector<HTMLElement>("[data-selection-particles]");
+}
+
+beforeEach(() => {
+  offset = 0;
+  moveListeners = [];
+});
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
 describe("SelectionParticles", () => {
-  it("点の画面上の位置に、15 個の粒を置く", () => {
+  it("選んだシリーズの代表点の画面上の位置に、15 個の粒を置く", () => {
     const { container } = render(
-      <SelectionParticles
-        origin={{ id: 1, anchor: { x: 120, y: 80 } }}
-        onEnd={() => {}}
-      />,
+      <SelectionParticles change={changeOf(1, "sparta", [120, 80])} />,
     );
 
-    const root = container.querySelector<HTMLElement>(
-      "[data-selection-particles]",
-    );
+    const root = particlesRoot(container);
 
     expect(root?.style.left).toBe("120px");
     expect(root?.style.top).toBe("80px");
     expect(root?.children).toHaveLength(15);
   });
 
-  it("粒を飛ばしていなければ、何も描かない", () => {
-    const { container } = render(
-      <SelectionParticles origin={null} onEnd={() => {}} />,
+  it("選択が変わっていないとき・選択を外したとき・代表点の無いシリーズを選んだときは、何も描かない", () => {
+    const { container, rerender } = render(
+      <SelectionParticles change={null} />,
     );
 
-    expect(container.querySelector("[data-selection-particles]")).toBeNull();
+    expect(particlesRoot(container)).toBeNull();
+
+    rerender(<SelectionParticles change={changeOf(1, null, null)} />);
+
+    expect(particlesRoot(container)).toBeNull();
+
+    rerender(<SelectionParticles change={changeOf(2, "unlocated", null)} />);
+
+    expect(particlesRoot(container)).toBeNull();
   });
 
-  it("最も長く飛ぶ粒が消える 900ms が過ぎると onEnd を呼び、その前には呼ばない", () => {
-    vi.useFakeTimers();
-
-    const onEnd = vi.fn();
-
-    render(
-      <SelectionParticles
-        origin={{ id: 1, anchor: { x: 0, y: 0 } }}
-        onEnd={onEnd}
-      />,
+  it("地図が動くと、粒を代表点の新しい画面上の位置へ置き直す", () => {
+    const { container } = render(
+      <SelectionParticles change={changeOf(1, "sparta", [120, 80])} />,
     );
 
-    vi.advanceTimersByTime(899);
-    expect(onEnd).not.toHaveBeenCalled();
+    offset = 10;
+    act(() => {
+      moveListeners.forEach((listener) => {
+        listener();
+      });
+    });
 
-    vi.advanceTimersByTime(1);
-    expect(onEnd).toHaveBeenCalledOnce();
+    const root = particlesRoot(container);
+
+    expect(root?.style.left).toBe("130px");
+    expect(root?.style.top).toBe("90px");
+  });
+
+  it("最も長く飛ぶ粒が消える 900ms が過ぎると粒を消し、その前には消さない", () => {
+    vi.useFakeTimers();
+
+    const { container } = render(
+      <SelectionParticles change={changeOf(1, "sparta", [0, 0])} />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(899);
+    });
+    expect(particlesRoot(container)).not.toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(particlesRoot(container)).toBeNull();
   });
 });

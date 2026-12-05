@@ -27,7 +27,6 @@ import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
 import { useSelectionChange } from "@/components/map/use-selection-change";
-import { useSelectionParticles } from "@/components/map/use-selection-particles";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -233,7 +232,6 @@ export default function MapCanvas({
 
   // 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこの選択の変化だけから始める。
   const change = useSelectionChange({ loci, selectedSeries });
-  const particles = useSelectionParticles({ mapRef, change });
 
   usePointMotion({ mapRef, change });
 
@@ -323,11 +321,10 @@ export default function MapCanvas({
     hover.clearOnUserMove(event);
   }
 
-  /** 地図が動くたびに、地図に重ねた候補の一覧・ツールチップ・粒が指す代表点の位置を取り直す。 */
+  /** 地図が動くたびに、地図に重ねた候補の一覧とツールチップが指す代表点の位置を取り直す。 */
   function updateOverlayAnchors(): void {
     overlap.updateAnchor();
     hover.updateAnchor();
-    particles.updateAnchor();
   }
 
   /**
@@ -517,7 +514,7 @@ export default function MapCanvas({
           </BottomSheet>
         </div>
       )}
-      <SelectionParticles origin={particles.view} onEnd={particles.clear} />
+      <SelectionParticles change={change} />
       {/* ツールチップは代表点の上に置き、候補の一覧が開いている間は出さない。 */}
       {hover.view !== null && overlap.view === null && (
         <SeriesTooltipOverlay
