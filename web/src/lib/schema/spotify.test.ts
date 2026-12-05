@@ -45,6 +45,15 @@ describe("parseSpotifyEpisodesPage", () => {
     ).toBeNull();
   });
 
+  it("next が https の URL でなければ throw する", () => {
+    expect(() =>
+      parseSpotifyEpisodesPage({
+        items: [],
+        next: "http://api.spotify.com/v1/shows/x/episodes?offset=50",
+      }),
+    ).toThrow("Spotify の回の一覧がスキーマに合わない");
+  });
+
   it("null でない要素に release_date が無ければ throw する", () => {
     expect(() =>
       parseSpotifyEpisodesPage({
@@ -52,6 +61,21 @@ describe("parseSpotifyEpisodesPage", () => {
           {
             name: "題",
             external_urls: { spotify: "https://open.spotify.com/episode/a" },
+          },
+        ],
+        next: null,
+      }),
+    ).toThrow("Spotify の回がスキーマに合わない");
+  });
+
+  it("null でない要素の external_urls.spotify が https でなければ throw する", () => {
+    expect(() =>
+      parseSpotifyEpisodesPage({
+        items: [
+          {
+            name: "題",
+            release_date: "2026-11-25",
+            external_urls: { spotify: "javascript:alert(1)" },
           },
         ],
         next: null,
