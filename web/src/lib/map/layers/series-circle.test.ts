@@ -6,14 +6,20 @@
 import { describe, expect, it } from "vitest";
 import { type CurrentWindow, fadeOf, overlapRatio } from "@/lib/era/window";
 import {
+  coreRadiusOf,
+  SELECTED_CORE_SCALE,
+} from "@/lib/map/layers/point-motion";
+import {
   dotColorOf,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
+  underlayLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   HALO_WIDTH,
   MAP_COLORS,
   SERIES_CIRCLE_LAYER,
+  SERIES_UNDERLAY_LAYER,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
 import {
@@ -264,5 +270,120 @@ describe("selectionCircleLayerIn", () => {
     });
 
     expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
+  });
+
+  it("選択中のシリーズの芯だけを、選択していない芯より大きく描く", () => {
+    const layer = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(locusOf("selected", 120, 140)),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+
+    expect(layer.paint?.["circle-radius"]).toEqual(
+      coreRadiusOf({
+        selectedSeriesId: "selected",
+        selectedScale: SELECTED_CORE_SCALE,
+      }),
+    );
+  });
+});
+
+describe("selectionCircleLayerIn の描く順", () => {
+  const SELECTED = seriesOf("selected", { start: 100, end: 200 });
+  const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
+
+  it("選択中のシリーズの事物を、重なった年が重なるシリーズの事物より後に描き、淡い円も同じ順にする", () => {
+    const core = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(
+        locusOf("selected", 120, 140),
+        locusOf("contemporary", 150, 250),
+      ),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+
+    expect(core.layout?.["circle-sort-key"]).toEqual([
+      "match",
+      ["get", "seriesId"],
+      "selected",
+      1,
+      0,
+    ]);
+    expect(underlayLayerOf(core).layout).toEqual(core.layout);
+  });
+
+  it("選択が無ければ、描く順を決めない", () => {
+    const core = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(locusOf("selected", 120, 140)),
+      selectedSeries: null,
+      contemporarySeries: [],
+    });
+
+    expect(core.layout).toBeUndefined();
+    expect(underlayLayerOf(core)).not.toHaveProperty("layout");
+  });
+});
+
+describe("underlayLayerOf", () => {
+  const SELECTED = seriesOf("selected", { start: 100, end: 200 });
+  const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
+
+  it("芯と同じ filter と色で、芯より大きい半透明の円を描く", () => {
+    const core = seriesCircleLayerIn(
+      WINDOW,
+      lociOf(locusOf("inside", 120, 140), locusOf("edge", 190, 300)),
+    );
+
+    const underlay = underlayLayerOf(core);
+
+    expect(underlay.id).toBe(SERIES_UNDERLAY_LAYER.id);
+    expect(underlay.filter).toEqual(core.filter);
+    expect(underlay.paint?.["circle-color"]).toEqual(
+      core.paint?.["circle-color"],
+    );
+    expect(underlay.paint?.["circle-radius"]).toBeGreaterThan(
+      Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]),
+    );
+    expect(underlay.paint?.["circle-opacity"]).toBeGreaterThan(0);
+    expect(underlay.paint?.["circle-opacity"]).toBeLessThan(1);
+  });
+
+  it("芯の濃さの段によらず、淡い円の不透明度を同じ値にする", () => {
+    const underlay = underlayLayerOf(
+      seriesCircleLayerIn(WINDOW, lociOf(locusOf("edge", 190, 300))),
+    );
+
+    expect(underlay.paint?.["circle-opacity"]).toBe(
+      SERIES_UNDERLAY_LAYER.paint?.["circle-opacity"],
+    );
+  });
+
+  it("選択モードでは、選択中のシリーズの淡い円を選択の色で塗り、芯と同じ事物だけを描く", () => {
+    const core = selectionCircleLayerIn({
+      currentWindow: WINDOW,
+      loci: lociOf(
+        locusOf("selected", 120, 140),
+        locusOf("contemporary", 150, 250),
+        locusOf("apart", 150, 200),
+      ),
+      selectedSeries: SELECTED,
+      contemporarySeries: [CONTEMPORARY],
+    });
+
+    const underlay = underlayLayerOf(core);
+
+    expect(underlay.filter).toEqual(core.filter);
+    expect(underlay.paint?.["circle-color"]).toEqual([
+      "match",
+      ["get", "id"],
+      "selected",
+      MAP_COLORS.selected,
+      "contemporary",
+      dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 150, end: 250 }))),
+      MAP_COLORS.dot,
+    ]);
   });
 });

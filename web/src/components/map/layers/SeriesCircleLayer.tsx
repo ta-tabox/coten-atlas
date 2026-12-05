@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * シリーズの代表点を円で描く部品を置く。
+ * シリーズの代表点を、濃い芯と、その下に敷く同じ色の淡い円の二重円で描く部品を置く。
  *
  * | 状態     | 描く事物                                   | 色                                         |
  * | -------- | ------------------------------------------ | ------------------------------------------ |
@@ -13,7 +13,10 @@
 
 import { Layer } from "react-map-gl/maplibre";
 import type { CurrentWindow } from "@/lib/era/window";
-import { selectionCircleLayerIn } from "@/lib/map/layers/series-circle";
+import {
+  selectionCircleLayerIn,
+  underlayLayerOf,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
@@ -30,7 +33,7 @@ type SeriesCircleLayerProps = {
   contemporarySeries: readonly Series[];
 };
 
-/** 事物（`loci`）を、選択の有無（`selectedSeries`）に応じて冒頭の表のとおりに円で描く。 */
+/** 事物（`loci`）を、選択の有無（`selectedSeries`）に応じて冒頭の表のとおりに芯と淡い円の二重円で描く。 */
 export default function SeriesCircleLayer({
   loci,
   currentWindow,
@@ -44,5 +47,11 @@ export default function SeriesCircleLayer({
     contemporarySeries,
   });
 
-  return <Layer {...layer} source={SERIES_SOURCE_ID} />;
+  // 淡い円を先に置き、芯をその上に描く。
+  return (
+    <>
+      <Layer {...underlayLayerOf(layer)} source={SERIES_SOURCE_ID} />
+      <Layer {...layer} source={SERIES_SOURCE_ID} />
+    </>
+  );
 }

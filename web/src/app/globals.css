@@ -9,7 +9,6 @@
 
 @import "tailwindcss";
 
-/* `--color-dot`・`--color-dot-mid`・`--color-dot-faint`・`--color-selected` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d5e4f7;
@@ -17,11 +16,16 @@
   --color-ink-muted: #62676d;
   --color-heading: #6e4e48;
   --color-point: #507db2;
+  --color-link: #507db2;
+  /* 次の 4 色は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --color-dot: #8c4a32;
   --color-dot-mid: #ad7e6c;
   --color-dot-faint: #c8a99c;
-  --color-link: #507db2;
   --color-selected: #d94826;
+  --color-particle-1: #ff6859;
+  --color-particle-2: #ffa780;
+  --color-particle-3: #ffbb5c;
+  --color-particle-4: #008d94;
 
   --font-heading:
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic,
@@ -40,7 +44,14 @@
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/map/layers/point-motion` の `POINT_MOTION` が同じ値を持つので、値を変えるときは両方を直す。 */
+  --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
+  --duration-tap: 640ms;
+  --duration-release: 200ms;
+  --duration-pulse: 1600ms;
+
   --animate-ripple: ripple 0.4s ease-out forwards;
+  --animate-particle: particle 1200ms var(--ease-tap) forwards;
 
   @keyframes ripple {
     from {
@@ -50,6 +61,23 @@
 
     to {
       transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+    }
+  }
+
+  /* 粒ごとの飛ぶ先は、粒の要素が `--particle-x`・`--particle-y` に持つ。 */
+  @keyframes particle {
+    from {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    to {
+      transform: translate(
+          calc(-50% + var(--particle-x)),
+          calc(-50% + var(--particle-y))
+        )
+        scale(0);
       opacity: 0;
     }
   }

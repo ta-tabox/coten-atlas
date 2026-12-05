@@ -7,6 +7,7 @@ import type { CurrentWindow } from "@/lib/era/window";
 import {
   fadesOf,
   MAP_COLORS,
+  SERIES_UNDERLAY_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -21,12 +22,16 @@ export const SELECTED_SERIES_RING_LAYER: SeriesLayerSpecification = {
   id: "series-selected-ring",
   type: "circle",
   paint: {
-    "circle-radius": 10,
+    // 線は半径の外側へ描かれるので、半径を芯の下の淡い円と同じにすると、輪がその円の外側に接して重ならない。
+    "circle-radius": SERIES_UNDERLAY_LAYER.paint?.["circle-radius"],
     "circle-opacity": 0,
     "circle-stroke-width": 3,
     "circle-stroke-color": MAP_COLORS.selected,
     // 輪を半透明にして、中の朱の円より目立たせない。
     "circle-stroke-opacity": 0.28,
+    // 選択中の輪は半径と不透明度を毎フレーム設定し直すので、既定の 300ms の遷移を残すと輪が動きに遅れる。
+    "circle-radius-transition": { duration: 0 },
+    "circle-stroke-opacity-transition": { duration: 0 },
   },
 };
 

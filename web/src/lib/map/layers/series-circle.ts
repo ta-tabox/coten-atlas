@@ -1,19 +1,24 @@
 /**
- * 代表点の円のレイヤへ、カレントウィンドウから求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
+ * 代表点の芯と淡い円のレイヤへ、カレントウィンドウから求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
  * 円のレイヤそのものの定義と、濃さを求める `fadesOf` は持たず、`@/lib/map/layers/shared` が持つ。
  *
  * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物だけを別の色で塗る。
- * 選択モードでもレイヤの id を `SERIES_CIRCLE_LAYER` と同じにするので、クリックとホバーの判定は選択の有無で変わらない。
+ * 選択モードでもレイヤの id を `SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER` と同じにするので、クリックとホバーの判定は選択の有無で変わらない。
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
 import { shownSeriesOf } from "@/lib/map/contemporary-series";
+import {
+  coreRadiusOf,
+  SELECTED_CORE_SCALE,
+} from "@/lib/map/layers/point-motion";
 import {
   fadesOf,
   HALO_WIDTH,
   type LocusFade,
   MAP_COLORS,
   SERIES_CIRCLE_LAYER,
+  SERIES_UNDERLAY_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -101,7 +106,8 @@ export function seriesCircleLayerIn(
 
 /**
  * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
- * 選択中のシリーズの事物は `MAP_COLORS.selected`、年が重なるシリーズの事物は選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
+ * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、重なったほかの事物より手前に描く。
+ * 年が重なるシリーズの事物は、選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
  * `selectedSeries` が null なら、`seriesCircleLayerIn` の円をそのまま返す。
  *
@@ -135,6 +141,16 @@ export function selectionCircleLayerIn({
 
   return {
     ...layer,
+    layout: {
+      // circle レイヤは `circle-sort-key` の大きい事物を後に描くので、選択中のシリーズの事物が重なった事物の上に出る。
+      "circle-sort-key": [
+        "match",
+        ["get", "seriesId"],
+        selectedSeries.id,
+        1,
+        0,
+      ],
+    },
     paint: {
       ...layer.paint,
       "circle-color": colorByLocusId(
@@ -144,6 +160,10 @@ export function selectionCircleLayerIn({
             ? MAP_COLORS.selected
             : dotColorOf(fade),
       ),
+      "circle-radius": coreRadiusOf({
+        selectedSeriesId: selectedSeries.id,
+        selectedScale: SELECTED_CORE_SCALE,
+      }),
       "circle-stroke-width": [
         "match",
         ["get", "seriesId"],
@@ -151,6 +171,27 @@ export function selectionCircleLayerIn({
         SELECTED_HALO_WIDTH,
         HALO_WIDTH,
       ],
+    },
+  };
+}
+
+/**
+ * `core`（`seriesCircleLayerIn` か `selectionCircleLayerIn` が返した芯のレイヤ）と同じ事物を同じ色で描く、`SERIES_UNDERLAY_LAYER` の淡い円のレイヤを返す。
+ *
+ * 色・描く順・`filter` を芯から写すので、選択モードの絞り込みと色の切り替えと重なりの順は芯と淡い円で食い違わない。
+ */
+export function underlayLayerOf(
+  core: SeriesLayerSpecification,
+): SeriesLayerSpecification {
+  return {
+    ...SERIES_UNDERLAY_LAYER,
+    filter: core.filter,
+    // MapLibre は値が undefined の `layout` の欄を拒否するので、芯が `layout` を持つときだけ写す。
+    ...(core.layout === undefined ? {} : { layout: core.layout }),
+    paint: {
+      ...SERIES_UNDERLAY_LAYER.paint,
+      "circle-color": core.paint?.["circle-color"],
+      "circle-color-transition": core.paint?.["circle-color-transition"],
     },
   };
 }

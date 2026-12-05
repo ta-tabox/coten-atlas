@@ -19,8 +19,13 @@ import {
 import {
   selectionCircleLayerIn,
   seriesCircleLayerIn,
+  underlayLayerOf,
 } from "@/lib/map/layers/series-circle";
-import { SERIES_CIRCLE_LAYER, SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
+import {
+  SERIES_CIRCLE_LAYER,
+  SERIES_SOURCE_ID,
+  SERIES_UNDERLAY_LAYER,
+} from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
 
@@ -179,5 +184,26 @@ describe("SeriesLayers", () => {
       }),
       source: SERIES_SOURCE_ID,
     });
+  });
+
+  it("芯から写した淡い円のレイヤを、芯より先に Layer へ渡す", () => {
+    render(
+      <SeriesLayers
+        loci={LOCI}
+        currentWindow={WINDOW_INSIDE}
+        selectedSeries={null}
+        contemporarySeries={[]}
+      />,
+    );
+
+    const ids = layer.mock.calls.map(([props]) => props.id);
+
+    expect(lastLayerPropsOf(SERIES_UNDERLAY_LAYER.id)).toEqual({
+      ...underlayLayerOf(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
+      source: SERIES_SOURCE_ID,
+    });
+    expect(ids.indexOf(SERIES_UNDERLAY_LAYER.id)).toBeLessThan(
+      ids.indexOf(SERIES_CIRCLE_LAYER.id),
+    );
   });
 });

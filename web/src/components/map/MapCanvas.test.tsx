@@ -48,7 +48,8 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
-import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { POINT_MOTION } from "@/lib/map/layers/point-motion";
+import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
   selectionPanelSectionsOf,
@@ -89,7 +90,7 @@ const project = vi.hoisted(() =>
 
 /**
  * `react-map-gl/maplibre` の既定の export と差し替えるモック関数。
- * 受け取った props を記録し、`ref` がオブジェクトなら `panTo`・`easeTo`・`project`・`queryRenderedFeatures` を持つ地図を入れて、null を返す。
+ * 受け取った props を記録し、`ref` がオブジェクトなら `panTo`・`easeTo`・`project`・`queryRenderedFeatures` と、レイヤを持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
  */
 const map = vi.hoisted(() =>
   vi.fn<(props: MockMapProps) => null>((props) => {
@@ -99,6 +100,7 @@ const map = vi.hoisted(() =>
         easeTo,
         project,
         queryRenderedFeatures,
+        getMap: () => ({ getLayer: () => undefined }),
       } as unknown as MapRef;
     }
 
@@ -499,10 +501,10 @@ describe("MapCanvas", () => {
     expect(lastProps().attributionControl).toEqual({ compact: false });
   });
 
-  it("クリックを拾う相手を代表点のレイヤに限る", async () => {
+  it("クリックを拾う相手を代表点の淡い円のレイヤに限る", async () => {
     await renderMapCanvas();
 
-    expect(lastProps().interactiveLayerIds).toEqual([SERIES_CIRCLE_LAYER.id]);
+    expect(lastProps().interactiveLayerIds).toEqual([SERIES_UNDERLAY_LAYER.id]);
   });
 
   it("Locus に入ったときだけ cursor を pointer にする", async () => {
@@ -775,6 +777,18 @@ describe("MapCanvas", () => {
     );
   });
 
+  it("選んだ点の芯の動きの時間だけ待ってから、代表点へ地図を移し始める", async () => {
+    await renderMapCanvas();
+
+    act(() => seriesPanelProps().onSelect("sparta"));
+
+    const [, options] = panTo.mock.calls[0];
+    const delayPart = POINT_MOTION["duration-tap"] / options.duration;
+
+    expect(options.easing(delayPart)).toBe(0);
+    expect(options.easing(1)).toBeCloseTo(1);
+  });
+
   it("一覧パネルで位置なしのシリーズを選んでも panTo しない", async () => {
     await renderMapCanvas();
 
@@ -786,12 +800,15 @@ describe("MapCanvas", () => {
     expect(panTo).not.toHaveBeenCalled();
   });
 
-  it("事物のクリックで選んでも panTo しない", async () => {
+  it("事物のクリックで選んでも、一覧パネルで選んだときと同じくその代表点へ panTo する", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
-    expect(panTo).not.toHaveBeenCalled();
+    expect(panTo).toHaveBeenCalledExactlyOnceWith(
+      SPARTA_COORDINATES,
+      expect.anything(),
+    );
   });
 
   it("絞り込んでいなければ、区画のシリーズから数えたタグを一覧パネルへ渡す", async () => {
