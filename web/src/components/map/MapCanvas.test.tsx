@@ -554,7 +554,7 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("スライダーの位置から求めた現在窓を、シリーズのレイヤへ渡す", async () => {
+  it("スライダーの位置から求めたカレントウィンドウを、シリーズのレイヤへ渡す", async () => {
     await renderMapCanvas();
 
     expect(childOfType(SeriesLayers)).toMatchObject({
@@ -568,7 +568,7 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("スライダーが動くと、シリーズのレイヤへ渡す現在窓が変わる", async () => {
+  it("スライダーが動くと、シリーズのレイヤへ渡すカレントウィンドウが変わる", async () => {
     await renderMapCanvas();
 
     act(() => eraSliderProps().onPositionChange(0.9));
@@ -592,7 +592,7 @@ describe("MapCanvas", () => {
     await expect(renderMapCanvas(ERAS.slice(0, 3))).rejects.toThrow("modern19");
   });
 
-  it("スライダーの現在窓で分けた区画を、一覧パネルへ渡す", async () => {
+  it("スライダーのカレントウィンドウで分けた区画を、一覧パネルへ渡す", async () => {
     await renderMapCanvas();
 
     act(() => eraSliderProps().onPositionChange(0.9));
@@ -689,7 +689,7 @@ describe("MapCanvas", () => {
     expect(seriesLayersProps().selectedSeries?.id).toBe("okane-no-rekishi");
   });
 
-  it("シリーズを選ぶと、シリーズのレイヤへ渡す現在窓を、そのシリーズの timeRange にする", async () => {
+  it("シリーズを選ぶと、シリーズのレイヤへ渡すカレントウィンドウを、そのシリーズの timeRange にする", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
@@ -713,7 +713,19 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("シリーズを選んでいる間は、era スライダーを動かしても位置と現在窓を変えない", async () => {
+  it("シリーズを選ぶと、era スライダーにそのシリーズの timeRange を固定して描かせ、選択を外すと固定を解く", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
+
+    act(() => lastProps().onClick?.(mouseEventOnBlank()));
+
+    expect(eraSliderProps().lockedWindow).toBeNull();
+  });
+
+  it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
@@ -723,7 +735,7 @@ describe("MapCanvas", () => {
     expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
   });
 
-  it("選択を外すと、選択の前のスライダーの位置から求めた現在窓へ戻す", async () => {
+  it("選択を外すと、選択の前のスライダーの位置から求めたカレントウィンドウへ戻す", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));

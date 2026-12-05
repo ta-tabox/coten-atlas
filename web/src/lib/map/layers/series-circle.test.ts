@@ -4,11 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import {
-  type CurrentWindow,
-  fadeOpacity,
-  overlapRatio,
-} from "@/lib/era/window";
+import { type CurrentWindow, fadeOf, overlapRatio } from "@/lib/era/window";
 import {
   coreRadiusOf,
   SELECTED_CORE_SCALE,
@@ -109,7 +105,7 @@ describe("seriesCircleLayerIn", () => {
       "inside",
       MAP_COLORS.dot,
       "edge",
-      dotColorOf(fadeOpacity(overlapRatio(WINDOW, { start: 190, end: 300 }))),
+      dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 190, end: 300 }))),
       MAP_COLORS.dot,
     ]);
   });
@@ -226,7 +222,7 @@ describe("selectionCircleLayerIn", () => {
       "selected",
       MAP_COLORS.selected,
       "contemporary",
-      dotColorOf(fadeOpacity(overlapRatio(WINDOW, { start: 190, end: 300 }))),
+      dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 190, end: 300 }))),
       MAP_COLORS.dot,
     ]);
   });
@@ -348,7 +344,7 @@ describe("underlayLayerOf", () => {
       "selected",
       MAP_COLORS.selected,
       "contemporary",
-      dotColorOf(fadeOpacity(overlapRatio(WINDOW, { start: 150, end: 250 }))),
+      dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 150, end: 250 }))),
       MAP_COLORS.dot,
     ]);
   });

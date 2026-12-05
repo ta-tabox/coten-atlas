@@ -22,7 +22,7 @@ import type { Series } from "@/lib/schema/series";
 
 type SeriesLayersProps = {
   loci: MapLocusCollection;
-  /** 芯と暈の色の段を決める、era スライダーの現在窓。 */
+  /** 芯と暈の色の段を決める、era スライダーのカレントウィンドウ。 */
   currentWindow: CurrentWindow;
   /**
    * 輪で囲み、選択モードで描く事物を決める起点のシリーズ。
@@ -31,7 +31,6 @@ type SeriesLayersProps = {
    * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
-  /** `selectedSeries` と年が重なるシリーズで、選択が無ければ空配列。 */
   contemporarySeries: readonly Series[];
 };
 

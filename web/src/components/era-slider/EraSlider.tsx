@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * 時代区分を 1 本のトラックに並べ、現在窓の位置を選ばせる era スライダーの部品を置く。
+ * 時代区分を 1 本のトラックに並べ、カレントウィンドウの位置を選ばせる era スライダーの部品を置く。
  * 拡大すると、一部の era（`zoomedEraCount` 個）だけがトラックに入り、左右のボタンと指の送りで表示範囲をずらして細かく選べる。
  *
  * 位置を保持しない。
  * 表示するのは props で受け取った `position` で、動かされた位置は `onPositionChange` で返す。
  * 拡大しているか・表示範囲の左端だけを、この部品が持つ。
- * 現在窓の求め方は `@/lib/era/window`、表示範囲の求め方は `@/lib/era/view`、指の操作の受け方は `./use-era-track-gesture` が担当する。
+ * カレントウィンドウの求め方は `@/lib/era/window`、表示範囲の求め方は `@/lib/era/view`、指の操作の受け方は `./use-era-track-gesture` が担当する。
  *
- * 現在窓の中心が乗る era は、セルの幅を変えずに背景・太字・下線で強調する。
+ * カレントウィンドウの中心が乗る era は、セルの幅を変えずに背景・太字・下線で強調する。
  * セルの幅を変えると、指を止めていても下のセルが動き、指の位置と年の対応が崩れる。
  * `<input type="range">` はキーボードの操作と読み上げだけを受け、画面には出さない。
  *
@@ -37,9 +37,12 @@ import {
   zoomedSpanOf,
 } from "@/lib/era/view";
 import {
+  type CurrentWindow,
+  type CurrentWindowPositions,
   currentWindow,
   currentWindowPositions,
   WINDOW_WIDTH_IN_ERAS,
+  windowPositionsOf,
 } from "@/lib/era/window";
 import { formatTimeRange, formatYearWithoutUnit } from "@/lib/format";
 import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
@@ -54,6 +57,17 @@ type EraSliderProps = {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
+  /**
+   * 窓を固定するときに描く年の範囲で、固定しなければ null。
+   * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
+   */
+  lockedWindow: CurrentWindow | null;
+};
+
+/** スライダーが描く窓の、両端の位置と年の範囲の文字。 */
+type DrawnWindow = {
+  positions: CurrentWindowPositions;
+  years: string;
 };
 
 /** 描く境目の年 1 つと、トラックの左端から測った、その年を中心に置く位置。 */
@@ -62,6 +76,61 @@ type BoundaryLabel = {
   year: number;
   leftPercent: number;
 };
+
+/**
+ * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）の始まりと終わりの年を、帯の左端（`bandLeft`）と右端（`bandRight`）に置く境目の年として返す。
+ * 始まりと終わりが同じ年なら、1 つだけ返す。
+ *
+ * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
+ */
+function lockedEdgeLabelsOf(
+  lockedWindow: CurrentWindow,
+  bandLeft: number,
+  bandRight: number,
+): BoundaryLabel[] {
+  const start = {
+    key: "start",
+    year: lockedWindow.start,
+    leftPercent: bandLeft,
+  };
+
+  if (lockedWindow.start === lockedWindow.end) {
+    return [start];
+  }
+
+  return [
+    start,
+    { key: "end", year: lockedWindow.end, leftPercent: bandRight },
+  ];
+}
+
+/**
+ * スライダーが描く窓を返す。
+ * `lockedWindow` があればその年の範囲を、無ければ `position` の周りの窓を描く。
+ */
+function drawnWindowOf({
+  position,
+  eras,
+  presentEnd,
+  lockedWindow,
+}: {
+  position: number;
+  eras: EraList;
+  presentEnd: number;
+  lockedWindow: CurrentWindow | null;
+}): DrawnWindow {
+  if (lockedWindow === null) {
+    return {
+      positions: currentWindowPositions({ position, eras }),
+      years: formatTimeRange(currentWindow({ position, eras, presentEnd })),
+    };
+  }
+
+  return {
+    positions: windowPositionsOf({ window: lockedWindow, eras, presentEnd }),
+    years: formatTimeRange(lockedWindow),
+  };
+}
 
 /** `eras` の `index` 番目の始まりの年を返す。 */
 function startYearOf(eras: EraList, index: number): number {
@@ -111,8 +180,8 @@ function viewEdgeLabelsOf(
 }
 
 /**
- * `eras` の区間を 1 本のトラックに等幅で並べ、`position` の周りの現在窓を帯で重ねたスライダー。
- * 現在窓は、年の範囲の文字とトラックの上の帯の 2 つで示し、`position` が指す 1 点はつまみで示す。
+ * `eras` の区間を 1 本のトラックに等幅で並べ、`position` の周りのカレントウィンドウを帯で重ねたスライダー。
+ * カレントウィンドウは、年の範囲の文字とトラックの上の帯の 2 つで示し、`position` が指す 1 点はつまみで示す。
  */
 export default function EraSlider({
   eras,
@@ -121,14 +190,18 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
+  lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
   const maxStep = eraCount * STEPS_PER_ERA;
   const zoomSpan = zoomedSpanOf(eraCount, zoomedEraCount);
-  const windowPositions = currentWindowPositions({ position, eras });
-  const windowYears = formatTimeRange(
-    currentWindow({ position, eras, presentEnd }),
-  );
+  const isLocked = lockedWindow !== null;
+  const { positions: windowPositions, years: windowYears } = drawnWindowOf({
+    position,
+    eras,
+    presentEnd,
+    lockedWindow,
+  });
   const emphasizedIndex = eraIndexAt(
     (windowPositions.start + windowPositions.end) / 2,
     eras,
@@ -138,7 +211,7 @@ export default function EraSlider({
   const [viewMin, setViewMin] = useState(0);
   const [syncedPosition, setSyncedPosition] = useState(position);
 
-  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲が現在窓を見失わないよう左端を直す。
+  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲がカレントウィンドウが表示範囲の外に出ないよう左端を直す。
   // 左右のボタンは位置を動かさないので、窓を範囲の外へずらして見ることはできる。
   if (syncedPosition !== position) {
     setSyncedPosition(position);
@@ -171,10 +244,16 @@ export default function EraSlider({
     100,
   );
   const thumbPercent = viewPercentOf(position, view);
-  const isThumbVisible = thumbPercent >= 0 && thumbPercent <= 100;
-  const boundaryLabels = isZoomed
+  const isThumbVisible = !isLocked && thumbPercent >= 0 && thumbPercent <= 100;
+  // 固定している間は、トラックとつまみにポインタの操作を渡さない。
+  const pointerHandlers = isLocked ? {} : trackHandlers;
+  const unlockedLabels = isZoomed
     ? viewEdgeLabelsOf(view, eras, presentEnd)
     : emphasizedEraLabelsOf(eras, emphasizedIndex, presentEnd);
+  const boundaryLabels =
+    lockedWindow === null
+      ? unlockedLabels
+      : lockedEdgeLabelsOf(lockedWindow, bandLeft, bandRight);
 
   function toggleZoom() {
     if (!isZoomed) {
@@ -189,6 +268,7 @@ export default function EraSlider({
       data-testid="era-slider"
       data-dragging={isDragging ? "true" : undefined}
       data-zoomed={isZoomed ? "true" : undefined}
+      data-locked={isLocked ? "true" : undefined}
       className="group font-body text-ink"
     >
       {/* 画面にはスライダーの見出しを出さないが、スクリーンリーダーにはスライダーの名前として読ませる。 */}
@@ -198,10 +278,10 @@ export default function EraSlider({
 
       <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
         <div className="flex min-w-0 items-baseline gap-1.5">
-          {/* 右の年の範囲が、トラックの上の青い帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
+          {/* 右の年の範囲が、トラックの上の帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
           <span
             aria-hidden="true"
-            className="h-2.75 w-3 shrink-0 self-center rounded-xs border-x-2 border-point bg-point/15"
+            className="era-slider-window h-2.75 w-3 shrink-0 self-center rounded-xs"
           />
           <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
             表示中
@@ -258,8 +338,8 @@ export default function EraSlider({
             <div
               ref={trackRef}
               data-testid="era-slider-track"
-              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none"
-              {...trackHandlers}
+              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none group-data-[locked=true]:cursor-not-allowed"
+              {...pointerHandlers}
             >
               <ol className="absolute inset-0 m-0 list-none p-0">
                 {eras.map((era, index) => {
@@ -289,7 +369,7 @@ export default function EraSlider({
                   left: `${bandLeft}%`,
                   width: `${Math.max(0, bandRight - bandLeft)}%`,
                 }}
-                className="pointer-events-none absolute inset-y-0 z-10 border-x-2 border-point bg-point/15 transition-[left,width] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
+                className="era-slider-window pointer-events-none absolute inset-y-0 z-10 transition-[left,width] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
               />
 
               <input
@@ -301,6 +381,7 @@ export default function EraSlider({
                 step={1}
                 value={Math.round(position * maxStep)}
                 aria-valuetext={windowYears}
+                disabled={isLocked}
                 onChange={(event) => {
                   onPositionChange(Number(event.target.value) / maxStep);
                 }}
@@ -334,7 +415,7 @@ export default function EraSlider({
             }}
             className="era-slider-thumb"
             data-visible={isThumbVisible ? "true" : undefined}
-            {...trackHandlers}
+            {...pointerHandlers}
           />
         </div>
 

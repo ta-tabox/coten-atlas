@@ -33,7 +33,7 @@ function overlapShareOf(a: SeriesTimeRange, b: SeriesTimeRange): number {
 
 /**
  * シリーズの全件（`seriesList`）のうち、選択中のシリーズ（`origin`）と年が重なるシリーズを、重なりの割合の大きい順に返す。
- * `origin` が null（選択が無い）か、時期を持たないか、重なるシリーズが無ければ空配列を返す。
+ * `origin` が null か、時期を持たないか、重なるシリーズが無ければ空配列を返す。
  *
  * 割合が同じシリーズは `seriesList` の並び順を保つので、同じシリーズを選び直しても並びは入れ替わらない。
  * `origin` 自身と、時期を持たないシリーズは返さない。
@@ -63,4 +63,21 @@ export function contemporarySeriesOf(
     .filter(({ share }) => share > 0)
     .toSorted((a, b) => b.share - a.share)
     .map(({ series }) => series);
+}
+
+/**
+ * シリーズを選んでいる間に地図と一覧パネルへ出すシリーズを、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で続けて返す。
+ * `selectedSeries` が時期を持たなければ空配列を返す。
+ *
+ * 地図の点と一覧パネルの地図の区画が同じシリーズを出すよう、どちらもこの関数で出すシリーズを決める。
+ */
+export function shownSeriesOf(
+  selectedSeries: Series,
+  contemporarySeries: readonly Series[],
+): Series[] {
+  if (selectedSeries.timeRange === TIME_RANGE_UNTIMED) {
+    return [];
+  }
+
+  return [selectedSeries, ...contemporarySeries];
 }

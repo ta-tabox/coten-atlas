@@ -56,7 +56,7 @@ function lociOf(...series: Series[]): MapLocusCollection {
   return { type: "FeatureCollection", features: series.map(anchorOf) };
 }
 
-/** 紀元前 500 年から紀元前 300 年までの現在窓。 */
+/** 紀元前 500 年から紀元前 300 年までのカレントウィンドウ。 */
 const WINDOW: CurrentWindow = { start: -500, end: -300 };
 
 const SPARTA = seriesOf({
@@ -89,7 +89,7 @@ const OKANE = seriesOf({
 
 /**
  * 年を持つ位置なしのシリーズ。
- * 年は現在窓と重ならない。
+ * 年はカレントウィンドウと重ならない。
  */
 const SEPPUKU = seriesOf({
   id: "seppuku",
@@ -99,7 +99,7 @@ const SEPPUKU = seriesOf({
 });
 
 describe("seriesPanelSectionsOf", () => {
-  it("現在窓と重なる事物を持つシリーズだけを地図の区画に入れる", () => {
+  it("カレントウィンドウと重なる事物を持つシリーズだけを地図の区画に入れる", () => {
     const { onMap } = seriesPanelSectionsOf({
       seriesList: [SPARTA, TEISEI_ROMA],
       loci: lociOf(SPARTA, TEISEI_ROMA),
@@ -119,7 +119,7 @@ describe("seriesPanelSectionsOf", () => {
     expect(onMap).toEqual([SPARTA, ROUSHI]);
   });
 
-  it("位置なしのシリーズは、時期を持たなくても年が現在窓と重ならなくても、別区画に入る", () => {
+  it("位置なしのシリーズは、時期を持たなくても年がカレントウィンドウと重ならなくても、別区画に入る", () => {
     const { unlocated } = seriesPanelSectionsOf({
       seriesList: [SPARTA, OKANE, SEPPUKU],
       loci: lociOf(SPARTA),

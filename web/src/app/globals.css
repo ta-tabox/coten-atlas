@@ -40,6 +40,8 @@
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
+  /* 配信基盤のマークの角の丸みで、`SpotifyIcon` の四角の角（32px のときの `rx` 7）と同じ値を持つので、どちらかを変えるときは両方を直す。 */
+  --radius-mark: 0.4375rem;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
@@ -144,6 +146,22 @@
 
   [data-dragging="true"] & {
     @apply transition-none;
+  }
+
+  /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
+  [data-locked="true"] & {
+    @apply bg-rule/40 font-medium text-ink-muted/60;
+    box-shadow: none;
+  }
+}
+
+/* `era-slider-window` は、トラックの上の窓の帯と、見出しの横の帯の見本に、窓の色を当てる。
+   窓を固定している間は、選択中のシリーズに合わせた窓であることを示すため、選択の色にする。 */
+@utility era-slider-window {
+  @apply border-x-2 border-point bg-point/15;
+
+  [data-locked="true"] & {
+    @apply border-selected bg-selected/15;
   }
 }
 

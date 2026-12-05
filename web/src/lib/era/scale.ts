@@ -6,7 +6,7 @@
  * 区間は `start` を含み `end` を含まないので、境目は後ろの era に属する。
  * 終わっていない era の右端の年（`presentEnd`）は目盛りの定義に含まれるので、このモジュールで扱う。
  *
- * シリーズと現在窓は `window.ts` に置き、描画（React・MapLibre）はどちらのモジュールにも置かない。
+ * シリーズとカレントウィンドウは `window.ts` に置き、描画（React・MapLibre）はどちらのモジュールにも置かない。
  */
 
 import { ERA_END_PRESENT, type Era, type EraList } from "@/lib/schema/era";

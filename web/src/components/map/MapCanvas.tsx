@@ -40,7 +40,7 @@ import {
   fetchEpisodes,
 } from "@/lib/episodes";
 import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
-import { eraWindowOf } from "@/lib/era/window";
+import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import {
@@ -65,7 +65,7 @@ import type { Series, SeriesList } from "@/lib/schema/series";
 /**
  * 地図を開いたときに、era スライダーが指す era の id。
  * 地図に出るシリーズが最も多く重なる区間を選ぶ。
- * 基準の理由は docs/adr/20261203-era-fade-color-tiers.md が持つ。
+ * 基準の理由は docs/adr/20260911-era-slider-state-and-display.md が持つ。
  */
 const INITIAL_ERA_ID = "modern19";
 
@@ -423,6 +423,7 @@ export default function MapCanvas({
       zoomedEraCount={
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
+      lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
       onClose={eraSliderCloseOf({
         isDesktop,
         sheetStage,

@@ -1,5 +1,5 @@
 /**
- * 代表点の芯と暈のレイヤへ、現在窓から求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
+ * 代表点の芯と暈のレイヤへ、カレントウィンドウから求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
  * 円のレイヤそのものの定義と、濃さを求める `fadesOf` は持たず、`@/lib/map/layers/shared` が持つ。
  *
  * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物だけを別の色で塗る。
@@ -7,6 +7,7 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
+import { shownSeriesOf } from "@/lib/map/contemporary-series";
 import {
   coreRadiusOf,
   SELECTED_CORE_SCALE,
@@ -21,13 +22,13 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
+import type { Series } from "@/lib/schema/series";
 
 type CircleColor = NonNullable<
   SeriesLayerSpecification["paint"]
 >["circle-color"];
 
-/** 選択中のシリーズの円の白い縁の幅（px）で、`HALO_WIDTH` より太くして選択中の円を浮かせる。 */
+/** 選択中のシリーズの円の白い縁の幅（px）で、`HALO_WIDTH` より太くして選択中の円を際立たせる。 */
 const SELECTED_HALO_WIDTH = 1.8;
 
 /** 円を最も濃い `MAP_COLORS.dot` で描く、濃さの下限。 */
@@ -126,10 +127,9 @@ export function selectionCircleLayerIn({
     return seriesCircleLayerIn(currentWindow, loci);
   }
 
-  const shownSeriesIds: ReadonlySet<string> =
-    selectedSeries.timeRange === TIME_RANGE_UNTIMED
-      ? new Set()
-      : new Set([selectedSeries.id, ...contemporarySeries.map(({ id }) => id)]);
+  const shownSeriesIds: ReadonlySet<string> = new Set(
+    shownSeriesOf(selectedSeries, contemporarySeries).map(({ id }) => id),
+  );
   const shownLoci: MapLocusCollection = {
     ...loci,
     features: loci.features.filter(({ properties }) =>

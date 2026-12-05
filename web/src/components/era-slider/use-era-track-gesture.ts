@@ -48,7 +48,7 @@ type EraTrackGestureParams = {
   stepCount: number;
   view: ViewRange;
   isZoomed: boolean;
-  /** 現在窓の幅の半分を、era 空間の位置（0..1）の差で表した値。 */
+  /** カレントウィンドウの幅の半分を、era 空間の位置（0..1）の差で表した値。 */
   windowHalfWidth: number;
   onPositionChange: (position: number) => void;
   onViewMinChange: (viewMin: number) => void;
