@@ -1,5 +1,5 @@
 /**
- * 代表点の芯と暈のレイヤへ、カレントウィンドウから求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
+ * 代表点の芯と淡い円のレイヤへ、カレントウィンドウから求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
  * 円のレイヤそのものの定義と、濃さを求める `fadesOf` は持たず、`@/lib/map/layers/shared` が持つ。
  *
  * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物だけを別の色で塗る。
@@ -176,9 +176,9 @@ export function selectionCircleLayerIn({
 }
 
 /**
- * `core`（`seriesCircleLayerIn` か `selectionCircleLayerIn` が返した芯のレイヤ）と同じ事物を同じ色で描く、`SERIES_UNDERLAY_LAYER` の暈のレイヤを返す。
+ * `core`（`seriesCircleLayerIn` か `selectionCircleLayerIn` が返した芯のレイヤ）と同じ事物を同じ色で描く、`SERIES_UNDERLAY_LAYER` の淡い円のレイヤを返す。
  *
- * 暈の色・描く順・`filter` を芯から写すので、選択モードの絞り込みと色の切り替えと重なりの順は芯と暈で食い違わない。
+ * 色・描く順・`filter` を芯から写すので、選択モードの絞り込みと色の切り替えと重なりの順は芯と淡い円で食い違わない。
  */
 export function underlayLayerOf(
   core: SeriesLayerSpecification,

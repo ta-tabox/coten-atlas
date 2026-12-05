@@ -1,5 +1,6 @@
 /**
- * 選んだ点の芯を縮めてから大きくする動き・外した点の芯を戻す動き・選択中の輪を広げながら消すのを繰り返す動きについて、経過時間から芯の半径と輪の半径・不透明度を求める関数を置く。
+ * 地図の点のアニメーションの値を、経過時間から求める関数を置く。
+ * 点の動きを変えるときは、このファイルの関数と定数を直す。
  * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-motion` が持つ。
  *
  * MapLibre の paint は CSS 変数も CSS のイージングも読めないので、時間とイージングは `POINT_MOTION` に生の値で持つ。
@@ -30,10 +31,10 @@ export const POINT_MOTION = {
 /** 選択中のシリーズの芯の半径の、選択していない芯に対する倍率。 */
 export const SELECTED_CORE_SCALE = 1.3;
 
-/** 選んだ点の芯を大きくする前に、最も縮める倍率。 */
+/** 選んだ点の芯が膨らむ前に、最も縮む倍率。 */
 const TAP_SHRUNK_SCALE = 0.8;
 
-/** 選んだ点の芯の動きの時間のうち、芯が縮み終わるまでの割合。 */
+/** 選んだ点の芯の動きのうち、縮み終わるまでの時間の割合。 */
 const TAP_SHRINK_PART = 0.3;
 
 /** 選択中の輪が広がり終える半径の、静止した輪の半径に対する倍率。 */
@@ -57,8 +58,8 @@ function clampUnit(value: number): number {
 export const easeTap = cubicBezierOf(POINT_MOTION["ease-tap"]);
 
 /**
- * 選んだ瞬間からの経過時間（`elapsedMs`）での、芯の半径の倍率を返す。
- * 1 倍から `TAP_SHRUNK_SCALE` 倍へ縮んでから `SELECTED_CORE_SCALE` 倍へ大きくなり、`POINT_MOTION["duration-tap"]` を過ぎたら `SELECTED_CORE_SCALE` を返す。
+ * 選んだ点の芯が、きゅっと縮んでから選択中の大きさまで膨らむ動きの、経過時間（`elapsedMs`）での半径の倍率を返す。
+ * 動き終えた後は、選択中の倍率のまま返す。
  */
 export function tapScaleAt(elapsedMs: number): number {
   const progress = clampUnit(elapsedMs / POINT_MOTION["duration-tap"]);
@@ -76,8 +77,8 @@ export function tapScaleAt(elapsedMs: number): number {
 }
 
 /**
- * 選択を外した瞬間からの経過時間（`elapsedMs`）での、外したシリーズの芯の半径の倍率を返す。
- * `SELECTED_CORE_SCALE` 倍から 1 倍へ戻り、`POINT_MOTION["duration-release"]` を過ぎたら 1 を返す。
+ * 選択を外した点の芯が、選択中の大きさから元の大きさへすっと戻る動きの、経過時間（`elapsedMs`）での半径の倍率を返す。
+ * 動き終えた後は 1 を返す。
  */
 export function releaseScaleAt(elapsedMs: number): number {
   const progress = clampUnit(elapsedMs / POINT_MOTION["duration-release"]);
@@ -86,8 +87,7 @@ export function releaseScaleAt(elapsedMs: number): number {
 }
 
 /**
- * 輪を動かし始めてからの経過時間（`elapsedMs`）での、選択中の輪の半径と線の不透明度を返す。
- * 輪は `POINT_MOTION["duration-pulse"]` ごとに、静止した輪の半径と不透明度から広がりながら消え、また静止した輪の大きさから始まる。
+ * 選択中の点の輪が、波紋のように外へ広がりながら薄れて消えるのを繰り返す動きの、経過時間（`elapsedMs`）での半径と線の不透明度を返す。
  */
 export function pulseRingAt(elapsedMs: number): {
   radius: number;
@@ -104,19 +104,19 @@ export function pulseRingAt(elapsedMs: number): {
 }
 
 /**
- * `selectedSeriesId` のシリーズの芯を `selectedScale` 倍、`releasedSeriesId` のシリーズの芯を `releasedScale` 倍、ほかの芯を 1 倍の半径で描く `circle-radius` の式を返す。
+ * `selectedSeriesId` のシリーズの芯を `selectedScale` 倍、`previousSeriesId` のシリーズの芯を `previousScale` 倍、ほかの芯を 1 倍の半径で描く `circle-radius` の式を返す。
  * id が null のシリーズは式に入れず、両方とも null か同じ id なら選択中の倍率だけを使う。
  */
 export function coreRadiusOf({
   selectedSeriesId,
   selectedScale,
-  releasedSeriesId = null,
-  releasedScale = 1,
+  previousSeriesId = null,
+  previousScale = 1,
 }: {
   selectedSeriesId: string | null;
   selectedScale: number;
-  releasedSeriesId?: string | null;
-  releasedScale?: number;
+  previousSeriesId?: string | null;
+  previousScale?: number;
 }): CircleRadius {
   const scaled: [string, number][] = [];
 
@@ -124,8 +124,8 @@ export function coreRadiusOf({
     scaled.push([selectedSeriesId, selectedScale]);
   }
 
-  if (releasedSeriesId !== null && releasedSeriesId !== selectedSeriesId) {
-    scaled.push([releasedSeriesId, releasedScale]);
+  if (previousSeriesId !== null && previousSeriesId !== selectedSeriesId) {
+    scaled.push([previousSeriesId, previousScale]);
   }
 
   // MapLibre の `match` は入力と既定値の間に 1 組以上の「値と出力」を要求するので、組が無ければ一定の半径を返す。

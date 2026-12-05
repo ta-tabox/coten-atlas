@@ -17,13 +17,18 @@ const fakeMap = { getLayer: () => ({}), setPaintProperty };
 
 const mapRef = { current: { getMap: () => fakeMap } as unknown as MapRef };
 
-/** `seriesId` を選び、直前に `releasedSeriesId` を選んでいた選択の変化を、連番 `id` で作る。 */
+/** `selectedSeriesId` を選び、直前に `previousSeriesId` を選んでいた選択の変化を、連番 `id` で作る。 */
 function changeOf(
   id: number,
-  seriesId: string | null,
-  releasedSeriesId: string | null = null,
+  selectedSeriesId: string | null,
+  previousSeriesId: string | null = null,
 ): SelectionChange {
-  return { id, seriesId, releasedSeriesId, coordinates: null };
+  return {
+    id,
+    selectedSeriesId,
+    previousSeriesId,
+    selectedAnchorCoordinates: null,
+  };
 }
 
 /** `change` を渡してフックを描画し、`rerender` で次の選択の変化を渡せるようにする。 */

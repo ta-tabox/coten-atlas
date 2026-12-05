@@ -186,7 +186,7 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("芯から写した暈のレイヤを、芯より先に Layer へ渡す", () => {
+  it("芯から写した淡い円のレイヤを、芯より先に Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}

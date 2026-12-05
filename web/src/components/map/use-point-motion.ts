@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * 選択が変わったときに芯の半径を縮めてから大きくする動き・外したシリーズの芯を元の半径へ戻す動きと、選択中の輪を広げながら消すのを繰り返す動きを、`requestAnimationFrame` で地図の paint へ毎フレーム設定するフックを置く。
- * 経過時間から半径と不透明度を求める計算は持たず、`@/lib/map/layers/point-motion` が持つ。
+ * 選択に応じた点のアニメーションを、`requestAnimationFrame` で地図の paint へ毎フレーム設定するフックを置く。
+ * どう動くかは持たず、経過時間から値を求める `@/lib/map/layers/point-motion` が持つ。
  * いつ動きを始めるかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて始める。
  *
  * 動きの終わりの値（選択中の芯の大きさ・静止した輪）はレイヤの定義が持ち、このフックは動いている間だけ paint を上書きする。
@@ -51,8 +51,8 @@ type UsePointMotionArgs = {
 };
 
 /**
- * 選択の変化（`change`）を受けるたびに、選んだシリーズの芯を一度縮めてから大きくし、直前に選んでいたシリーズの芯を元の大きさへ戻し、選んだシリーズの輪を広げながら消すのを繰り返す。
- * 選択を外した変化を受けたら輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す。
+ * 選択の変化（`change`）を受けるたびに、選んだ点と外した点のアニメーションを始める。
+ * 選択を外したら輪の動きを止め、輪をレイヤの定義の形へ戻す。
  *
  * スタイルの読み込みの前でレイヤが無いフレームでは、paint を設定しない。
  */
@@ -64,7 +64,7 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
       return;
     }
 
-    const { seriesId, releasedSeriesId } = change;
+    const { selectedSeriesId, previousSeriesId } = change;
 
     return runFrames((elapsedMs) => {
       if (map.getLayer(SERIES_CIRCLE_LAYER.id) !== undefined) {
@@ -72,10 +72,10 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
           SERIES_CIRCLE_LAYER.id,
           "circle-radius",
           coreRadiusOf({
-            selectedSeriesId: seriesId,
+            selectedSeriesId,
             selectedScale: tapScaleAt(elapsedMs),
-            releasedSeriesId,
-            releasedScale: releaseScaleAt(elapsedMs),
+            previousSeriesId,
+            previousScale: releaseScaleAt(elapsedMs),
           }),
         );
       }
@@ -84,7 +84,7 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
     });
   }, [mapRef, change]);
 
-  const pulsingSeriesId = change?.seriesId ?? null;
+  const pulsingSeriesId = change?.selectedSeriesId ?? null;
 
   useEffect(() => {
     const map = mapRef.current?.getMap();

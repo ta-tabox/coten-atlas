@@ -60,13 +60,13 @@ describe("useSelectionChange", () => {
 
     expect(result.current).toEqual({
       id: 1,
-      seriesId: "sparta",
-      releasedSeriesId: null,
-      coordinates: [22.43, 37.08],
+      selectedSeriesId: "sparta",
+      previousSeriesId: null,
+      selectedAnchorCoordinates: [22.43, 37.08],
     });
   });
 
-  it("選択が移ると、id を増やし、直前のシリーズを releasedSeriesId に持つ", () => {
+  it("選択が移ると、id を増やし、直前のシリーズを previousSeriesId に持つ", () => {
     const { result, rerender } = renderChange(null);
 
     rerender(SPARTA);
@@ -74,20 +74,20 @@ describe("useSelectionChange", () => {
 
     expect(result.current).toMatchObject({
       id: 2,
-      seriesId: "athens",
-      releasedSeriesId: "sparta",
+      selectedSeriesId: "athens",
+      previousSeriesId: "sparta",
     });
   });
 
-  it("選択を外すと、外したシリーズを releasedSeriesId に持ち、代表点を null にする", () => {
+  it("選択を外すと、外したシリーズを previousSeriesId に持ち、代表点を null にする", () => {
     const { result, rerender } = renderChange(SPARTA);
 
     rerender(null);
 
     expect(result.current).toMatchObject({
-      seriesId: null,
-      releasedSeriesId: "sparta",
-      coordinates: null,
+      selectedSeriesId: null,
+      previousSeriesId: "sparta",
+      selectedAnchorCoordinates: null,
     });
   });
 
@@ -97,8 +97,8 @@ describe("useSelectionChange", () => {
     rerender(ATHENS);
 
     expect(result.current).toMatchObject({
-      seriesId: "athens",
-      coordinates: null,
+      selectedSeriesId: "athens",
+      selectedAnchorCoordinates: null,
     });
   });
 });

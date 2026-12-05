@@ -293,7 +293,7 @@ describe("selectionCircleLayerIn の描く順", () => {
   const SELECTED = seriesOf("selected", { start: 100, end: 200 });
   const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
 
-  it("選択中のシリーズの事物を、重なった年が重なるシリーズの事物より後に描き、暈も同じ順にする", () => {
+  it("選択中のシリーズの事物を、重なった年が重なるシリーズの事物より後に描き、淡い円も同じ順にする", () => {
     const core = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(
@@ -351,7 +351,7 @@ describe("underlayLayerOf", () => {
     expect(underlay.paint?.["circle-opacity"]).toBeLessThan(1);
   });
 
-  it("芯の濃さの段によらず、暈の不透明度を同じ値にする", () => {
+  it("芯の濃さの段によらず、淡い円の不透明度を同じ値にする", () => {
     const underlay = underlayLayerOf(
       seriesCircleLayerIn(WINDOW, lociOf(locusOf("edge", 190, 300))),
     );
@@ -361,7 +361,7 @@ describe("underlayLayerOf", () => {
     );
   });
 
-  it("選択モードでは、選択中のシリーズの暈を選択の色で塗り、芯と同じ事物だけを描く", () => {
+  it("選択モードでは、選択中のシリーズの淡い円を選択の色で塗り、芯と同じ事物だけを描く", () => {
     const core = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(

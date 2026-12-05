@@ -22,7 +22,7 @@ export const SELECTED_SERIES_RING_LAYER: SeriesLayerSpecification = {
   id: "series-selected-ring",
   type: "circle",
   paint: {
-    // 線は半径の外側へ描かれるので、半径を暈と同じにすると輪の内側の縁が暈の外縁に合い、朱の暈と輪が重ならない。
+    // 線は半径の外側へ描かれるので、半径を芯の下の淡い円と同じにすると、輪がその円の外側に接して重ならない。
     "circle-radius": SERIES_UNDERLAY_LAYER.paint?.["circle-radius"],
     "circle-opacity": 0,
     "circle-stroke-width": 3,

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * シリーズを選んだ直後に、選んだシリーズの代表点の周りへ小さな粒を放射状に飛ばす部品を置く。
+ * シリーズを選んだ瞬間に、選んだ点から粒を飛び散らせる部品を置く。
  * いつ選択が変わったかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて飛ばす。
  *
  * 粒は地図のデータでなく一度きりの飾りなので、MapLibre のレイヤでなく地図に重ねた要素で描き、地図が動くたびに代表点の画面上の位置へ置き直す。
@@ -52,7 +52,7 @@ type SelectionParticlesProps = {
 type Origin = { id: number; coordinates: [number, number] };
 
 /**
- * 選択の変化（`change`）を受けるたびに、選んだシリーズの代表点の画面上の位置から、`PARTICLE_COUNT` 個の粒を大小交互に外へ飛ばし、縮ませて消す。
+ * 選択の変化（`change`）を受けるたびに、選んだシリーズの代表点から粒を飛び散らせる。
  * 選択を外した変化と、代表点の無いシリーズの選択では何も描かない。
  */
 export default function SelectionParticles({
@@ -64,7 +64,7 @@ export default function SelectionParticles({
 
   // 動きを減らす設定の端末では粒を描かないが、そのときも同じ時間で粒の状態を消す。
   useEffect(() => {
-    const coordinates = change?.coordinates ?? null;
+    const coordinates = change?.selectedAnchorCoordinates ?? null;
 
     if (change === null || coordinates === null) {
       setOrigin(null);

@@ -64,11 +64,11 @@ export const SERIES_CIRCLE_LAYER: SeriesLayerSpecification = {
 };
 
 /**
- * 芯の下に敷く、芯と同じ色の半透明の大きい円（暈）のレイヤの、色と `filter` を除いた定義。
+ * 芯の下に敷く、芯と同じ色の半透明の大きい円（以下、淡い円）のレイヤの、色と `filter` を除いた定義。
  * 色と `filter` は `@/lib/map/layers/series-circle` の `underlayLayerOf` が芯のレイヤから写す。
  *
- * 地図のクリックとホバーの判定はこのレイヤで取るので、押せる範囲は暈の半径になる。
- * 暈の不透明度は見た目を軽くするための一定の値で、事物の濃さは芯の色の段だけが示す。
+ * 地図のクリックとホバーの判定はこのレイヤで取るので、押せる範囲は淡い円の半径になる。
+ * 淡い円の不透明度は見た目を軽くするための一定の値で、事物の濃さは芯の色の段だけが示す。
  */
 export const SERIES_UNDERLAY_LAYER: SeriesLayerSpecification = {
   id: "series-underlay",

@@ -25,13 +25,18 @@ vi.mock("react-map-gl/maplibre", () => ({
   useMap: () => ({ current: fakeMap }),
 }));
 
-/** `seriesId` を選び、代表点が `coordinates` にある選択の変化を、連番 `id` で作る。 */
+/** `selectedSeriesId` を選び、代表点が `selectedAnchorCoordinates` にある選択の変化を、連番 `id` で作る。 */
 function changeOf(
   id: number,
-  seriesId: string | null,
-  coordinates: [number, number] | null,
+  selectedSeriesId: string | null,
+  selectedAnchorCoordinates: [number, number] | null,
 ): SelectionChange {
-  return { id, seriesId, releasedSeriesId: null, coordinates };
+  return {
+    id,
+    selectedSeriesId,
+    previousSeriesId: null,
+    selectedAnchorCoordinates,
+  };
 }
 
 /** 描いた粒の根の要素を返し、描いていなければ null を返す。 */

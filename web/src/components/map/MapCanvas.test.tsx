@@ -501,7 +501,7 @@ describe("MapCanvas", () => {
     expect(lastProps().attributionControl).toEqual({ compact: false });
   });
 
-  it("クリックを拾う相手を代表点の暈のレイヤに限る", async () => {
+  it("クリックを拾う相手を代表点の淡い円のレイヤに限る", async () => {
     await renderMapCanvas();
 
     expect(lastProps().interactiveLayerIds).toEqual([SERIES_UNDERLAY_LAYER.id]);

@@ -100,8 +100,8 @@ describe("coreRadiusOf", () => {
       coreRadiusOf({
         selectedSeriesId: "sparta",
         selectedScale: 0.8,
-        releasedSeriesId: "athens",
-        releasedScale: 1.1,
+        previousSeriesId: "athens",
+        previousScale: 1.1,
       }),
     ).toEqual([
       "match",
@@ -119,8 +119,8 @@ describe("coreRadiusOf", () => {
       coreRadiusOf({
         selectedSeriesId: "sparta",
         selectedScale: 1.3,
-        releasedSeriesId: "sparta",
-        releasedScale: 1,
+        previousSeriesId: "sparta",
+        previousScale: 1,
       }),
     ).toEqual([
       "match",

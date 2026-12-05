@@ -2,7 +2,7 @@
 
 /**
  * シリーズの選択が変わったことを、選んだ時点で知らせるフックを置く。
- * 知らせを受けて芯と輪を動かすのは `@/components/map/use-point-motion`、粒を飛ばすのは `@/components/map/SelectionParticles` が持つ。
+ * 知らせを受けて点を動かすのは `@/components/map/use-point-motion`、粒を飛ばすのは `@/components/map/SelectionParticles` が持つ。
  *
  * 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、選択の動きはこのフックの知らせだけから始める。
  * 選んだ点へ地図を移す動きは選択の動きと別に `MapCanvas` が持ち、このフックは移動を待たない。
@@ -18,12 +18,9 @@ import type { Series } from "@/lib/schema/series";
  */
 export type SelectionChange = {
   id: number;
-  /** 新しく選んだシリーズの id で、選択を外したなら null。 */
-  seriesId: string | null;
-  /** 直前に選んでいたシリーズの id で、選択が無かったなら null。 */
-  releasedSeriesId: string | null;
-  /** 新しく選んだシリーズの代表点の経度と緯度で、選択を外したか代表点が無ければ null。 */
-  coordinates: [number, number] | null;
+  selectedSeriesId: string | null;
+  previousSeriesId: string | null;
+  selectedAnchorCoordinates: [number, number] | null;
 };
 
 type UseSelectionChangeArgs = {
@@ -40,15 +37,15 @@ export function useSelectionChange({
   selectedSeries,
 }: UseSelectionChangeArgs): SelectionChange | null {
   const [change, setChange] = useState<SelectionChange | null>(null);
-  const previousSeriesId = useRef(selectedSeries?.id ?? null);
+  const lastSeriesId = useRef(selectedSeries?.id ?? null);
 
   useEffect(() => {
-    const seriesId = selectedSeries?.id ?? null;
-    const releasedSeriesId = previousSeriesId.current;
+    const selectedSeriesId = selectedSeries?.id ?? null;
+    const previousSeriesId = lastSeriesId.current;
 
-    previousSeriesId.current = seriesId;
+    lastSeriesId.current = selectedSeriesId;
 
-    if (releasedSeriesId === seriesId) {
+    if (previousSeriesId === selectedSeriesId) {
       return;
     }
 
@@ -59,9 +56,9 @@ export function useSelectionChange({
 
     setChange((current) => ({
       id: (current?.id ?? 0) + 1,
-      seriesId,
-      releasedSeriesId,
-      coordinates: anchor?.geometry.coordinates ?? null,
+      selectedSeriesId,
+      previousSeriesId,
+      selectedAnchorCoordinates: anchor?.geometry.coordinates ?? null,
     }));
   }, [loci, selectedSeries]);
 
