@@ -106,7 +106,8 @@ export function seriesCircleLayerIn(
 
 /**
  * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
- * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、年が重なるシリーズの事物は選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
+ * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、重なったほかの事物より手前に描く。
+ * 年が重なるシリーズの事物は、選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
  * `selectedSeries` が null なら、`seriesCircleLayerIn` の円をそのまま返す。
  *
@@ -140,6 +141,16 @@ export function selectionCircleLayerIn({
 
   return {
     ...layer,
+    layout: {
+      // circle レイヤは `circle-sort-key` の大きい事物を後に描くので、選択中のシリーズの事物が重なった事物の上に出る。
+      "circle-sort-key": [
+        "match",
+        ["get", "seriesId"],
+        selectedSeries.id,
+        1,
+        0,
+      ],
+    },
     paint: {
       ...layer.paint,
       "circle-color": colorByLocusId(
@@ -167,7 +178,7 @@ export function selectionCircleLayerIn({
 /**
  * `core`（`seriesCircleLayerIn` か `selectionCircleLayerIn` が返した芯のレイヤ）と同じ事物を同じ色で描く、`SERIES_UNDERLAY_LAYER` の暈のレイヤを返す。
  *
- * 暈の色と `filter` を芯から写すので、選択モードの絞り込みと色の切り替えは芯と暈で食い違わない。
+ * 暈の色・描く順・`filter` を芯から写すので、選択モードの絞り込みと色の切り替えと重なりの順は芯と暈で食い違わない。
  */
 export function underlayLayerOf(
   core: SeriesLayerSpecification,
@@ -175,6 +186,8 @@ export function underlayLayerOf(
   return {
     ...SERIES_UNDERLAY_LAYER,
     filter: core.filter,
+    // MapLibre は値が undefined の `layout` の欄を拒否するので、芯が `layout` を持つときだけ写す。
+    ...(core.layout === undefined ? {} : { layout: core.layout }),
     paint: {
       ...SERIES_UNDERLAY_LAYER.paint,
       "circle-color": core.paint?.["circle-color"],
