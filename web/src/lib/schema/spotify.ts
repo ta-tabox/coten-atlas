@@ -18,7 +18,7 @@ const spotifyTokenSchema = z.looseObject({
 /** 回の一覧の 1 ページを、`items` の外形と次のページの URL だけで読む zod スキーマ。 */
 const spotifyPageSchema = z.object({
   items: z.array(z.looseObject({}).nullable()),
-  next: z.url().nullable(),
+  next: httpsUrlSchema.nullable(),
 });
 
 /** 回の 1 件の、突き合わせと URL に使う欄だけを `SpotifyEpisode` の形へ写す zod スキーマ。 */
@@ -69,7 +69,7 @@ export function parseSpotifyToken(input: unknown): string {
  * 回の一覧の 1 ページ（`input`）から、回と次のページの URL を取り出す。
  * `null` の要素は読み飛ばす。
  *
- * 応答の外形が違うか、`null` でない要素に `name`・`release_date`・https の `external_urls.spotify` が無ければ throw する。
+ * 応答の外形が違うか（`next` が https の URL でない場合を含む）、`null` でない要素に `name`・`release_date`・https の `external_urls.spotify` が無ければ throw する。
  */
 export function parseSpotifyEpisodesPage(input: unknown): SpotifyEpisodesPage {
   const page = spotifyPageSchema.safeParse(input);
