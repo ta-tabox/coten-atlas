@@ -29,6 +29,7 @@ import EraSlider from "@/components/era-slider/EraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
+import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import {
   TOOLTIP_SHOW_DELAY_MS,
@@ -117,6 +118,12 @@ vi.mock("@/lib/episodes", async (importOriginal) => ({
   fetchEpisodes: () => new Promise(() => {}),
   episodesForSeries: () => [],
 }));
+
+// MapCanvas は選択と era の位置を URL のクエリ文字列へ書き、jsdom の URL はテストをまたいで残る。
+// 前のテストの選択を次のテストが URL から読まないように、テストごとにクエリ文字列を消す。
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+});
 
 /** スパルタの代表点の座標。 */
 const SPARTA_COORDINATES: [number, number] = [22.43, 37.08];
@@ -1375,5 +1382,156 @@ describe("MapCanvas（代表点へのホバー）", () => {
 
     expect(childOfType(SeriesCandidateOverlay)).toBeDefined();
     expect(tooltipIds()).toBeUndefined();
+  });
+});
+
+describe("MapCanvas（URL のクエリ文字列）", () => {
+  beforeEach(() => {
+    map.mockClear();
+    stubDesktop(true);
+    stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("URL にシリーズの id を持って開くと、そのシリーズの詳細カードが開く", async () => {
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(childOfType(SeriesDetailCard)).toMatchObject({
+      props: { series: SPARTA },
+    });
+  });
+
+  it("URL のシリーズで開くと、era の窓を選択中のシリーズの期間に固定し、URL の年を読まない", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    window.history.replaceState(null, "", "/?series=sparta&year=1825");
+    await renderMapCanvas();
+
+    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
+    expect(eraSliderProps().position).toBe(INITIAL_POSITION);
+  });
+
+  it("URL のシリーズで開くと、その代表点を初期の地図の中心にする", async () => {
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(lastProps().initialViewState).toMatchObject({
+      longitude: SPARTA_COORDINATES[0],
+      latitude: SPARTA_COORDINATES[1],
+    });
+  });
+
+  it("スマホの幅で URL のシリーズで開くと、シートを list の段にする", async () => {
+    stubDesktop(false);
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(bottomSheetProps().stage).toBe("list");
+  });
+
+  it("URL のシリーズで開いても、地図を移さず、選択の動きも始めない", async () => {
+    panTo.mockClear();
+    easeTo.mockClear();
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(panTo).not.toHaveBeenCalled();
+    expect(easeTo).not.toHaveBeenCalledWith(
+      expect.objectContaining({ center: expect.anything() }),
+    );
+    expect(childPropsOf(SelectionParticles).change).toBeNull();
+  });
+
+  it("URL が未知のシリーズの id を持てば、選択なしで開き、読み捨てた id を console.warn に出す", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    window.history.replaceState(null, "", "/?series=unknown");
+    await renderMapCanvas();
+
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"unknown"'));
+  });
+
+  it("URL が読める値だけを持てば、console.warn に出さない", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    window.history.replaceState(null, "", "/?year=1825");
+    await renderMapCanvas();
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("URL の年で開くと、era スライダーをその年の位置に置く", async () => {
+    window.history.replaceState(null, "", "/?year=1825");
+    await renderMapCanvas();
+
+    expect(eraSliderProps().position).toBe(0.8125);
+  });
+
+  it("シリーズを選ぶと、URL にシリーズの id を書いて履歴に積む", async () => {
+    await renderMapCanvas();
+    const lengthBefore = window.history.length;
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(window.location.search).toBe("?series=sparta");
+    expect(window.history.length).toBe(lengthBefore + 1);
+  });
+
+  it("era スライダーを動かすと、URL の年を書き換え、履歴に積まない", async () => {
+    await renderMapCanvas();
+    const lengthBefore = window.history.length;
+
+    act(() => eraSliderProps().onPositionChange(0.8125));
+
+    expect(window.location.search).toBe("?year=1825");
+    expect(window.history.length).toBe(lengthBefore);
+  });
+
+  it("ブラウザの戻るで URL が変わると、選択を URL から読み直し、履歴に積み増さない", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    const lengthBefore = window.history.length;
+
+    act(() => {
+      window.history.replaceState(null, "", "/?year=1850");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(window.location.search).toBe("?year=1850");
+    expect(window.history.length).toBe(lengthBefore);
+  });
+
+  it("ブラウザの戻るで URL がシリーズを指すと、一覧から選んだときと同じくその代表点へ地図の中心を移す", async () => {
+    await renderMapCanvas();
+    panTo.mockClear();
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(childOfType(SeriesDetailCard)).toMatchObject({
+      props: { series: SPARTA },
+    });
+    expect(panTo).toHaveBeenCalledWith(SPARTA_COORDINATES, expect.anything());
+  });
+
+  it("スマホの幅でブラウザの戻るで URL がシリーズを指すと、シートを list の段にする", async () => {
+    stubDesktop(false);
+    await renderMapCanvas();
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(bottomSheetProps().stage).toBe("list");
   });
 });

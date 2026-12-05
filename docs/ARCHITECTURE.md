@@ -306,6 +306,9 @@ catalog/
 - オブジェクトクリック → 詳細カード（年代・エピソード一覧・各回の Spotify と Apple Podcasts のボタン・YouTube の公式チャンネルへのリンク・関連シリーズ行）
 - 状態管理は React の範囲で足りる想定（selection / era window / tag 絞り込み / panel 開閉のみ）
   外部ライブラリを足す前に本当に要るか問う
+- 選択中のシリーズと era スライダーの位置は URL のクエリ文字列と揃え、リンクで同じ画面を開ける
+  選択の変化はブラウザの履歴に積み、戻る・進むで選択を移す
+  クエリ文字列の書式の正は `web/src/lib/map/url-state.ts`
 - 地図の DOM の禁止則（MapLibre が出す DOM の範囲と、地図の上に載せる overlay の書き方）の正は `.claude/rules/layers.md`
 
 地図の画面のほかに、出典表記の置き場を二つ持つ。

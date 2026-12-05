@@ -27,6 +27,7 @@ import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
 import { useSelectionChange } from "@/components/map/use-selection-change";
+import { useUrlState } from "@/components/map/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -109,6 +110,27 @@ function placeNameOf(loci: MapLocusCollection, series: Series): string | null {
 }
 
 /**
+ * 最初に描く地図の中心を、`series` の代表点の経度と緯度で返す。
+ * `series` が null か代表点を持たなければ空のオブジェクトを返し、`INITIAL_VIEW_STATE` の中心を使わせる。
+ *
+ * URL からシリーズを選んで開いたとき、一覧から選んだときと同じくその代表点を地図の中心に置くために使う。
+ */
+function initialCenterOf(
+  loci: MapLocusCollection,
+  series: Series | null,
+): { longitude?: number; latitude?: number } {
+  const anchor = series === null ? undefined : findAnchorLocus(loci, series);
+
+  if (anchor === undefined) {
+    return {};
+  }
+
+  const [longitude, latitude] = anchor.geometry.coordinates;
+
+  return { longitude, latitude };
+}
+
+/**
  * `state` を `seriesId` に割り当てられたエピソードだけに絞り込んで返す。
  * `loading` と `error` はそのまま返す。
  *
@@ -141,6 +163,14 @@ function initialEraPositionOf(eras: EraList): number {
   return (index + 0.5) / eras.length;
 }
 
+/**
+ * 最初に描くシートの段を返す。
+ * URL から選択を読んで開いたとき（`selectedSeriesId` が null でない）は、一覧から選んだときと同じく詳細カードが見える `list` の段を返し、選択が無ければ `era` の段を返す。
+ */
+function initialSheetStageOf(selectedSeriesId: string | null): SheetStage {
+  return selectedSeriesId === null ? SHEET_STAGE.era : SHEET_STAGE.list;
+}
+
 /** スマホの幅のシートが `list` の段にいるときだけ、era スライダーを閉じる操作（`close`）を返し、それ以外は null を返す。 */
 function eraSliderCloseOf({
   isDesktop,
@@ -163,20 +193,26 @@ export default function MapCanvas({
 }: MapCanvasProps) {
   const mapRef = useRef<MapRef>(null);
   const mapStyle = useBasemapStyle();
-  const [selectedSeriesId, setSelectedSeriesId] = useState<string | null>(null);
+  const { selectedSeriesId, setSelectedSeriesId, eraPosition, setEraPosition } =
+    useUrlState({
+      seriesList,
+      eras,
+      presentEnd,
+      fallbackEraPosition: initialEraPositionOf(eras),
+      onHistorySelect: select,
+    });
 
   // 絞り込みに使うタグは、選択中のシリーズと別の state に持ち、どちらを変えてももう片方は変えない。
   // 絞り込みで選択中のシリーズが地図と一覧パネルから消えても選択は外さず詳細カードも開いたままなので、選択を移す操作は、移す先のシリーズが `selectedTags` のタグを持つかを確かめなくてよい。
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
-  const [eraPosition, setEraPosition] = useState(() =>
-    initialEraPositionOf(eras),
-  );
   const [episodes, setEpisodes] = useState<EpisodesState>({
     kind: EPISODES_KIND.loading,
   });
   const [isPanelOpen, setIsPanelOpen] = useState(true);
-  const [sheetStage, setSheetStage] = useState<SheetStage>(SHEET_STAGE.era);
+  const [sheetStage, setSheetStage] = useState(() =>
+    initialSheetStageOf(selectedSeriesId),
+  );
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
   const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
   const isDesktop = useIsDesktop();
@@ -442,7 +478,11 @@ export default function MapCanvas({
       // compact を false にして、幅の狭い地図でも、ⓘ のボタンに隠さず全文を常に出す。
       attributionControl={{ compact: false }}
       mapStyle={mapStyle}
-      initialViewState={{ ...INITIAL_VIEW_STATE, padding: initialPadding }}
+      initialViewState={{
+        ...INITIAL_VIEW_STATE,
+        ...initialCenterOf(loci, selectedSeries),
+        padding: initialPadding,
+      }}
       maxZoom={PUBLIC_MAP_MAX_ZOOM}
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
