@@ -29,6 +29,7 @@ import EraSlider from "@/components/era-slider/EraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
+import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import {
   TOOLTIP_SHOW_DELAY_MS,
@@ -64,6 +65,9 @@ import {
   type SeriesTimeRange,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
+
+/** MapLibreMap の `onLoad` が受け取るイベント。 */
+type MapLoadEvent = Parameters<NonNullable<MapProps["onLoad"]>>[0];
 
 /** MapLibreMap のモックが受け取る props。 */
 type MockMapProps = MapProps & { ref?: Ref<MapRef> };
@@ -345,6 +349,14 @@ function mouseEventOn(...seriesIds: string[]): MapLayerMouseEvent {
       geometry: { type: "Point", coordinates: [0, 0] },
     })),
   } as unknown as MapLayerMouseEvent;
+}
+
+/**
+ * 地図の読み込みのイベントを作る。
+ * MapCanvas はイベントの中身を読まないので、欄は埋めない。
+ */
+function mapLoadEvent(): MapLoadEvent {
+  return {} as MapLoadEvent;
 }
 
 /** `Locus` が無い地点のマウスイベントを作る。 */
@@ -1406,6 +1418,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
   });
 
   it("URL のシリーズで開くと、era の窓を選択中のシリーズの期間に固定し、URL の年を読まない", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     window.history.replaceState(null, "", "/?series=sparta&year=1825");
     await renderMapCanvas();
 
@@ -1413,22 +1426,33 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(eraSliderProps().position).toBe(INITIAL_POSITION);
   });
 
-  it("URL のシリーズで開くと、その代表点を初期の地図の中心にする", async () => {
+  it("URL のシリーズで開くと、地図を読み込んだ時点で、一覧から選んだときと同じくその代表点へ panTo する", async () => {
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
+    panTo.mockClear();
 
-    expect(lastProps().initialViewState).toMatchObject({
-      longitude: SPARTA_COORDINATES[0],
-      latitude: SPARTA_COORDINATES[1],
-    });
+    act(() => lastProps().onLoad?.(mapLoadEvent()));
+
+    expect(panTo).toHaveBeenCalledWith(SPARTA_COORDINATES, expect.anything());
   });
 
-  it("スマホの幅で URL のシリーズで開くと、シートを list の段にする", async () => {
+  it("スマホの幅で URL のシリーズで開くと、地図を読み込んだ時点でシートを list の段にする", async () => {
     stubDesktop(false);
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
 
+    act(() => lastProps().onLoad?.(mapLoadEvent()));
+
     expect(bottomSheetProps().stage).toBe("list");
+  });
+
+  it("URL のシリーズで開いても、選択の変化として数えず、選択の動きを始めない", async () => {
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    act(() => lastProps().onLoad?.(mapLoadEvent()));
+
+    expect(childPropsOf(SelectionParticles).change).toBeNull();
   });
 
   it("URL が未知のシリーズの id を持てば、選択なしで開き、読み捨てた id を console.warn に出す", async () => {

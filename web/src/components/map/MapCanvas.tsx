@@ -110,27 +110,6 @@ function placeNameOf(loci: MapLocusCollection, series: Series): string | null {
 }
 
 /**
- * 最初に描く地図の中心を、`series` の代表点の経度と緯度で返す。
- * `series` が null か代表点を持たなければ空のオブジェクトを返し、`INITIAL_VIEW_STATE` の中心を使わせる。
- *
- * URL からシリーズを選んで開いたとき、一覧から選んだときと同じくその代表点を地図の中心に置くために使う。
- */
-function initialCenterOf(
-  loci: MapLocusCollection,
-  series: Series | null,
-): { longitude?: number; latitude?: number } {
-  const anchor = series === null ? undefined : findAnchorLocus(loci, series);
-
-  if (anchor === undefined) {
-    return {};
-  }
-
-  const [longitude, latitude] = anchor.geometry.coordinates;
-
-  return { longitude, latitude };
-}
-
-/**
  * `state` を `seriesId` に割り当てられたエピソードだけに絞り込んで返す。
  * `loading` と `error` はそのまま返す。
  *
@@ -161,14 +140,6 @@ function initialEraPositionOf(eras: EraList): number {
   }
 
   return (index + 0.5) / eras.length;
-}
-
-/**
- * 最初に描くシートの段を返す。
- * URL から選択を読んで開いたとき（`selectedSeriesId` が null でない）は、一覧から選んだときと同じく詳細カードが見える `list` の段を返し、選択が無ければ `era` の段を返す。
- */
-function initialSheetStageOf(selectedSeriesId: string | null): SheetStage {
-  return selectedSeriesId === null ? SHEET_STAGE.era : SHEET_STAGE.list;
 }
 
 /** スマホの幅のシートが `list` の段にいるときだけ、era スライダーを閉じる操作（`close`）を返し、それ以外は null を返す。 */
@@ -210,9 +181,7 @@ export default function MapCanvas({
     kind: EPISODES_KIND.loading,
   });
   const [isPanelOpen, setIsPanelOpen] = useState(true);
-  const [sheetStage, setSheetStage] = useState(() =>
-    initialSheetStageOf(selectedSeriesId),
-  );
+  const [sheetStage, setSheetStage] = useState<SheetStage>(SHEET_STAGE.era);
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
   const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
   const isDesktop = useIsDesktop();
@@ -367,6 +336,20 @@ export default function MapCanvas({
     select(seriesId);
   }
 
+  /**
+   * 地図を読み込んだときに、現在の幅と段に合う余白を視野へ渡し、選択があれば `select` に通す。
+   *
+   * URL から選択を読んで開いたときも、一覧から選んだときと同じ `select` でシートの段と地図の中心を合わせる。
+   * 地図を読み込む前は `panTo` を呼べないので、マウントの時点でなく読み込んだ時点で呼ぶ。
+   */
+  function setUpLoadedMap(): void {
+    syncPadding(0);
+
+    if (selectedSeriesId !== null) {
+      select(selectedSeriesId);
+    }
+  }
+
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
   function closeOverlaysOnUserMove(event: ViewStateChangeEvent): void {
     overlap.closeOnUserMove(event);
@@ -478,11 +461,7 @@ export default function MapCanvas({
       // compact を false にして、幅の狭い地図でも、ⓘ のボタンに隠さず全文を常に出す。
       attributionControl={{ compact: false }}
       mapStyle={mapStyle}
-      initialViewState={{
-        ...INITIAL_VIEW_STATE,
-        ...initialCenterOf(loci, selectedSeries),
-        padding: initialPadding,
-      }}
+      initialViewState={{ ...INITIAL_VIEW_STATE, padding: initialPadding }}
       maxZoom={PUBLIC_MAP_MAX_ZOOM}
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
@@ -492,7 +471,7 @@ export default function MapCanvas({
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
       onMouseMove={hover.showTooltipAt}
-      onLoad={() => syncPadding(0)}
+      onLoad={setUpLoadedMap}
       onError={reportMapError}
       // onMouseEnter と onMouseLeave は、interactiveLayerIds のレイヤの Locus に入った時と出た時にだけ呼ばれる。
       // cursor を undefined にすると、react-map-gl は canvas の style.cursor を空にし、MapLibre の既定の grab に戻す。
