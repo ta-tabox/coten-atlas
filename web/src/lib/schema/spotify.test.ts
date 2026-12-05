@@ -59,6 +59,21 @@ describe("parseSpotifyEpisodesPage", () => {
     ).toThrow("Spotify の回がスキーマに合わない");
   });
 
+  it("null でない要素の external_urls.spotify が https でなければ throw する", () => {
+    expect(() =>
+      parseSpotifyEpisodesPage({
+        items: [
+          {
+            name: "題",
+            release_date: "2026-11-25",
+            external_urls: { spotify: "javascript:alert(1)" },
+          },
+        ],
+        next: null,
+      }),
+    ).toThrow("Spotify の回がスキーマに合わない");
+  });
+
   it("items が無い応答は throw する", () => {
     expect(() => parseSpotifyEpisodesPage({ error: { status: 404 } })).toThrow(
       "Spotify の回の一覧がスキーマに合わない",
