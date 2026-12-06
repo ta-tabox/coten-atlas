@@ -1,19 +1,11 @@
 /**
- * シリーズの一覧の行が、押せると示す右向きの山形を置く。
- *
- * 山形は右端の縦中央へ絶対配置で置くので、文字と重ならない余白は呼ぶ側が持つ。
- * 押したときとホバーしたときの動きは、`className` で呼ぶ側が足す。
+ * シリーズの一覧の行が、押せると示す右向きの山形を描く。
+ * 動きは `className` で呼ぶ側が足す。
  */
 
-type RowChevronProps = {
-  /** 動きのクラスなど、呼ぶ側が足す。 */
-  className?: string;
-};
+type RowChevronProps = { className?: string };
 
-/**
- * 右向きの山形を描く。
- * `aria-hidden` で隠すので、行の名前は呼ぶ側が文字で渡す。
- */
+/** 右向きの山形を描く。 */
 export default function RowChevron({ className = "" }: RowChevronProps) {
   return (
     <svg
