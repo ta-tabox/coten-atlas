@@ -76,7 +76,7 @@ export default function ListenLinks({
             >
               <Icon className="size-8" />
               {/* 配信基盤の規定がマークの改変を禁じるので、矢印はマークに重ねず、マークの外の右上の隅に置く。 */}
-              <ArrowUpRightIcon className="absolute -top-1 -right-1 size-2.5 text-ink-muted transition-transform duration-200 ease-tap group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+              <ArrowUpRightIcon className="absolute -top-1 -right-1 size-2.5 text-ink-muted" />
               {/* マークは aria-hidden なので、基盤名と別タブで開くことをスクリーンリーダーには文字で伝える。 */}
               <span className="sr-only">
                 {PLATFORM_NAMES[platform]}（新しいタブで開く）

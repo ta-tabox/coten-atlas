@@ -23,7 +23,7 @@ export default function YouTubeChannelLink() {
     >
       <YouTubeIcon className="h-5 w-5 flex-none" />
       <span>@cotenradio</span>
-      <ArrowUpRightIcon className="-ml-0.5 size-3 flex-none text-ink-muted transition-transform duration-200 ease-tap group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+      <ArrowUpRightIcon className="-ml-0.5 size-3 flex-none text-ink-muted" />
       <span className="sr-only">
         （YouTube の公式チャンネルを新しいタブで開く）
       </span>
