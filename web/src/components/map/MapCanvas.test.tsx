@@ -51,6 +51,7 @@ import {
   MAP_WORKER_URL,
 } from "@/lib/map/config";
 import { POINT_MOTION } from "@/lib/map/layers/point-motion";
+import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -760,18 +761,36 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("シリーズを選ぶと、そのシリーズと年が重なるシリーズを、シリーズのレイヤへ渡す", async () => {
+  it("シリーズを選ぶと、そのシリーズと年が重なるシリーズの事物と色を、シリーズのレイヤへ渡す", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
     act(() => seriesPanelProps().onSelect("sparta"));
 
-    expect(seriesLayersProps().contemporarySeries).toEqual([ATHENS]);
+    const { currentWindow, loci } = seriesLayersProps();
+
+    expect(seriesLayersProps().locusColors).toEqual(
+      locusColorsOf({
+        currentWindow,
+        loci,
+        selectedSeries: SPARTA,
+        contemporarySeries: [ATHENS],
+      }),
+    );
   });
 
-  it("選択が無いうちは、年が重なるシリーズとして空配列をシリーズのレイヤへ渡す", async () => {
+  it("選択が無いうちは、カレントウィンドウと重なるすべての事物と色を、シリーズのレイヤへ渡す", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
-    expect(seriesLayersProps().contemporarySeries).toEqual([]);
+    const { currentWindow, loci } = seriesLayersProps();
+
+    expect(seriesLayersProps().locusColors).toEqual(
+      locusColorsOf({
+        currentWindow,
+        loci,
+        selectedSeries: null,
+        contemporarySeries: [],
+      }),
+    );
   });
 
   it("一覧パネルで代表点を持つシリーズを選ぶと、その代表点へ panTo する", async () => {

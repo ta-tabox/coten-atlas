@@ -170,7 +170,7 @@ export function seriesCircleLayerIn(
  * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、重なったほかの事物より手前に描く。
  * 年が重なるシリーズの事物は、選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
- * `selectedSeries` が null なら、`seriesCircleLayerIn` の円をそのまま返す。
+ * `selectedSeries` が null なら、`seriesCircleLayerIn` と同じ円を返す。
  *
  * `contemporarySeries` は `@/lib/map/contemporary-series` の `contemporarySeriesOf` が返した値を渡す。
  */
@@ -185,43 +185,54 @@ export function selectionCircleLayerIn({
   selectedSeries: Series | null;
   contemporarySeries: readonly Series[];
 }): SeriesLayerSpecification {
-  if (selectedSeries === null) {
-    return seriesCircleLayerIn(currentWindow, loci);
-  }
-
-  const layer = circleLayerOf(
-    locusColorsOf({
+  return selectionCircleLayerOf({
+    locusColors: locusColorsOf({
       currentWindow,
       loci,
       selectedSeries,
       contemporarySeries,
     }),
-  );
+    selectedSeriesId: selectedSeries?.id ?? null,
+  });
+}
+
+/**
+ * `locusColorsOf` が返した事物と色（`locusColors`）を描く芯のレイヤを、`selectedSeriesId` のシリーズの事物を大きく手前に描く形で返す。
+ * `selectedSeriesId` が null なら、`circleLayerOf` の円をそのまま返す。
+ *
+ * 地図の画面は、点が現れる・消える動きにも同じ `locusColors` を渡すので、事物と色を一度だけ求めてこの関数へ渡す。
+ */
+export function selectionCircleLayerOf({
+  locusColors,
+  selectedSeriesId,
+}: {
+  locusColors: readonly LocusColor[];
+  selectedSeriesId: string | null;
+}): SeriesLayerSpecification {
+  const layer = circleLayerOf(locusColors);
+
+  if (selectedSeriesId === null) {
+    return layer;
+  }
 
   return {
     ...layer,
     layout: {
       // circle レイヤは `circle-sort-key` の大きい事物を後に描くので、選択中のシリーズの事物が重なった事物の上に出る。
-      "circle-sort-key": [
-        "match",
-        ["get", "seriesId"],
-        selectedSeries.id,
-        1,
-        0,
-      ],
+      "circle-sort-key": ["match", ["get", "seriesId"], selectedSeriesId, 1, 0],
     },
     paint: {
       ...layer.paint,
       "circle-radius": withPresenceScale(
         coreRadiusOf({
-          selectedSeriesId: selectedSeries.id,
+          selectedSeriesId,
           selectedScale: SELECTED_CORE_SCALE,
         }),
       ),
       "circle-stroke-width": [
         "match",
         ["get", "seriesId"],
-        selectedSeries.id,
+        selectedSeriesId,
         SELECTED_HALO_WIDTH,
         HALO_WIDTH,
       ],

@@ -17,6 +17,7 @@ import {
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
 import {
+  locusColorsOf,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
   underlayLayerOf,
@@ -103,7 +104,12 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
-        contemporarySeries={[]}
+        locusColors={locusColorsOf({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
       />,
     );
 
@@ -119,7 +125,12 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
-        contemporarySeries={[]}
+        locusColors={locusColorsOf({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
       />,
     );
     const before = seriesCircleLayerIn(WINDOW_INSIDE, LOCI).paint?.[
@@ -131,7 +142,12 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_ACROSS_END}
         selectedSeries={null}
-        contemporarySeries={[]}
+        locusColors={locusColorsOf({
+          currentWindow: WINDOW_ACROSS_END,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
       />,
     );
 
@@ -151,7 +167,12 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
-        contemporarySeries={[]}
+        locusColors={locusColorsOf({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: SPARTA,
+          contemporarySeries: [],
+        })}
       />,
     );
 
@@ -171,7 +192,12 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
-        contemporarySeries={[]}
+        locusColors={locusColorsOf({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: SPARTA,
+          contemporarySeries: [],
+        })}
       />,
     );
 
@@ -192,7 +218,12 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
-        contemporarySeries={[]}
+        locusColors={locusColorsOf({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
       />,
     );
 

@@ -306,18 +306,15 @@ export default function MapCanvas({
     contemporarySeries,
   });
 
-  // 描く事物が選択・era スライダー・タグの絞り込みで入れ替わるときの、点が現れる・消える動きを描く。
-  // 渡す値は、`SeriesLayers` の芯と淡い円が描く事物と同じ引数から求める。
-  usePointPresence({
-    mapRef,
-    locusColors: locusColorsOf({
-      currentWindow: eraWindow,
-      loci: taggedLoci,
-      selectedSeries,
-      contemporarySeries,
-    }),
-    selectedSeriesId,
+  // 芯と淡い円のレイヤと、描く事物が入れ替わるときの点が現れる・消える動きは、同じ事物と色を受け取る。
+  const locusColors = locusColorsOf({
+    currentWindow: eraWindow,
+    loci: taggedLoci,
+    selectedSeries,
+    contemporarySeries,
   });
+
+  usePointPresence({ mapRef, locusColors, selectedSeriesId });
 
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点へ地図の中心を移す。
@@ -522,7 +519,7 @@ export default function MapCanvas({
         loci={taggedLoci}
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
-        contemporarySeries={contemporarySeries}
+        locusColors={locusColors}
       />
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}
