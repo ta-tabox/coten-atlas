@@ -64,7 +64,7 @@ describe("SeriesCandidateCard", () => {
     fireEvent.click(screen.getByRole("button", { name: /帝政ローマ/ }));
 
     expect(onSelect).not.toHaveBeenCalled();
-    expect(document.querySelector("[data-candidate-ripple]")).not.toBeNull();
+    expect(document.querySelector("[data-press-ripple]")).not.toBeNull();
 
     act(() => {
       vi.advanceTimersByTime(300);
@@ -96,9 +96,7 @@ describe("SeriesCandidateCard", () => {
     fireEvent.click(screen.getByRole("button", { name: /帝政ローマ/ }));
     fireEvent.click(screen.getByRole("button", { name: /カエサル/ }));
 
-    expect(document.querySelectorAll("[data-candidate-ripple]")).toHaveLength(
-      1,
-    );
+    expect(document.querySelectorAll("[data-press-ripple]")).toHaveLength(1);
   });
 
   it("待ちが明けて onSelect を呼んだ後は、同じ枠の次の押下も受ける", () => {
