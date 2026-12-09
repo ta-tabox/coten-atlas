@@ -1,5 +1,5 @@
 /**
- * 公開画面の押せる要素が、ホバーの薄い背景色（`hover:bg-rule/*`）を、動きで置き換えられない要素にだけ残しているかを見る。
+ * 公開画面の部品が、ホバーの薄い背景色（`hover:bg-rule/*`）を、動きで置き換えられない要素にだけ残しているかを見る。
  *
  * 背景色を残す要素とその理由は、下の `ALLOWED_HOVER_BACKGROUNDS` が持つ。
  * jsdom では `import.meta.url` が file URL にならないので、環境を node に指定してある。
@@ -24,24 +24,18 @@ const ALLOWED_HOVER_BACKGROUNDS: Record<string, number> = {
   "era-slider/EraSliderIconButton.tsx": 1,
 };
 
-/** ホバーの背景色を外すと決めた、公開画面の押せる要素を持つファイル。 */
-const PUBLIC_PRESSABLE_FILES = [
-  "bottom-sheet/BottomSheet.tsx",
-  "series-panel/SeriesPanel.tsx",
-  "series-panel/SeriesPanelItem.tsx",
-  "series-panel/SeriesPanelSection.tsx",
-  "series-panel/SeriesPanelTagFilter.tsx",
-  "series-detail/SeriesDetailBody.tsx",
-  "series-detail/YouTubeChannelLink.tsx",
-  "series-detail/ListenLinks.tsx",
-  "series-candidates/SeriesCandidateRow.tsx",
-  "series-detail/RelatedSeriesItem.tsx",
-  "era-slider/EraSliderIconButton.tsx",
-];
-
 const COMPONENTS_DIR = fileURLToPath(
   new URL("../src/components/", import.meta.url),
 );
+
+/**
+ * 公開画面の部品のファイルを、`src/components/` からのパスで返す。
+ * 管理画面の部品（`admin/`）は公開画面に出ないので含めない。
+ */
+const PUBLIC_COMPONENT_FILES = fs
+  .readdirSync(COMPONENTS_DIR, { recursive: true, encoding: "utf8" })
+  .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
+  .filter((file) => !file.startsWith("admin/"));
 
 /** `file` の中の、ホバーの背景色を罫線の色で付けるクラスの数を返す。 */
 function hoverBackgroundCountOf(file: string): number {
@@ -51,7 +45,13 @@ function hoverBackgroundCountOf(file: string): number {
 }
 
 describe("ホバーの背景色", () => {
-  it.each(PUBLIC_PRESSABLE_FILES)(
+  it("公開画面の部品のファイルを見つける", () => {
+    expect(PUBLIC_COMPONENT_FILES).toContain(
+      "series-panel/SeriesPanelItem.tsx",
+    );
+  });
+
+  it.each(PUBLIC_COMPONENT_FILES)(
     "%s は、残すと決めた数より多くホバーの背景色を持たない",
     (file) => {
       expect(hoverBackgroundCountOf(file)).toBe(
