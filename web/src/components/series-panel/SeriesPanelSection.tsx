@@ -30,6 +30,7 @@ type SeriesPanelSectionProps = {
 
 /**
  * 見出しの下に、`isExpanded` が true のときだけシリーズの列を表示する。
+ * 開閉では、見出しの三角を回し、シリーズの列の高さを 250ms かけて変える。
  * `seriesList` が空なら、シリーズの列の代わりに `emptyNote` を出す。
  */
 export default function SeriesPanelSection({
@@ -73,29 +74,40 @@ export default function SeriesPanelSection({
           {/* 閉じている間は三角を右へ向け、開いているか閉じているかを形でも示す。 */}
           <span
             aria-hidden="true"
-            className={`flex-none text-[0.6rem] text-ink-muted motion-safe:transition-transform ${isExpanded ? "" : "-rotate-90"}`}
+            className={`flex-none text-[0.6rem] text-ink-muted transition-transform duration-250 ease-tap motion-reduce:transition-none ${isExpanded ? "" : "-rotate-90"}`}
           >
             ▼
           </span>
         </button>
       </h3>
 
-      <div id={bodyId} hidden={!isExpanded} className="pb-1">
-        {seriesList.length === 0 ? (
-          <p className="px-2 text-[0.85rem] text-ink-muted">{emptyNote}</p>
-        ) : (
-          <ul className="mx-2 mt-1 flex flex-col divide-y divide-rule">
-            {seriesList.map((series) => (
-              <li key={series.id}>
-                <SeriesPanelItem
-                  series={series}
-                  isSelected={series.id === selectedSeriesId}
-                  onSelect={onSelect}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+      {/* 中身の高さを 0fr と 1fr の行の間で動かして開閉する。 */}
+      {/* 閉じている間も要素を残すので、`inert` と `aria-hidden` でフォーカスと読み上げから外す。 */}
+      <div
+        id={bodyId}
+        inert={!isExpanded}
+        aria-hidden={!isExpanded}
+        className={`grid transition-[grid-template-rows] duration-250 ease-tap motion-reduce:transition-none ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="pb-1">
+            {seriesList.length === 0 ? (
+              <p className="px-2 text-[0.85rem] text-ink-muted">{emptyNote}</p>
+            ) : (
+              <ul className="mx-2 mt-1 flex flex-col divide-y divide-rule">
+                {seriesList.map((series) => (
+                  <li key={series.id}>
+                    <SeriesPanelItem
+                      series={series}
+                      isSelected={series.id === selectedSeriesId}
+                      onSelect={onSelect}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
