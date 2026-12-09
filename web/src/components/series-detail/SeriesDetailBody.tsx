@@ -127,9 +127,11 @@ export default function SeriesDetailBody({
           type="button"
           onClick={onClose}
           aria-label="詳細を閉じる"
-          className="-mr-1.5 flex-none rounded-control px-1.5 text-[1.1rem] text-ink-muted hover:bg-rule/40 hover:text-ink"
+          className="group -mr-1.5 flex-none rounded-control px-1.5 text-[1.1rem] text-ink-muted hover:text-ink"
         >
-          ×
+          <span className="inline-block transition-transform duration-200 ease-tap group-hover:rotate-90 motion-reduce:transition-none">
+            ×
+          </span>
         </button>
       </header>
 
