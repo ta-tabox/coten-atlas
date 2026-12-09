@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePointMotion } from "@/components/map/use-point-motion";
 import type { SelectionChange } from "@/components/map/use-selection-change";
 import { pulseRingAt, tapScaleAt } from "@/lib/map/layers/point-motion";
+import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 
@@ -117,13 +118,15 @@ describe("usePointMotion", () => {
     const radius = lastPaintOf(SERIES_CIRCLE_LAYER.id, "circle-radius");
     const coreRadius = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
 
-    expect(radius).toEqual([
-      "match",
-      ["get", "seriesId"],
-      "sparta",
-      coreRadius * tapScaleAt(100),
-      coreRadius,
-    ]);
+    expect(radius).toEqual(
+      withPresenceScale([
+        "match",
+        ["get", "seriesId"],
+        "sparta",
+        coreRadius * tapScaleAt(100),
+        coreRadius,
+      ]),
+    );
   });
 
   it("選択を外した変化を受けると輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {

@@ -26,6 +26,7 @@ import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
+import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useUrlState } from "@/components/map/use-url-state";
 import { useSelectAfterRipple } from "@/components/press-ripple/use-select-after-ripple";
@@ -54,6 +55,7 @@ import {
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
 import { POINT_MOTION } from "@/lib/map/layers/point-motion";
+import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
@@ -302,6 +304,19 @@ export default function MapCanvas({
     currentWindow: eraWindow,
     selectedSeries,
     contemporarySeries,
+  });
+
+  // 描く事物が選択・era スライダー・タグの絞り込みで入れ替わるときの、点が現れる・消える動きを描く。
+  // 渡す値は、`SeriesLayers` の芯と淡い円が描く事物と同じ引数から求める。
+  usePointPresence({
+    mapRef,
+    locusColors: locusColorsOf({
+      currentWindow: eraWindow,
+      loci: taggedLoci,
+      selectedSeries,
+      contemporarySeries,
+    }),
+    selectedSeriesId,
   });
 
   /**
