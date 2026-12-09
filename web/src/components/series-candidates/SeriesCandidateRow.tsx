@@ -6,6 +6,7 @@
  */
 
 import { type MouseEvent, useState } from "react";
+import RowChevron from "@/components/series-row/RowChevron";
 import { formatTimeRange } from "@/lib/format";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 
@@ -61,14 +62,9 @@ export default function SeriesCandidateRow({
           {formatTimeRange(series.timeRange)}
         </span>
       )}
-      <svg
-        aria-hidden="true"
-        data-series-chevron
-        viewBox="0 0 24 24"
-        className={`absolute top-1/2 right-3 size-4 -translate-y-1/2 fill-none stroke-ink-muted stroke-2 transition-transform duration-200 motion-reduce:transition-none ${ripple === null ? "group-hover:translate-x-1" : "translate-x-2"}`}
-      >
-        <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <RowChevron
+        className={`transition-transform duration-200 motion-reduce:transition-none ${ripple === null ? "group-hover:translate-x-1" : "translate-x-2"}`}
+      />
       {ripple !== null && (
         <span
           aria-hidden="true"

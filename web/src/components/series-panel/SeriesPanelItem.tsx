@@ -7,6 +7,7 @@
  * 選択中かどうかは props で受け取り、押されたシリーズの id は `onSelect` で返す。
  */
 
+import RowChevron from "@/components/series-row/RowChevron";
 import { formatTimeRange } from "@/lib/format";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 
@@ -19,6 +20,7 @@ type SeriesPanelItemProps = {
 /**
  * `series` の名前と年代を、押すと `onSelect` を呼ぶボタンで表示する。
  * 選択中なら、文字の色に加えて、名前の左の赤い点と太字で示す。
+ * 選択中でない行は、右端に山形を出す。
  *
  * `timeRange` が `TIME_RANGE_UNTIMED` のシリーズは年を持たないので、年代の行を出さない。
  */
@@ -32,7 +34,7 @@ export default function SeriesPanelItem({
       type="button"
       onClick={() => onSelect(series.id)}
       aria-current={isSelected ? "true" : undefined}
-      className={`relative w-full cursor-pointer py-2 pr-1 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "font-bold text-selected" : "hover:bg-rule/40"}`}
+      className={`relative w-full cursor-pointer py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "font-bold text-selected" : "hover:bg-rule/40"}`}
     >
       {/* 選択中の行に付ける赤い点は名前の左の余白に置き、名前と年代の頭をそろえたままにする。 */}
       {isSelected && (
@@ -49,6 +51,7 @@ export default function SeriesPanelItem({
           {formatTimeRange(series.timeRange)}
         </span>
       )}
+      {!isSelected && <RowChevron />}
     </button>
   );
 }
