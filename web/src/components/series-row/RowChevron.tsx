@@ -1,7 +1,7 @@
 /**
  * シリーズの一覧の行が、押せると示す右向きの山形を描く。
  *
- * 山形は、行にマウスを載せると右へ 4px、行を押すと右へ 8px ずれる。
+ * 山形は、行にマウスを載せると右へ 2px、行を押すと右へ 4px ずれる。
  * ずれは行の `group` から読むので、行の要素は `group` を持つ。
  */
 
@@ -17,7 +17,7 @@ export default function RowChevron({ isPressed = false }: RowChevronProps) {
       aria-hidden="true"
       data-series-chevron
       viewBox="0 0 24 24"
-      className={`absolute top-1/2 right-3 size-4 -translate-y-1/2 fill-none stroke-ink-muted stroke-2 transition-transform duration-200 motion-reduce:transition-none ${isPressed ? "translate-x-2" : "group-hover:translate-x-1"}`}
+      className={`absolute top-1/2 right-3 size-4 -translate-y-1/2 fill-none stroke-ink-muted stroke-2 transition-transform duration-200 ease-tap group-active:translate-x-1 motion-reduce:transition-none ${isPressed ? "translate-x-1" : "group-hover:translate-x-0.5"}`}
     >
       <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

@@ -50,7 +50,7 @@
   --duration-release: 200ms;
   --duration-pulse: 1600ms;
 
-  --animate-ripple: ripple 0.4s ease-out forwards;
+  --animate-ripple: ripple 550ms ease-out forwards;
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
 
   @keyframes ripple {

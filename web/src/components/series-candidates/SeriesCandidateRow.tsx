@@ -39,7 +39,7 @@ export default function SeriesCandidateRow({
     <button
       type="button"
       onClick={press}
-      className="group relative block w-full cursor-pointer overflow-hidden py-2 pr-9 pl-4 text-left hover:bg-rule/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="group relative block w-full cursor-pointer overflow-hidden py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
     >
       <span data-series-title className="block text-[0.9rem]">
         {series.title}
