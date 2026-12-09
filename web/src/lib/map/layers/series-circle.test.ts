@@ -9,6 +9,7 @@ import {
   coreRadiusOf,
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
+import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import {
   dotColorOf,
   selectionCircleLayerIn,
@@ -164,8 +165,8 @@ describe("seriesCircleLayerIn", () => {
     const layer = seriesCircleLayerIn(WINDOW, lociOf());
 
     expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
-    expect(layer.paint?.["circle-radius"]).toBe(
-      SERIES_CIRCLE_LAYER.paint?.["circle-radius"],
+    expect(layer.paint?.["circle-radius"]).toEqual(
+      withPresenceScale(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]),
     );
     expect(layer.paint?.["circle-stroke-width"]).toBe(HALO_WIDTH);
   });
@@ -281,10 +282,12 @@ describe("selectionCircleLayerIn", () => {
     });
 
     expect(layer.paint?.["circle-radius"]).toEqual(
-      coreRadiusOf({
-        selectedSeriesId: "selected",
-        selectedScale: SELECTED_CORE_SCALE,
-      }),
+      withPresenceScale(
+        coreRadiusOf({
+          selectedSeriesId: "selected",
+          selectedScale: SELECTED_CORE_SCALE,
+        }),
+      ),
     );
   });
 });
@@ -344,9 +347,12 @@ describe("underlayLayerOf", () => {
     expect(underlay.paint?.["circle-color"]).toEqual(
       core.paint?.["circle-color"],
     );
-    expect(underlay.paint?.["circle-radius"]).toBeGreaterThan(
-      Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]),
+    expect(underlay.paint?.["circle-radius"]).toEqual(
+      withPresenceScale(SERIES_UNDERLAY_LAYER.paint?.["circle-radius"]),
     );
+    expect(
+      Number(SERIES_UNDERLAY_LAYER.paint?.["circle-radius"]),
+    ).toBeGreaterThan(Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]));
     expect(underlay.paint?.["circle-opacity"]).toBeGreaterThan(0);
     expect(underlay.paint?.["circle-opacity"]).toBeLessThan(1);
   });

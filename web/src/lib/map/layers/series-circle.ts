@@ -12,10 +12,10 @@ import {
   coreRadiusOf,
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
+import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import {
   fadesOf,
   HALO_WIDTH,
-  type LocusFade,
   MAP_COLORS,
   SERIES_CIRCLE_LAYER,
   SERIES_UNDERLAY_LAYER,
@@ -54,30 +54,96 @@ export function dotColorOf(fade: number): string {
   return MAP_COLORS["dot-faint"];
 }
 
+/** 地図に描く事物 1 件の id と、その事物の円を塗る色。 */
+export type LocusColor = { id: string; color: string };
+
 /**
- * `fades` の各事物を `colorOf` で決めた色で塗る式を、事物の `id` で選ぶ形で返す。
- * `fades` が空なら `MAP_COLORS.dot` を返す。
+ * `colors` の各事物をその色で塗る式を、事物の `id` で選ぶ形で返す。
+ * `colors` が空なら `MAP_COLORS.dot` を返す。
  *
- * MapLibre の `match` は入力と既定値の間に 1 組以上の「値と出力」を要求するので、空の `fades` から `match` を組むと式が不正になる。
+ * MapLibre の `match` は入力と既定値の間に 1 組以上の「値と出力」を要求するので、空の `colors` から `match` を組むと式が不正になる。
  */
-function colorByLocusId(
-  fades: LocusFade[],
-  colorOf: (locus: LocusFade) => string,
-): CircleColor {
-  if (fades.length === 0) {
+function colorByLocusId(colors: readonly LocusColor[]): CircleColor {
+  if (colors.length === 0) {
     return MAP_COLORS.dot;
   }
 
-  const [first, ...rest] = fades;
+  const [first, ...rest] = colors;
 
   return [
     "match",
     ["get", "id"],
     first.id,
-    colorOf(first),
-    ...rest.flatMap((locus) => [locus.id, colorOf(locus)]),
+    first.color,
+    ...rest.flatMap(({ id, color }) => [id, color]),
     MAP_COLORS.dot,
   ];
+}
+
+/**
+ * `SERIES_CIRCLE_LAYER` に、`colors` の事物だけを描く `filter` と、各事物をその色で塗る `circle-color` を設定したレイヤを返す。
+ * 半径には、点が現れる・消える動きの倍率（`withPresenceScale`）を乗じる。
+ *
+ * 消えていく途中の事物を描き足すときにも、同じ形の `filter` と色を組むので、`@/components/map/use-point-presence` も呼ぶ。
+ */
+export function circleLayerOf(
+  colors: readonly LocusColor[],
+): SeriesLayerSpecification {
+  return {
+    ...SERIES_CIRCLE_LAYER,
+    filter: ["in", ["get", "id"], ["literal", colors.map(({ id }) => id)]],
+    paint: {
+      ...SERIES_CIRCLE_LAYER.paint,
+      "circle-radius": withPresenceScale(
+        SERIES_CIRCLE_LAYER.paint?.["circle-radius"],
+      ),
+      "circle-color": colorByLocusId(colors),
+      // MapLibre は feature ごとに値が変わる式を遷移の途中で補間せず、遷移が終わるまで前の値を描き続ける。
+      // 既定の 300ms を残すと、スライダーを動かしている間は円の色が変わらない。
+      "circle-color-transition": { duration: 0 },
+    },
+  };
+}
+
+/**
+ * 地図に描く事物の id と円の色を、`currentWindow` と `loci` の各事物の年の重なりから求め、重なりの濃さが 0 の事物を除いて返す。
+ *
+ * `selectedSeries` が null ならどの事物も濃さを `dotColorOf` の 3 段の色にし、`selectedSeries` があれば年が重なるシリーズ（`contemporarySeries`）と選択中のシリーズの事物だけを含めて、選択中のシリーズの事物を `MAP_COLORS.selected` にする。
+ * `contemporarySeries` は `@/lib/map/contemporary-series` の `contemporarySeriesOf` が返した値を渡す。
+ */
+export function locusColorsOf({
+  currentWindow,
+  loci,
+  selectedSeries,
+  contemporarySeries,
+}: {
+  currentWindow: CurrentWindow;
+  loci: MapLocusCollection;
+  selectedSeries: Series | null;
+  contemporarySeries: readonly Series[];
+}): LocusColor[] {
+  if (selectedSeries === null) {
+    return fadesOf(currentWindow, loci).map(({ id, fade }) => ({
+      id,
+      color: dotColorOf(fade),
+    }));
+  }
+
+  const shownSeriesIds: ReadonlySet<string> = new Set(
+    shownSeriesOf(selectedSeries, contemporarySeries).map(({ id }) => id),
+  );
+  const shownLoci: MapLocusCollection = {
+    ...loci,
+    features: loci.features.filter(({ properties }) =>
+      shownSeriesIds.has(properties.seriesId),
+    ),
+  };
+
+  return fadesOf(currentWindow, shownLoci).map(({ id, seriesId, fade }) => ({
+    id,
+    color:
+      seriesId === selectedSeries.id ? MAP_COLORS.selected : dotColorOf(fade),
+  }));
 }
 
 /**
@@ -89,19 +155,14 @@ export function seriesCircleLayerIn(
   currentWindow: CurrentWindow,
   loci: MapLocusCollection,
 ): SeriesLayerSpecification {
-  const fades = fadesOf(currentWindow, loci);
-
-  return {
-    ...SERIES_CIRCLE_LAYER,
-    filter: ["in", ["get", "id"], ["literal", fades.map(({ id }) => id)]],
-    paint: {
-      ...SERIES_CIRCLE_LAYER.paint,
-      "circle-color": colorByLocusId(fades, ({ fade }) => dotColorOf(fade)),
-      // MapLibre は feature ごとに値が変わる式を遷移の途中で補間せず、遷移が終わるまで前の値を描き続ける。
-      // 既定の 300ms を残すと、スライダーを動かしている間は円の色が変わらない。
-      "circle-color-transition": { duration: 0 },
-    },
-  };
+  return circleLayerOf(
+    locusColorsOf({
+      currentWindow,
+      loci,
+      selectedSeries: null,
+      contemporarySeries: [],
+    }),
+  );
 }
 
 /**
@@ -128,16 +189,14 @@ export function selectionCircleLayerIn({
     return seriesCircleLayerIn(currentWindow, loci);
   }
 
-  const shownSeriesIds: ReadonlySet<string> = new Set(
-    shownSeriesOf(selectedSeries, contemporarySeries).map(({ id }) => id),
+  const layer = circleLayerOf(
+    locusColorsOf({
+      currentWindow,
+      loci,
+      selectedSeries,
+      contemporarySeries,
+    }),
   );
-  const shownLoci: MapLocusCollection = {
-    ...loci,
-    features: loci.features.filter(({ properties }) =>
-      shownSeriesIds.has(properties.seriesId),
-    ),
-  };
-  const layer = seriesCircleLayerIn(currentWindow, shownLoci);
 
   return {
     ...layer,
@@ -153,17 +212,12 @@ export function selectionCircleLayerIn({
     },
     paint: {
       ...layer.paint,
-      "circle-color": colorByLocusId(
-        fadesOf(currentWindow, shownLoci),
-        ({ seriesId, fade }) =>
-          seriesId === selectedSeries.id
-            ? MAP_COLORS.selected
-            : dotColorOf(fade),
+      "circle-radius": withPresenceScale(
+        coreRadiusOf({
+          selectedSeriesId: selectedSeries.id,
+          selectedScale: SELECTED_CORE_SCALE,
+        }),
       ),
-      "circle-radius": coreRadiusOf({
-        selectedSeriesId: selectedSeries.id,
-        selectedScale: SELECTED_CORE_SCALE,
-      }),
       "circle-stroke-width": [
         "match",
         ["get", "seriesId"],
@@ -190,6 +244,9 @@ export function underlayLayerOf(
     ...(core.layout === undefined ? {} : { layout: core.layout }),
     paint: {
       ...SERIES_UNDERLAY_LAYER.paint,
+      "circle-radius": withPresenceScale(
+        SERIES_UNDERLAY_LAYER.paint?.["circle-radius"],
+      ),
       "circle-color": core.paint?.["circle-color"],
       "circle-color-transition": core.paint?.["circle-color-transition"],
     },
