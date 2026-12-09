@@ -45,7 +45,7 @@ import {
   windowPositionsOf,
 } from "@/lib/era/window";
 import { formatTimeRange, formatYearWithoutUnit } from "@/lib/format";
-import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
+import { type EraList, endYearOf } from "@/lib/schema/era";
 
 const SLIDER_ID = "era-slider";
 
@@ -137,13 +137,6 @@ function startYearOf(eras: EraList, index: number): number {
   return eras[index].start;
 }
 
-/** `eras` の `index` 番目の終わりの年を返し、終わっていない era なら `presentEnd` を返す。 */
-function endYearOf(eras: EraList, index: number, presentEnd: number): number {
-  const { end } = eras[index];
-
-  return end === ERA_END_PRESENT ? presentEnd : end;
-}
-
 /** 全体を映しているとき、強調した era の始まりと終わりの年を、そのセルの両端の縦線を中心に置く境目の年として返す。 */
 function emphasizedEraLabelsOf(
   eras: EraList,
@@ -158,7 +151,7 @@ function emphasizedEraLabelsOf(
     },
     {
       key: "end",
-      year: endYearOf(eras, emphasizedIndex, presentEnd),
+      year: endYearOf(eras[emphasizedIndex], presentEnd),
       leftPercent: ((emphasizedIndex + 1) / eras.length) * 100,
     },
   ];
