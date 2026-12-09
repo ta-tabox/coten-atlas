@@ -35,6 +35,7 @@ import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/use-hover-tooltip";
+import { PRESS_WAIT_MS } from "@/components/press-ripple/use-select-after-ripple";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -985,14 +986,37 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeDefined();
   });
 
+  it("一覧でシリーズを押すと、押した行の波が見える間は、シートの段を変えない", async () => {
+    await renderMapCanvas();
+    const stage = bottomSheetProps().stage;
+
+    vi.useFakeTimers();
+    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
+    vi.useRealTimers();
+
+    expect(bottomSheetProps().stage).toBe(stage);
+  });
+
   it("一覧でシリーズを選ぶと、シートを list の段にする", async () => {
     await renderMapCanvas();
 
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(bottomSheetProps().stage).toBe("list");
   });
 });
+
+/**
+ * シートの一覧で `seriesId` のシリーズを押し、選択を待たせる時間を進める。
+ * 選択の待ちは、押した行の波を見せるためにある。
+ */
+function selectFromSheetList(seriesId: string): void {
+  vi.useFakeTimers();
+  act(() => childPropsOf(SeriesPanelBody).onSelect(seriesId));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
 
 /**
  * シートが `list` の段の高さを報告したことにする。
@@ -1024,7 +1048,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     await renderMapCanvas();
 
     act(() => bottomSheetProps().onStageChange("full"));
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(bottomSheetProps().stage).toBe("list");
   });
@@ -1033,7 +1057,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     await renderMapCanvas();
     reportListHeight();
 
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(easeTo).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -1062,7 +1086,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     await renderMapCanvas();
     reportListHeight();
 
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(easeTo).toHaveBeenCalledTimes(1);
   });

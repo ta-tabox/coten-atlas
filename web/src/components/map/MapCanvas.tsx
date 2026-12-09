@@ -28,6 +28,7 @@ import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
 import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useUrlState } from "@/components/map/use-url-state";
+import { useSelectAfterRipple } from "@/components/press-ripple/use-select-after-ripple";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -343,6 +344,8 @@ export default function MapCanvas({
       easing: PAN_EASING,
     });
   }
+  // スマホの一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるので、波が見える間だけ選択を待たせる。
+  const selectAfterRipple = useSelectAfterRipple(select);
 
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
@@ -428,7 +431,7 @@ export default function MapCanvas({
         <SeriesPanelBody
           sections={taggedSections}
           selectedSeriesId={selectedSeriesId}
-          onSelect={select}
+          onSelect={selectAfterRipple}
           tags={panelTagsOf(taggedSections, selectedTags)}
           selectedTags={selectedTags}
           onSelectedTagsChange={setSelectedTags}
@@ -443,7 +446,7 @@ export default function MapCanvas({
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-          onSelect={select}
+          onSelect={selectAfterRipple}
           onClose={() => setSelectedSeriesId(null)}
         />
       </div>
@@ -547,7 +550,7 @@ export default function MapCanvas({
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-                onSelect={select}
+                onSelect={selectAfterRipple}
                 onClose={() => setSelectedSeriesId(null)}
               />
             </div>
