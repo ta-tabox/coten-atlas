@@ -7,6 +7,7 @@
  * 消えた点はレイヤの `filter` から外れるので、縮み終えるまでは、芯と淡い円の `filter` と色に消えていく点を足して描き続ける。
  * シリーズの選択が変わって現れた点は広がるだけにし、era スライダーやタグの絞り込みで現れた点には、点から外へ薄れる輪も出す。
  * `prefers-reduced-motion` が有効な端末では動きを始めず、レイヤの定義どおりに描く。
+ * 始めた時刻の違う事物の動きを一つのフレームの繰り返しに相乗りさせるので、描くたびに止めて始め直す `@/components/map/use-point-motion` の繰り返しは使わない。
  */
 
 import { type RefObject, useEffect, useRef } from "react";
