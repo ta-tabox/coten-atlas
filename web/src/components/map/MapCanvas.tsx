@@ -357,7 +357,7 @@ export default function MapCanvas({
     });
   }
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
-  const { press: selectAfterRipple } = useDelayedPress(select);
+  const { press: selectAfterPress } = useDelayedPress(select);
 
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
@@ -443,7 +443,7 @@ export default function MapCanvas({
         <SeriesPanelBody
           sections={taggedSections}
           selectedSeriesId={selectedSeriesId}
-          onSelect={selectAfterRipple}
+          onSelect={selectAfterPress}
           tags={panelTagsOf(taggedSections, selectedTags)}
           selectedTags={selectedTags}
           onSelectedTagsChange={setSelectedTags}
@@ -458,7 +458,7 @@ export default function MapCanvas({
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-          onSelect={selectAfterRipple}
+          onSelect={selectAfterPress}
           onClose={() => setSelectedSeriesId(null)}
         />
       </div>
@@ -543,7 +543,7 @@ export default function MapCanvas({
             <SeriesPanel
               sections={taggedSections}
               selectedSeriesId={selectedSeriesId}
-              onSelect={selectAfterRipple}
+              onSelect={selectAfterPress}
               tags={panelTagsOf(taggedSections, selectedTags)}
               selectedTags={selectedTags}
               onSelectedTagsChange={setSelectedTags}
@@ -562,7 +562,7 @@ export default function MapCanvas({
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-                onSelect={selectAfterRipple}
+                onSelect={selectAfterPress}
                 onClose={() => setSelectedSeriesId(null)}
               />
             </div>
