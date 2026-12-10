@@ -16,8 +16,6 @@ import { describe, expect, it } from "vitest";
  * 表に無いファイルは 0 個とみなす。
  */
 const ALLOWED_HOVER_BACKGROUNDS: Record<string, number> = {
-  // 閉じた一覧を開くボタンは、向きを持つ記号を持たず、動かす部分が無い。
-  "series-panel/SeriesPanel.tsx": 1,
   // 区画の見出しの三角は開閉の状態を示すので、ホバーで動かすと開閉と取り違える。
   "series-panel/SeriesPanelSection.tsx": 1,
   // era スライダーのアイコンは拡大・縮小・固定で形が違い、共通の動きの向きが無い。

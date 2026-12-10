@@ -100,7 +100,7 @@ export default function SeriesPanel({
             onOpenChange(true);
           }}
           aria-expanded={false}
-          className={`origin-top-left rounded-box border border-rule bg-paper px-4 py-2 text-left text-[0.9rem] font-bold shadow-sm hover:bg-rule/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point motion-reduce:animate-none ${buttonEnterMotion}`}
+          className={`origin-top-left cursor-pointer rounded-box border border-rule bg-paper px-4 py-2 text-left text-[0.9rem] font-bold shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point motion-reduce:animate-none ${buttonEnterMotion}`}
         >
           シリーズ一覧を開く
         </button>
