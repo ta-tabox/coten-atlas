@@ -52,6 +52,9 @@
 
   --animate-ripple: ripple 550ms ease-out forwards;
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
+  /* 閉じる時間は、`@/components/panel-motion/use-closing-motion` の `CLOSING_MS` と同じ値を持つ。 */
+  --animate-panel-in: panel-in 200ms var(--ease-tap) both;
+  --animate-panel-out: panel-out 160ms ease-in forwards;
 
   @keyframes ripple {
     from {
@@ -62,6 +65,20 @@
     to {
       transform: translate(-50%, -50%) scale(1);
       opacity: 0;
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  @keyframes panel-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
     }
   }
 

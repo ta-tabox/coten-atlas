@@ -3,8 +3,9 @@
  * props に何を渡すかを決める配線は `MapCanvas.test.tsx` が検証する。
  */
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { CLOSING_MS } from "@/components/panel-motion/use-closing-motion";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import type { Episode } from "@/lib/schema/episode";
 import {
@@ -502,7 +503,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText("関連するシリーズ")).toBeNull();
   });
 
-  it("閉じるボタンを押すと onClose を呼ぶ", () => {
+  it("閉じるボタンを押すと、閉じる動きの後に onClose を呼ぶ", () => {
     const onClose = vi.fn();
 
     render(
@@ -515,7 +516,13 @@ describe("SeriesDetailCard", () => {
         onClose={onClose}
       />,
     );
+    vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: "詳細を閉じる" }));
+
+    expect(onClose).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(CLOSING_MS));
+    vi.useRealTimers();
 
     expect(onClose).toHaveBeenCalledOnce();
   });
