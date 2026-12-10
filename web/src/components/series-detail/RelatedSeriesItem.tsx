@@ -34,7 +34,7 @@ export default function RelatedSeriesItem({
     <button
       type="button"
       onClick={press}
-      className="group relative flex w-full items-baseline gap-3 overflow-hidden px-1 py-1.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="group relative flex w-full cursor-pointer items-baseline gap-3 overflow-hidden px-1 py-1.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
     >
       <span
         title={series.title}
