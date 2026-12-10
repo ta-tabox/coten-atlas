@@ -8,8 +8,12 @@
  * 選択は保持せず、行の押下は `onSelect`、閉じる操作は `onClose` で返す。
  */
 
-import { useEffect, useRef, useState } from "react";
-import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
+import { useEffect, useRef } from "react";
+import { CLOSING_MS } from "@/components/panel-motion/use-closing-motion";
+import {
+  PRESS_WAIT_MS,
+  useDelayedPress,
+} from "@/components/press-ripple/use-delayed-press";
 import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRow";
 import type { Series } from "@/lib/schema/series";
 
@@ -40,19 +44,8 @@ export default function SeriesCandidateCard({
   const cardRef = useRef<HTMLElement>(null);
 
   // 待っている間に押した別の行を受けないので、行は波を出さない。
-  const selectAfterRipple = useDelayedPress(onSelect);
-  const [isLeaving, setIsLeaving] = useState(false);
-
-  /** 行の押下を受けたら、選択が移る時点で消え終わるよう、吹き出しを消す動きを始める。 */
-  function pressRow(seriesId: string): boolean {
-    const isAccepted = selectAfterRipple(seriesId);
-
-    if (isAccepted) {
-      setIsLeaving(true);
-    }
-
-    return isAccepted;
-  }
+  // 待っている間は、選択が移る時点で消え終わるよう吹き出しを消す動きを付ける。
+  const { isWaiting: isLeaving, press: pressRow } = useDelayedPress(onSelect);
 
   useEffect(() => {
     function closeOnOutsidePress(event: PointerEvent): void {
@@ -81,8 +74,13 @@ export default function SeriesCandidateCard({
       ref={cardRef}
       aria-label="重なっているシリーズ"
       data-leaving={isLeaving}
-      // 消える動きは `PRESS_WAIT_MS`（300ms）から `CLOSING_MS`（160ms）を引いた 140ms 遅らせて始め、選択が移る時点で消え終える。
-      className={`relative origin-bottom font-body text-ink motion-reduce:animate-none ${isLeaving ? "animate-panel-out [animation-delay:140ms]" : "animate-panel-in"}`}
+      // 消える動きは、待つ時間から消える動きの時間を引いた分だけ遅らせて始め、選択が移る時点で消え終える。
+      style={
+        isLeaving
+          ? { animationDelay: `${PRESS_WAIT_MS - CLOSING_MS}ms` }
+          : undefined
+      }
+      className={`relative origin-bottom font-body text-ink motion-reduce:animate-none ${isLeaving ? "animate-panel-out" : "animate-panel-in"}`}
     >
       {/* スクロールバーの有無で行の幅が変わらないよう、スクロールバーの幅を常に空けておく（`scrollbar-gutter`）。 */}
       <ul

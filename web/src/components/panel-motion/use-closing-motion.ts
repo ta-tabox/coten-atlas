@@ -3,14 +3,14 @@
 /**
  * 閉じる操作を受けてから、閉じる動きの時間だけ待って閉じるフックを置く。
  * 動きそのものは持たず、`globals.css` の `--animate-sheet-collapse` と `--animate-panel-out` が持つ。
+ * 待つ仕組みは持たず、`@/components/press-ripple/use-delayed-press` が持つ。
  */
 
-import { useEffect, useRef, useState } from "react";
-import { readReducedMotion } from "@/components/map/reduced-motion";
+import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
 
 /**
  * 閉じる動きの時間（ミリ秒）。
- * `globals.css` の `--animate-sheet-collapse` と `--animate-panel-out` の時間と同じ値を持つ。
+ * `globals.css` の `--duration-close` と同じ値を持ち、一致は `tests/panel-motion.test.ts` が確かめる。
  */
 export const CLOSING_MS = 160;
 
@@ -23,36 +23,7 @@ export function useClosingMotion(onClosed: () => void): {
   isClosing: boolean;
   close: () => void;
 } {
-  const [isClosing, setIsClosing] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { isWaiting, press } = useDelayedPress<void>(onClosed, CLOSING_MS);
 
-  useEffect(
-    () => () => {
-      if (timer.current !== null) {
-        clearTimeout(timer.current);
-      }
-    },
-    [],
-  );
-
-  function close(): void {
-    if (readReducedMotion()) {
-      onClosed();
-
-      return;
-    }
-
-    if (timer.current !== null) {
-      return;
-    }
-
-    setIsClosing(true);
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      setIsClosing(false);
-      onClosed();
-    }, CLOSING_MS);
-  }
-
-  return { isClosing, close };
+  return { isClosing: isWaiting, close: () => press() };
 }

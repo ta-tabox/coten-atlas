@@ -5,7 +5,7 @@
  * 動きそのものは持たず、波は `@/components/press-ripple/use-press-ripple` と `PressRipple` が、チップの縮みはチップの部品が持つ。
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readReducedMotion } from "@/components/map/reduced-motion";
 
 /**
@@ -15,15 +15,17 @@ import { readReducedMotion } from "@/components/map/reduced-motion";
 export const PRESS_WAIT_MS = 300;
 
 /**
- * 押した結果を反映する関数（`onPress`）を、`PRESS_WAIT_MS` 待ってから呼ぶ関数を返す。
- * 返す関数は、待っている選択があれば何もせず false を、無ければ待ちを始めて true を返す。
+ * 押した結果を反映する関数（`onPress`）を、`waitMs` 待ってから呼ぶ関数（`press`）と、待っている途中か（`isWaiting`）を返す。
+ * `press` は、待っている途中なら何もせず false を、待っていなければ待ちを始めて true を返す。
  *
- * 動きを減らす設定（`prefers-reduced-motion`）の端末では待たずに呼ぶ。
+ * 動きを減らす設定（`prefers-reduced-motion`）の端末では待たずに呼び、`isWaiting` は false のままにする。
  * 呼んだ部品がアンマウントされたら、待っている `onPress` を呼ばない。
  */
 export function useDelayedPress<T>(
   onPress: (value: T) => void,
-): (value: T) => boolean {
+  waitMs: number = PRESS_WAIT_MS,
+): { isWaiting: boolean; press: (value: T) => boolean } {
+  const [isWaiting, setIsWaiting] = useState(false);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -35,7 +37,7 @@ export function useDelayedPress<T>(
     [],
   );
 
-  return (value: T) => {
+  function press(value: T): boolean {
     if (pendingTimer.current !== null) {
       return false;
     }
@@ -46,11 +48,15 @@ export function useDelayedPress<T>(
       return true;
     }
 
+    setIsWaiting(true);
     pendingTimer.current = setTimeout(() => {
       pendingTimer.current = null;
+      setIsWaiting(false);
       onPress(value);
-    }, PRESS_WAIT_MS);
+    }, waitMs);
 
     return true;
-  };
+  }
+
+  return { isWaiting, press };
 }

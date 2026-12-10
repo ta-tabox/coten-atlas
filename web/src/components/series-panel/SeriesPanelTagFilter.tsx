@@ -42,7 +42,7 @@ export default function SeriesPanelTagFilter({
   onSelectedTagsChange,
 }: SeriesPanelTagFilterProps) {
   // 押したチップが縮む動きを見せてから、絞り込みを変えてタグを並べ替える。
-  const changeTagsAfterPress = useDelayedPress(onSelectedTagsChange);
+  const { press: changeTagsAfterPress } = useDelayedPress(onSelectedTagsChange);
   const listRef = useReorderMotion<HTMLUListElement>();
 
   if (tags.length === 0) {
