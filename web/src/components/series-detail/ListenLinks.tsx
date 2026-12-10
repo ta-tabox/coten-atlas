@@ -35,7 +35,8 @@ export default function ListenLinks({
   episode: Pick<Episode, "links">;
 }) {
   return (
-    <ul className="flex flex-none items-center">
+    // 右端のマークの矢印は、マークの外へ 4px、ホバーでさらに 2px はみ出すので、その分の余白を右に取る。
+    <ul className="flex flex-none items-center pr-1.5">
       {PLATFORMS.map((platform) => {
         const url = episode.links[platform];
 
