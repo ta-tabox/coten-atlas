@@ -73,6 +73,17 @@ describe("SeriesCandidateCard", () => {
     expect(onSelect).toHaveBeenCalledWith("teisei-roma");
   });
 
+  it("行を押すと、選択が移るまでに吹き出しを消す動きを始める", () => {
+    vi.useFakeTimers();
+    renderCard();
+
+    fireEvent.click(screen.getByRole("button", { name: /帝政ローマ/ }));
+
+    expect(
+      screen.getByRole("complementary", { name: "重なっているシリーズ" }),
+    ).toHaveAttribute("data-leaving", "true");
+  });
+
   it("待っている間に別の行を押しても、onSelect は 1 回だけ呼ぶ", () => {
     vi.useFakeTimers();
 

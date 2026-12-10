@@ -8,7 +8,7 @@
  * 選択は保持せず、行の押下は `onSelect`、閉じる操作は `onClose` で返す。
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelectAfterRipple } from "@/components/press-ripple/use-select-after-ripple";
 import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRow";
 import type { Series } from "@/lib/schema/series";
@@ -25,7 +25,7 @@ type SeriesCandidateCardProps = {
 /**
  * `candidates` を一覧パネルの行と同じ見た目で、角丸と罫線の吹き出しに並べる。
  * 高さは行がおよそ 3 つ入る分までで、それを超える候補は吹き出しの中でスクロールする。
- * 行を押すと、動きが見えるよう `PRESS_WAIT_MS` 待ってから `onSelect` を呼ぶ。
+ * 行を押すと、動きが見えるよう `PRESS_WAIT_MS` 待ってから `onSelect` を呼び、待つ間に吹き出しを縮めて消す。
  * 動きを減らす設定（`prefers-reduced-motion`）の端末では待たずに呼ぶ。
  * 吹き出しの外を押すか Escape キーを押すと `onClose` を呼び、待っている `onSelect` は呼ばない。
  *
@@ -41,6 +41,18 @@ export default function SeriesCandidateCard({
 
   // 待っている間に押した別の行を受けないので、行は波を出さない。
   const selectAfterRipple = useSelectAfterRipple(onSelect);
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  /** 行の押下を受けたら、選択が移る時点で消え終わるよう、吹き出しを消す動きを始める。 */
+  function pressRow(seriesId: string): boolean {
+    const isAccepted = selectAfterRipple(seriesId);
+
+    if (isAccepted) {
+      setIsLeaving(true);
+    }
+
+    return isAccepted;
+  }
 
   useEffect(() => {
     function closeOnOutsidePress(event: PointerEvent): void {
@@ -68,7 +80,9 @@ export default function SeriesCandidateCard({
     <aside
       ref={cardRef}
       aria-label="重なっているシリーズ"
-      className="relative font-body text-ink"
+      data-leaving={isLeaving}
+      // 消える動きは `PRESS_WAIT_MS`（300ms）から `CLOSING_MS`（160ms）を引いた 140ms 遅らせて始め、選択が移る時点で消え終える。
+      className={`relative origin-bottom font-body text-ink motion-reduce:animate-none ${isLeaving ? "animate-panel-out [animation-delay:140ms]" : "animate-panel-in"}`}
     >
       <ul
         data-candidate-list
@@ -76,7 +90,7 @@ export default function SeriesCandidateCard({
       >
         {candidates.map((series) => (
           <li key={series.id}>
-            <SeriesCandidateRow series={series} onPress={selectAfterRipple} />
+            <SeriesCandidateRow series={series} onPress={pressRow} />
           </li>
         ))}
       </ul>
