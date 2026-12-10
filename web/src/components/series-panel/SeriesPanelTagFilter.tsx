@@ -8,6 +8,7 @@
  * 並べるタグを数えるのは `@/lib/map/tag-filter` である。
  */
 
+import CloseIcon from "@/components/icons/CloseIcon";
 import { type PanelTag, toggledTagsOf } from "@/lib/map/tag-filter";
 
 type SeriesPanelTagFilterProps = {
@@ -47,13 +48,15 @@ export default function SeriesPanelTagFilter({
       aria-label="タグで絞り込む"
       className="flex gap-1 overflow-x-auto pb-1 whitespace-nowrap"
     >
+      {/* 解除は選べるタグと取り違えないよう、枠を持たない文字のボタンにし、タグの列との間を縦の罫線で区切る。 */}
       {selectedTags.length > 0 && (
-        <li className="flex-none">
+        <li className="flex flex-none items-center border-r border-rule pr-1">
           <button
             type="button"
             onClick={() => onSelectedTagsChange([])}
-            className="rounded-full border border-rule bg-paper px-2.5 py-0.5 text-[0.8rem] transition-transform duration-200 ease-tap active:scale-92 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+            className="flex cursor-pointer items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[0.8rem] text-link transition-transform duration-200 ease-tap active:scale-92 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
           >
+            <CloseIcon className="size-3.5" />
             絞り込みを解除
           </button>
         </li>
