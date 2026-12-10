@@ -15,8 +15,11 @@ import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 const setFeatureState = vi.fn();
 const removeFeatureState = vi.fn();
 const setFilter = vi.fn();
+/** 偽の地図の source を返す関数で、テストが undefined を返させて source の無いスタイルを作る。 */
+const getSource = vi.fn((): unknown => ({}));
 const fakeMap = {
   getLayer: () => ({}),
+  getSource,
   setFeatureState,
   removeFeatureState,
   setFilter,
@@ -155,6 +158,21 @@ describe("usePointPresence", () => {
       source: expect.any(String),
       id: ATHENS.id,
     });
+    expect(pendingFrames).toHaveLength(0);
+  });
+
+  it("スタイルの読み直しで source が無くなったら、feature-state を設定せずにフレームの繰り返しを止める", () => {
+    const { rerender } = renderPresence({
+      locusColors: [SPARTA],
+      selectedSeriesId: null,
+    });
+
+    rerender({ locusColors: [SPARTA, ATHENS], selectedSeriesId: null });
+    setFeatureState.mockClear();
+    getSource.mockReturnValueOnce(undefined);
+    runFramesAt(100);
+
+    expect(setFeatureState).not.toHaveBeenCalled();
     expect(pendingFrames).toHaveLength(0);
   });
 

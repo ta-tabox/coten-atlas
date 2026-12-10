@@ -185,6 +185,14 @@ export function usePointPresence({
     }
 
     frame.current = requestAnimationFrame(function tick(now) {
+      // スタイルを読み直すと source ごと feature-state が消え、`setFeatureState` は throw するので、動いている事物を捨てて止まる。
+      if (map.getSource(SERIES_SOURCE_ID) === undefined) {
+        motions.current.clear();
+        frame.current = null;
+
+        return;
+      }
+
       const finished = [...motions.current].filter((entry) =>
         paintMotion(map, entry, now - entry[1].startedAt),
       );
@@ -208,10 +216,12 @@ export function usePointPresence({
   }, [mapRef, locusColors, selectedSeriesId]);
 
   // 地図を外すときは動きを止める。
+  // 開発時の Fast Refresh は外さずに片付けと再実行を挟むので、止めた後は次の入れ替わりで繰り返しを始め直せるよう `frame` を空にする。
   useEffect(
     () => () => {
       if (frame.current !== null) {
         cancelAnimationFrame(frame.current);
+        frame.current = null;
       }
     },
     [],
