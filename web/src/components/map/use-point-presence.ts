@@ -48,8 +48,11 @@ function paintMotion(
   const target = { source: SERIES_SOURCE_ID, id };
 
   if (motion.kind === "disappear") {
+    // 現れる途中で消える事物は輪の濃さを残しているので、輪を消してから縮める。
+    // 輪のレイヤは filter を持たないので、残すと芯が消えた後も輪だけが描かれる。
     map.setFeatureState(target, {
       [PRESENCE_STATE.scale]: disappearScaleAt(elapsedMs),
+      [PRESENCE_STATE.ringOpacity]: 0,
     });
 
     return elapsedMs >= POINT_MOTION["duration-tap"];

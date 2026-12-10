@@ -195,6 +195,25 @@ describe("usePointPresence", () => {
     expect(pendingFrames).toHaveLength(0);
   });
 
+  it("輪を出して現れる途中で窓から外れた事物は、縮め始めると同時に輪を消す", () => {
+    const { rerender } = renderPresence({
+      locusColors: [SPARTA],
+      selectedSeriesId: null,
+    });
+
+    rerender({ locusColors: [SPARTA, ATHENS], selectedSeriesId: null });
+    runFramesAt(100);
+
+    expect(
+      lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity],
+    ).toBeGreaterThan(0);
+
+    rerender({ locusColors: [SPARTA], selectedSeriesId: null });
+    runFramesAt(150);
+
+    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
+  });
+
   it("prefers-reduced-motion が有効なら、事物が現れても消えても動きを始めず、filter も feature-state も設定しない", () => {
     setReducedMotion(true);
 
