@@ -116,10 +116,17 @@ const HIDDEN_STATE_CLEAR_MS = 1000;
 /**
  * 動き終えた事物（`finished`）を動いている事物（`motions`）から外し、消え終えた事物があれば true を返す。
  * 現れ終えた事物の feature-state はすぐ外し、消え終えた事物の倍率 0 は `HIDDEN_STATE_CLEAR_MS` 後に、その間に動き始めていなければ外す。
+ * 倍率 0 を外すタイマーは `clearTimers` に足し、地図を外すときに呼ぶ側が取り消す。
  */
 function settleFinished(
   map: MapInstance,
-  motions: Map<string, PresenceMotion>,
+  {
+    motions,
+    clearTimers,
+  }: {
+    motions: Map<string, PresenceMotion>;
+    clearTimers: Set<ReturnType<typeof setTimeout>>;
+  },
   finished: readonly [string, PresenceMotion][],
 ): boolean {
   for (const [id, { kind }] of finished) {
@@ -128,11 +135,15 @@ function settleFinished(
     if (kind === "appear") {
       map.removeFeatureState({ source: SERIES_SOURCE_ID, id });
     } else {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        clearTimers.delete(timer);
+
         if (!motions.has(id) && map.getSource(SERIES_SOURCE_ID) !== undefined) {
           map.removeFeatureState({ source: SERIES_SOURCE_ID, id });
         }
       }, HIDDEN_STATE_CLEAR_MS);
+
+      clearTimers.add(timer);
     }
   }
 
@@ -161,6 +172,7 @@ export function usePointPresence({
   const lastSelectedSeriesId = useRef(selectedSeriesId);
   const motions = useRef(new Map<string, PresenceMotion>());
   const frame = useRef<number | null>(null);
+  const clearTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   useEffect(() => {
     const previous = lastColors.current;
@@ -232,7 +244,13 @@ export function usePointPresence({
         paintMotion(map, entry, now - entry[1].startedAt),
       );
 
-      if (settleFinished(map, motions.current, finished)) {
+      const isAnyDisappeared = settleFinished(
+        map,
+        { motions: motions.current, clearTimers: clearTimers.current },
+        finished,
+      );
+
+      if (isAnyDisappeared) {
         paintShownLoci(
           map,
           [...(lastColors.current ?? [])].map(([id, color]) => ({ id, color })),
@@ -253,6 +271,12 @@ export function usePointPresence({
         cancelAnimationFrame(frame.current);
         frame.current = null;
       }
+
+      for (const timer of clearTimers.current) {
+        clearTimeout(timer);
+      }
+
+      clearTimers.current.clear();
     },
     [],
   );

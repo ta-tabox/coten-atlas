@@ -214,6 +214,23 @@ describe("usePointPresence", () => {
     expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
   });
 
+  it("地図を外すと、消え終えた事物の大きさ 0 を外すのを取り消す", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+    const { rerender, unmount } = renderPresence({
+      locusColors: [SPARTA, ATHENS],
+      selectedSeriesId: null,
+    });
+
+    rerender({ locusColors: [SPARTA], selectedSeriesId: null });
+    runFramesAt(POINT_MOTION["duration-tap"]);
+    unmount();
+    vi.runAllTimers();
+    vi.useRealTimers();
+
+    expect(removeFeatureState).not.toHaveBeenCalled();
+  });
+
   it("prefers-reduced-motion が有効なら、事物が現れても消えても動きを始めず、filter も feature-state も設定しない", () => {
     setReducedMotion(true);
 
