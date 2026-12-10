@@ -8,6 +8,7 @@
  */
 
 import { type ReactNode, useId } from "react";
+import { useReorderMotion } from "@/components/panel-motion/use-reorder-motion";
 import SeriesPanelItem from "@/components/series-panel/SeriesPanelItem";
 import type { Series } from "@/lib/schema/series";
 
@@ -31,6 +32,7 @@ type SeriesPanelSectionProps = {
 /**
  * 見出しの下に、`isExpanded` が true のときだけシリーズの列を表示する。
  * 開閉では、見出しの三角を回し、シリーズの列の高さを 250ms かけて変える。
+ * シリーズの並びが変わると、選択中のシリーズの行だけを前の位置から今の位置へ滑らせ、ほかの行は今の位置で現れる。
  * `seriesList` が空なら、シリーズの列の代わりに `emptyNote` を出す。
  */
 export default function SeriesPanelSection({
@@ -46,6 +48,7 @@ export default function SeriesPanelSection({
 }: SeriesPanelSectionProps) {
   const headingId = useId();
   const bodyId = useId();
+  const listRef = useReorderMotion<HTMLUListElement>(selectedSeriesId);
 
   return (
     <section
@@ -94,9 +97,12 @@ export default function SeriesPanelSection({
             {seriesList.length === 0 ? (
               <p className="px-2 text-[0.85rem] text-ink-muted">{emptyNote}</p>
             ) : (
-              <ul className="mx-2 mt-1 flex flex-col divide-y divide-rule">
+              <ul
+                ref={listRef}
+                className="mx-2 mt-1 flex flex-col divide-y divide-rule"
+              >
                 {seriesList.map((series) => (
-                  <li key={series.id}>
+                  <li key={series.id} data-reorder-key={series.id}>
                     <SeriesPanelItem
                       series={series}
                       isSelected={series.id === selectedSeriesId}

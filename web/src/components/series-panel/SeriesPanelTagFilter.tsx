@@ -9,6 +9,7 @@
  */
 
 import CloseIcon from "@/components/icons/CloseIcon";
+import { useReorderMotion } from "@/components/panel-motion/use-reorder-motion";
 import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
 import { type PanelTag, toggledTagsOf } from "@/lib/map/tag-filter";
 
@@ -30,9 +31,10 @@ type SeriesPanelTagFilterProps = {
 /**
  * `tags` を押せるボタンの列で表示する。
  * `selectedTags` が空でなければ、列の先頭に解除のボタンを出す。
+ * タグの並びが変わると、各タグを前の位置から今の位置へ滑らせる。
+ * 押したタグを足し引きした選択は、押したときの動きが見えるよう `PRESS_WAIT_MS` 待ってから `onSelectedTagsChange` へ渡す。
  *
  * 列は折り返さず横へスクロールするので、タグが増えても高さは変わらない。
- * 押したタグを足し引きした選択は、押したときの動きが見えるよう `PRESS_WAIT_MS` 待ってから `onSelectedTagsChange` へ渡す。
  */
 export default function SeriesPanelTagFilter({
   tags,
@@ -41,6 +43,7 @@ export default function SeriesPanelTagFilter({
 }: SeriesPanelTagFilterProps) {
   // 押したチップが縮む動きを見せてから、絞り込みを変えてタグを並べ替える。
   const changeTagsAfterPress = useDelayedPress(onSelectedTagsChange);
+  const listRef = useReorderMotion<HTMLUListElement>();
 
   if (tags.length === 0) {
     return (
@@ -50,12 +53,16 @@ export default function SeriesPanelTagFilter({
 
   return (
     <ul
+      ref={listRef}
       aria-label="タグで絞り込む"
       className="flex gap-1 overflow-x-auto pb-1 whitespace-nowrap"
     >
       {/* 解除は選べるタグと取り違えないよう、枠を持たない文字のボタンにし、タグの列との間を縦の罫線で区切る。 */}
       {selectedTags.length > 0 && (
-        <li className="flex flex-none items-center border-r border-rule pr-1">
+        <li
+          data-reorder-key="clear-tags"
+          className="flex flex-none items-center border-r border-rule pr-1"
+        >
           <button
             type="button"
             onClick={() => changeTagsAfterPress([])}
@@ -70,7 +77,7 @@ export default function SeriesPanelTagFilter({
         const isSelected = selectedTags.includes(tag);
 
         return (
-          <li key={tag} className="flex-none">
+          <li key={tag} data-reorder-key={tag} className="flex-none">
             {/* 選択中のタグを、色だけでなく色以外の見た目でも示す。 */}
             <button
               type="button"
