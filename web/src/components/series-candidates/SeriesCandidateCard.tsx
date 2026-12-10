@@ -82,10 +82,9 @@ export default function SeriesCandidateCard({
       }
       className={`relative origin-bottom font-body text-ink motion-reduce:animate-none ${isLeaving ? "animate-panel-out" : "animate-panel-in"}`}
     >
-      {/* スクロールバーの有無で行の幅が変わらないよう、スクロールバーの幅を常に空けておく（`scrollbar-gutter`）。 */}
       <ul
         data-candidate-list
-        className="max-h-48 overflow-y-auto [scrollbar-gutter:stable] rounded-box border border-rule bg-paper py-1 shadow-sm"
+        className="max-h-48 overflow-y-auto stable-scrollbar rounded-box border border-rule bg-paper py-1 shadow-sm"
       >
         {candidates.map((series) => (
           <li key={series.id}>
