@@ -19,6 +19,14 @@ const PROPS: ComponentProps<typeof SeriesPanelTagFilter> = {
   onSelectedTagsChange: () => {},
 };
 
+/** 名前が `name` のボタンを押し、押した結果を反映するまで待つ時間を進める。 */
+function pressButton(name: string | RegExp): void {
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByRole("button", { name }));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
+
 describe("SeriesPanelTagFilter", () => {
   it("開閉のボタンを持たず、タグのボタンを tags の順に、タグの名前だけを名前にして並べる", () => {
     render(<SeriesPanelTagFilter {...PROPS} />);
@@ -40,10 +48,7 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
-    vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: /戦争/ }));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-    vi.useRealTimers();
+    pressButton(/戦争/);
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([
       "人物",
@@ -74,10 +79,7 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
-    vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: /戦争/ }));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-    vi.useRealTimers();
+    pressButton(/戦争/);
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["人物"]);
   });
@@ -98,10 +100,7 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
-    vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: "絞り込みを解除" }));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-    vi.useRealTimers();
+    pressButton("絞り込みを解除");
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([]);
   });

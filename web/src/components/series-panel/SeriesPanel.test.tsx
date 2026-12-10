@@ -73,6 +73,14 @@ function OpenableSeriesPanel(
   return <SeriesPanel {...props} isOpen={isOpen} onOpenChange={setIsOpen} />;
 }
 
+/** 名前が `name` のボタンを押し、押した結果を反映するまで待つ時間を進める。 */
+function pressButton(name: string | RegExp): void {
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByRole("button", { name }));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
+
 /** 一覧を閉じるボタンを押し、閉じる動きの時間を進める。 */
 function closePanel(): void {
   vi.useFakeTimers();
@@ -179,10 +187,7 @@ describe("SeriesPanel", () => {
         onSelect={vi.fn()}
       />,
     );
-    vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: /経済/ }));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-    vi.useRealTimers();
+    pressButton(/経済/);
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["経済"]);
   });
