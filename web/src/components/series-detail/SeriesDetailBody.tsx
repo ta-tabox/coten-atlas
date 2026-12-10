@@ -9,6 +9,7 @@
  * MapLibre の Popup を使わない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
+import CloseButton from "@/components/close-button/CloseButton";
 import ListenLinks from "@/components/series-detail/ListenLinks";
 import RelatedSeriesRow from "@/components/series-detail/RelatedSeriesRow";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
@@ -123,16 +124,7 @@ export default function SeriesDetailBody({
           <SeriesLabels series={series} />
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="詳細を閉じる"
-          className="group -mr-1.5 flex-none rounded-control px-1.5 text-[1.1rem] text-ink-muted hover:text-ink"
-        >
-          <span className="inline-block transition-transform duration-200 ease-tap group-hover:rotate-90 motion-reduce:transition-none">
-            ×
-          </span>
-        </button>
+        <CloseButton label="詳細を閉じる" onClick={onClose} />
       </header>
 
       <section className="mt-4 flex min-h-0 flex-col">
