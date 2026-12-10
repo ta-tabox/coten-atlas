@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { useSelectAfterRipple } from "@/components/press-ripple/use-select-after-ripple";
+import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
 import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRow";
 import type { Series } from "@/lib/schema/series";
 
@@ -40,7 +40,7 @@ export default function SeriesCandidateCard({
   const cardRef = useRef<HTMLElement>(null);
 
   // 待っている間に押した別の行を受けないので、行は波を出さない。
-  const selectAfterRipple = useSelectAfterRipple(onSelect);
+  const selectAfterRipple = useDelayedPress(onSelect);
   const [isLeaving, setIsLeaving] = useState(false);
 
   /** 行の押下を受けたら、選択が移る時点で消え終わるよう、吹き出しを消す動きを始める。 */

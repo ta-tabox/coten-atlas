@@ -3,9 +3,10 @@
  * どのタグをどの順に並べるかは `@/lib/map/tag-filter.test.ts` が検証する。
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { PRESS_WAIT_MS } from "@/components/press-ripple/use-delayed-press";
 import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
 
 /** 絞り込まずに描くときの props。 */
@@ -39,7 +40,10 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
+    vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: /戦争/ }));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([
       "人物",
@@ -70,7 +74,10 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
+    vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: /戦争/ }));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["人物"]);
   });
@@ -91,7 +98,10 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
+    vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: "絞り込みを解除" }));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([]);
   });

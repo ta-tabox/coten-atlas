@@ -35,7 +35,7 @@ import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/use-hover-tooltip";
-import { PRESS_WAIT_MS } from "@/components/press-ripple/use-select-after-ripple";
+import { PRESS_WAIT_MS } from "@/components/press-ripple/use-delayed-press";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -640,7 +640,7 @@ describe("MapCanvas", () => {
   it("一覧パネルで選んだシリーズを、詳細カードへ渡し、シリーズのレイヤと一覧パネルへ同じ id で渡す", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    selectFromPanel("sparta");
 
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: SPARTA },
@@ -652,7 +652,7 @@ describe("MapCanvas", () => {
   it("一覧パネルで選んだ後に事物の無い所をクリックすると、一覧パネルの選択も外れる", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    selectFromPanel("sparta");
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
     expect(seriesPanelProps().selectedSeriesId).toBeNull();
@@ -711,7 +711,7 @@ describe("MapCanvas", () => {
   it("シリーズを選ぶと、選択中のシリーズを先頭にした区画を、そのシリーズの timeRange の窓で一覧パネルへ渡す", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    selectFromPanel("sparta");
 
     expect(seriesPanelProps().sections).toEqual(
       selectionPanelSectionsOf({
@@ -764,7 +764,7 @@ describe("MapCanvas", () => {
   it("シリーズを選ぶと、そのシリーズと年が重なるシリーズの事物と色を、シリーズのレイヤへ渡す", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    selectFromPanel("sparta");
 
     const { currentWindow, loci } = seriesLayersProps();
 
@@ -796,7 +796,7 @@ describe("MapCanvas", () => {
   it("一覧パネルで代表点を持つシリーズを選ぶと、その代表点へ panTo する", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    selectFromPanel("sparta");
 
     expect(panTo).toHaveBeenCalledExactlyOnceWith(
       SPARTA_COORDINATES,
@@ -807,7 +807,7 @@ describe("MapCanvas", () => {
   it("選んだ点の芯の動きの時間だけ待ってから、代表点へ地図を移し始める", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    selectFromPanel("sparta");
 
     const [, options] = panTo.mock.calls[0];
     const delayPart = POINT_MOTION["duration-tap"] / options.duration;
@@ -819,7 +819,7 @@ describe("MapCanvas", () => {
   it("一覧パネルで位置なしのシリーズを選んでも panTo しない", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("okane-no-rekishi"));
+    selectFromPanel("okane-no-rekishi");
 
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: OKANE },
@@ -928,7 +928,7 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
 
     act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
-    act(() => seriesPanelProps().onSelect("okane-no-rekishi"));
+    selectFromPanel("okane-no-rekishi");
 
     expect(seriesPanelProps().selectedTags).toEqual(["経済"]);
   });
@@ -1025,6 +1025,17 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe("list");
   });
 });
+
+/**
+ * デスクトップの一覧パネルで `seriesId` のシリーズを押し、選択を待たせる時間を進める。
+ * 選択の待ちは、押した行の波を見せるためにある。
+ */
+function selectFromPanel(seriesId: string): void {
+  vi.useFakeTimers();
+  act(() => seriesPanelProps().onSelect(seriesId));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
 
 /**
  * シートの一覧で `seriesId` のシリーズを押し、選択を待たせる時間を進める。

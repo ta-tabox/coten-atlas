@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { CLOSING_MS } from "@/components/panel-motion/use-closing-motion";
+import { PRESS_WAIT_MS } from "@/components/press-ripple/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import type { SeriesPanelSections } from "@/lib/map/series-panel";
 import {
@@ -178,7 +179,10 @@ describe("SeriesPanel", () => {
         onSelect={vi.fn()}
       />,
     );
+    vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: /経済/ }));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["経済"]);
   });

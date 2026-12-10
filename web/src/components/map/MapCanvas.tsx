@@ -29,7 +29,7 @@ import { usePointMotion } from "@/components/map/use-point-motion";
 import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useUrlState } from "@/components/map/use-url-state";
-import { useSelectAfterRipple } from "@/components/press-ripple/use-select-after-ripple";
+import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -356,8 +356,8 @@ export default function MapCanvas({
       easing: PAN_EASING,
     });
   }
-  // スマホの一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるので、波が見える間だけ選択を待たせる。
-  const selectAfterRipple = useSelectAfterRipple(select);
+  // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
+  const selectAfterRipple = useDelayedPress(select);
 
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
@@ -543,7 +543,7 @@ export default function MapCanvas({
             <SeriesPanel
               sections={taggedSections}
               selectedSeriesId={selectedSeriesId}
-              onSelect={select}
+              onSelect={selectAfterRipple}
               tags={panelTagsOf(taggedSections, selectedTags)}
               selectedTags={selectedTags}
               onSelectedTagsChange={setSelectedTags}
