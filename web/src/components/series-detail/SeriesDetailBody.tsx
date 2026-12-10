@@ -56,8 +56,9 @@ function EpisodeList({ state }: { state: EpisodesState }) {
   // 縦のスクロールはこの一覧だけに限る。
   // 全体をスクロールさせると、エピソードの多いシリーズでシリーズ名と年代が画面の外に出る。
   // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
+  // スクロールバーの有無で行の幅が変わらないよう、スクロールバーの幅を常に空けておく（`scrollbar-gutter`）。
   return (
-    <ol className="mt-2 flex flex-col gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain pr-1.5 text-[0.9rem]">
+    <ol className="mt-2 flex flex-col gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable] pr-1.5 text-[0.9rem]">
       {state.episodes.map((episode) => (
         <li
           key={episode.guid}
