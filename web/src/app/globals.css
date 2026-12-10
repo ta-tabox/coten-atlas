@@ -52,9 +52,12 @@
 
   --animate-ripple: ripple 550ms ease-out forwards;
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
-  /* 閉じる時間は、`@/components/panel-motion/use-closing-motion` の `CLOSING_MS` と同じ値を持つ。 */
+  /* 閉じる時間（`panel-out`・`sheet-collapse`）は、`@/components/panel-motion/use-closing-motion` の `CLOSING_MS` と同じ値を持つ。 */
   --animate-panel-in: panel-in 200ms var(--ease-tap) both;
   --animate-panel-out: panel-out 160ms ease-in forwards;
+  /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
+  --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
+  --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
 
   @keyframes ripple {
     from {
@@ -79,6 +82,20 @@
     to {
       opacity: 0;
       transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  @keyframes sheet-expand {
+    from {
+      opacity: 0;
+      transform: scale(0.5, 0.1);
+    }
+  }
+
+  @keyframes sheet-collapse {
+    to {
+      opacity: 0;
+      transform: scale(0.5, 0.1);
     }
   }
 

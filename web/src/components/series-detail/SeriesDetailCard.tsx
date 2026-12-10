@@ -30,7 +30,7 @@ type SeriesDetailCardProps = {
 
 /**
  * `SeriesDetailBody` を、角丸と罫線の枠に入れて描く。
- * 枠は出るときに少し上から広がって現れ、閉じるボタンを押すと縮んで消えてから `onClose` を呼ぶ。
+ * 枠は出るときに右上の角から広がって現れ、閉じるボタンを押すと同じ角へ縮んで消えてから `onClose` を呼ぶ。
  * 枠の高さは 36rem を上限にし、親の要素が縦の flex コンテナで高さの上限を持つなら、その上限まで縮む。
  */
 export default function SeriesDetailCard({
@@ -46,7 +46,7 @@ export default function SeriesDetailCard({
   return (
     <aside
       aria-labelledby={SERIES_DETAIL_TITLE_ID}
-      className={`flex max-h-[36rem] min-h-0 w-[22rem] max-w-full origin-top-right flex-col overflow-hidden rounded-box border border-rule bg-paper px-5 py-4 font-body leading-[1.7] text-ink shadow-sm motion-reduce:animate-none ${isClosing ? "animate-panel-out" : "animate-panel-in"}`}
+      className={`flex max-h-[36rem] min-h-0 w-[22rem] max-w-full origin-top-right flex-col overflow-hidden rounded-box border border-rule bg-paper px-5 py-4 font-body leading-[1.7] text-ink shadow-sm motion-reduce:animate-none ${isClosing ? "animate-sheet-collapse" : "animate-sheet-expand"}`}
     >
       <SeriesDetailBody
         series={series}

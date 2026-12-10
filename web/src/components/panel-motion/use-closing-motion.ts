@@ -2,7 +2,7 @@
 
 /**
  * 閉じる操作を受けてから、閉じる動きの時間だけ待って閉じるフックを置く。
- * 動きそのものは持たず、`globals.css` の `--animate-panel-out` が持つ。
+ * 動きそのものは持たず、`globals.css` の `--animate-sheet-collapse` と `--animate-panel-out` が持つ。
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { readReducedMotion } from "@/components/map/reduced-motion";
 
 /**
  * 閉じる動きの時間（ミリ秒）。
- * `globals.css` の `--animate-panel-out` の時間と同じ値を持つ。
+ * `globals.css` の `--animate-sheet-collapse` と `--animate-panel-out` の時間と同じ値を持つ。
  */
 export const CLOSING_MS = 160;
 
