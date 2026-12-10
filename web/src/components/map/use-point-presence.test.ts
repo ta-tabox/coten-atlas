@@ -154,11 +154,30 @@ describe("usePointPresence", () => {
     runFramesAt(POINT_MOTION["duration-tap"]);
 
     expect(lastFilteredIds()).toEqual([SPARTA.id]);
+    expect(pendingFrames).toHaveLength(0);
+  });
+
+  it("縮み終えた事物の大きさ 0 は、filter から外れるのを待ってから外す", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+
+    const { rerender } = renderPresence({
+      locusColors: [SPARTA, ATHENS],
+      selectedSeriesId: null,
+    });
+
+    rerender({ locusColors: [SPARTA], selectedSeriesId: null });
+    runFramesAt(POINT_MOTION["duration-tap"]);
+
+    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeCloseTo(0);
+    expect(removeFeatureState).not.toHaveBeenCalled();
+
+    vi.runAllTimers();
+    vi.useRealTimers();
+
     expect(removeFeatureState).toHaveBeenCalledWith({
       source: expect.any(String),
       id: ATHENS.id,
     });
-    expect(pendingFrames).toHaveLength(0);
   });
 
   it("スタイルの読み直しで source が無くなったら、feature-state を設定せずにフレームの繰り返しを止める", () => {

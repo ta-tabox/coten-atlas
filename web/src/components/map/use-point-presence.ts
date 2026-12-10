@@ -104,6 +104,38 @@ function paintShownLoci(
   }
 }
 
+/**
+ * 消え終えた点の倍率 0 を、filter から外れるまで待ってから外すまでの時間（ミリ秒）。
+ * feature-state はすぐ描画に効くが、filter の変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えた点が本来の大きさで一瞬描かれる。
+ */
+const HIDDEN_STATE_CLEAR_MS = 1000;
+
+/**
+ * 動き終えた事物（`finished`）を動いている事物（`motions`）から外し、消え終えた事物があれば true を返す。
+ * 現れ終えた事物の feature-state はすぐ外し、消え終えた事物の倍率 0 は `HIDDEN_STATE_CLEAR_MS` 後に、その間に動き始めていなければ外す。
+ */
+function settleFinished(
+  map: MapInstance,
+  motions: Map<string, PresenceMotion>,
+  finished: readonly [string, PresenceMotion][],
+): boolean {
+  for (const [id, { kind }] of finished) {
+    motions.delete(id);
+
+    if (kind === "appear") {
+      map.removeFeatureState({ source: SERIES_SOURCE_ID, id });
+    } else {
+      setTimeout(() => {
+        if (!motions.has(id) && map.getSource(SERIES_SOURCE_ID) !== undefined) {
+          map.removeFeatureState({ source: SERIES_SOURCE_ID, id });
+        }
+      }, HIDDEN_STATE_CLEAR_MS);
+    }
+  }
+
+  return finished.some(([, { kind }]) => kind === "disappear");
+}
+
 type UsePointPresenceArgs = {
   mapRef: RefObject<MapRef | null>;
   /** 今の描画で芯と淡い円が描く事物と色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
@@ -197,12 +229,7 @@ export function usePointPresence({
         paintMotion(map, entry, now - entry[1].startedAt),
       );
 
-      for (const [id] of finished) {
-        motions.current.delete(id);
-        map.removeFeatureState({ source: SERIES_SOURCE_ID, id });
-      }
-
-      if (finished.some(([, { kind }]) => kind === "disappear")) {
+      if (settleFinished(map, motions.current, finished)) {
         paintShownLoci(
           map,
           [...(lastColors.current ?? [])].map(([id, color]) => ({ id, color })),
