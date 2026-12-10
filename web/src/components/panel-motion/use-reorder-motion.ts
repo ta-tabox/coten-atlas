@@ -128,7 +128,9 @@ export function useReorderMotion<T extends HTMLElement>(
   useLayoutEffect(() => {
     const list = listRef.current;
 
-    if (list === null) {
+    // 非表示の祖先を持つ間は、どの要素の位置も 0 と測られる。
+    // そこで測った位置を残すと、表示に戻った描画で全要素が動いたと判定され、開いた一覧の中身が一斉に動くので、位置を測らない。
+    if (list === null || list.offsetParent === null) {
       return;
     }
 
