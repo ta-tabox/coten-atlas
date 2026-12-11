@@ -9,13 +9,13 @@
  * MapLibre の Popup を使わない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
-import CloseButton from "@/components/close-button/CloseButton";
 import ListenLinks from "@/components/series-detail/ListenLinks";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
 import SeriesPlace from "@/components/series-detail/SeriesPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
+import CloseButton from "@/components/ui/CloseButton";
 import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
 import type { RelatedSeries } from "@/lib/map/related-series";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
