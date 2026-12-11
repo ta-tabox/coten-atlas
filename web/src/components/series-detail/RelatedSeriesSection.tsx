@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 詳細カードの、関連するシリーズを押せる名前で並べる行を描く部品を置く。
+ * 詳細カードの、関連するシリーズを見出しと押せる行の並びで描く区画の部品を置く。
  * どのシリーズを並べるかは決めず、`@/lib/map/related-series` の `relatedSeriesOf` が選んだ結果を受け取る。
  */
 
@@ -14,7 +14,7 @@ import type { RelatedSeries } from "@/lib/map/related-series";
  */
 const RELATED_SERIES_TITLE_ID = "related-series-title";
 
-type RelatedSeriesRowProps = {
+type RelatedSeriesSectionProps = {
   /** 近い順に並べた関連するシリーズ。 */
   relatedSeries: RelatedSeries[];
   onSelect: (seriesId: string) => void;
@@ -24,10 +24,10 @@ type RelatedSeriesRowProps = {
  * 関連するシリーズ（`relatedSeries`）を、渡された順に 1 行に 1 件ずつ、押すと `onSelect` を呼ぶボタンで並べる。
  * `relatedSeries` が空なら、見出しごと何も描かない。
  */
-export default function RelatedSeriesRow({
+export default function RelatedSeriesSection({
   relatedSeries,
   onSelect,
-}: RelatedSeriesRowProps) {
+}: RelatedSeriesSectionProps) {
   if (relatedSeries.length === 0) {
     return null;
   }

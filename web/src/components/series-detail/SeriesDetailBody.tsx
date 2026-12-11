@@ -11,7 +11,7 @@
 
 import CloseButton from "@/components/close-button/CloseButton";
 import ListenLinks from "@/components/series-detail/ListenLinks";
-import RelatedSeriesRow from "@/components/series-detail/RelatedSeriesRow";
+import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
 import SeriesPlace from "@/components/series-detail/SeriesPlace";
@@ -138,7 +138,7 @@ export default function SeriesDetailBody({
         <EpisodeList state={episodes} />
       </section>
 
-      <RelatedSeriesRow relatedSeries={relatedSeries} onSelect={onSelect} />
+      <RelatedSeriesSection relatedSeries={relatedSeries} onSelect={onSelect} />
     </>
   );
 }

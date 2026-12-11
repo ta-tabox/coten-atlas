@@ -2,7 +2,7 @@
 
 /**
  * 関連するシリーズ 1 件を、名前と共有したタグを並べた選択のボタンとして描く部品を置く。
- * どのシリーズを並べるかは持たず、`RelatedSeriesRow` が持つ。
+ * どのシリーズを並べるかは持たず、`RelatedSeriesSection` が持つ。
  */
 
 import type { MouseEvent } from "react";
