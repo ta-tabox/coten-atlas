@@ -56,7 +56,7 @@ export default function SeriesPanel({
   const titleId = useId();
   // ページを開いた直後は動かさず、開閉を操作した後だけ出る動きを付ける。
   const [hasToggled, setHasToggled] = useState(false);
-  const { isClosing, close } = useClosingMotion(() => {
+  const { isClosing, close, finishClosing } = useClosingMotion(() => {
     setHasToggled(true);
     onOpenChange(false);
   });
@@ -70,6 +70,7 @@ export default function SeriesPanel({
       <aside
         aria-labelledby={titleId}
         hidden={!isOpen}
+        onAnimationEnd={finishClosing}
         className={`min-h-0 w-[18rem] max-w-full origin-top-left flex-col overflow-hidden rounded-box border border-rule bg-paper py-3 leading-[1.6] shadow-sm motion-reduce:animate-none ${isOpen ? "flex" : "hidden"} ${isClosing ? "animate-sheet-collapse" : panelEnterMotion}`}
       >
         <header className="flex items-center gap-3 border-b border-rule px-4 pb-2">

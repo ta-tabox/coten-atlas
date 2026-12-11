@@ -6,7 +6,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { CLOSING_MS } from "@/components/panel-motion/use-closing-motion";
 import { PRESS_WAIT_MS } from "@/components/press-ripple/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import type { SeriesPanelSections } from "@/lib/map/series-panel";
@@ -81,12 +80,15 @@ function pressButton(name: string | RegExp): void {
   vi.useRealTimers();
 }
 
-/** 一覧を閉じるボタンを押し、閉じる動きの時間を進める。 */
+/** 一覧の枠を返す。 */
+function panelFrame(): HTMLElement {
+  return screen.getByRole("complementary", { name: "コテンラジオのシリーズ" });
+}
+
+/** 一覧を閉じるボタンを押し、枠の閉じる動きを終える。 */
 function closePanel(): void {
-  vi.useFakeTimers();
   fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
-  act(() => vi.advanceTimersByTime(CLOSING_MS));
-  vi.useRealTimers();
+  fireEvent.animationEnd(panelFrame());
 }
 
 describe("SeriesPanel", () => {
@@ -285,7 +287,7 @@ describe("SeriesPanel", () => {
     expect(screen.getByRole("button", { name: /スパルタ/ })).toBeVisible();
   });
 
-  it("一覧を閉じるボタンを押すと、閉じる動きの間は一覧を残し、動きの後に閉じる", () => {
+  it("一覧を閉じるボタンを押すと、閉じる動きが終わるまで一覧を残し、終わったら閉じる", () => {
     render(
       <OpenableSeriesPanel
         sections={SECTIONS}
@@ -294,15 +296,11 @@ describe("SeriesPanel", () => {
         onSelect={vi.fn()}
       />,
     );
-    vi.useFakeTimers();
-
     fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
-    act(() => vi.advanceTimersByTime(CLOSING_MS - 1));
 
     expect(screen.getByRole("button", { name: /スパルタ/ })).toBeVisible();
 
-    act(() => vi.advanceTimersByTime(1));
-    vi.useRealTimers();
+    fireEvent.animationEnd(panelFrame());
 
     expect(screen.queryByRole("button", { name: /スパルタ/ })).toBeNull();
   });

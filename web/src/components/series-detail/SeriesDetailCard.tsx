@@ -41,11 +41,12 @@ export default function SeriesDetailCard({
   onSelect,
   onClose,
 }: SeriesDetailCardProps) {
-  const { isClosing, close } = useClosingMotion(onClose);
+  const { isClosing, close, finishClosing } = useClosingMotion(onClose);
 
   return (
     <aside
       aria-labelledby={SERIES_DETAIL_TITLE_ID}
+      onAnimationEnd={finishClosing}
       className={`flex max-h-[36rem] min-h-0 w-[22rem] max-w-full origin-top-right flex-col overflow-hidden rounded-box border border-rule bg-paper px-5 py-4 font-body leading-[1.7] text-ink shadow-sm motion-reduce:animate-none ${isClosing ? "animate-sheet-collapse" : "animate-sheet-expand"}`}
     >
       <SeriesDetailBody

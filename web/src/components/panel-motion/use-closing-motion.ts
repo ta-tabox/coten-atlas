@@ -1,29 +1,47 @@
 "use client";
 
 /**
- * 閉じる操作を受けてから、閉じる動きの時間だけ待って閉じるフックを置く。
- * 動きそのものは持たず、`globals.css` の `--animate-sheet-collapse` と `--animate-panel-out` が持つ。
- * 待つ仕組みは持たず、`@/components/press-ripple/use-delayed-press` が持つ。
+ * 閉じる操作を受けてから、枠の閉じる動きが終わるのを待って閉じるフックを置く。
+ * 動きそのものは持たず、`globals.css` の `--animate-sheet-collapse` が持つ。
+ *
+ * 例: 一覧パネルの × を押すと `isClosing` が true になって枠が縮み、縮み終えた `animationend` で `onClosed` を呼ぶ。
+ * 動きの長さは CSS だけが持ち、このフックは時間を数えない。
  */
 
-import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
+import { type AnimationEvent, useState } from "react";
+import { readReducedMotion } from "@/components/map/reduced-motion";
 
 /**
- * 閉じる動きの時間（ミリ秒）。
- * `globals.css` の `--duration-close` と同じ値を持ち、一致は `tests/panel-motion.test.ts` が確かめる。
- */
-export const CLOSING_MS = 160;
-
-/**
- * 閉じる動きの途中か（`isClosing`）と、閉じる動きを始めて `CLOSING_MS` 後に `onClosed` を呼ぶ関数（`close`）を返す。
- * 動きを減らす設定（`prefers-reduced-motion`）の端末では、待たずに `onClosed` を呼ぶ。
- * 閉じる動きの途中でアンマウントされたら、`onClosed` を呼ばない。
+ * 閉じる動きの途中か（`isClosing`）と、閉じる動きを始める関数（`close`）と、枠の `onAnimationEnd` に渡す関数（`finishClosing`）を返す。
+ * 動きを減らす設定（`prefers-reduced-motion`）の端末では、`close` が待たずに `onClosed` を呼ぶ。
+ *
+ * 枠の中の要素（波など）の動きの終わりも枠へ伝わるので、`finishClosing` は枠そのものの動きの終わりだけを受ける。
  */
 export function useClosingMotion(onClosed: () => void): {
   isClosing: boolean;
   close: () => void;
+  finishClosing: (event: AnimationEvent<HTMLElement>) => void;
 } {
-  const { isWaiting, press } = useDelayedPress<void>(onClosed, CLOSING_MS);
+  const [isClosing, setIsClosing] = useState(false);
 
-  return { isClosing: isWaiting, close: () => press() };
+  function close(): void {
+    if (readReducedMotion()) {
+      onClosed();
+
+      return;
+    }
+
+    setIsClosing(true);
+  }
+
+  function finishClosing(event: AnimationEvent<HTMLElement>): void {
+    if (!isClosing || event.target !== event.currentTarget) {
+      return;
+    }
+
+    setIsClosing(false);
+    onClosed();
+  }
+
+  return { isClosing, close, finishClosing };
 }

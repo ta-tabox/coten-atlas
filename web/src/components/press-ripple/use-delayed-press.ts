@@ -15,16 +15,16 @@ import { readReducedMotion } from "@/components/map/reduced-motion";
 export const PRESS_WAIT_MS = 300;
 
 /**
- * 押した結果を反映する関数（`onPress`）を、`waitMs` 待ってから呼ぶ関数（`press`）と、待っている途中か（`isWaiting`）を返す。
+ * 押した結果を反映する関数（`onPress`）を、`PRESS_WAIT_MS` 待ってから呼ぶ関数（`press`）と、待っている途中か（`isWaiting`）を返す。
  * `press` は、待っている途中なら何もせず false を、待っていなければ待ちを始めて true を返す。
  *
  * 動きを減らす設定（`prefers-reduced-motion`）の端末では待たずに呼び、`isWaiting` は false のままにする。
  * 呼んだ部品がアンマウントされたら、待っている `onPress` を呼ばない。
  */
-export function useDelayedPress<T>(
-  onPress: (value: T) => void,
-  waitMs: number = PRESS_WAIT_MS,
-): { isWaiting: boolean; press: (value: T) => boolean } {
+export function useDelayedPress<T>(onPress: (value: T) => void): {
+  isWaiting: boolean;
+  press: (value: T) => boolean;
+} {
   const [isWaiting, setIsWaiting] = useState(false);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -53,7 +53,7 @@ export function useDelayedPress<T>(
       pendingTimer.current = null;
       setIsWaiting(false);
       onPress(value);
-    }, waitMs);
+    }, PRESS_WAIT_MS);
 
     return true;
   }

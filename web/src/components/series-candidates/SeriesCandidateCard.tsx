@@ -9,7 +9,6 @@
  */
 
 import { useEffect, useRef } from "react";
-import { CLOSING_MS } from "@/components/panel-motion/use-closing-motion";
 import {
   PRESS_WAIT_MS,
   useDelayedPress,
@@ -74,11 +73,9 @@ export default function SeriesCandidateCard({
       ref={cardRef}
       aria-label="重なっているシリーズ"
       data-leaving={isLeaving}
-      // 消える動きは、待つ時間から消える動きの時間を引いた分だけ遅らせて始め、選択が移る時点で消え終える。
+      // 消える動きは選択を待つ時間いっぱいに引き延ばし、選択が移る時点で消え終える。
       style={
-        isLeaving
-          ? { animationDelay: `${PRESS_WAIT_MS - CLOSING_MS}ms` }
-          : undefined
+        isLeaving ? { animationDuration: `${PRESS_WAIT_MS}ms` } : undefined
       }
       className={`relative origin-bottom font-body text-ink motion-reduce:animate-none ${isLeaving ? "animate-panel-out" : "animate-panel-in"}`}
     >
