@@ -78,4 +78,21 @@ describe("parseAppleResponse", () => {
       "Apple Podcasts の回がスキーマに合わない",
     );
   });
+
+  it("対象の番組の回の trackViewUrl が https でなければ throw する", () => {
+    const response = {
+      results: [
+        {
+          kind: "podcast-episode",
+          collectionId: COLLECTION_ID,
+          episodeGuid: "guid-1",
+          trackViewUrl: "javascript:alert(1)",
+        },
+      ],
+    };
+
+    expect(() => parseAppleResponse(response, COLLECTION_ID)).toThrow(
+      "Apple Podcasts の回がスキーマに合わない",
+    );
+  });
 });

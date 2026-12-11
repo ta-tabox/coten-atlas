@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ERA_END_PRESENT, eraListSchema, parseEras } from "@/lib/schema/era";
+import {
+  ERA_END_PRESENT,
+  endYearOf,
+  eraListSchema,
+  parseEras,
+} from "@/lib/schema/era";
 
 /** docs/ARCHITECTURE.md「時系列（era）モデル」の 7 区分をそのまま写したもの。 */
 const eras = [
@@ -88,5 +93,21 @@ describe("eraListSchema", () => {
 describe("parseEras", () => {
   it("落とした理由を文脈付きで投げる", () => {
     expect(() => parseEras([])).toThrow(/eras/);
+  });
+});
+
+describe("endYearOf", () => {
+  const parsed = parseEras(eras);
+
+  it("終わった era は presentEnd によらず end を返す", () => {
+    expect(endYearOf(parsed[2], 2026)).toBe(1450);
+  });
+
+  it("終わっていない era は presentEnd を返す", () => {
+    expect(endYearOf(parsed[6], 2026)).toBe(2026);
+  });
+
+  it("終わっていない era の presentEnd が start 以下なら throw する", () => {
+    expect(() => endYearOf(parsed[6], 1945)).toThrow(/presentEnd=1945/);
   });
 });
