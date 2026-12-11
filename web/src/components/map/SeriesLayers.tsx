@@ -11,31 +11,33 @@
  * ここは組み終わった値を source へ載せるだけで、シリーズを取得し直さない。
  */
 
-import { Source } from "react-map-gl/maplibre";
+import { Layer, Source } from "react-map-gl/maplibre";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
+import { APPEAR_RING_LAYER } from "@/lib/map/layers/point-presence";
+import type { LocusColor } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
 
 type SeriesLayersProps = {
   loci: MapLocusCollection;
-  /** 芯と淡い円の色の段を決める、era スライダーのカレントウィンドウ。 */
+  /** era スライダーのカレントウィンドウで、選択中のシリーズの事物のうち、ウィンドウと重なるものだけを選択中として示す。 */
   currentWindow: CurrentWindow;
   /**
-   * 輪で囲み、選択モードで描く事物を決める起点のシリーズ。
+   * 選択中のシリーズ。
    * 選択が無ければ null。
    *
    * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
-  contemporarySeries: readonly Series[];
+  /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
+  locusColors: readonly LocusColor[];
 };
 
 /**
- * `loci` を geojson の source へ載せ、`currentWindow` から色の段を決めた芯と淡い円のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
- * シリーズを選んでいる間の芯と淡い円のレイヤは、`selectedSeries` と `contemporarySeries` の事物だけを描く。
+ * `loci` を geojson の source へ載せ、`locusColors` の事物をその色で描く芯と淡い円のレイヤと、現れた点から外へ薄れる輪のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
  *
  * 輪のレイヤを芯と淡い円のレイヤより後に置くので、輪はそれらの上に描かれる。
  */
@@ -43,16 +45,16 @@ export default function SeriesLayers({
   loci,
   currentWindow,
   selectedSeries,
-  contemporarySeries,
+  locusColors,
 }: SeriesLayersProps) {
   return (
-    <Source id={SERIES_SOURCE_ID} type="geojson" data={loci}>
+    // 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。
+    <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
       <SeriesCircleLayer
-        loci={loci}
-        currentWindow={currentWindow}
-        selectedSeries={selectedSeries}
-        contemporarySeries={contemporarySeries}
+        locusColors={locusColors}
+        selectedSeriesId={selectedSeries?.id ?? null}
       />
+      <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
       <SelectedSeriesRingLayer
         loci={loci}
         currentWindow={currentWindow}

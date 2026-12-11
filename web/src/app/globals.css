@@ -50,8 +50,13 @@
   --duration-release: 200ms;
   --duration-pulse: 1600ms;
 
-  --animate-ripple: ripple 0.4s ease-out forwards;
+  --animate-ripple: ripple 550ms ease-out forwards;
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
+  --animate-panel-in: panel-in 200ms var(--ease-tap) both;
+  --animate-panel-out: panel-out 160ms ease-in forwards;
+  /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
+  --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
+  --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
 
   @keyframes ripple {
     from {
@@ -62,6 +67,34 @@
     to {
       transform: translate(-50%, -50%) scale(1);
       opacity: 0;
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  @keyframes panel-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  @keyframes sheet-expand {
+    from {
+      opacity: 0;
+      transform: scale(0.5, 0.1);
+    }
+  }
+
+  @keyframes sheet-collapse {
+    to {
+      opacity: 0;
+      transform: scale(0.5, 0.1);
     }
   }
 
@@ -113,6 +146,12 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+/* `stable-scrollbar` は、縦にスクロールする枠に、スクロールバーの幅を常に空けておく。
+   絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。 */
+@utility stable-scrollbar {
+  scrollbar-gutter: stable;
 }
 
 /* era スライダーの 3 つの部品は、拡大・強調・ドラッグ中・つまみの表示の組み合わせで見た目が変わり、className に並べると一行で読めないので、状態を `data-*` 属性で指す規則として持つ。

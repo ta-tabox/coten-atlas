@@ -502,7 +502,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText("関連するシリーズ")).toBeNull();
   });
 
-  it("閉じるボタンを押すと onClose を呼ぶ", () => {
+  it("閉じるボタンを押すと、閉じる動きが終わってから onClose を呼ぶ", () => {
     const onClose = vi.fn();
 
     render(
@@ -516,6 +516,10 @@ describe("SeriesDetailCard", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "詳細を閉じる" }));
+
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(screen.getByRole("complementary"));
 
     expect(onClose).toHaveBeenCalledOnce();
   });

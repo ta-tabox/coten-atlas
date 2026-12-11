@@ -19,7 +19,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    setupFiles: ["./vitest-setup.ts"],
+    setupFiles: ["./vitest-setup-animation-event.ts", "./vitest-setup.ts"],
     // ファイル名で分担する。
     // `*.test.ts` が vitest、`*.spec.ts` は playwright（playwright.config.ts）。
     // 既定は *.spec.ts も拾うので、絞らないと playwright の担当分まで走らせる。

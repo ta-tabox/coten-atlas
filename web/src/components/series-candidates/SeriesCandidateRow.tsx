@@ -5,7 +5,9 @@
  * 押した後の処理は持たず、`onPress` を受ける側が決める。
  */
 
-import { type MouseEvent, useState } from "react";
+import type { MouseEvent } from "react";
+import PressRipple from "@/components/press-ripple/PressRipple";
+import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 import RowChevron from "@/components/series-row/RowChevron";
 import { formatTimeRange } from "@/lib/format";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
@@ -17,42 +19,27 @@ type SeriesCandidateRowProps = {
 };
 
 /**
- * 波の中心。
- * 行の左上からの位置（px）。
- */
-type RippleOrigin = { x: number; y: number };
-
-/**
  * `series` の名前と年代を、押すと `onPress` を呼ぶボタンで表示する。
+ * `onPress` が押下を受けたときだけ、押した位置から波を出す。
  * `timeRange` が `TIME_RANGE_UNTIMED` のシリーズは年を持たないので、年代の行を出さない。
  */
 export default function SeriesCandidateRow({
   series,
   onPress,
 }: SeriesCandidateRowProps) {
-  // TODO: 波と山形の動きはこの部品に直に書いてあるので、#399（サイト全体のアニメーションの見直し）で共通の部品へ抽出する。
-  const [ripple, setRipple] = useState<RippleOrigin | null>(null);
+  const { ripple, startRipple, clearRipple } = usePressRipple();
 
   function press(event: MouseEvent<HTMLButtonElement>): void {
-    if (!onPress(series.id)) {
-      return;
+    if (onPress(series.id)) {
+      startRipple(event);
     }
-
-    const rect = event.currentTarget.getBoundingClientRect();
-
-    // キーボードの押下は位置を持たない（`detail` が 0）ので、波は行の中央から広げる。
-    setRipple(
-      event.detail === 0
-        ? { x: rect.width / 2, y: rect.height / 2 }
-        : { x: event.clientX - rect.left, y: event.clientY - rect.top },
-    );
   }
 
   return (
     <button
       type="button"
       onClick={press}
-      className="group relative block w-full cursor-pointer overflow-hidden py-2 pr-9 pl-4 text-left hover:bg-rule/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="group relative block w-full cursor-pointer overflow-hidden py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
     >
       <span data-series-title className="block text-[0.9rem]">
         {series.title}
@@ -62,17 +49,8 @@ export default function SeriesCandidateRow({
           {formatTimeRange(series.timeRange)}
         </span>
       )}
-      <RowChevron
-        className={`transition-transform duration-200 motion-reduce:transition-none ${ripple === null ? "group-hover:translate-x-1" : "translate-x-2"}`}
-      />
-      {ripple !== null && (
-        <span
-          aria-hidden="true"
-          data-candidate-ripple
-          style={{ left: ripple.x, top: ripple.y }}
-          className="pointer-events-none absolute size-[40rem] animate-ripple rounded-full bg-point/25 motion-reduce:hidden"
-        />
-      )}
+      <RowChevron isPressed={ripple !== null} />
+      <PressRipple origin={ripple} onEnd={clearRipple} />
     </button>
   );
 }

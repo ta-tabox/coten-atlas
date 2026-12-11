@@ -9,6 +9,7 @@
 
 import type { ComponentType } from "react";
 import ApplePodcastsIcon from "@/components/icons/ApplePodcastsIcon";
+import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import SpotifyIcon from "@/components/icons/SpotifyIcon";
 import type { Episode } from "@/lib/schema/episode";
 import { PLATFORMS, type Platform } from "@/lib/schema/link";
@@ -27,14 +28,15 @@ const PLATFORM_ICONS: Record<
   "apple-podcasts": ApplePodcastsIcon,
 };
 
-/** エピソード（`episode`）を配信基盤ごとに開くリンクを、横一列に描く。 */
+/** エピソード（`episode`）を配信基盤ごとに開くリンクを、ホバーで右上へずれる矢印を各マークの右上に添えて、横一列に描く。 */
 export default function ListenLinks({
   episode,
 }: {
   episode: Pick<Episode, "links">;
 }) {
   return (
-    <ul className="flex flex-none items-center">
+    // 右端のマークの矢印は、マークの外へ 4px、ホバーでさらに 2px はみ出すので、その分の余白を右に取る。
+    <ul className="flex flex-none items-center pr-1.5">
       {PLATFORMS.map((platform) => {
         const url = episode.links[platform];
 
@@ -71,9 +73,11 @@ export default function ListenLinks({
               // noopener は開いたページに window.opener を渡さず、noreferrer は配信基盤へ Referer ヘッダを送らない。
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-10 items-center justify-center rounded-control hover:bg-rule/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+              className="group relative flex size-10 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
             >
               <Icon className="size-8" />
+              {/* 配信基盤の規定がマークの改変を禁じるので、矢印はマークに重ねず、マークの外の右上の隅に置く。 */}
+              <ArrowUpRightIcon className="absolute -top-1 -right-1 size-2.5 text-ink-muted" />
               {/* マークは aria-hidden なので、基盤名と別タブで開くことをスクリーンリーダーには文字で伝える。 */}
               <span className="sr-only">
                 {PLATFORM_NAMES[platform]}（新しいタブで開く）

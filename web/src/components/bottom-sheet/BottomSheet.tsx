@@ -264,9 +264,10 @@ export default function BottomSheet({
       aria-label="一覧を閉じる"
       onPointerDown={(event) => event.stopPropagation()}
       onClick={() => onStageChange(SHEET_STAGE.era)}
-      className="flex size-8 items-center justify-center rounded-full text-ink-muted hover:bg-rule/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
+      className="group flex size-8 items-center justify-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
     >
-      <ChevronDownIcon className="size-5" />
+      {/* スマホにはホバーが無いので、押したときにも山形を下へずらす。 */}
+      <ChevronDownIcon className="size-5 transition-transform duration-200 ease-tap group-hover:translate-y-0.5 group-active:translate-y-1 motion-reduce:transition-none" />
     </button>
   );
 

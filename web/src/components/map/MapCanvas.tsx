@@ -26,8 +26,10 @@ import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
+import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useUrlState } from "@/components/map/use-url-state";
+import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -53,6 +55,7 @@ import {
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
 import { POINT_MOTION } from "@/lib/map/layers/point-motion";
+import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
@@ -303,6 +306,16 @@ export default function MapCanvas({
     contemporarySeries,
   });
 
+  // 芯と淡い円のレイヤと、描く事物が入れ替わるときの点が現れる・消える動きは、同じ事物と色を受け取る。
+  const locusColors = locusColorsOf({
+    currentWindow: eraWindow,
+    loci: taggedLoci,
+    selectedSeries,
+    contemporarySeries,
+  });
+
+  usePointPresence({ mapRef, locusColors, selectedSeriesId });
+
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点へ地図の中心を移す。
    * スマホの幅では、シートを `list` の段にして詳細カードを見せ、代表点を `list` の段のシートに隠れない領域の中央へ移す。
@@ -343,6 +356,8 @@ export default function MapCanvas({
       easing: PAN_EASING,
     });
   }
+  // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
+  const { press: selectAfterPress } = useDelayedPress(select);
 
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
@@ -428,7 +443,7 @@ export default function MapCanvas({
         <SeriesPanelBody
           sections={taggedSections}
           selectedSeriesId={selectedSeriesId}
-          onSelect={select}
+          onSelect={selectAfterPress}
           tags={panelTagsOf(taggedSections, selectedTags)}
           selectedTags={selectedTags}
           onSelectedTagsChange={setSelectedTags}
@@ -443,7 +458,7 @@ export default function MapCanvas({
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-          onSelect={select}
+          onSelect={selectAfterPress}
           onClose={() => setSelectedSeriesId(null)}
         />
       </div>
@@ -504,7 +519,7 @@ export default function MapCanvas({
         loci={taggedLoci}
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
-        contemporarySeries={contemporarySeries}
+        locusColors={locusColors}
       />
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}
@@ -528,7 +543,7 @@ export default function MapCanvas({
             <SeriesPanel
               sections={taggedSections}
               selectedSeriesId={selectedSeriesId}
-              onSelect={select}
+              onSelect={selectAfterPress}
               tags={panelTagsOf(taggedSections, selectedTags)}
               selectedTags={selectedTags}
               onSelectedTagsChange={setSelectedTags}
@@ -547,7 +562,7 @@ export default function MapCanvas({
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
-                onSelect={select}
+                onSelect={selectAfterPress}
                 onClose={() => setSelectedSeriesId(null)}
               />
             </div>

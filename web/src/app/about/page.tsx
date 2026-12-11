@@ -30,10 +30,7 @@ export default function AboutPage() {
   return (
     <main className="mx-auto max-w-[38rem] px-6 pt-12 pb-20 font-sans leading-[1.85] text-zinc-900">
       <nav className="mb-8 text-sm">
-        <Link
-          href="/"
-          className="text-zinc-500 hover:text-zinc-900 hover:underline"
-        >
+        <Link href="/" className="header-link">
           ← 地図へ戻る
         </Link>
       </nav>

@@ -12,40 +12,26 @@
  */
 
 import { Layer } from "react-map-gl/maplibre";
-import type { CurrentWindow } from "@/lib/era/window";
 import {
-  selectionCircleLayerIn,
+  type LocusColor,
+  selectionCircleLayerOf,
   underlayLayerOf,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
-import type { MapLocusCollection } from "@/lib/map/loci";
-import type { Series } from "@/lib/schema/series";
 
 type SeriesCircleLayerProps = {
-  loci: MapLocusCollection;
-  /** 円の色の段を決める、era スライダーのカレントウィンドウ。 */
-  currentWindow: CurrentWindow;
-  /**
-   * 選択モードで描く事物を決める起点のシリーズ。
-   * 選択が無ければ null。
-   */
-  selectedSeries: Series | null;
-  contemporarySeries: readonly Series[];
+  /** 描く事物と色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
+  locusColors: readonly LocusColor[];
+  /** 選択が無ければ null。 */
+  selectedSeriesId: string | null;
 };
 
-/** 事物（`loci`）を、選択の有無（`selectedSeries`）に応じて冒頭の表のとおりに芯と淡い円の二重円で描く。 */
+/** 事物と色（`locusColors`）を、選択の有無（`selectedSeriesId`）に応じて冒頭の表のとおりに芯と淡い円の二重円で描く。 */
 export default function SeriesCircleLayer({
-  loci,
-  currentWindow,
-  selectedSeries,
-  contemporarySeries,
+  locusColors,
+  selectedSeriesId,
 }: SeriesCircleLayerProps) {
-  const layer = selectionCircleLayerIn({
-    currentWindow,
-    loci,
-    selectedSeries,
-    contemporarySeries,
-  });
+  const layer = selectionCircleLayerOf({ locusColors, selectedSeriesId });
 
   // 淡い円を先に置き、芯をその上に描く。
   return (

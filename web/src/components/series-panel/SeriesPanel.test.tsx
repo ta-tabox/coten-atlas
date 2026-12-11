@@ -3,9 +3,10 @@
  * 区画 1 つの表示は `SeriesPanelSection.test.tsx`、タグの絞り込みの表示は `SeriesPanelTagFilter.test.tsx`、シリーズ 1 件の表示は `SeriesPanelItem.test.tsx`、props に何を渡すかを決める配線は `MapCanvas.test.tsx` が検証する。
  */
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import type { SeriesPanelSections } from "@/lib/map/series-panel";
 import {
@@ -69,6 +70,25 @@ function OpenableSeriesPanel(
   const [isOpen, setIsOpen] = useState(true);
 
   return <SeriesPanel {...props} isOpen={isOpen} onOpenChange={setIsOpen} />;
+}
+
+/** 名前が `name` のボタンを押し、押した結果を反映するまで待つ時間を進める。 */
+function pressButton(name: string | RegExp): void {
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByRole("button", { name }));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
+
+/** 一覧の枠を返す。 */
+function panelFrame(): HTMLElement {
+  return screen.getByRole("complementary", { name: "コテンラジオのシリーズ" });
+}
+
+/** 一覧を閉じるボタンを押し、枠の閉じる動きを終える。 */
+function closePanel(): void {
+  fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
+  fireEvent.animationEnd(panelFrame());
 }
 
 describe("SeriesPanel", () => {
@@ -169,7 +189,7 @@ describe("SeriesPanel", () => {
         onSelect={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /経済/ }));
+    pressButton(/経済/);
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["経済"]);
   });
@@ -210,7 +230,7 @@ describe("SeriesPanel", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /場所や時代をまたぐシリーズ/ }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
+    closePanel();
     fireEvent.click(screen.getByRole("button", { name: "シリーズ一覧を開く" }));
 
     expect(screen.queryByRole("button", { name: /お金の歴史/ })).toBeNull();
@@ -258,12 +278,50 @@ describe("SeriesPanel", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
+    closePanel();
 
     expect(screen.queryByRole("button", { name: /スパルタ/ })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "シリーズ一覧を開く" }));
 
     expect(screen.getByRole("button", { name: /スパルタ/ })).toBeVisible();
+  });
+
+  it("一覧を閉じるボタンを押すと、閉じる動きが終わるまで一覧を残し、終わったら閉じる", () => {
+    render(
+      <OpenableSeriesPanel
+        sections={SECTIONS}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
+
+    expect(screen.getByRole("button", { name: /スパルタ/ })).toBeVisible();
+
+    fireEvent.animationEnd(panelFrame());
+
+    expect(screen.queryByRole("button", { name: /スパルタ/ })).toBeNull();
+  });
+
+  it("動きを減らす設定では、一覧を閉じるボタンを押すと待たずに閉じる", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true })),
+    );
+    render(
+      <OpenableSeriesPanel
+        sections={SECTIONS}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
+    vi.unstubAllGlobals();
+
+    expect(screen.queryByRole("button", { name: /スパルタ/ })).toBeNull();
   });
 });

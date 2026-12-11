@@ -9,8 +9,9 @@
  * MapLibre の Popup を使わない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
+import CloseButton from "@/components/close-button/CloseButton";
 import ListenLinks from "@/components/series-detail/ListenLinks";
-import RelatedSeriesRow from "@/components/series-detail/RelatedSeriesRow";
+import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
 import SeriesPlace from "@/components/series-detail/SeriesPlace";
@@ -56,7 +57,7 @@ function EpisodeList({ state }: { state: EpisodesState }) {
   // 全体をスクロールさせると、エピソードの多いシリーズでシリーズ名と年代が画面の外に出る。
   // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
   return (
-    <ol className="mt-2 flex flex-col gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain pr-1.5 text-[0.9rem]">
+    <ol className="mt-2 flex flex-col gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pr-1.5 text-[0.9rem]">
       {state.episodes.map((episode) => (
         <li
           key={episode.guid}
@@ -123,14 +124,7 @@ export default function SeriesDetailBody({
           <SeriesLabels series={series} />
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="詳細を閉じる"
-          className="-mr-1.5 flex-none rounded-control px-1.5 text-[1.1rem] text-ink-muted hover:bg-rule/40 hover:text-ink"
-        >
-          ×
-        </button>
+        <CloseButton label="詳細を閉じる" onClick={onClose} />
       </header>
 
       <section className="mt-4 flex min-h-0 flex-col">
@@ -144,7 +138,7 @@ export default function SeriesDetailBody({
         <EpisodeList state={episodes} />
       </section>
 
-      <RelatedSeriesRow relatedSeries={relatedSeries} onSelect={onSelect} />
+      <RelatedSeriesSection relatedSeries={relatedSeries} onSelect={onSelect} />
     </>
   );
 }
