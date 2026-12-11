@@ -106,6 +106,27 @@ export function useOverlapCandidates({
     return seriesIds;
   }
 
+  /** デモ: クラスターの中身のシリーズで候補の一覧を開く。 */
+  function openCandidatesFor(
+    seriesIds: string[],
+    coordinates: [number, number],
+  ): void {
+    const map = mapRef.current;
+
+    if (map === null) {
+      return;
+    }
+
+    const { x, y } = map.project(coordinates);
+
+    setOverlap({ seriesIds, coordinates, anchor: { x, y } });
+    map.easeTo({
+      center: coordinates,
+      offset: [0, OVERLAP_POINT_OFFSET_PX],
+      duration: OVERLAP_PAN_DURATION_MS,
+    });
+  }
+
   /**
    * 利用者の操作で地図が動き始めたとき、候補の一覧を閉じる。
    * コードからの移動（余白の調整・選択の移動）では閉じない。
@@ -147,5 +168,5 @@ export function useOverlapCandidates({
           anchor: overlap.anchor,
         };
 
-  return { view, openCandidatesAt, close, closeOnUserMove, updateAnchor };
+  return { view, openCandidatesAt, openCandidatesFor, close, closeOnUserMove, updateAnchor };
 }

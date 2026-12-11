@@ -11,7 +11,8 @@
  * ここは組み終わった値を source へ載せるだけで、シリーズを取得し直さない。
  */
 
-import { Layer, Source } from "react-map-gl/maplibre";
+import { Layer, Source, useMap } from "react-map-gl/maplibre";
+import ClusterDemoLayers, { DEMO } from "@/components/map/ClusterDemoLayers";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
@@ -47,6 +48,22 @@ export default function SeriesLayers({
   selectedSeries,
   locusColors,
 }: SeriesLayersProps) {
+  const { current } = useMap();
+
+  // デモ: 撮影のスクリプトがカメラを動かせるように、地図を window へ出す。
+  (window as unknown as { __map?: unknown }).__map = current?.getMap();
+
+  if (DEMO.look !== null) {
+    return (
+      <ClusterDemoLayers
+        loci={loci}
+        currentWindow={currentWindow}
+        selectedSeriesId={selectedSeries?.id ?? null}
+        locusColors={locusColors}
+      />
+    );
+  }
+
   return (
     // 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。
     <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">

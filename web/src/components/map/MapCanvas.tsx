@@ -21,6 +21,9 @@ import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
+import { CLUSTER_UNDERLAY_ID, DEMO } from "@/components/map/ClusterDemoLayers";
+import type { GeoJSONSource } from "maplibre-gl";
+import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useIsDesktop } from "@/components/map/use-is-desktop";
@@ -365,6 +368,16 @@ export default function MapCanvas({
    * 当たらなければ選択を外す。
    */
   function selectFromMap(event: MapLayerMouseEvent): void {
+    const cluster = event.features?.find(
+      (feature) => feature.properties.cluster === true,
+    );
+
+    if (DEMO.look !== null && cluster !== undefined) {
+      void openCluster(cluster);
+
+      return;
+    }
+
     const seriesIds = overlap.openCandidatesAt(event);
 
     if (seriesIds.length >= 2) {
@@ -380,6 +393,36 @@ export default function MapCanvas({
     }
 
     select(seriesId);
+  }
+
+  /** デモ: クラスターを押したときに、候補の一覧を出すかクラスターへズームする。 */
+  async function openCluster(
+    cluster: NonNullable<MapLayerMouseEvent["features"]>[number],
+  ): Promise<void> {
+    const map = mapRef.current?.getMap();
+    const source = map?.getSource(SERIES_SOURCE_ID) as GeoJSONSource | undefined;
+
+    if (map === undefined || source === undefined || cluster.geometry.type !== "Point") {
+      return;
+    }
+
+    const clusterId = Number(cluster.properties.cluster_id);
+    const center = cluster.geometry.coordinates as [number, number];
+
+    if (DEMO.click === "zoom") {
+      const zoom = await source.getClusterExpansionZoom(clusterId);
+
+      map.easeTo({ center, zoom, duration: 600 });
+
+      return;
+    }
+
+    const leaves = await source.getClusterLeaves(clusterId, Infinity, 0);
+    const seriesIds = [
+      ...new Set(leaves.map((leaf) => String(leaf.properties?.seriesId))),
+    ];
+
+    overlap.openCandidatesFor(seriesIds, center);
   }
 
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
@@ -502,7 +545,7 @@ export default function MapCanvas({
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
       style={{ width: "100%", height: "100dvh" }}
-      interactiveLayerIds={[SERIES_UNDERLAY_LAYER.id]}
+      interactiveLayerIds={DEMO.look === null ? [SERIES_UNDERLAY_LAYER.id] : [SERIES_UNDERLAY_LAYER.id, CLUSTER_UNDERLAY_ID]}
       onClick={selectFromMap}
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
