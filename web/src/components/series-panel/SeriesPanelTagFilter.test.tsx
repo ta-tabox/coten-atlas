@@ -6,7 +6,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { PRESS_WAIT_MS } from "@/components/press-ripple/use-delayed-press";
+import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
 
 /** 絞り込まずに描くときの props。 */

@@ -35,7 +35,7 @@ import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/use-hover-tooltip";
-import { PRESS_WAIT_MS } from "@/components/press-ripple/use-delayed-press";
+import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";

@@ -6,7 +6,7 @@
  */
 
 import { type MouseEvent, useState } from "react";
-import { readReducedMotion } from "@/components/map/reduced-motion";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
 
 /**
  * 波の中心。

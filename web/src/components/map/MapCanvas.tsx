@@ -29,7 +29,7 @@ import { usePointMotion } from "@/components/map/use-point-motion";
 import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useUrlState } from "@/components/map/use-url-state";
-import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
+import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";

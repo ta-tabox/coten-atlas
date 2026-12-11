@@ -9,7 +9,7 @@
  */
 
 import { type AnimationEvent, useState } from "react";
-import { readReducedMotion } from "@/components/map/reduced-motion";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
 
 /**
  * 閉じる動きの途中か（`isClosing`）と、閉じる動きを始める関数（`close`）と、枠の `onAnimationEnd` に渡す関数（`finishClosing`）を返す。

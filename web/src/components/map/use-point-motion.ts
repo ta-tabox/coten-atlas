@@ -11,8 +11,8 @@
 
 import { type RefObject, useEffect } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { readReducedMotion } from "@/components/map/reduced-motion";
 import type { SelectionChange } from "@/components/map/use-selection-change";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
 import {
   coreRadiusOf,
   POINT_MOTION,

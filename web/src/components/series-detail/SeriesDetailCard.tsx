@@ -5,7 +5,7 @@
  * 中身は `SeriesDetailBody` が描く。
  */
 
-import { useClosingMotion } from "@/components/panel-motion/use-closing-motion";
+import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import SeriesDetailBody, {
   SERIES_DETAIL_TITLE_ID,
 } from "@/components/series-detail/SeriesDetailBody";

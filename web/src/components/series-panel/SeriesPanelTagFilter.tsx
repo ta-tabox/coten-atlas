@@ -9,8 +9,8 @@
  */
 
 import CloseIcon from "@/components/icons/CloseIcon";
-import { useReorderMotion } from "@/components/panel-motion/use-reorder-motion";
-import { useDelayedPress } from "@/components/press-ripple/use-delayed-press";
+import { useDelayedPress } from "@/components/motion/use-delayed-press";
+import { useReorderMotion } from "@/components/motion/use-reorder-motion";
 import { type PanelTag, toggledTagsOf } from "@/lib/map/tag-filter";
 
 type SeriesPanelTagFilterProps = {

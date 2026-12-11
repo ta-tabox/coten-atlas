@@ -8,7 +8,7 @@
  */
 
 import { type ReactNode, useId } from "react";
-import { useReorderMotion } from "@/components/panel-motion/use-reorder-motion";
+import { useReorderMotion } from "@/components/motion/use-reorder-motion";
 import SeriesPanelItem from "@/components/series-panel/SeriesPanelItem";
 import type { Series } from "@/lib/schema/series";
 

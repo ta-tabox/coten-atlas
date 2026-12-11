@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reorderMovesOf } from "@/components/panel-motion/use-reorder-motion";
+import { reorderMovesOf } from "@/components/motion/use-reorder-motion";
 
 describe("reorderMovesOf", () => {
   it("位置が変わった要素を、前の位置からの差で返し、変わらない要素を含めない", () => {

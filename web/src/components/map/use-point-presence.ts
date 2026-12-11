@@ -14,7 +14,7 @@
 
 import { type RefObject, useEffect, useRef } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { readReducedMotion } from "@/components/map/reduced-motion";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import {
   APPEAR_RING_MS,

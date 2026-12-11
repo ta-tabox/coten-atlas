@@ -11,7 +11,7 @@
  */
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import { readReducedMotion } from "@/components/map/reduced-motion";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 
 /** 並び替えで要素が動く時間（ミリ秒）。 */

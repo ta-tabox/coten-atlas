@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { readReducedMotion } from "@/components/map/reduced-motion";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
 
 /**
  * 押してから結果を反映するまで待つ時間（ミリ秒）。

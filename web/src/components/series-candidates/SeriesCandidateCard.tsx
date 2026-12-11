@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
 import {
   PRESS_WAIT_MS,
   useDelayedPress,
-} from "@/components/press-ripple/use-delayed-press";
+} from "@/components/motion/use-delayed-press";
 import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRow";
 import type { Series } from "@/lib/schema/series";
 
