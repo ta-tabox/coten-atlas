@@ -23,16 +23,16 @@ import type { Series } from "@/lib/schema/series";
 
 type SeriesLayersProps = {
   loci: MapLocusCollection;
-  /** 選択中のシリーズの輪を、円が描かれている事物に絞る era スライダーのカレントウィンドウ。 */
+  /** era スライダーのカレントウィンドウで、選択中のシリーズの事物のうち、ウィンドウと重なるものだけを選択中として示す。 */
   currentWindow: CurrentWindow;
   /**
-   * 輪で囲み、芯を大きく描くシリーズ。
+   * 選択中のシリーズ。
    * 選択が無ければ null。
    *
    * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
-  /** 芯と淡い円が描く事物と色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
+  /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
 };
 
