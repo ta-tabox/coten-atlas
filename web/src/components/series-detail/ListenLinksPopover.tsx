@@ -88,7 +88,8 @@ export default function ListenLinksPopover({
 
     const anchorTop = anchor.getBoundingClientRect().top;
 
-    popover.style.top = `${anchorTop - popoverRect.height + OVERLAP_PX}px`;
+    // 行の上にも並びの高さ分の余白が無い低い画面では、上端を画面の上端に揃え、並びを画面の外へ出さない。
+    popover.style.top = `${Math.max(0, anchorTop - popoverRect.height + OVERLAP_PX)}px`;
   }
 
   /** 並びが開いた・閉じたことを `onOpenChange` で親へ知らせ、開いたときは画面の下端からはみ出さない位置へ置き直す。 */
