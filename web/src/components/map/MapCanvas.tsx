@@ -571,7 +571,7 @@ export default function MapCanvas({
           <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
             {eraSlider}
           </div>
-          {selectedSeries !== null && isDetailCardOpen && (
+          {isDetailCardShown && (
             <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-2rem)] max-w-[calc(100vw-2rem)] flex-col">
               <SeriesDetailCard
                 series={selectedSeries}
