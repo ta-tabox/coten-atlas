@@ -10,13 +10,7 @@
  * 要素の下に置くと画面の下端からはみ出すときは、要素の上に置く。
  */
 
-import {
-  type RefObject,
-  type ToggleEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, type ToggleEvent, useEffect, useRef } from "react";
 import ListenLinks from "@/components/series-detail/ListenLinks";
 import type { Episode } from "@/lib/schema/episode";
 
@@ -32,6 +26,11 @@ type ListenLinksPopoverProps = {
   episode: Pick<Episode, "links">;
   /** 並びの右上の角を、この要素の右下の角に合わせて開く。 */
   anchorRef: RefObject<HTMLElement | null>;
+  /**
+   * 開閉はブラウザが決め、この部品が `onOpenChange` で知らせた値を、親が持って渡す。
+   * true の間は、画面のどこかがスクロールするか画面の大きさが変わると並びを閉じる。
+   */
+  isOpen: boolean;
   /** 並びが開くと true、閉じると false で呼ぶ。 */
   onOpenChange: (isOpen: boolean) => void;
 };
@@ -41,10 +40,10 @@ export default function ListenLinksPopover({
   id,
   episode,
   anchorRef,
+  isOpen,
   onOpenChange,
 }: ListenLinksPopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -92,14 +91,14 @@ export default function ListenLinksPopover({
     popover.style.top = `${anchorTop - popoverRect.height + OVERLAP_PX}px`;
   }
 
-  function toggle(event: ToggleEvent<HTMLDivElement>): void {
+  /** 並びが開いた・閉じたことを `onOpenChange` で親へ知らせ、開いたときは画面の下端からはみ出さない位置へ置き直す。 */
+  function notifyOpenChange(event: ToggleEvent<HTMLDivElement>): void {
     const nextIsOpen = event.newState === "open";
 
     if (nextIsOpen) {
       placeAboveIfOverflowing(event.currentTarget);
     }
 
-    setIsOpen(nextIsOpen);
     onOpenChange(nextIsOpen);
   }
 
@@ -109,7 +108,7 @@ export default function ListenLinksPopover({
       id={id}
       popover="auto"
       onBeforeToggle={placeBeforeOpen}
-      onToggle={toggle}
+      onToggle={notifyOpenChange}
       className="inset-auto m-0 rounded-box border border-rule bg-paper py-1.5 pl-2 shadow-md"
     >
       <ListenLinks episode={episode} />

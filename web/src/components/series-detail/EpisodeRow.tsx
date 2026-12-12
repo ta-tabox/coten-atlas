@@ -79,6 +79,7 @@ export default function EpisodeRow({
         id={popoverId}
         episode={episode}
         anchorRef={rowRef}
+        isOpen={isOpen}
         onOpenChange={setIsOpen}
       />
     </>
