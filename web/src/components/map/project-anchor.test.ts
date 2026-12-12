@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { withProjectedAnchor } from "@/components/map/project-anchor";
 
 describe("withProjectedAnchor", () => {
-  it("経度と緯度を地図の project で画面上の位置にし、ほかの値を保ったまま anchor だけを差し替える", () => {
+  it("経度と緯度を画面上の位置にし、ほかの値を保ったまま anchor だけを差し替える", () => {
     const project = vi.fn(() => ({ x: 60, y: 80 }));
     const state = {
       seriesIds: ["a", "b"],

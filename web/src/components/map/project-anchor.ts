@@ -14,7 +14,7 @@ type AnchoredState = {
 
 /**
  * `state` の経度と緯度を地図の現在の表示で画面上の位置にし、`anchor` だけを差し替えた状態を返す。
- * `state` は書き換えない。
+ * React の更新関数は前の状態を入力にするので、`state` は書き換えず、新しい値を返す。
  */
 export function withProjectedAnchor<T extends AnchoredState>(
   state: T,
