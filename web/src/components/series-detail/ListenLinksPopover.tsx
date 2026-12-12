@@ -1,0 +1,99 @@
+"use client";
+
+/**
+ * エピソード 1 回の配信基盤のリンクの並びを、押した要素の右下の角に重ねて出す部品を置く。
+ * リンクの並びそのものは持たず、`ListenLinks` が持つ。
+ *
+ * 並びは `popover="auto"` で最前面に出すので、一覧のスクロールの枠に切られず、後ろの行もずらさない。
+ * 開閉はブラウザが持ち、`popovertarget` で並びの `id` を指すボタンが開き、外を押すか Esc で閉じる。
+ * 位置は開く直前に `anchorRef` の要素の画面上の位置から決めるので、開いたまま画面のどこかがスクロールしたら、要素から離れる前に閉じる。
+ */
+
+import {
+  type RefObject,
+  type ToggleEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import ListenLinks from "@/components/series-detail/ListenLinks";
+import type { Episode } from "@/lib/schema/episode";
+
+/**
+ * 並びの上端を、`anchorRef` の要素の下端より上へずらす量（px）。
+ * 並びの影が要素の下の罫線に掛かり、どの行に付いた並びかが離れて見えない。
+ */
+const OVERLAP_PX = 4;
+
+type ListenLinksPopoverProps = {
+  /** 開くボタンの `popovertarget` が指す id。 */
+  id: string;
+  episode: Pick<Episode, "links">;
+  /** 並びの右上の角を、この要素の右下の角に合わせて開く。 */
+  anchorRef: RefObject<HTMLElement | null>;
+  /** 並びが開くと true、閉じると false で呼ぶ。 */
+  onOpenChange: (isOpen: boolean) => void;
+};
+
+/** `episode` の配信基盤のリンクの並びを、閉じた状態の `popover` として描く。 */
+export default function ListenLinksPopover({
+  id,
+  episode,
+  anchorRef,
+  onOpenChange,
+}: ListenLinksPopoverProps) {
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const close = () => popoverRef.current?.hidePopover();
+
+    // 一覧のスクロールは window まで泡立たないので、capture で受ける。
+    window.addEventListener("scroll", close, { capture: true, passive: true });
+    window.addEventListener("resize", close);
+
+    return () => {
+      window.removeEventListener("scroll", close, { capture: true });
+      window.removeEventListener("resize", close);
+    };
+  }, [isOpen]);
+
+  /** 開く直前に、並びを `anchorRef` の要素の右下の角へ置く。 */
+  function placeBeforeOpen(event: ToggleEvent<HTMLDivElement>): void {
+    const anchor = anchorRef.current;
+
+    if (event.newState !== "open" || anchor === null) {
+      return;
+    }
+
+    const rect = anchor.getBoundingClientRect();
+
+    // React の再描画を待つと、前に開いた位置で一度描かれるので、style を直に書く。
+    event.currentTarget.style.top = `${rect.bottom - OVERLAP_PX}px`;
+    event.currentTarget.style.right = `${window.innerWidth - rect.right}px`;
+  }
+
+  function toggle(event: ToggleEvent<HTMLDivElement>): void {
+    const nextIsOpen = event.newState === "open";
+
+    setIsOpen(nextIsOpen);
+    onOpenChange(nextIsOpen);
+  }
+
+  return (
+    <div
+      ref={popoverRef}
+      id={id}
+      popover="auto"
+      onBeforeToggle={placeBeforeOpen}
+      onToggle={toggle}
+      className="inset-auto m-0 rounded-box border border-rule bg-paper py-1.5 pl-2 shadow-md"
+    >
+      <ListenLinks episode={episode} />
+    </div>
+  );
+}

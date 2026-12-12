@@ -9,7 +9,7 @@
  * MapLibre の Popup を使わない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
-import ListenLinks from "@/components/series-detail/ListenLinks";
+import EpisodeRow from "@/components/series-detail/EpisodeRow";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
@@ -34,7 +34,6 @@ const NOTE_CLASS = "mt-2 text-[0.9rem] text-ink-muted";
  * `loading` と `error` と 0 件には、それぞれ違う文言を出す。
  *
  * 三つとも一覧が出ない同じ見た目になるので、文言を共有すると取得の失敗が「まだ配信されていない」と読める。
- * 題号は最長 80 字あるので `line-clamp-2` で 2 行に切り、全文は `title` 属性に残す。
  */
 function EpisodeList({ state }: { state: EpisodesState }) {
   if (state.kind === EPISODES_KIND.loading) {
@@ -57,16 +56,10 @@ function EpisodeList({ state }: { state: EpisodesState }) {
   // 全体をスクロールさせると、エピソードの多いシリーズでシリーズ名と年代が画面の外に出る。
   // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
   return (
-    <ol className="mt-2 flex flex-col gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pr-1.5 text-[0.9rem]">
+    <ol className="mt-2 divide-y divide-rule overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pr-1.5 text-[0.9rem]">
       {state.episodes.map((episode) => (
-        <li
-          key={episode.guid}
-          className="flex items-center gap-2 rounded-control border border-rule py-1 pr-1 pl-3"
-        >
-          <span title={episode.title} className="line-clamp-2 min-w-0 grow">
-            {episode.title}
-          </span>
-          <ListenLinks episode={episode} />
+        <li key={episode.guid}>
+          <EpisodeRow episode={episode} />
         </li>
       ))}
     </ol>
