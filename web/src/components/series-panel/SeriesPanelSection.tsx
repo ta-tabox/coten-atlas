@@ -54,7 +54,7 @@ export default function SeriesPanelSection({
     <section
       aria-labelledby={headingId}
       data-section={sectionKey}
-      className="shrink-0 rounded-box border border-rule p-1"
+      className="shrink-0"
     >
       <h3
         id={headingId}
@@ -65,7 +65,7 @@ export default function SeriesPanelSection({
           onClick={onToggle}
           aria-expanded={isExpanded}
           aria-controls={bodyId}
-          className="flex w-full items-center gap-1.5 rounded-control px-1.5 py-1 text-left hover:bg-rule/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+          className="flex w-full items-center gap-1.5 border-b border-rule bg-rule/30 px-4 py-1.5 text-left hover:bg-rule/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
         >
           <span aria-hidden="true" className="flex-none">
             {marker}
@@ -95,12 +95,11 @@ export default function SeriesPanelSection({
         <div className="min-h-0 overflow-hidden">
           <div className="pb-1">
             {seriesList.length === 0 ? (
-              <p className="px-2 text-[0.85rem] text-ink-muted">{emptyNote}</p>
+              <p className="px-4 pt-2 text-[0.85rem] text-ink-muted">
+                {emptyNote}
+              </p>
             ) : (
-              <ul
-                ref={listRef}
-                className="mx-2 mt-1 flex flex-col divide-y divide-rule"
-              >
+              <ul ref={listRef} className="flex flex-col divide-y divide-rule">
                 {seriesList.map((series) => (
                   <li key={series.id} data-reorder-key={series.id}>
                     <SeriesPanelItem
