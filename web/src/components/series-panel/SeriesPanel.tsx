@@ -11,7 +11,7 @@
 import { useId, useState } from "react";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import CloseButton from "@/components/ui/CloseButton";
+import CloseButton from "@/components/shared/CloseButton";
 import type { SeriesPanelSections } from "@/lib/map/series-panel";
 import type { PanelTag } from "@/lib/map/tag-filter";
 

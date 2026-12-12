@@ -10,7 +10,7 @@
 import type { MouseEvent } from "react";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
-import RowChevron from "@/components/ui/RowChevron";
+import RowChevron from "@/components/shared/RowChevron";
 import { formatTimeRange } from "@/lib/format";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 

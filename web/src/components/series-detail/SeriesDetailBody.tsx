@@ -15,7 +15,7 @@ import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
 import SeriesPlace from "@/components/series-detail/SeriesPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
-import CloseButton from "@/components/ui/CloseButton";
+import CloseButton from "@/components/shared/CloseButton";
 import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
 import type { RelatedSeries } from "@/lib/map/related-series";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";

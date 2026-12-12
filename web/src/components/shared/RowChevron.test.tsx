@@ -8,7 +8,7 @@ import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRo
 import SeriesPanelItem from "@/components/series-panel/SeriesPanelItem";
 import type { Series } from "@/lib/schema/series";
 
-vi.mock("@/components/ui/RowChevron", () => ({
+vi.mock("@/components/shared/RowChevron", () => ({
   default: () => <span data-shared-chevron />,
 }));
 
