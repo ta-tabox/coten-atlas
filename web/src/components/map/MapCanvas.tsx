@@ -375,6 +375,11 @@ export default function MapCanvas({
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
+  // 選択を外すと era スライダーの固定が解けて「選択を外す」のボタンも消えるので、波が見える間だけ待たせる。
+  const { press: deselectAfterPress } = useDelayedPress<void>(() =>
+    setSelectedSeriesId(null),
+  );
+
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
    * 2 シリーズ以上が重なっているか、どの代表点にも当たらなければ、選択を変えない。
@@ -485,9 +490,7 @@ export default function MapCanvas({
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
       lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
-      onDeselect={
-        selectedSeries === null ? null : () => setSelectedSeriesId(null)
-      }
+      onDeselect={selectedSeries === null ? null : () => deselectAfterPress()}
       onClose={eraSliderCloseOf({
         isDesktop,
         sheetStage,

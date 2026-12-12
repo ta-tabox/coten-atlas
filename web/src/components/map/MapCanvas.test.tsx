@@ -733,7 +733,7 @@ describe("MapCanvas", () => {
 
     expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
 
-    act(() => eraSliderProps().onDeselect?.());
+    deselectFromEraSlider();
 
     expect(eraSliderProps().lockedWindow).toBeNull();
   });
@@ -744,7 +744,7 @@ describe("MapCanvas", () => {
     expect(eraSliderProps().onDeselect).toBeNull();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() => eraSliderProps().onDeselect?.());
+    deselectFromEraSlider();
 
     expect(seriesPanelProps().selectedSeriesId).toBeNull();
     expect(seriesLayersProps().selectedSeries).toBeNull();
@@ -766,7 +766,7 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() => eraSliderProps().onDeselect?.());
+    deselectFromEraSlider();
 
     expect(seriesLayersProps().currentWindow).toEqual(
       currentWindow({
@@ -1073,6 +1073,24 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
+  it("era スライダーの「選択を外す」を押しても、押したボタンの波が見える間は選択を外さない", async () => {
+    await renderMapCanvas();
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    const sheetEraSlider = bottomSheetProps().eraSlider as ReactElement<
+      ComponentProps<typeof EraSlider>
+    >;
+
+    vi.useFakeTimers();
+    act(() => {
+      sheetEraSlider.props.onDeselect?.();
+    });
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
+    vi.useRealTimers();
+
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
+  });
+
   it("一覧でシリーズを選ぶと、シートを list の段にする", async () => {
     await renderMapCanvas();
 
@@ -1081,6 +1099,19 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe("list");
   });
 });
+
+/**
+ * era スライダーの「選択を外す」を押し、選択を外すのを待たせる時間を進める。
+ * 選択の待ちは、押したボタンの波を見せるためにある。
+ */
+function deselectFromEraSlider(): void {
+  vi.useFakeTimers();
+  act(() => {
+    eraSliderProps().onDeselect?.();
+  });
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
 
 /**
  * デスクトップの一覧パネルで `seriesId` のシリーズを押し、選択を待たせる時間を進める。

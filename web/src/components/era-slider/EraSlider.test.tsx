@@ -16,7 +16,6 @@ import {
 import { useState } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import EraSlider from "@/components/era-slider/EraSlider";
-import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
 
 const ERAS: EraList = [
@@ -442,8 +441,8 @@ describe("EraSlider", () => {
     ).toBeNull();
   });
 
-  it("選択を外す操作を渡すと「選択を外す」のボタンを出し、押すと波が見える間だけ待ってから渡した操作を呼ぶ", () => {
-    const onDeselect = vi.fn();
+  it("選択を外す操作を渡すと「選択を外す」のボタンを出し、押すと渡した操作を呼ぶ", () => {
+    const onDeselect = vi.fn(() => true);
     render(
       <EraSlider
         lockedWindow={{ start: -900, end: -200 }}
@@ -457,14 +456,7 @@ describe("EraSlider", () => {
       />,
     );
 
-    vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: "選択を外す" }));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
-
-    expect(onDeselect).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(1));
-    vi.useRealTimers();
 
     expect(onDeselect).toHaveBeenCalledTimes(1);
   });
