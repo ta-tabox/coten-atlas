@@ -1669,6 +1669,23 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     );
   });
 
+  it("詳細カードを閉じて選択を外した後に、ブラウザの戻るで URL がシリーズを指すと、詳細カードを開き直す", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => childPropsOf(SeriesDetailCard).onClose());
+    act(() => {
+      eraSliderProps().onDeselect?.();
+    });
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
+  });
+
   it("スマホの幅でブラウザの戻るで URL がシリーズを指すと、シートを list の段にする", async () => {
     stubDesktop(false);
     await renderMapCanvas();
