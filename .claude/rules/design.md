@@ -36,7 +36,6 @@ UI に当てる規則だけを置き、なぜこの見た目かの決定と経�
 - ユーティリティクラスの並びが一行で読めない長さになったら、CSS へ移す
 - 公開画面の部品は `web/src/components/<画面の要素>/` に置き、管理画面の部品は `web/src/components/admin/` に置く
   ファイル名は部品の名前の PascalCase（`SeriesPanelItem.tsx`）にし、テストは隣に `<名前>.test.tsx` で置く
-  複数の画面の要素が使う部品の置き場は、`layers.md`「プロジェクト固有」が持つ
 
 ## 文言
 - UI の文言は `writing.md` の四規律に従い、記号や英略語でなく文で書く
