@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import {
   APPEAR_RING_MS,
   appearRingAt,
@@ -9,6 +8,7 @@ import {
   presenceChangeOf,
   withPresenceScale,
 } from "@/lib/map/layers/point-presence";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 describe("presenceChangeOf", () => {
   it("前の描画に無かった事物の id を現れる対象に、前の描画にあって今の描画に無い事物の id を消える対象に返す", () => {

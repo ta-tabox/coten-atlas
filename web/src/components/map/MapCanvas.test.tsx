@@ -50,7 +50,6 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -59,6 +58,7 @@ import {
   seriesPanelSectionsOf,
 } from "@/lib/map/series-panel";
 import { panelTagsOf } from "@/lib/map/tag-filter";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,

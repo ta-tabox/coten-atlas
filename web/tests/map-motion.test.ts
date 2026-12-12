@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 const GLOBALS_CSS = fileURLToPath(
   new URL("../src/app/globals.css", import.meta.url),

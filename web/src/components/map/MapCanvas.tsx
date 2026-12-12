@@ -54,7 +54,6 @@ import {
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
@@ -66,6 +65,7 @@ import { relatedSeriesOf } from "@/lib/map/related-series";
 import { selectionPanelSectionsOf } from "@/lib/map/series-panel";
 import { listHeightPx, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { panelTagsOf, taggedSeriesOf } from "@/lib/map/tag-filter";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import type { Series, SeriesList } from "@/lib/schema/series";
 

@@ -15,7 +15,6 @@ import type { SelectionChange } from "@/components/map/use-selection-change";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import {
   coreRadiusOf,
-  POINT_MOTION,
   pulseRingAt,
   releaseScaleAt,
   tapScaleAt,
@@ -23,6 +22,7 @@ import {
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 /**
  * `step` を、始めてからの経過時間（ミリ秒）を渡して毎フレーム呼び、`step` が false を返したら止める。

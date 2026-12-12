@@ -3,7 +3,7 @@
  * 点の動きを変えるときは、このファイルの関数と定数を直す。
  * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-motion` が持つ。
  *
- * MapLibre の paint は CSS 変数も CSS のイージングも読めないので、時間とイージングは `POINT_MOTION` に生の値で持つ。
+ * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `POINT_MOTION` が持つ。
  */
 
 import { cubicBezierOf } from "@/lib/map/cubic-bezier";
@@ -12,21 +12,11 @@ import {
   SERIES_CIRCLE_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]
 >["circle-radius"];
-
-/**
- * 点の動きの時間（ミリ秒）とイージングの制御点を、`globals.css` の `@theme` のトークン名から `--` を除いた名前をキーにして持つ表。
- * 値は同じ名前のトークンと一致させ、一致は `tests/map-motion.test.ts` が確かめる。
- */
-export const POINT_MOTION = {
-  "ease-tap": [0.13, 0.91, 0.91, 1],
-  "duration-tap": 640,
-  "duration-release": 200,
-  "duration-pulse": 1600,
-} as const;
 
 /** 選択中のシリーズの芯の半径の、選択していない芯に対する倍率。 */
 export const SELECTED_CORE_SCALE = 1.5;

@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import {
   coreRadiusOf,
   easeTap,
-  POINT_MOTION,
   pulseRingAt,
   releaseScaleAt,
   SELECTED_CORE_SCALE,
@@ -15,6 +14,7 @@ import {
 } from "@/lib/map/layers/point-motion";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 const CORE_RADIUS = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
 const RING_RADIUS = Number(SELECTED_SERIES_RING_LAYER.paint?.["circle-radius"]);
