@@ -7,6 +7,7 @@
  * 並びは `popover="auto"` で最前面に出すので、一覧のスクロールの枠に切られず、後ろの行もずらさない。
  * 開閉はブラウザが持ち、`popovertarget` で並びの `id` を指すボタンが開き、外を押すか Esc で閉じる。
  * 位置は開く直前に `anchorRef` の要素の画面上の位置から決めるので、開いたまま画面のどこかがスクロールしたら、要素から離れる前に閉じる。
+ * 要素の下に置くと画面の下端からはみ出すときは、要素の上に置く。
  */
 
 import {
@@ -77,8 +78,26 @@ export default function ListenLinksPopover({
     event.currentTarget.style.right = `${window.innerWidth - rect.right}px`;
   }
 
+  /** 開いた並びが画面の下端からはみ出していたら、`anchorRef` の要素の右上の角の上へ置き直す。 */
+  function placeAboveIfOverflowing(popover: HTMLDivElement): void {
+    const anchor = anchorRef.current;
+    const popoverRect = popover.getBoundingClientRect();
+
+    if (anchor === null || popoverRect.bottom <= window.innerHeight) {
+      return;
+    }
+
+    const anchorTop = anchor.getBoundingClientRect().top;
+
+    popover.style.top = `${anchorTop - popoverRect.height + OVERLAP_PX}px`;
+  }
+
   function toggle(event: ToggleEvent<HTMLDivElement>): void {
     const nextIsOpen = event.newState === "open";
+
+    if (nextIsOpen) {
+      placeAboveIfOverflowing(event.currentTarget);
+    }
 
     setIsOpen(nextIsOpen);
     onOpenChange(nextIsOpen);
