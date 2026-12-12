@@ -35,7 +35,7 @@ export default function RelatedSeriesSection({
   return (
     <section
       aria-labelledby={RELATED_SERIES_TITLE_ID}
-      className="mt-4 flex-none border-t border-rule pt-3"
+      className="mt-4 min-h-0 overflow-y-auto overscroll-contain border-t border-rule pt-3"
     >
       <h3
         id={RELATED_SERIES_TITLE_ID}
