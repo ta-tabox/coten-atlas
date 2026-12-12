@@ -7,7 +7,7 @@ import {
 import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
-/** ズーム 5 で 12px（約 0.27 度）以内に重なる 2 点と、遠い 1 点。 */
+/** ズーム 5 で `CANDIDATE_DISTANCE_PX` 以内に重なる 2 点と、遠い 1 点。 */
 function locusAt(
   id: string,
   seriesId: string,

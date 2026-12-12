@@ -40,10 +40,10 @@ function toWorldPx(
 }
 
 /**
- * `loci` のうち `shownLocusIds` の事物を、ズーム `zoom` の画面上で中心間が `CANDIDATE_DISTANCE_PX` 以内のものどうしでまとめ、2 件以上のまとまりだけをクラスターにして返す。
+ * `loci` のうち `shownLocusIds` の事物を、ズーム `zoom` の画面上で、先に並んだ事物から中心間が `CANDIDATE_DISTANCE_PX` 以内の事物をまとめ、2 件以上のまとまりだけをクラスターにして返す。
  * `unclusteredSeriesId` のシリーズの事物は、まとめる対象から外す。
  *
- * まとめる距離を候補の判定の距離と同じにするので、クラスターを押したときの候補の一覧は、地図に描いた件数と食い違わない。
+ * まとめる距離を候補の判定の距離と同じにするので、クラスターを押したときの候補は、クラスターがまとめた事物のシリーズと一致する。
  */
 export function clusterLociOf({
   loci,
