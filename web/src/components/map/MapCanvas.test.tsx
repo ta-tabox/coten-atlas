@@ -734,6 +734,20 @@ describe("MapCanvas", () => {
     expect(eraSliderProps().lockedWindow).toBeNull();
   });
 
+  it("シリーズを選んでいる間だけ era スライダーへ選択を外す操作を渡し、その操作で選択が外れる", async () => {
+    await renderMapCanvas();
+
+    expect(eraSliderProps().onDeselect).toBeNull();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => eraSliderProps().onDeselect?.());
+
+    expect(seriesPanelProps().selectedSeriesId).toBeNull();
+    expect(seriesLayersProps().selectedSeries).toBeNull();
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(eraSliderProps().onDeselect).toBeNull();
+  });
+
   it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
     await renderMapCanvas();
 

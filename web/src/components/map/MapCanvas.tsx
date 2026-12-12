@@ -484,6 +484,9 @@ export default function MapCanvas({
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
       lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
+      onDeselect={
+        selectedSeries === null ? null : () => setSelectedSeriesId(null)
+      }
       onClose={eraSliderCloseOf({
         isDesktop,
         sheetStage,
