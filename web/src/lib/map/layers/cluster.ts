@@ -15,7 +15,7 @@ import {
 
 export const CLUSTER_SOURCE_ID = "series-clusters";
 
-/** クラスターの淡い円のレイヤで、地図のクリックとホバーの判定はこのレイヤで取る。 */
+/** クラスターの淡い円のレイヤで、地図のクリックとホバーの判定は `CLUSTER_UNDERLAY_LAYER` で取る。 */
 export const CLUSTER_UNDERLAY_LAYER: SeriesLayerSpecification = {
   id: "series-cluster-underlay",
   type: "circle",

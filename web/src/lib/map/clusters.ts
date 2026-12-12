@@ -3,7 +3,7 @@
  * 候補の一覧に出すシリーズの決め方は持たず、`@/lib/map/overlap-candidates` が持つ。
  *
  * MapLibre の `cluster: true` を使わないのは、source の全点を数えるので era スライダーの窓の外の点が数に入るためである。
- * ここは描く事物の id（`shownLocusIds`）だけを受け取って数える。
+ * `clusterLociOf` は描く事物の id（`shownLocusIds`）だけを受け取って数える。
  */
 
 import type { MapLocusCollection } from "@/lib/map/loci";
