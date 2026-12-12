@@ -1,7 +1,7 @@
 /**
- * 地図の左に置く一覧パネルの寸法と、パネルを開いたままにする画面の幅の定数を置く。
+ * 地図の左に置く一覧パネルと右に置く詳細カードの寸法と、パネルを開いたままにする画面の幅の定数を置く。
  *
- * パネルの置き場所と幅の CSS は `MapCanvas` と `SeriesPanel` が持ち、ここは地図の視野をずらす幅をその CSS に揃えるために持つ。
+ * パネルとカードの置き場所と幅の CSS は `MapCanvas`・`SeriesPanel`・`SeriesDetailCard` が持ち、ここは地図の視野をずらす幅をその CSS に揃えるために持つ。
  */
 
 /**
@@ -12,6 +12,15 @@
  * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
  */
 export const PANEL_RIGHT_EDGE_PX = 304;
+
+/**
+ * デスクトップの幅で、詳細カードの左端までの画面の右端からの距離（px）。
+ * 詳細カードが開いている間、MapLibre の `padding.right` に渡し、選んだ代表点を一覧パネルと詳細カードの間の中央へ寄せる。
+ *
+ * `MapCanvas` が詳細カードを置く位置（`right-4`）と `SeriesDetailCard` の幅（枠線を含めて 22rem）の和で、ルートの文字の大きさが 16px のときの値になる。
+ * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
+ */
+export const DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX = 368;
 
 /**
  * デスクトップの幅とみなす画面の条件（Tailwind の `md`）。

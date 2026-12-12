@@ -4,7 +4,7 @@
  * ベースマップのスタイルの取得は、グローバルの `fetch` を差し替えて応答を決める。
  *
  * モックは children を描画しないので、子コンポーネントの有無は MapLibreMap が受け取った `children` とその子孫の要素で判定する。
- * モックは受け取った `ref` に `panTo` と `easeTo` を持つ地図を入れるので、カメラの移動は `panTo`、視野のずらしは `easeTo` の呼び出しで判定する。
+ * モックは受け取った `ref` に `easeTo` を持つ地図を入れるので、カメラの移動と視野のずらしは `easeTo` の呼び出しで判定する。
  */
 
 import { act, render } from "@testing-library/react";
@@ -35,7 +35,10 @@ import {
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/use-hover-tooltip";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
-import { PANEL_RIGHT_EDGE_PX } from "@/components/screen/panel-layout";
+import {
+  DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+  PANEL_RIGHT_EDGE_PX,
+} from "@/components/screen/panel-layout";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -71,9 +74,6 @@ import {
 /** MapLibreMap のモックが受け取る props。 */
 type MockMapProps = MapProps & { ref?: Ref<MapRef> };
 
-/** MapLibreMap のモックが `ref` に入れる地図の `panTo`。 */
-const panTo = vi.hoisted(() => vi.fn());
-
 /** MapLibreMap のモックが `ref` に入れる地図の `easeTo`。 */
 const easeTo = vi.hoisted(() => vi.fn());
 
@@ -93,13 +93,12 @@ const project = vi.hoisted(() =>
 
 /**
  * `react-map-gl/maplibre` の既定の export と差し替えるモック関数。
- * 受け取った props を記録し、`ref` がオブジェクトなら `panTo`・`easeTo`・`project`・`queryRenderedFeatures` と、レイヤを持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
+ * 受け取った props を記録し、`ref` がオブジェクトなら `easeTo`・`project`・`queryRenderedFeatures` と、レイヤを持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
  */
 const map = vi.hoisted(() =>
   vi.fn<(props: MockMapProps) => null>((props) => {
     if (typeof props.ref === "object" && props.ref !== null) {
       props.ref.current = {
-        panTo,
         easeTo,
         project,
         queryRenderedFeatures,
@@ -361,7 +360,6 @@ function mouseEventOnBlank(): MapLayerMouseEvent {
 describe("MapCanvas", () => {
   beforeEach(() => {
     map.mockClear();
-    panTo.mockClear();
     easeTo.mockClear();
     stubDesktop(true);
     stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });
@@ -793,14 +791,52 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("一覧パネルで代表点を持つシリーズを選ぶと、その代表点へ panTo する", async () => {
+  it("一覧パネルで代表点を持つシリーズを選ぶと、代表点を一覧パネルと詳細カードの間の領域の中央へ移す", async () => {
     await renderMapCanvas();
 
     selectFromPanel("sparta");
 
-    expect(panTo).toHaveBeenCalledExactlyOnceWith(
-      SPARTA_COORDINATES,
-      expect.anything(),
+    expect(easeTo).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        center: SPARTA_COORDINATES,
+        padding: {
+          top: 0,
+          bottom: 0,
+          left: PANEL_RIGHT_EDGE_PX,
+          right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+        },
+      }),
+    );
+  });
+
+  it("一覧パネルを閉じてシリーズを選ぶと、代表点を詳細カードより左の領域の中央へ移す", async () => {
+    await renderMapCanvas();
+    act(() => seriesPanelProps().onOpenChange(false));
+    easeTo.mockClear();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(easeTo).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        center: SPARTA_COORDINATES,
+        padding: expect.objectContaining({
+          left: 0,
+          right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+        }),
+      }),
+    );
+  });
+
+  it("詳細カードを閉じると、右の padding を 0 へ戻す", async () => {
+    await renderMapCanvas();
+    selectFromPanel("sparta");
+
+    act(() => childPropsOf(SeriesDetailCard).onClose());
+
+    expect(easeTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        padding: expect.objectContaining({ right: 0 }),
+      }),
     );
   });
 
@@ -809,14 +845,14 @@ describe("MapCanvas", () => {
 
     selectFromPanel("sparta");
 
-    const [, options] = panTo.mock.calls[0];
+    const [options] = easeTo.mock.calls[0];
     const delayPart = MOTION_TOKENS["duration-tap"] / options.duration;
 
     expect(options.easing(delayPart)).toBe(0);
     expect(options.easing(1)).toBeCloseTo(1);
   });
 
-  it("一覧パネルで位置なしのシリーズを選んでも panTo しない", async () => {
+  it("一覧パネルで位置なしのシリーズを選んでも、地図の中心を移さない", async () => {
     await renderMapCanvas();
 
     selectFromPanel("okane-no-rekishi");
@@ -824,17 +860,18 @@ describe("MapCanvas", () => {
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: OKANE },
     });
-    expect(panTo).not.toHaveBeenCalled();
+    expect(easeTo).not.toHaveBeenCalledWith(
+      expect.objectContaining({ center: expect.anything() }),
+    );
   });
 
-  it("事物のクリックで選んでも、一覧パネルで選んだときと同じくその代表点へ panTo する", async () => {
+  it("事物のクリックで選んでも、一覧パネルで選んだときと同じくその代表点へ地図の中心を移す", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
-    expect(panTo).toHaveBeenCalledExactlyOnceWith(
-      SPARTA_COORDINATES,
-      expect.anything(),
+    expect(easeTo).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ center: SPARTA_COORDINATES }),
     );
   });
 
@@ -1062,7 +1099,6 @@ function reportListHeight(): void {
 describe("MapCanvas（スマホの幅の選択と段）", () => {
   beforeEach(() => {
     map.mockClear();
-    panTo.mockClear();
     easeTo.mockClear();
     stubDesktop(false);
     stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });
@@ -1095,7 +1131,6 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
         padding: expect.objectContaining({ bottom: 400 }),
       }),
     );
-    expect(panTo).not.toHaveBeenCalled();
   });
 
   it("地図の点を押すと、代表点を list の段のシートに隠れない領域の中央へ移す", async () => {
@@ -1469,13 +1504,19 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(eraSliderProps().position).toBe(INITIAL_POSITION);
   });
 
-  it("URL のシリーズで開くと、その代表点を初期の地図の中心にする", async () => {
+  it("URL のシリーズで開くと、その代表点を一覧パネルと詳細カードの間の領域の中央に置いて地図を描き始める", async () => {
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
 
     expect(lastProps().initialViewState).toMatchObject({
       longitude: SPARTA_COORDINATES[0],
       latitude: SPARTA_COORDINATES[1],
+      padding: {
+        top: 0,
+        bottom: 0,
+        left: PANEL_RIGHT_EDGE_PX,
+        right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+      },
     });
   });
 
@@ -1488,12 +1529,10 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
   });
 
   it("URL のシリーズで開いても、地図を移さず、選択の動きも始めない", async () => {
-    panTo.mockClear();
     easeTo.mockClear();
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
 
-    expect(panTo).not.toHaveBeenCalled();
     expect(easeTo).not.toHaveBeenCalledWith(
       expect.objectContaining({ center: expect.anything() }),
     );
@@ -1564,7 +1603,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
 
   it("ブラウザの戻るで URL がシリーズを指すと、一覧から選んだときと同じくその代表点へ地図の中心を移す", async () => {
     await renderMapCanvas();
-    panTo.mockClear();
+    easeTo.mockClear();
 
     act(() => {
       window.history.replaceState(null, "", "/?series=sparta");
@@ -1574,7 +1613,9 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: SPARTA },
     });
-    expect(panTo).toHaveBeenCalledWith(SPARTA_COORDINATES, expect.anything());
+    expect(easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({ center: SPARTA_COORDINATES }),
+    );
   });
 
   it("スマホの幅でブラウザの戻るで URL がシリーズを指すと、シートを list の段にする", async () => {

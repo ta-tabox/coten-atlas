@@ -27,7 +27,10 @@ import { usePointMotion } from "@/components/map/use-point-motion";
 import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
-import { PANEL_RIGHT_EDGE_PX } from "@/components/screen/panel-layout";
+import {
+  DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+  PANEL_RIGHT_EDGE_PX,
+} from "@/components/screen/panel-layout";
 import { useEpisodes } from "@/components/screen/use-episodes";
 import { useIsDesktop } from "@/components/screen/use-is-desktop";
 import { useUrlState } from "@/components/screen/use-url-state";
@@ -89,7 +92,7 @@ const PAN_DELAY_MS = MOTION_TOKENS["duration-tap"];
 /** 地図の中心を代表点へ移す動きの、`PAN_DELAY_MS` だけ待ってから進むイージング。 */
 const PAN_EASING = delayedEasingOf(PAN_DELAY_MS, PAN_DURATION_MS);
 
-/** 一覧パネルの開閉に合わせて地図の視野をずらすのにかける時間（ミリ秒）。 */
+/** 一覧パネルと詳細カードの開閉に合わせて地図の視野をずらすのにかける時間（ミリ秒）。 */
 const PADDING_DURATION_MS = 300;
 
 type MapCanvasProps = {
@@ -187,6 +190,35 @@ function eraSliderCloseOf({
   return !isDesktop && sheetStage === SHEET_STAGE.list ? close : null;
 }
 
+/** 地図の視野の左・右・下の余白（px）。 */
+type ViewPadding = { left: number; right: number; bottom: number };
+
+/**
+ * 地図の視野から、一覧パネルに隠れる左の幅・詳細カードに隠れる右の幅・シートに隠れる下の高さを除く余白（px）を返す。
+ * デスクトップの幅では左と右だけを、スマホの幅では下だけを 0 でなくする。
+ */
+function viewPaddingOf({
+  isDesktop,
+  isPanelOpen,
+  isDetailCardOpen,
+  sheetTargetHeight,
+}: {
+  isDesktop: boolean;
+  isPanelOpen: boolean;
+  isDetailCardOpen: boolean;
+  sheetTargetHeight: number;
+}): ViewPadding {
+  if (!isDesktop) {
+    return { left: 0, right: 0, bottom: sheetTargetHeight };
+  }
+
+  return {
+    left: isPanelOpen ? PANEL_RIGHT_EDGE_PX : 0,
+    right: isDetailCardOpen ? DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX : 0,
+    bottom: 0,
+  };
+}
+
 /** ベースマップの上に、上端のヘッダー・`loci` の代表点・`seriesList` の一覧・`eras` の era スライダー・選択したシリーズの詳細カードを重ねて描く。 */
 export default function MapCanvas({
   loci,
@@ -222,45 +254,44 @@ export default function MapCanvas({
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
-  // 一覧パネルに隠れる左の幅と、シートに隠れる下の高さを地図の視野から除き、点が隠れない領域に描かれるようにする。
-  const paddingLeft = isDesktop && isPanelOpen ? PANEL_RIGHT_EDGE_PX : 0;
-  const initialPadding = { top: 0, bottom: 0, right: 0, left: paddingLeft };
-
-  // 視野へ最後に渡した余白。
-  // 選択の移動が余白を渡した後に、同じ余白だけの移動が重なって選択の移動を打ち切るのを避ける。
-  const appliedPadding = useRef({ left: paddingLeft, bottom: 0 });
-
-  /** 現在の幅と段に合う余白が、最後に視野へ渡した余白と違えば、`duration` ミリ秒かけて視野へ渡す。 */
-  function syncPadding(duration: number): void {
-    const next = {
-      left: paddingLeft,
-      bottom: isDesktop ? 0 : sheetTargetHeight,
-    };
-
-    if (
-      next.left === appliedPadding.current.left &&
-      next.bottom === appliedPadding.current.bottom
-    ) {
-      return;
-    }
-
-    appliedPadding.current = next;
-    mapRef.current?.easeTo({
-      padding: { top: 0, right: 0, ...next },
-      duration,
-    });
-  }
-
-  // initialViewState は最初の描画にしか効かないので、一覧パネルの開閉・シートの段・幅の変化は easeTo で視野へ渡す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: syncPadding は毎回作り直す関数で、余白を決める値を依存に並べる。
-  useEffect(() => {
-    syncPadding(PADDING_DURATION_MS);
-  }, [paddingLeft, isDesktop, sheetTargetHeight]);
-
   // 「選択が無い」を null に統一する。
   // find の undefined をそのまま保持すると、同じ状態が null と undefined の 2 通りで表れる。
   const selectedSeries: Series | null =
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
+
+  const viewPadding = viewPaddingOf({
+    isDesktop,
+    isPanelOpen,
+    isDetailCardOpen: selectedSeries !== null,
+    sheetTargetHeight,
+  });
+
+  // 視野へ最後に渡した余白。
+  // 選択の移動が余白を渡した後に、同じ余白だけの移動が重なって選択の移動を打ち切るのを避ける。
+  const appliedPadding = useRef(viewPadding);
+
+  /** 現在の幅・段・選択に合う余白が、最後に視野へ渡した余白と違えば、`duration` ミリ秒かけて視野へ渡す。 */
+  function syncPadding(duration: number): void {
+    if (
+      viewPadding.left === appliedPadding.current.left &&
+      viewPadding.right === appliedPadding.current.right &&
+      viewPadding.bottom === appliedPadding.current.bottom
+    ) {
+      return;
+    }
+
+    appliedPadding.current = viewPadding;
+    mapRef.current?.easeTo({
+      padding: { top: 0, ...viewPadding },
+      duration,
+    });
+  }
+
+  // initialViewState は最初の描画にしか効かないので、一覧パネルと詳細カードの開閉・シートの段・幅の変化は easeTo で視野へ渡す。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: syncPadding は毎回作り直す関数で、余白を決める値を依存に並べる。
+  useEffect(() => {
+    syncPadding(PADDING_DURATION_MS);
+  }, [viewPadding.left, viewPadding.right, viewPadding.bottom]);
 
   // 選択時のアニメーションは、この選択の変化（`change`）を受ける二か所で描く。
   // 点の芯と輪は地図のレイヤの paint を書き換える `usePointMotion`、飛び散る粒は地図に重ねた要素の `SelectionParticles`（下の JSX）が描く。
@@ -298,8 +329,8 @@ export default function MapCanvas({
   usePointPresence({ mapRef, locusColors, selectedSeriesId });
 
   /**
-   * `seriesId` のシリーズを選択し、代表点を持つならその代表点へ地図の中心を移す。
-   * スマホの幅では、シートを `list` の段にして詳細カードを見せ、代表点を `list` の段のシートに隠れない領域の中央へ移す。
+   * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
+   * デスクトップの幅では一覧パネルと詳細カードの間の中央へ移し、スマホの幅ではシートを `list` の段にして詳細カードを見せ、`list` の段のシートより上の中央へ移す。
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズのどこから選んでも、この関数だけを呼ぶ。
    */
@@ -318,21 +349,18 @@ export default function MapCanvas({
       return;
     }
 
-    if (isDesktop) {
-      mapRef.current?.panTo(anchor.geometry.coordinates, {
-        duration: PAN_DELAY_MS + PAN_DURATION_MS,
-        easing: PAN_EASING,
-      });
+    // 詳細カードとスマホの幅の `list` の段のシートは選択の後の描画で開くので、開いた後の余白を移動と同時に渡す。
+    const padding = viewPaddingOf({
+      isDesktop,
+      isPanelOpen,
+      isDetailCardOpen: true,
+      sheetTargetHeight: listHeightPx(window.innerHeight),
+    });
 
-      return;
-    }
-
-    const bottom = listHeightPx(window.innerHeight);
-
-    appliedPadding.current = { left: paddingLeft, bottom };
+    appliedPadding.current = padding;
     mapRef.current?.easeTo({
       center: anchor.geometry.coordinates,
-      padding: { top: 0, right: 0, left: paddingLeft, bottom },
+      padding: { top: 0, ...padding },
       duration: PAN_DELAY_MS + PAN_DURATION_MS,
       easing: PAN_EASING,
     });
@@ -477,7 +505,7 @@ export default function MapCanvas({
       initialViewState={{
         ...INITIAL_VIEW_STATE,
         ...initialCenterOf(loci, selectedSeries),
-        padding: initialPadding,
+        padding: { top: 0, ...viewPadding },
       }}
       maxZoom={PUBLIC_MAP_MAX_ZOOM}
       workerUrl={MAP_WORKER_URL}
