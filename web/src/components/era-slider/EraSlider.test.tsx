@@ -50,6 +50,7 @@ function renderAt(position: number, zoomedEraCount = 2) {
       onPositionChange={onPositionChange}
       zoomedEraCount={zoomedEraCount}
       onClose={null}
+      onDeselect={null}
     />,
   );
 
@@ -65,6 +66,7 @@ function renderAt(position: number, zoomedEraCount = 2) {
           onPositionChange={onPositionChange}
           zoomedEraCount={zoomedEraCount}
           onClose={null}
+          onDeselect={null}
         />,
       ),
   };
@@ -116,6 +118,7 @@ function SliderWithPosition() {
       onPositionChange={setPosition}
       zoomedEraCount={2}
       onClose={null}
+      onDeselect={null}
     />
   );
 }
@@ -419,6 +422,7 @@ describe("EraSlider", () => {
         onPositionChange={() => {}}
         zoomedEraCount={2}
         onClose={onClose}
+        onDeselect={null}
       />,
     );
 
@@ -435,6 +439,32 @@ describe("EraSlider", () => {
     expect(
       screen.queryByRole("button", { name: "時代スライダーを閉じる" }),
     ).toBeNull();
+  });
+
+  it("選択を外す操作を渡すと「選択を外す」のボタンを出し、押すと渡した操作を呼ぶ", () => {
+    const onDeselect = vi.fn(() => true);
+    render(
+      <EraSlider
+        lockedWindow={{ start: -900, end: -200 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        onDeselect={onDeselect}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "選択を外す" }));
+
+    expect(onDeselect).toHaveBeenCalledTimes(1);
+  });
+
+  it("選択を外す操作を渡さなければ、「選択を外す」のボタンを出さない", () => {
+    renderAt(0);
+
+    expect(screen.queryByRole("button", { name: "選択を外す" })).toBeNull();
   });
 
   it("拡大中にキーボードで位置を少し動かしても、窓が範囲に収まっているあいだは範囲を動かさない", () => {
@@ -477,6 +507,7 @@ describe("EraSlider", () => {
         onPositionChange={onPositionChange}
         zoomedEraCount={2}
         onClose={null}
+        onDeselect={null}
       />,
     );
 

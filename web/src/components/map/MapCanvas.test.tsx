@@ -544,13 +544,14 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("事物の無い所のクリックで選択を外す", async () => {
+  it("選択中に事物の無い所をクリックしても、選択を外さず詳細カードを開いたままにする", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
+    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
   it("era スライダーは 19 世紀の区間の中央から始まる", async () => {
@@ -647,16 +648,7 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
-  it("一覧パネルで選んだ後に事物の無い所をクリックすると、一覧パネルの選択も外れる", async () => {
-    await renderMapCanvas();
-
-    selectFromPanel("sparta");
-    act(() => lastProps().onClick?.(mouseEventOnBlank()));
-
-    expect(seriesPanelProps().selectedSeriesId).toBeNull();
-  });
-
-  it("詳細カードを閉じると、一覧パネルとシリーズのレイヤの選択も外れる", async () => {
+  it("詳細カードを閉じると、カードだけを置かなくなり、一覧パネルとシリーズのレイヤの選択は残る", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
@@ -666,8 +658,20 @@ describe("MapCanvas", () => {
       ).onClose(),
     );
 
-    expect(seriesPanelProps().selectedSeriesId).toBeNull();
-    expect(seriesLayersProps().selectedSeries).toBeNull();
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
+    expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
+  });
+
+  it("詳細カードを閉じた後に同じシリーズを一覧パネルで選ぶと、詳細カードを開き直す", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => childPropsOf(SeriesDetailCard).onClose());
+    selectFromPanel("sparta");
+
+    expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
   });
 
   it("選んだシリーズと狭いタグを共有しないシリーズは、関連するシリーズとして詳細カードへ渡さない", async () => {
@@ -729,9 +733,23 @@ describe("MapCanvas", () => {
 
     expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
 
-    act(() => lastProps().onClick?.(mouseEventOnBlank()));
+    deselectFromEraSlider();
 
     expect(eraSliderProps().lockedWindow).toBeNull();
+  });
+
+  it("シリーズを選んでいる間だけ era スライダーへ選択を外す操作を渡し、その操作で選択が外れる", async () => {
+    await renderMapCanvas();
+
+    expect(eraSliderProps().onDeselect).toBeNull();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    deselectFromEraSlider();
+
+    expect(seriesPanelProps().selectedSeriesId).toBeNull();
+    expect(seriesLayersProps().selectedSeries).toBeNull();
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(eraSliderProps().onDeselect).toBeNull();
   });
 
   it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
@@ -748,7 +766,7 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() => lastProps().onClick?.(mouseEventOnBlank()));
+    deselectFromEraSlider();
 
     expect(seriesLayersProps().currentWindow).toEqual(
       currentWindow({
@@ -1029,17 +1047,18 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeUndefined();
   });
 
-  it("詳細カードを閉じると、シートの段は変えず一覧の中身へ戻る", async () => {
+  it("詳細を閉じると、選択は外さず、シートを era の段へ下げる", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
     act(() => childPropsOf(SeriesDetailBody).onClose());
 
-    expect(bottomSheetProps().stage).toBe("list");
+    expect(bottomSheetProps().stage).toBe("era");
     expect(
-      findElementOfType(bottomSheetProps().children, SeriesPanelBody),
+      findElementOfType(bottomSheetProps().children, SeriesDetailBody),
     ).toBeDefined();
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
   });
 
   it("一覧でシリーズを押すと、押した行の波が見える間は、シートの段を変えない", async () => {
@@ -1054,6 +1073,24 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
+  it("era スライダーの「選択を外す」を押しても、押したボタンの波が見える間は選択を外さない", async () => {
+    await renderMapCanvas();
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    const sheetEraSlider = bottomSheetProps().eraSlider as ReactElement<
+      ComponentProps<typeof EraSlider>
+    >;
+
+    vi.useFakeTimers();
+    act(() => {
+      sheetEraSlider.props.onDeselect?.();
+    });
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
+    vi.useRealTimers();
+
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
+  });
+
   it("一覧でシリーズを選ぶと、シートを list の段にする", async () => {
     await renderMapCanvas();
 
@@ -1062,6 +1099,19 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe("list");
   });
 });
+
+/**
+ * era スライダーの「選択を外す」を押し、選択を外すのを待たせる時間を進める。
+ * 選択の待ちは、押したボタンの波を見せるためにある。
+ */
+function deselectFromEraSlider(): void {
+  vi.useFakeTimers();
+  act(() => {
+    eraSliderProps().onDeselect?.();
+  });
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
 
 /**
  * デスクトップの一覧パネルで `seriesId` のシリーズを押し、選択を待たせる時間を進める。
@@ -1237,14 +1287,15 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
     expect(childPropsOf(SeriesDetailCard).series.id).toBe("sparta");
   });
 
-  it("候補が 0 件のクリックで、候補の一覧を閉じて選択を外す", async () => {
+  it("候補が 0 件のクリックで、候補の一覧を閉じ、選択は変えない", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+    act(() => lastProps().onClick?.(mouseEventOn("okane-no-rekishi")));
     act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
 
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
     expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(childPropsOf(SeriesDetailCard).series).toBe(OKANE);
   });
 });
 

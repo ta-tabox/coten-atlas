@@ -243,6 +243,10 @@ export default function MapCanvas({
 
   const episodes = useEpisodes();
   const [isPanelOpen, setIsPanelOpen] = useState(true);
+
+  // デスクトップの幅の詳細カードを閉じても選択は外さないので、カードを開いているかを選択と別の state に持つ。
+  // シリーズを選ぶたびに開き直す。
+  const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
   const [sheetStage, setSheetStage] = useState(() =>
     initialSheetStageOf(selectedSeriesId),
   );
@@ -259,10 +263,12 @@ export default function MapCanvas({
   const selectedSeries: Series | null =
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
 
+  const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
+
   const viewPadding = viewPaddingOf({
     isDesktop,
     isPanelOpen,
-    isDetailCardOpen: selectedSeries !== null,
+    isDetailCardOpen: isDetailCardShown,
     sheetTargetHeight,
   });
 
@@ -330,12 +336,13 @@ export default function MapCanvas({
 
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
-   * デスクトップの幅では一覧パネルと詳細カードの間の中央へ移し、スマホの幅ではシートを `list` の段にして詳細カードを見せ、`list` の段のシートより上の中央へ移す。
+   * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅ではシートを `list` の段にして詳細カードを見せ、`list` の段のシートより上の中央へ移す。
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズのどこから選んでも、この関数だけを呼ぶ。
    */
   function select(seriesId: string): void {
     setSelectedSeriesId(seriesId);
+    setIsDetailCardOpen(true);
 
     if (!isDesktop) {
       setSheetStage(SHEET_STAGE.list);
@@ -368,27 +375,26 @@ export default function MapCanvas({
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
+  // 選択を外すと era スライダーの固定が解けて「選択を外す」のボタンも消えるので、波が見える間だけ待たせる。
+  const { press: deselectAfterPress } = useDelayedPress<void>(() =>
+    setSelectedSeriesId(null),
+  );
+
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
-   * 2 シリーズ以上が重なっていれば、選択を変えず候補の一覧を出す。
-   * 当たらなければ選択を外す。
+   * 2 シリーズ以上が重なっているか、どの代表点にも当たらなければ、選択を変えない。
+   * 重なっていれば候補の一覧を出す。
+   *
+   * 選択中に地図の空きを押す操作は、同じ時代のほかの点を見るための移動やダブルクリックの拡大の一部なので、選択を外す操作にしない。
    */
   function selectFromMap(event: MapLayerMouseEvent): void {
     const seriesIds = overlap.openCandidatesAt(event);
 
-    if (seriesIds.length >= 2) {
+    if (seriesIds.length !== 1) {
       return;
     }
 
-    const [seriesId] = seriesIds;
-
-    if (seriesId === undefined) {
-      setSelectedSeriesId(null);
-
-      return;
-    }
-
-    select(seriesId);
+    select(seriesIds[0]);
   }
 
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
@@ -468,7 +474,7 @@ export default function MapCanvas({
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
-          onClose={() => setSelectedSeriesId(null)}
+          onClose={() => setSheetStage(SHEET_STAGE.era)}
         />
       </div>
     );
@@ -484,6 +490,7 @@ export default function MapCanvas({
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
       lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
+      onDeselect={selectedSeries === null ? null : () => deselectAfterPress()}
       onClose={eraSliderCloseOf({
         isDesktop,
         sheetStage,
@@ -564,7 +571,7 @@ export default function MapCanvas({
           <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
             {eraSlider}
           </div>
-          {selectedSeries !== null && (
+          {isDetailCardShown && (
             <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-2rem)] max-w-[calc(100vw-2rem)] flex-col">
               <SeriesDetailCard
                 series={selectedSeries}
@@ -572,7 +579,7 @@ export default function MapCanvas({
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
                 onSelect={selectAfterPress}
-                onClose={() => setSelectedSeriesId(null)}
+                onClose={() => setIsDetailCardOpen(false)}
               />
             </div>
           )}

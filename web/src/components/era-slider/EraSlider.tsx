@@ -17,6 +17,7 @@
  */
 
 import { useRef, useState } from "react";
+import EraSliderDeselectButton from "@/components/era-slider/EraSliderDeselectButton";
 import EraSliderIconButton from "@/components/era-slider/EraSliderIconButton";
 import EraSliderPanButton from "@/components/era-slider/EraSliderPanButton";
 import { useEraTrackGesture } from "@/components/era-slider/use-era-track-gesture";
@@ -57,6 +58,11 @@ type EraSliderProps = {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
+  /**
+   * シリーズの選択を外す操作が無ければ null で、あるときだけ拡大のボタンの前に「選択を外す」のボタンを置く。
+   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   */
+  onDeselect: (() => boolean) | null;
   /**
    * 窓を固定するときに描く年の範囲で、固定しなければ null。
    * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
@@ -183,6 +189,7 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
+  onDeselect,
   lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
@@ -289,6 +296,10 @@ export default function EraSlider({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          {onDeselect !== null && (
+            <EraSliderDeselectButton onDeselect={onDeselect} />
+          )}
+
           <EraSliderIconButton
             label="表示範囲を拡大して細かく調整する"
             isPressed={isZoomed}
