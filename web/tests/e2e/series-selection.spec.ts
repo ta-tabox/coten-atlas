@@ -1,5 +1,6 @@
 /**
  * 公開画面で一覧パネルの行を押す操作と地図の円を押す操作で、詳細カードが開くかを見る。
+ * 選択中の代表点を詳細カードより左へ寄せる地図の視野の右の余白（`DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX`）が、開いた詳細カードの実際の位置と合っているかも、ここで見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  *
  * 円の画面上の位置は、カメラ位置や地図の `padding` から計算せず、スクリーンショットの画素から探す。
@@ -8,7 +9,7 @@
 
 import type http from "node:http";
 import { expect, type Page, test } from "@playwright/test";
-import { exportRoot, openExport } from "@scripts/smoke";
+import { exportRoot, openExport, viewportOf } from "@scripts/smoke";
 import { DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX } from "@/components/screen/panel-layout";
 import { MAP_COLORS } from "@/lib/map/layers/shared";
 
@@ -159,7 +160,7 @@ test("詳細カードの左端は、地図の視野の右の余白の幅だけ�
   const card = page
     .getByRole("complementary")
     .filter({ has: page.getByRole("button", { name: "詳細を閉じる" }) });
-  const width = page.viewportSize()?.width ?? 0;
+  const { width } = viewportOf(page);
 
   // 詳細カードは右上の角から広がって現れるので、広がり終えて左端が止まるまで測り直す。
   await expect
