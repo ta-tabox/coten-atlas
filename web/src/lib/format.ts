@@ -80,15 +80,15 @@ const EPISODE_SERIES_SUFFIX = /【COTEN RADIO[^】]*】$/;
  */
 export function episodeTitlePartsOf(title: string): {
   episodeNumber: number | null;
-  text: string;
+  titleWithoutBrackets: string;
 } {
   const numberMatch = EPISODE_NUMBER_PREFIX.exec(title);
-  const text = title
+  const titleWithoutBrackets = title
     .replace(EPISODE_NUMBER_PREFIX, "")
     .replace(EPISODE_SERIES_SUFFIX, "");
 
   return {
     episodeNumber: numberMatch === null ? null : Number(numberMatch[1]),
-    text,
+    titleWithoutBrackets,
   };
 }

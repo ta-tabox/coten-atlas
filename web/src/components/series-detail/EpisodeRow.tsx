@@ -29,7 +29,9 @@ export default function EpisodeRow({
   const rowRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const { ripple, startRipple, clearRipple } = usePressRipple();
-  const { episodeNumber, text } = episodeTitlePartsOf(episode.title);
+  const { episodeNumber, titleWithoutBrackets } = episodeTitlePartsOf(
+    episode.title,
+  );
   const hasLinks = PLATFORMS.some(
     (platform) => episode.links[platform] !== undefined,
   );
@@ -43,7 +45,7 @@ export default function EpisodeRow({
         {episodeNumber}
       </span>
       <span aria-hidden="true" className="min-w-0">
-        {text}
+        {titleWithoutBrackets}
         {hasLinks && (
           <LinkIcon className="ml-1 inline size-3.5 align-[-0.125em]" />
         )}
