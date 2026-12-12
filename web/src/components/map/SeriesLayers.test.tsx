@@ -104,6 +104,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -125,6 +126,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -142,6 +144,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_ACROSS_END}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_ACROSS_END,
           loci: LOCI,
@@ -167,6 +170,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -192,6 +196,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -218,6 +223,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,

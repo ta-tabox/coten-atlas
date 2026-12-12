@@ -51,12 +51,14 @@ import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import { delayedEasingOf } from "@/lib/map/camera-easing";
+import { clusterLociOf } from "@/lib/map/clusters";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
@@ -255,6 +257,9 @@ export default function MapCanvas({
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
   const [isBasemapFailed, setIsBasemapFailed] = useState(false);
+
+  // クラスターはズームごとに組み直すので、ズームが止まるたびの値を持つ。
+  const [zoom, setZoom] = useState<number>(INITIAL_VIEW_STATE.zoom);
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -332,7 +337,26 @@ export default function MapCanvas({
     contemporarySeries,
   });
 
-  usePointPresence({ mapRef, locusColors, selectedSeriesId });
+  // 重なった点はクラスターにまとめ、単独の点として描く事物からクラスターに入った事物を除く。
+  // 選択中のシリーズの点はまとめず、単独の点としてクラスターの上に描く。
+  const clusters = clusterLociOf({
+    loci: taggedLoci,
+    shownLocusIds: new Set(locusColors.map(({ id }) => id)),
+    unclusteredSeriesId: selectedSeriesId,
+    zoom,
+  });
+  const clusteredLocusIds = new Set(
+    clusters.flatMap(({ locusIds }) => locusIds),
+  );
+  const singleLocusColors = locusColors.filter(
+    ({ id }) => !clusteredLocusIds.has(id),
+  );
+
+  usePointPresence({
+    mapRef,
+    locusColors: singleLocusColors,
+    selectedSeriesId,
+  });
 
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
@@ -518,7 +542,11 @@ export default function MapCanvas({
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
       style={{ width: "100%", height: "100dvh" }}
-      interactiveLayerIds={[SERIES_UNDERLAY_LAYER.id]}
+      interactiveLayerIds={[
+        SERIES_UNDERLAY_LAYER.id,
+        CLUSTER_UNDERLAY_LAYER.id,
+      ]}
+      onZoomEnd={(event) => setZoom(event.viewState.zoom)}
       onClick={selectFromMap}
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
@@ -535,7 +563,8 @@ export default function MapCanvas({
         loci={taggedLoci}
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
-        locusColors={locusColors}
+        locusColors={singleLocusColors}
+        clusters={clusters}
       />
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}

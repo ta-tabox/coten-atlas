@@ -12,9 +12,11 @@
  */
 
 import { Layer, Source } from "react-map-gl/maplibre";
+import ClusterLayers from "@/components/map/layers/ClusterLayers";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
+import type { LocusCluster } from "@/lib/map/clusters";
 import { APPEAR_RING_LAYER } from "@/lib/map/layers/point-presence";
 import type { LocusColor } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
@@ -34,6 +36,8 @@ type SeriesLayersProps = {
   selectedSeries: Series | null;
   /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
+  /** 単独の点でなく二重円と件数で描く、重なった代表点のクラスター。 */
+  clusters: readonly LocusCluster[];
 };
 
 /**
@@ -46,20 +50,25 @@ export default function SeriesLayers({
   currentWindow,
   selectedSeries,
   locusColors,
+  clusters,
 }: SeriesLayersProps) {
   return (
-    // 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。
-    <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
-      <SeriesCircleLayer
-        locusColors={locusColors}
-        selectedSeriesId={selectedSeries?.id ?? null}
-      />
-      <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
-      <SelectedSeriesRingLayer
-        loci={loci}
-        currentWindow={currentWindow}
-        selectedSeriesId={selectedSeries?.id ?? null}
-      />
-    </Source>
+    <>
+      {/* クラスターを先に重ね、選択中のシリーズの点は後から単独の点として上に描く。 */}
+      <ClusterLayers clusters={clusters} />
+      {/* 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。 */}
+      <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
+        <SeriesCircleLayer
+          locusColors={locusColors}
+          selectedSeriesId={selectedSeries?.id ?? null}
+        />
+        <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
+        <SelectedSeriesRingLayer
+          loci={loci}
+          currentWindow={currentWindow}
+          selectedSeriesId={selectedSeries?.id ?? null}
+        />
+      </Source>
+    </>
   );
 }

@@ -53,6 +53,7 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -508,10 +509,13 @@ describe("MapCanvas", () => {
     expect(lastProps().attributionControl).toEqual({ compact: false });
   });
 
-  it("クリックを拾う相手を代表点の淡い円のレイヤに限る", async () => {
+  it("クリックを拾う相手を代表点とクラスターの淡い円のレイヤに限る", async () => {
     await renderMapCanvas();
 
-    expect(lastProps().interactiveLayerIds).toEqual([SERIES_UNDERLAY_LAYER.id]);
+    expect(lastProps().interactiveLayerIds).toEqual([
+      SERIES_UNDERLAY_LAYER.id,
+      CLUSTER_UNDERLAY_LAYER.id,
+    ]);
   });
 
   it("Locus に入ったときだけ cursor を pointer にする", async () => {
