@@ -8,7 +8,7 @@ import {
   presenceChangeOf,
   withPresenceScale,
 } from "@/lib/map/layers/point-presence";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 describe("presenceChangeOf", () => {
   it("前の描画に無かった事物の id を現れる対象に、前の描画にあって今の描画に無い事物の id を消える対象に返す", () => {
@@ -34,7 +34,7 @@ describe("presenceChangeOf", () => {
 });
 
 describe("appearScaleAt と disappearScaleAt", () => {
-  const duration = POINT_MOTION["duration-tap"];
+  const duration = MOTION_TOKENS["duration-tap"];
 
   it("現れる点は大きさ 0 から広がり始め、動き終えると本来の大きさになる", () => {
     expect(appearScaleAt(0)).toBeCloseTo(0);

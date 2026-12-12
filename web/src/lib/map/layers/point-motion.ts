@@ -3,7 +3,7 @@
  * 点の動きを変えるときは、このファイルの関数と定数を直す。
  * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-motion` が持つ。
  *
- * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `POINT_MOTION` が持つ。
+ * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `MOTION_TOKENS` が持つ。
  */
 
 import { cubicBezierOf } from "@/lib/map/cubic-bezier";
@@ -12,7 +12,7 @@ import {
   SERIES_CIRCLE_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]
@@ -42,17 +42,17 @@ function clampUnit(value: number): number {
 }
 
 /**
- * 進み具合（`progress`、0 以上 1 以下）を、`POINT_MOTION["ease-tap"]` の 3 次ベジェ曲線で写した値を返す。
+ * 進み具合（`progress`、0 以上 1 以下）を、`MOTION_TOKENS["ease-tap"]` の 3 次ベジェ曲線で写した値を返す。
  * CSS の `cubic-bezier()` と同じ曲線なので、CSS のトークン `--ease-tap` と同じ進み方になる。
  */
-export const easeTap = cubicBezierOf(POINT_MOTION["ease-tap"]);
+export const easeTap = cubicBezierOf(MOTION_TOKENS["ease-tap"]);
 
 /**
  * 選んだ点の芯が、きゅっと縮んでから選択中の大きさまで膨らむ動きの、経過時間（`elapsedMs`）での半径の倍率を返す。
  * 動き終えた後は、選択中の倍率のまま返す。
  */
 export function tapScaleAt(elapsedMs: number): number {
-  const progress = clampUnit(elapsedMs / POINT_MOTION["duration-tap"]);
+  const progress = clampUnit(elapsedMs / MOTION_TOKENS["duration-tap"]);
 
   if (progress < TAP_SHRINK_PART) {
     return 1 + (TAP_SHRUNK_SCALE - 1) * easeTap(progress / TAP_SHRINK_PART);
@@ -71,7 +71,7 @@ export function tapScaleAt(elapsedMs: number): number {
  * 動き終えた後は 1 を返す。
  */
 export function releaseScaleAt(elapsedMs: number): number {
-  const progress = clampUnit(elapsedMs / POINT_MOTION["duration-release"]);
+  const progress = clampUnit(elapsedMs / MOTION_TOKENS["duration-release"]);
 
   return SELECTED_CORE_SCALE + (1 - SELECTED_CORE_SCALE) * easeTap(progress);
 }
@@ -84,8 +84,8 @@ export function pulseRingAt(elapsedMs: number): {
   opacity: number;
 } {
   const progress =
-    (elapsedMs % POINT_MOTION["duration-pulse"]) /
-    POINT_MOTION["duration-pulse"];
+    (elapsedMs % MOTION_TOKENS["duration-pulse"]) /
+    MOTION_TOKENS["duration-pulse"];
 
   return {
     radius: RING_RADIUS * (1 + (PULSE_SPREAD_SCALE - 1) * easeTap(progress)),

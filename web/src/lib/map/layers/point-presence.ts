@@ -12,7 +12,7 @@ import {
   SERIES_CIRCLE_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]
@@ -30,7 +30,7 @@ export const PRESENCE_STATE = {
 
 /**
  * 点が現れるときの輪の時間（ミリ秒）。
- * 輪は点が広がり終えた後も外へ薄れ続けるので、広がる時間（`POINT_MOTION["duration-tap"]`）より長くする。
+ * 輪は点が広がり終えた後も外へ薄れ続けるので、広がる時間（`MOTION_TOKENS["duration-tap"]`）より長くする。
  */
 export const APPEAR_RING_MS = 600;
 
@@ -69,7 +69,7 @@ export function presenceChangeOf(
  * 動き終えた後は 1 を返す。
  */
 export function appearScaleAt(elapsedMs: number): number {
-  return easeTap(clampUnit(elapsedMs / POINT_MOTION["duration-tap"]));
+  return easeTap(clampUnit(elapsedMs / MOTION_TOKENS["duration-tap"]));
 }
 
 /**

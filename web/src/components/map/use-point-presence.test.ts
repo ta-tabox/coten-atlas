@@ -10,7 +10,7 @@ import { usePointPresence } from "@/components/map/use-point-presence";
 import { PRESENCE_STATE } from "@/lib/map/layers/point-presence";
 import type { LocusColor } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 const setFeatureState = vi.fn();
 const removeFeatureState = vi.fn();
@@ -151,7 +151,7 @@ describe("usePointPresence", () => {
 
     expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeLessThan(1);
 
-    runFramesAt(POINT_MOTION["duration-tap"]);
+    runFramesAt(MOTION_TOKENS["duration-tap"]);
 
     expect(lastFilteredIds()).toEqual([SPARTA.id]);
     expect(pendingFrames).toHaveLength(0);
@@ -166,7 +166,7 @@ describe("usePointPresence", () => {
     });
 
     rerender({ locusColors: [SPARTA], selectedSeriesId: null });
-    runFramesAt(POINT_MOTION["duration-tap"]);
+    runFramesAt(MOTION_TOKENS["duration-tap"]);
 
     expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeCloseTo(0);
     expect(removeFeatureState).not.toHaveBeenCalled();
@@ -223,7 +223,7 @@ describe("usePointPresence", () => {
     });
 
     rerender({ locusColors: [SPARTA], selectedSeriesId: null });
-    runFramesAt(POINT_MOTION["duration-tap"]);
+    runFramesAt(MOTION_TOKENS["duration-tap"]);
     unmount();
     vi.runAllTimers();
     vi.useRealTimers();

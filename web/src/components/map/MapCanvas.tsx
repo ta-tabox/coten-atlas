@@ -65,7 +65,7 @@ import { relatedSeriesOf } from "@/lib/map/related-series";
 import { selectionPanelSectionsOf } from "@/lib/map/series-panel";
 import { listHeightPx, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { panelTagsOf, taggedSeriesOf } from "@/lib/map/tag-filter";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
@@ -84,7 +84,7 @@ const PAN_DURATION_MS = 1200;
  *
  * 選んだ点のアニメーションを止まった地図の上で見せてから移すので、そのアニメーションの時間と同じにする。
  */
-const PAN_DELAY_MS = POINT_MOTION["duration-tap"];
+const PAN_DELAY_MS = MOTION_TOKENS["duration-tap"];
 
 /** 地図の中心を代表点へ移す動きの、`PAN_DELAY_MS` だけ待ってから進むイージング。 */
 const PAN_EASING = delayedEasingOf(PAN_DELAY_MS, PAN_DURATION_MS);
