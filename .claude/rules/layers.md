@@ -72,7 +72,7 @@ paths:
 | 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard` | `SeriesLayers`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard` |
 | era スライダーの位置（`eraPosition`） | `src/components/screen/use-url-state.ts` | `EraSlider`・`MapCanvas` | `EraSlider`・`SeriesLayers`・`SeriesPanelBody` |
 | タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelBody` | `SeriesLayers`・`SeriesPanelBody` |
-| エピソードの取得の状態（`EpisodesState`） | `src/components/map/MapCanvas.tsx` | `MapCanvas` | `SeriesDetailBody` |
+| エピソードの取得の状態（`EpisodesState`） | `src/components/screen/use-episodes.ts` | `useEpisodes` | `SeriesDetailBody` |
 | 重なった代表点の候補（`overlap`） | `src/components/map/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
 | 選択の変化（`change`） | `src/components/map/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
 | シートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`BottomSheet` | `BottomSheet` |
@@ -84,5 +84,5 @@ paths:
   地図や一覧の置き場に置くと、地図でない部品が地図の置き場を import する向きになる
 - 複数の画面の要素が使う見た目の部品は `src/components/shared/` に置く
   色と位置を持たない線画は `src/components/icons/` に、フックと組で動く部品は機能ごとのディレクトリに置く
-- 画面の一つの要素に属さない画面全体の状態と寸法（URL との同期・画面の幅・一覧パネルの寸法）は `src/components/screen/` に置く
+- 画面の一つの要素に属さない画面全体の状態と寸法（URL との同期・画面の幅・一覧パネルの寸法・エピソードの取得）は `src/components/screen/` に置く
   地図の置き場に置くと、一覧パネルや詳細カードの配線が地図の置き場を import する向きになる

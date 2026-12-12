@@ -28,6 +28,7 @@ import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/screen/panel-layout";
+import { useEpisodes } from "@/components/screen/use-episodes";
 import { useIsDesktop } from "@/components/screen/use-is-desktop";
 import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
@@ -41,7 +42,6 @@ import {
   EPISODES_KIND,
   type EpisodesState,
   episodesForSeries,
-  fetchEpisodes,
 } from "@/lib/episodes";
 import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
 import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
@@ -209,9 +209,7 @@ export default function MapCanvas({
   // 絞り込みで選択中のシリーズが地図と一覧パネルから消えても選択は外さず詳細カードも開いたままなので、選択を移す操作は、移す先のシリーズが `selectedTags` のタグを持つかを確かめなくてよい。
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
-  const [episodes, setEpisodes] = useState<EpisodesState>({
-    kind: EPISODES_KIND.loading,
-  });
+  const episodes = useEpisodes();
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [sheetStage, setSheetStage] = useState(() =>
     initialSheetStageOf(selectedSeriesId),
@@ -258,23 +256,6 @@ export default function MapCanvas({
   useEffect(() => {
     syncPadding(PADDING_DURATION_MS);
   }, [paddingLeft, isDesktop, sheetTargetHeight]);
-
-  // エピソードは詳細カードを開く前の、マウントした直後に取得する。
-  // 詳細カードを開いてから取得を始めると、クリックのたびに 750 件を超える JSON の到着を待つ。
-  useEffect(() => {
-    let mounted = true;
-
-    void fetchEpisodes().then((fetched) => {
-      if (mounted) {
-        setEpisodes(fetched);
-      }
-    });
-
-    // アンマウント後に setEpisodes を呼ばない。
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   // 「選択が無い」を null に統一する。
   // find の undefined をそのまま保持すると、同じ状態が null と undefined の 2 通りで表れる。
