@@ -1,14 +1,17 @@
 "use client";
 
 /**
- * 関連するシリーズ 1 件を、名前と共有したタグを並べた選択のボタンとして描く部品を置く。
+ * 関連するシリーズ 1 件を、シリーズの一覧の行と同じ見た目の選択のボタンとして描く部品を置く。
  * どのシリーズを並べるかは持たず、`RelatedSeriesSection` が持つ。
  */
 
 import type { MouseEvent } from "react";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import RowChevron from "@/components/shared/RowChevron";
+import { formatTimeRange } from "@/lib/format";
 import type { RelatedSeries } from "@/lib/map/related-series";
+import { TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 
 type RelatedSeriesItemProps = {
   related: RelatedSeries;
@@ -16,8 +19,10 @@ type RelatedSeriesItemProps = {
 };
 
 /**
- * 左に名前、右端に関連とみなした理由の共有したタグを、名前より小さく薄い文字で置き、押すと `onSelect` を呼んで押した位置から波を出す。
- * 名前が行に収まらなければ末尾を省略し、全文は `title` 属性に残す。
+ * 1 行目に名前、2 行目に年代と関連とみなした理由の共有したタグを並べ、右端に山形を出す。
+ * 押すと `onSelect` を呼び、押した位置から波を出す。
+ *
+ * `timeRange` が `TIME_RANGE_UNTIMED` のシリーズは年を持たないので、2 行目に共有したタグだけを出す。
  */
 export default function RelatedSeriesItem({
   related: { series, sharedTags },
@@ -34,18 +39,22 @@ export default function RelatedSeriesItem({
     <button
       type="button"
       onClick={press}
-      className="group relative flex w-full cursor-pointer items-baseline gap-3 overflow-hidden px-1 py-1.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="group relative w-full cursor-pointer overflow-hidden py-2 pr-9 pl-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
     >
-      <span
-        title={series.title}
-        className="min-w-0 grow truncate text-[0.85rem] text-link group-hover:underline"
-      >
-        {series.title}
-      </span>{" "}
-      <span data-shared-tags className="flex-none text-[0.7rem] text-ink-muted">
-        <span className="sr-only">共有するタグ </span>
-        {sharedTags.join("・")}
+      <span className="block text-[0.9rem]">{series.title}</span>
+      <span className="block text-[0.75rem] text-ink-muted">
+        {series.timeRange !== TIME_RANGE_UNTIMED && (
+          <span className="tabular-nums">
+            {formatTimeRange(series.timeRange)}
+            <span aria-hidden="true"> ／ </span>
+          </span>
+        )}
+        <span data-shared-tags>
+          <span className="sr-only">共有するタグ </span>
+          {sharedTags.join("・")}
+        </span>
       </span>
+      <RowChevron isPressed={ripple !== null} />
       <PressRipple origin={ripple} onEnd={clearRipple} />
     </button>
   );
