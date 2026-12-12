@@ -22,7 +22,7 @@ paths:
 | 配信した `episodes.json`（ブラウザの fetch） | `src/lib/episodes.ts` の `fetchEpisodes` | 呼ぶ | `EpisodesResult`（`parseEpisodes` を通した `Episode` の配列か、取得の失敗） |
 | ベースマップのスタイル（ブラウザの fetch） | `src/components/map/use-basemap-style.ts` の `useBasemapStyle` | 呼ぶ | 地名を日本語に、色を公開画面の配色にしたスタイルか、取得に失敗したときの `BASEMAP_STYLE_URL` |
 | 管理画面の保存の API（HTTP） | 受け手は `src/app/admin/api/loci/route.dev.ts`、送り手は `src/lib/admin-api.ts` の `patchLocus` | 送り手だけが呼ぶ | 受け手は `parseLocusPatch` を通した `LocusPatch`、送り手は `parseSaveResult` を通した保存しなかった理由の文の配列 |
-| ブラウザの URL と履歴（`location`・`history`・`popstate`） | 公開の地図は `src/components/map/use-url-state.ts`（クエリ文字列と状態の写し方は `src/lib/map/url-state.ts`） | 呼ばない | 選択中のシリーズの id と era スライダーの位置 |
+| ブラウザの URL と履歴（`location`・`history`・`popstate`） | 公開の画面は `src/components/screen/use-url-state.ts`（クエリ文字列と状態の写し方は `src/lib/map/url-state.ts`） | 呼ばない | 選択中のシリーズの id と era スライダーの位置 |
 | MapLibre の DOM とイベント | 公開の地図は `src/components/map/MapCanvas.tsx`（source と layer は子の `src/components/map/SeriesLayers.tsx`、押した位置の点の判定は子のフック `src/components/map/use-overlap-candidates.ts`、マウスを載せた点の判定は子のフック `src/components/map/use-hover-tooltip.ts`、どの点の取得も `src/components/map/points-under.ts`、選択の変化を知らせるのは子のフック `src/components/map/use-selection-change.ts`、その知らせを受けて選んだ点の動きを paint へ設定するのは子のフック `src/components/map/use-point-motion.ts`、同じ知らせを受けて粒を描くのは子の `src/components/map/SelectionParticles.tsx`、描く事物の入れ替わりを受けて点が現れる・消える動きを feature-state と filter へ設定するのは子のフック `src/components/map/use-point-presence.ts`）、管理画面の地図は `src/components/admin/map/**`（ベースマップは `EditorMap.tsx`、編集の機能ごとのレイヤはその子） | 呼ばない | 公開の地図は押した位置の候補の `seriesId` の配列、管理画面の地図はドラッグして離した事物の `LocusPatch` |
 
 ## 境界の禁止則
@@ -69,8 +69,8 @@ paths:
 
 | 状態 | 持つ部品 | 書く部品 | 読む部品 |
 |---|---|---|---|
-| 選択中のシリーズ（`selectedSeriesId`） | `src/components/map/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard` | `SeriesLayers`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard` |
-| era スライダーの位置（`eraPosition`） | `src/components/map/use-url-state.ts` | `EraSlider`・`MapCanvas` | `EraSlider`・`SeriesLayers`・`SeriesPanelBody` |
+| 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard` | `SeriesLayers`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard` |
+| era スライダーの位置（`eraPosition`） | `src/components/screen/use-url-state.ts` | `EraSlider`・`MapCanvas` | `EraSlider`・`SeriesLayers`・`SeriesPanelBody` |
 | タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelBody` | `SeriesLayers`・`SeriesPanelBody` |
 | エピソードの取得の状態（`EpisodesState`） | `src/components/map/MapCanvas.tsx` | `MapCanvas` | `SeriesDetailBody` |
 | 重なった代表点の候補（`overlap`） | `src/components/map/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
@@ -84,3 +84,5 @@ paths:
   地図や一覧の置き場に置くと、地図でない部品が地図の置き場を import する向きになる
 - 複数の画面の要素が使う見た目の部品は `src/components/shared/` に置く
   色と位置を持たない線画は `src/components/icons/` に、フックと組で動く部品は機能ごとのディレクトリに置く
+- 画面の一つの要素に属さない画面全体の状態と寸法（URL との同期・画面の幅・一覧パネルの寸法）は `src/components/screen/` に置く
+  地図の置き場に置くと、一覧パネルや詳細カードの配線が地図の置き場を import する向きになる

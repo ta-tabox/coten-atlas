@@ -1,6 +1,6 @@
 /**
  * 地図の画面の状態（選択中のシリーズと era スライダーの位置）と、URL のクエリ文字列を相互に写す純関数を置く。
- * `history` と `location` の読み書きは持たず、`src/components/map/use-url-state.ts` が持つ。
+ * `history` と `location` の読み書きは持たず、`src/components/screen/use-url-state.ts` が持つ。
  *
  * 配信は static export でサーバがパスを解釈できないので、状態はクエリ文字列に置く。
  * era の位置は年で書き、`catalog/eras.json` の区間を足し引きしても、同じリンクが同じ年を指すようにする。
@@ -47,7 +47,7 @@ export function toUrlSearch(state: MapUrlState, scale: EraScale): string {
 
 /**
  * URL のクエリ文字列から読んだ地図の画面の状態と、読み捨てた値ごとの理由の文。
- * `urlStateOf` が作り、`src/components/map/use-url-state.ts` が `warnings` を `console.warn` へ出す。
+ * `urlStateOf` が作り、`src/components/screen/use-url-state.ts` が `warnings` を `console.warn` へ出す。
  *
  * キーが無いのは正常な URL なので、`warnings` に入れるのは、値があったのに使わなかったときだけにする。
  */
