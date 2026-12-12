@@ -76,7 +76,7 @@ const EPISODE_SERIES_SUFFIX = /【COTEN RADIO[^】]*】$/;
  * エピソードの題号（`title`）から先頭の `【NN-M】` と末尾の `【COTEN RADIO …】` を外した文字列と、先頭の括弧の回の番号 `M` を返す。
  * 先頭の括弧が無い題号の `episodeNumber` は null で、括弧の無い側はそのまま残す。
  *
- * 外した括弧は、詳細カードの見出しのシリーズ名と回の並び順に重なる。
+ * 外した括弧のシリーズ名と回の番号は、詳細カードの見出しと各行の左の回の番号が示すので、題号の本文の幅を空けるために表示から外す。
  */
 export function episodeTitlePartsOf(title: string): {
   episodeNumber: number | null;
