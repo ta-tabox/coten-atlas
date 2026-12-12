@@ -648,7 +648,7 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
-  it("詳細カードを閉じると、一覧パネルとシリーズのレイヤの選択も外れる", async () => {
+  it("詳細カードを閉じると、カードだけを置かなくなり、一覧パネルとシリーズのレイヤの選択は残る", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
@@ -658,8 +658,20 @@ describe("MapCanvas", () => {
       ).onClose(),
     );
 
-    expect(seriesPanelProps().selectedSeriesId).toBeNull();
-    expect(seriesLayersProps().selectedSeries).toBeNull();
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
+    expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
+  });
+
+  it("詳細カードを閉じた後に同じシリーズを一覧パネルで選ぶと、詳細カードを開き直す", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => childPropsOf(SeriesDetailCard).onClose());
+    selectFromPanel("sparta");
+
+    expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
   });
 
   it("選んだシリーズと狭いタグを共有しないシリーズは、関連するシリーズとして詳細カードへ渡さない", async () => {
@@ -1035,17 +1047,18 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeUndefined();
   });
 
-  it("詳細カードを閉じると、シートの段は変えず一覧の中身へ戻る", async () => {
+  it("詳細を閉じると、選択は外さず、シートを era の段へ下げる", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
     act(() => childPropsOf(SeriesDetailBody).onClose());
 
-    expect(bottomSheetProps().stage).toBe("list");
+    expect(bottomSheetProps().stage).toBe("era");
     expect(
-      findElementOfType(bottomSheetProps().children, SeriesPanelBody),
+      findElementOfType(bottomSheetProps().children, SeriesDetailBody),
     ).toBeDefined();
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
   });
 
   it("一覧でシリーズを押すと、押した行の波が見える間は、シートの段を変えない", async () => {

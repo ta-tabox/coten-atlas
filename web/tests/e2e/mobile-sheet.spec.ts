@@ -239,11 +239,25 @@ test("全面の段で一覧から選ぶと、list の段へ縮む", async ({ pag
   });
 });
 
-test("詳細カードを閉じると、シートは一覧へ戻る", async ({ page }) => {
+test("詳細カードを閉じると、選択を残したままシートが era の段へ下がり、「選択を外す」を押すと一覧へ戻る", async ({
+  page,
+}) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
     await tapHandle(page);
     await listItem.click();
     await sheet.getByRole("button", { name: "詳細を閉じる" }).click();
+
+    await expect(sheet).toHaveAttribute("data-stage", "era");
+
+    const slider = page.getByTestId("era-slider");
+
+    await expect(slider).toHaveAttribute("data-locked", "true");
+
+    await slider.getByRole("button", { name: "選択を外す" }).click();
+
+    await expect(slider).not.toHaveAttribute("data-locked");
+
+    await tapHandle(page);
 
     await expect(listItem).toBeVisible();
   });
