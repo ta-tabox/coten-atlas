@@ -16,6 +16,12 @@
 - **push・issue の起票・コメント・close は Claude が叩いてよい**（どれも追記か、reopen で戻る）
   PR の作成と本文・base の書き換えは、クラウドセッションでは push した後に Claude が訊かずに行う（戻せる。close で消え、本文は編集履歴が残る）
   マージは、人間がそう指示したときだけ
+- **issue を起こすときは、担当のラベルと成果物の種類のラベルを 1 つ以上ずつ付ける**
+  担当は `claude`・`human` で、本文の 1 行目の「**担当**」と一致させ、両方が本体なら両方を付ける
+  成果物の種類は `ui`・`lib`・`tooling`・`harness`・`design`・`documentation` で、`catalog/` の値だけを見直す issue は `history-review` で代える
+  補助のラベル（`upstream`・`low-priority` など）は当たるときだけ足し、各ラベルの意味は `gh api repos/ta-tabox/coten-atlas/labels` の説明が持つ
+  着手の順序は `docs/ROADMAP.md` が持つので、順序を待つだけの issue に `blocked` を付けない
+  ラベルは起票の呼び出しで `-f 'labels[]=ui'` のように渡し、付け忘れた issue は `gh api repos/ta-tabox/coten-atlas/issues/<N>/labels -f 'labels[]=ui'` で足す
 - **戻せない操作（force push・履歴の書き換え・ブランチやタグの削除）・`gh pr merge`・`gh release` は、その都度人間に諾否を訊く**
   マージは main への push が本番デプロイや migration を起こしうるので、戻る操作に入れない
   例外は main 以外の名前付きブランチへの `--force-with-lease` で、スタック型 PR の積み直しのために Claude が訊かずに行う

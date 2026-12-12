@@ -5,6 +5,7 @@
 name: Task
 about: 1 issue = 1 セッション = 1 PR
 title: ''
+# 付けるラベルの規則は CLAUDE.md の git 節が持つ。
 labels: ''
 ---
 
