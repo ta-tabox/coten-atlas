@@ -7,9 +7,9 @@
 
 /**
  * 動きの時間（ミリ秒）とイージングの制御点を、`globals.css` の `@theme` のトークン名から `--` を除いた名前をキーにして持つ表。
- * 値は同じ名前のトークンと一致させ、一致は `tests/map-motion.test.ts` が確かめる。
+ * 値は同じ名前のトークンと一致させ、一致は `tests/motion-tokens.test.ts` が確かめる。
  */
-export const POINT_MOTION = {
+export const MOTION_TOKENS = {
   "ease-tap": [0.13, 0.91, 0.91, 1],
   "duration-tap": 640,
   "duration-release": 200,

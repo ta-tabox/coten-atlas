@@ -29,7 +29,7 @@ import {
   SERIES_SOURCE_ID,
   SERIES_UNDERLAY_LAYER,
 } from "@/lib/map/layers/shared";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 type MapInstance = ReturnType<MapRef["getMap"]>;
 
@@ -57,7 +57,7 @@ function paintMotion(
       [PRESENCE_STATE.ringOpacity]: 0,
     });
 
-    return elapsedMs >= POINT_MOTION["duration-tap"];
+    return elapsedMs >= MOTION_TOKENS["duration-tap"];
   }
 
   const ring = motion.hasRing
@@ -71,8 +71,8 @@ function paintMotion(
   });
 
   const durationMs = motion.hasRing
-    ? Math.max(POINT_MOTION["duration-tap"], APPEAR_RING_MS)
-    : POINT_MOTION["duration-tap"];
+    ? Math.max(MOTION_TOKENS["duration-tap"], APPEAR_RING_MS)
+    : MOTION_TOKENS["duration-tap"];
 
   return elapsedMs >= durationMs;
 }

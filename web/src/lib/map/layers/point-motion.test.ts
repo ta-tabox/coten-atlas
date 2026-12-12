@@ -14,7 +14,7 @@ import {
 } from "@/lib/map/layers/point-motion";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 const CORE_RADIUS = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
 const RING_RADIUS = Number(SELECTED_SERIES_RING_LAYER.paint?.["circle-radius"]);
@@ -33,14 +33,14 @@ describe("easeTap", () => {
 describe("tapScaleAt", () => {
   it("1 倍から始まり、途中で 1 倍より縮む", () => {
     expect(tapScaleAt(0)).toBeCloseTo(1);
-    expect(tapScaleAt(POINT_MOTION["duration-tap"] * 0.3)).toBeLessThan(1);
+    expect(tapScaleAt(MOTION_TOKENS["duration-tap"] * 0.3)).toBeLessThan(1);
   });
 
   it("時間を過ぎたら、選択中の倍率で止まる", () => {
-    expect(tapScaleAt(POINT_MOTION["duration-tap"])).toBeCloseTo(
+    expect(tapScaleAt(MOTION_TOKENS["duration-tap"])).toBeCloseTo(
       SELECTED_CORE_SCALE,
     );
-    expect(tapScaleAt(POINT_MOTION["duration-tap"] * 3)).toBeCloseTo(
+    expect(tapScaleAt(MOTION_TOKENS["duration-tap"] * 3)).toBeCloseTo(
       SELECTED_CORE_SCALE,
     );
   });
@@ -49,15 +49,17 @@ describe("tapScaleAt", () => {
 describe("releaseScaleAt", () => {
   it("選択中の倍率から始まり、時間を過ぎたら 1 倍で止まる", () => {
     expect(releaseScaleAt(0)).toBeCloseTo(SELECTED_CORE_SCALE);
-    expect(releaseScaleAt(POINT_MOTION["duration-release"])).toBeCloseTo(1);
-    expect(releaseScaleAt(POINT_MOTION["duration-release"] * 3)).toBeCloseTo(1);
+    expect(releaseScaleAt(MOTION_TOKENS["duration-release"])).toBeCloseTo(1);
+    expect(releaseScaleAt(MOTION_TOKENS["duration-release"] * 3)).toBeCloseTo(
+      1,
+    );
   });
 });
 
 describe("pulseRingAt", () => {
   it("静止した輪の半径と不透明度から始まり、広がりながら薄くなる", () => {
     const start = pulseRingAt(0);
-    const middle = pulseRingAt(POINT_MOTION["duration-pulse"] / 2);
+    const middle = pulseRingAt(MOTION_TOKENS["duration-pulse"] / 2);
 
     expect(start.radius).toBeCloseTo(RING_RADIUS);
     expect(start.opacity).toBe(
@@ -68,9 +70,9 @@ describe("pulseRingAt", () => {
   });
 
   it("周期ごとに同じ値を繰り返す", () => {
-    const elapsed = POINT_MOTION["duration-pulse"] * 0.4;
+    const elapsed = MOTION_TOKENS["duration-pulse"] * 0.4;
 
-    expect(pulseRingAt(elapsed + POINT_MOTION["duration-pulse"])).toEqual(
+    expect(pulseRingAt(elapsed + MOTION_TOKENS["duration-pulse"])).toEqual(
       pulseRingAt(elapsed),
     );
   });

@@ -58,7 +58,7 @@ import {
   seriesPanelSectionsOf,
 } from "@/lib/map/series-panel";
 import { panelTagsOf } from "@/lib/map/tag-filter";
-import { POINT_MOTION } from "@/lib/motion/tokens";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,
@@ -810,7 +810,7 @@ describe("MapCanvas", () => {
     selectFromPanel("sparta");
 
     const [, options] = panTo.mock.calls[0];
-    const delayPart = POINT_MOTION["duration-tap"] / options.duration;
+    const delayPart = MOTION_TOKENS["duration-tap"] / options.duration;
 
     expect(options.easing(delayPart)).toBe(0);
     expect(options.easing(1)).toBeCloseTo(1);
