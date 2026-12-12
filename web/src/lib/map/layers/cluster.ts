@@ -40,7 +40,7 @@ export const CLUSTER_CIRCLE_LAYER: SeriesLayerSpecification = {
 
 /**
  * 芯の中へ件数を出す文字のレイヤ。
- * 字体はベースマップのスタイルが持つ glyph から選ぶ（`@/lib/map/basemap-labels` と同じ）。
+ * 字体名は、`BASEMAP_STYLE_URL` のスタイルが配る glyph にある名前でなければならず、無い名前を渡すと件数の文字が描かれない。
  */
 export const CLUSTER_COUNT_LAYER: SeriesSymbolLayerSpecification = {
   id: "series-cluster-count",
