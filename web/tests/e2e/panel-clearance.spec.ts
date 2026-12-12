@@ -1,6 +1,6 @@
 /**
  * 初期表示で、地図に描かれた点が一覧パネルの下に隠れていないかを見る。
- * 一覧パネルを開いたまま地図の視野を一覧パネルの幅だけずらす実装（`MapCanvas` の `padding`）が、一覧パネルの実際の位置と合っているかも、ここで見る。
+ * 地図の視野を一覧パネルと詳細カードの幅だけずらす実装（`MapCanvas` の `padding`）が、一覧パネルと詳細カードの実際の位置と合っているかも、ここで見る。
  *
  * 地図の点の画面座標は MapLibre から取れないので、初期の視野の式（`screenPointOf`）で求める。
  * 点が描かれるシリーズは、一覧パネルの「地図に出ているシリーズ」の区画に並ぶシリーズに等しい。
@@ -10,8 +10,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { observePanel, screenPointOf } from "@scripts/e2e";
-import { exportRoot, viewportOf } from "@scripts/smoke";
-import { PANEL_RIGHT_EDGE_PX } from "@/components/screen/panel-layout";
+import { exportRoot, openExport, viewportOf } from "@scripts/smoke";
+import {
+  DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+  PANEL_RIGHT_EDGE_PX,
+} from "@/components/screen/panel-layout";
 import { INITIAL_VIEW_STATE } from "@/lib/map/config";
 
 const CATALOG = path.join(exportRoot(), "../../catalog");
@@ -71,5 +74,38 @@ test("初期表示で、地図に描かれたどの点も一覧パネルの外�
     expect(isInsidePanel, `(${longitude}, ${latitude}) → (${x}, ${y})`).toBe(
       false,
     );
+  }
+});
+
+test("詳細カードの左端は、地図の視野の右の余白の幅だけ画面の右端から離れている", async ({
+  page,
+}) => {
+  const { width } = viewportOf(page);
+
+  test.skip(
+    width < 768,
+    "詳細カードの幅だけ視野をずらすのはデスクトップの幅だけ",
+  );
+
+  const server = await openExport(page, exportRoot(), { pagePath: "/" });
+
+  try {
+    await page
+      .getByRole("region", { name: /^地図に出ているシリーズ/ })
+      .getByRole("listitem")
+      .first()
+      .getByRole("button")
+      .click();
+
+    const card = page
+      .getByRole("complementary")
+      .filter({ has: page.getByRole("button", { name: "詳細を閉じる" }) });
+
+    // 詳細カードは右上の角から広がって現れるので、広がり終えて左端が止まるまで測り直す。
+    await expect
+      .poll(async () => (await card.boundingBox())?.x)
+      .toBeCloseTo(width - DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX, 0);
+  } finally {
+    server.close();
   }
 });

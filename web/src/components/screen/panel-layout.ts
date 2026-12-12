@@ -18,7 +18,7 @@ export const PANEL_RIGHT_EDGE_PX = 304;
  * 詳細カードが開いている間、MapLibre の `padding.right` に渡し、選んだ代表点を一覧パネルと詳細カードの間の中央へ寄せる。
  *
  * `MapCanvas` が詳細カードを置く位置（`right-4`）と `SeriesDetailCard` の幅（枠線を含めて 22rem）の和で、ルートの文字の大きさが 16px のときの値になる。
- * 一致は `tests/e2e/series-selection.spec.ts` が見る。
+ * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
  */
 export const DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX = 368;
 
