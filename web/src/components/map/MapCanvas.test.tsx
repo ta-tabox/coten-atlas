@@ -544,13 +544,14 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("事物の無い所のクリックで選択を外す", async () => {
+  it("選択中に事物の無い所をクリックしても、選択を外さず詳細カードを開いたままにする", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
+    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
   it("era スライダーは 19 世紀の区間の中央から始まる", async () => {
@@ -647,15 +648,6 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
-  it("一覧パネルで選んだ後に事物の無い所をクリックすると、一覧パネルの選択も外れる", async () => {
-    await renderMapCanvas();
-
-    selectFromPanel("sparta");
-    act(() => lastProps().onClick?.(mouseEventOnBlank()));
-
-    expect(seriesPanelProps().selectedSeriesId).toBeNull();
-  });
-
   it("詳細カードを閉じると、一覧パネルとシリーズのレイヤの選択も外れる", async () => {
     await renderMapCanvas();
 
@@ -729,7 +721,7 @@ describe("MapCanvas", () => {
 
     expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
 
-    act(() => lastProps().onClick?.(mouseEventOnBlank()));
+    act(() => eraSliderProps().onDeselect?.());
 
     expect(eraSliderProps().lockedWindow).toBeNull();
   });
@@ -762,7 +754,7 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() => lastProps().onClick?.(mouseEventOnBlank()));
+    act(() => eraSliderProps().onDeselect?.());
 
     expect(seriesLayersProps().currentWindow).toEqual(
       currentWindow({
@@ -1251,14 +1243,15 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
     expect(childPropsOf(SeriesDetailCard).series.id).toBe("sparta");
   });
 
-  it("候補が 0 件のクリックで、候補の一覧を閉じて選択を外す", async () => {
+  it("候補が 0 件のクリックで、候補の一覧を閉じ、選択は変えない", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+    act(() => lastProps().onClick?.(mouseEventOn("okane-no-rekishi")));
     act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
 
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
     expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(childPropsOf(SeriesDetailCard).series).toBe(OKANE);
   });
 });
 

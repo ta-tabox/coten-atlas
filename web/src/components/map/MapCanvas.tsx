@@ -370,25 +370,19 @@ export default function MapCanvas({
 
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
-   * 2 シリーズ以上が重なっていれば、選択を変えず候補の一覧を出す。
-   * 当たらなければ選択を外す。
+   * 2 シリーズ以上が重なっているか、どの代表点にも当たらなければ、選択を変えない。
+   * 重なっていれば候補の一覧を出す。
+   *
+   * 選択中に地図の空きを押す操作は、同じ時代のほかの点を見るための移動やダブルクリックの拡大の一部なので、選択を外す操作にしない。
    */
   function selectFromMap(event: MapLayerMouseEvent): void {
     const seriesIds = overlap.openCandidatesAt(event);
 
-    if (seriesIds.length >= 2) {
+    if (seriesIds.length !== 1) {
       return;
     }
 
-    const [seriesId] = seriesIds;
-
-    if (seriesId === undefined) {
-      setSelectedSeriesId(null);
-
-      return;
-    }
-
-    select(seriesId);
+    select(seriesIds[0]);
   }
 
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
