@@ -120,7 +120,7 @@ export default function SeriesDetailBody({
         <CloseButton label="詳細を閉じる" onClick={onClose} />
       </header>
 
-      {/* エピソードの区画は 18rem より縮めず、枠の高さが足りない分は、後ろの関連するシリーズの区画が縮んで中をスクロールさせる。 */}
+      {/* エピソードの区画は最小の高さより縮めず、枠の高さが足りない分は、後ろの関連するシリーズの区画が縮んで中をスクロールさせる。 */}
       <section className="mt-4 flex min-h-72 flex-col">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">
