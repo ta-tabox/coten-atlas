@@ -9,6 +9,7 @@
 import type http from "node:http";
 import { expect, type Page, test } from "@playwright/test";
 import { exportRoot, openExport } from "@scripts/smoke";
+import { DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX } from "@/components/screen/panel-layout";
 import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 /**
@@ -143,6 +144,27 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
   expect(title).not.toBe("");
   await expect(item).toContainText(title);
   await expect(item).toHaveAttribute("aria-current", "true");
+});
+
+test("詳細カードの左端は、地図の視野の右の余白の幅だけ画面の右端から離れている", async ({
+  page,
+}) => {
+  await page
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem")
+    .first()
+    .getByRole("button")
+    .click();
+
+  const card = page
+    .getByRole("complementary")
+    .filter({ has: page.getByRole("button", { name: "詳細を閉じる" }) });
+  const width = page.viewportSize()?.width ?? 0;
+
+  // 詳細カードは右上の角から広がって現れるので、広がり終えて左端が止まるまで測り直す。
+  await expect
+    .poll(async () => (await card.boundingBox())?.x)
+    .toBeCloseTo(width - DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX, 0);
 });
 
 test("地図の円を押すと、詳細カードが開く", async ({ page }) => {
