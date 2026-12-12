@@ -307,6 +307,7 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(row.querySelector('[title="【2-6】最後の王"]')).not.toBeNull();
+    expect(within(row).getByText("【2-6】最後の王")).toBeInTheDocument();
     expect(within(row).queryByRole("button")).toBeNull();
   });
 
