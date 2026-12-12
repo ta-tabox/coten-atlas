@@ -44,7 +44,7 @@
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/map/layers/point-motion` の `POINT_MOTION` が同じ値を持つので、値を変えるときは両方を直す。 */
+  /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `POINT_MOTION` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
   --duration-tap: 640ms;
   --duration-release: 200ms;

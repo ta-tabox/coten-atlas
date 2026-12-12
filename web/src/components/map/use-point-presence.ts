@@ -15,7 +15,6 @@
 import { type RefObject, useEffect, useRef } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import {
   APPEAR_RING_MS,
   appearRingAt,
@@ -30,6 +29,7 @@ import {
   SERIES_SOURCE_ID,
   SERIES_UNDERLAY_LAYER,
 } from "@/lib/map/layers/shared";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 type MapInstance = ReturnType<MapRef["getMap"]>;
 

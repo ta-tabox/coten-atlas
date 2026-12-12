@@ -28,7 +28,6 @@ import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
-import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import {
@@ -36,6 +35,7 @@ import {
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/use-hover-tooltip";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
+import { PANEL_RIGHT_EDGE_PX } from "@/components/screen/panel-layout";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -50,7 +50,6 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -59,6 +58,7 @@ import {
   seriesPanelSectionsOf,
 } from "@/lib/map/series-panel";
 import { panelTagsOf } from "@/lib/map/tag-filter";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,

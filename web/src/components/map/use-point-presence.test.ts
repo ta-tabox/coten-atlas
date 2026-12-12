@@ -7,10 +7,10 @@ import { renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePointPresence } from "@/components/map/use-point-presence";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import { PRESENCE_STATE } from "@/lib/map/layers/point-presence";
 import type { LocusColor } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 const setFeatureState = vi.fn();
 const removeFeatureState = vi.fn();

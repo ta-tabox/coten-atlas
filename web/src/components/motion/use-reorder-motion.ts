@@ -12,7 +12,7 @@
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
+import { POINT_MOTION } from "@/lib/motion/tokens";
 
 /** 並び替えで要素が動く時間（ミリ秒）。 */
 const REORDER_MS = 400;
