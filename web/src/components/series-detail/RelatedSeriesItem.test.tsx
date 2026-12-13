@@ -1,5 +1,9 @@
 /**
- * 検証するのは、props の関連するシリーズから何が表示され、押下が何を返すかである。
+ * 関連するシリーズ 1 行の部品（`RelatedSeriesItem`）の単体テストを置く。
+ * 渡した 1 件の関連するシリーズから、名前・年代・共有したタグ・山形のどれを出すかと、押したときに `onSelect` へ渡す id を検証する。
+ *
+ * どのシリーズを関連とみなし、どの順に並べるかは `src/lib/map/related-series.test.ts` が検証するので、ここには書かない。
+ * 見出しと行の並び、関連するシリーズが無いときに区画ごと出さないことは `SeriesDetailCard.test.tsx` が検証するので、ここには書かない。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
