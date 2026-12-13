@@ -86,24 +86,40 @@ type BoundaryLabel = {
 };
 
 /**
- * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）を「始まり–終わり」の 1 つの文字にし、帯の左端（`bandLeft`）と右端（`bandRight`）の中央に置いて返す。
- * 始まりと終わりが同じ年なら、その年だけを返す。
+ * 帯の幅（トラックの幅に対する %）がこれより狭いとき、帯の両端の年を分けて置かず、帯の中央に 1 つの文字でまとめる。
+ *
+ * 9px の年の文字 2 つが重ならない帯の幅は、トラックの最も狭いスマホの幅（約 350px）で約 30px（約 9%）なので、余裕を持たせた値にする。
+ */
+const MIN_SPLIT_BAND_PERCENT = 12;
+
+/**
+ * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）の始まりと終わりの年を、帯の左端（`bandLeft`）と右端（`bandRight`）に置く境目の年として返す。
+ * 帯が `MIN_SPLIT_BAND_PERCENT` より狭ければ、二つの年が重ならないよう「始まり–終わり」の 1 つの文字にして帯の中央に置き、始まりと終わりが同じ年なら、その年だけを返す。
  *
  * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
- * 区切りは全角の「〜」でなく en dash にし、小さな文字で区切りの両側が空いて年が離れて見えないようにする。
+ * まとめるときの区切りは全角の「〜」でなく en dash にし、小さな文字で区切りの両側が空いて年が離れて見えないようにする。
  */
-function lockedRangeLabelsOf(
+function lockedEdgeLabelsOf(
   lockedWindow: CurrentWindow,
   bandLeft: number,
   bandRight: number,
 ): BoundaryLabel[] {
   const start = formatYearWithoutUnit(lockedWindow.start);
-  const text =
-    lockedWindow.start === lockedWindow.end
-      ? start
-      : `${start}–${formatYearWithoutUnit(lockedWindow.end)}`;
+  const end = formatYearWithoutUnit(lockedWindow.end);
+  const center = (bandLeft + bandRight) / 2;
 
-  return [{ key: "range", text, leftPercent: (bandLeft + bandRight) / 2 }];
+  if (lockedWindow.start === lockedWindow.end) {
+    return [{ key: "range", text: start, leftPercent: center }];
+  }
+
+  if (bandRight - bandLeft < MIN_SPLIT_BAND_PERCENT) {
+    return [{ key: "range", text: `${start}–${end}`, leftPercent: center }];
+  }
+
+  return [
+    { key: "start", text: start, leftPercent: bandLeft },
+    { key: "end", text: end, leftPercent: bandRight },
+  ];
 }
 
 /**
@@ -258,7 +274,7 @@ export default function EraSlider({
   const boundaryLabels =
     lockedWindow === null
       ? unlockedLabels
-      : lockedRangeLabelsOf(lockedWindow, bandLeft, bandRight);
+      : lockedEdgeLabelsOf(lockedWindow, bandLeft, bandRight);
 
   function toggleZoom() {
     if (!isZoomed) {

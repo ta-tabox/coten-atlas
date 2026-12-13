@@ -524,6 +524,50 @@ describe("EraSlider", () => {
     expect(firstCellLeftPercent()).toBeLessThan(before);
   });
 
+  it("窓を固定し、帯がトラックに対して広ければ、始まりと終わりの年を帯の両端に分けて描く", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: 1000, end: 1900 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("era-boundary-year")
+        .map((label) => label.textContent),
+    ).toEqual(["1000", "1900"]);
+  });
+
+  it("窓を固定し、帯が狭くて両端の年が重なるなら、1 つの文字にまとめて描く", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: 1800, end: 1810 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("era-boundary-year")
+        .map((label) => label.textContent),
+    ).toEqual(["1800–1810"]);
+  });
+
   it("窓を固定すると、位置によらず固定した年の範囲を表示し、操作を受けない", () => {
     const onPositionChange = vi.fn();
 
