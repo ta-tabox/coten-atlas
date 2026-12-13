@@ -73,38 +73,31 @@ type DrawnWindow = {
   years: string;
 };
 
-/** 描く境目の年 1 つと、トラックの左端から測った、その年を中心に置く位置。 */
+/** 帯の下に描く年の文字 1 つと、トラックの左端から測った、その文字を中心に置く位置。 */
 type BoundaryLabel = {
   key: string;
-  year: number;
+  text: string;
   leftPercent: number;
 };
 
 /**
- * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）の始まりと終わりの年を、帯の左端（`bandLeft`）と右端（`bandRight`）に置く境目の年として返す。
- * 始まりと終わりが同じ年なら、1 つだけ返す。
+ * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）を「始まり〜終わり」の 1 つの文字にし、帯の左端（`bandLeft`）と右端（`bandRight`）の中央に置いて返す。
+ * 始まりと終わりが同じ年なら、その年だけを返す。
  *
  * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
  */
-function lockedEdgeLabelsOf(
+function lockedRangeLabelsOf(
   lockedWindow: CurrentWindow,
   bandLeft: number,
   bandRight: number,
 ): BoundaryLabel[] {
-  const start = {
-    key: "start",
-    year: lockedWindow.start,
-    leftPercent: bandLeft,
-  };
+  const start = formatYearWithoutUnit(lockedWindow.start);
+  const text =
+    lockedWindow.start === lockedWindow.end
+      ? start
+      : `${start}〜${formatYearWithoutUnit(lockedWindow.end)}`;
 
-  if (lockedWindow.start === lockedWindow.end) {
-    return [start];
-  }
-
-  return [
-    start,
-    { key: "end", year: lockedWindow.end, leftPercent: bandRight },
-  ];
+  return [{ key: "range", text, leftPercent: (bandLeft + bandRight) / 2 }];
 }
 
 /**
@@ -149,12 +142,12 @@ function emphasizedEraLabelsOf(
   return [
     {
       key: "start",
-      year: startYearOf(eras, emphasizedIndex),
+      text: formatYearWithoutUnit(startYearOf(eras, emphasizedIndex)),
       leftPercent: (emphasizedIndex / eras.length) * 100,
     },
     {
       key: "end",
-      year: endYearOf(eras[emphasizedIndex], presentEnd),
+      text: formatYearWithoutUnit(endYearOf(eras[emphasizedIndex], presentEnd)),
       leftPercent: ((emphasizedIndex + 1) / eras.length) * 100,
     },
   ];
@@ -170,8 +163,16 @@ function viewEdgeLabelsOf(
     positionToYear({ position, eras, presentEnd });
 
   return [
-    { key: "start", year: yearAt(view.min), leftPercent: 0 },
-    { key: "end", year: yearAt(view.min + view.span), leftPercent: 100 },
+    {
+      key: "start",
+      text: formatYearWithoutUnit(yearAt(view.min)),
+      leftPercent: 0,
+    },
+    {
+      key: "end",
+      text: formatYearWithoutUnit(yearAt(view.min + view.span)),
+      leftPercent: 100,
+    },
   ];
 }
 
@@ -250,7 +251,7 @@ export default function EraSlider({
   const boundaryLabels =
     lockedWindow === null
       ? unlockedLabels
-      : lockedEdgeLabelsOf(lockedWindow, bandLeft, bandRight);
+      : lockedRangeLabelsOf(lockedWindow, bandLeft, bandRight);
 
   function toggleZoom() {
     if (!isZoomed) {
@@ -416,14 +417,14 @@ export default function EraSlider({
           aria-hidden="true"
           className={`pointer-events-none absolute bottom-0 h-3 text-[0.5625rem] font-medium text-ink-muted/70 tabular-nums transition-[left,right] duration-200 ease-out-expo ${isZoomed ? "inset-x-6" : "inset-x-0"}`}
         >
-          {boundaryLabels.map(({ key, year, leftPercent }) => (
+          {boundaryLabels.map(({ key, text, leftPercent }) => (
             <span
               key={key}
               data-testid="era-boundary-year"
               style={{ left: `${leftPercent}%` }}
               className="absolute top-0 -translate-x-1/2 leading-none whitespace-nowrap transition-[left] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
             >
-              {formatYearWithoutUnit(year)}
+              {text}
             </span>
           ))}
         </div>
