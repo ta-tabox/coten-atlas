@@ -548,7 +548,7 @@ describe("EraSlider", () => {
       screen
         .getAllByTestId("era-boundary-year")
         .map((label) => label.textContent),
-    ).toEqual(["前900〜前200"]);
+    ).toEqual(["前900–前200"]);
     expect(slider).toBeDisabled();
     expect(screen.getByTestId("era-slider-thumb")).not.toHaveAttribute(
       "data-visible",

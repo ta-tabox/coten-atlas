@@ -86,10 +86,11 @@ type BoundaryLabel = {
 };
 
 /**
- * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）を「始まり〜終わり」の 1 つの文字にし、帯の左端（`bandLeft`）と右端（`bandRight`）の中央に置いて返す。
+ * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）を「始まり–終わり」の 1 つの文字にし、帯の左端（`bandLeft`）と右端（`bandRight`）の中央に置いて返す。
  * 始まりと終わりが同じ年なら、その年だけを返す。
  *
  * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
+ * 区切りは全角の「〜」でなく en dash にし、小さな文字で区切りの両側が空いて年が離れて見えないようにする。
  */
 function lockedRangeLabelsOf(
   lockedWindow: CurrentWindow,
@@ -100,7 +101,7 @@ function lockedRangeLabelsOf(
   const text =
     lockedWindow.start === lockedWindow.end
       ? start
-      : `${start}〜${formatYearWithoutUnit(lockedWindow.end)}`;
+      : `${start}–${formatYearWithoutUnit(lockedWindow.end)}`;
 
   return [{ key: "range", text, leftPercent: (bandLeft + bandRight) / 2 }];
 }
