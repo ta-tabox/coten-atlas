@@ -52,11 +52,8 @@ function EpisodeList({ state }: { state: EpisodesState }) {
     );
   }
 
-  // エピソードの縦のスクロールは、カードやシートの全体でなく、この一覧の中に限る。
-  // 全体をスクロールさせると、エピソードの多いシリーズでシリーズ名と年代が画面の外に出る。
-  // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
   return (
-    <ol className="mt-2 divide-y divide-rule overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pr-1.5 text-[0.9rem]">
+    <ol className="divide-y divide-rule text-[0.9rem]">
       {state.episodes.map((episode) => (
         <li key={episode.guid}>
           <EpisodeRow episode={episode} />
@@ -120,19 +117,28 @@ export default function SeriesDetailBody({
         <CloseButton label="詳細を閉じる" onClick={onClose} />
       </header>
 
-      {/* エピソードの区画は最小の高さより縮めず、枠の高さが足りない分は、後ろの関連するシリーズの区画が縮んで中をスクロールさせる。 */}
-      <section className="mt-4 flex min-h-72 flex-col">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">
-            エピソード
-          </h3>
-          <YouTubeChannelLink />
-        </div>
+      {/*
+        エピソードと関連するシリーズは一つの縦のスクロールに並べ、各区画の見出しはスクロールしても上端に残す。
+        シリーズ名と年代はスクロールの外に置くので、エピソードの多いシリーズでも画面の外に出ない。
+        overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
+      */}
+      <div className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pr-1.5">
+        <section>
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-paper pt-4 pb-2">
+            <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">
+              エピソード
+            </h3>
+            <YouTubeChannelLink />
+          </div>
 
-        <EpisodeList state={episodes} />
-      </section>
+          <EpisodeList state={episodes} />
+        </section>
 
-      <RelatedSeriesSection relatedSeries={relatedSeries} onSelect={onSelect} />
+        <RelatedSeriesSection
+          relatedSeries={relatedSeries}
+          onSelect={onSelect}
+        />
+      </div>
     </>
   );
 }

@@ -35,16 +35,16 @@ export default function RelatedSeriesSection({
   return (
     <section
       aria-labelledby={RELATED_SERIES_TITLE_ID}
-      className="mt-4 min-h-0 overflow-y-auto overscroll-contain border-t border-rule pt-3"
+      className="mt-4 border-t border-rule"
     >
       <h3
         id={RELATED_SERIES_TITLE_ID}
-        className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted"
+        className="sticky top-0 z-10 bg-paper pt-3 pb-1 font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted"
       >
         関連するシリーズ
       </h3>
 
-      <ul className="mt-1 divide-y divide-rule">
+      <ul className="divide-y divide-rule">
         {relatedSeries.map((related) => (
           <li key={related.series.id}>
             <RelatedSeriesItem related={related} onSelect={onSelect} />
