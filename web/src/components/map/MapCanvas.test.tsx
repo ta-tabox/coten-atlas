@@ -46,6 +46,7 @@ import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
+import type CollapseButton from "@/components/shared/CollapseButton";
 import SelectedSeriesChip from "@/components/shared/SelectedSeriesChip";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
@@ -1054,12 +1055,17 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeUndefined();
   });
 
-  it("詳細を閉じると、選択は外さず、シートを era の段へ下げる", async () => {
+  it("詳細を下向きの閉じるボタンで閉じると、選択は外さず、シートを era の段へ下げる", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
-    act(() => childPropsOf(SeriesDetailBody).onClose());
+    const closeButton = childPropsOf(SeriesDetailBody)
+      .closeButton as ReactElement<ComponentProps<typeof CollapseButton>>;
+
+    expect(closeButton.props.direction).toBe("down");
+
+    act(() => closeButton.props.onClick());
 
     expect(bottomSheetProps().stage).toBe("era");
     expect(

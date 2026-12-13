@@ -502,6 +502,23 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText("関連するシリーズ")).toBeNull();
   });
 
+  it("閉じるボタンは、右へ閉じる向きのアイコンで描く", () => {
+    render(
+      <SeriesDetailCard
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "詳細を閉じる" }),
+    ).toHaveAttribute("data-collapse-direction", "right");
+  });
+
   it("閉じるボタンを押すと、閉じる動きが終わってから onClose を呼ぶ", () => {
     const onClose = vi.fn();
 

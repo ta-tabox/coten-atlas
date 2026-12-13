@@ -41,6 +41,7 @@ import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
+import CollapseButton from "@/components/shared/CollapseButton";
 import SelectedSeriesChip from "@/components/shared/SelectedSeriesChip";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import {
@@ -488,7 +489,13 @@ export default function MapCanvas({
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
-          onClose={() => setSheetStage(SHEET_STAGE.era)}
+          closeButton={
+            <CollapseButton
+              label="詳細を閉じる"
+              direction="down"
+              onClick={() => setSheetStage(SHEET_STAGE.era)}
+            />
+          }
         />
       </div>
     );

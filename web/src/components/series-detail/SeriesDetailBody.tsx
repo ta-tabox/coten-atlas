@@ -9,13 +9,13 @@
  * MapLibre の Popup を使わない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
+import type { ReactNode } from "react";
 import ListenLinks from "@/components/series-detail/ListenLinks";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
 import SeriesPlace from "@/components/series-detail/SeriesPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
-import CloseButton from "@/components/shared/CloseButton";
 import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
 import type { RelatedSeries } from "@/lib/map/related-series";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
@@ -85,7 +85,8 @@ type SeriesDetailBodyProps = {
   /** `relatedSeriesOf` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
   relatedSeries: RelatedSeries[];
   onSelect: (seriesId: string) => void;
-  onClose: () => void;
+  /** 見出しの右端に置く、詳細を閉じるボタン。 */
+  closeButton: ReactNode;
 };
 
 /** `series` の詳細カードの中身を、上から下へ縦に並べて描く。 */
@@ -95,7 +96,7 @@ export default function SeriesDetailBody({
   episodes,
   relatedSeries,
   onSelect,
-  onClose,
+  closeButton,
 }: SeriesDetailBodyProps) {
   const period =
     series.timeRange === TIME_RANGE_UNTIMED ? null : (
@@ -124,7 +125,7 @@ export default function SeriesDetailBody({
           <SeriesLabels series={series} />
         </div>
 
-        <CloseButton label="詳細を閉じる" onClick={onClose} />
+        {closeButton}
       </header>
 
       <section className="mt-4 flex min-h-0 flex-col">

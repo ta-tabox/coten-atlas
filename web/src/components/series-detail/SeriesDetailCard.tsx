@@ -9,6 +9,7 @@ import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import SeriesDetailBody, {
   SERIES_DETAIL_TITLE_ID,
 } from "@/components/series-detail/SeriesDetailBody";
+import CollapseButton from "@/components/shared/CollapseButton";
 import type { EpisodesState } from "@/lib/episodes";
 import type { RelatedSeries } from "@/lib/map/related-series";
 import type { Series } from "@/lib/schema/series";
@@ -55,7 +56,13 @@ export default function SeriesDetailCard({
         episodes={episodes}
         relatedSeries={relatedSeries}
         onSelect={onSelect}
-        onClose={close}
+        closeButton={
+          <CollapseButton
+            label="詳細を閉じる"
+            direction="right"
+            onClick={close}
+          />
+        }
       />
     </aside>
   );
