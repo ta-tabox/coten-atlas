@@ -19,6 +19,7 @@
 import { type ReactNode, useRef, useState } from "react";
 import EraSliderIconButton from "@/components/era-slider/EraSliderIconButton";
 import EraSliderPanButton from "@/components/era-slider/EraSliderPanButton";
+import EraSliderWindowLabel from "@/components/era-slider/EraSliderWindowLabel";
 import { useEraTrackGesture } from "@/components/era-slider/use-era-track-gesture";
 import ChevronsLeftIcon from "@/components/icons/ChevronsLeftIcon";
 import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
@@ -280,28 +281,11 @@ export default function EraSlider({
           </div>
         )}
 
-        <div className="flex shrink-0 items-baseline gap-1.5">
-          {/* 選択中はチップの題名が年の範囲の意味を示すので、帯の見本と「表示中」を出さない。 */}
-          {selectionChip === null && (
-            <>
-              {/* 右の年の範囲が、トラックの上の帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
-              <span
-                aria-hidden="true"
-                className="era-slider-window h-2.75 w-3 shrink-0 self-center rounded-xs"
-              />
-              <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
-                表示中
-              </span>
-            </>
-          )}
-          {/* スライダーの aria-valuetext が同じ範囲を読み上げるので、スクリーンリーダーには重ねて読ませない。 */}
-          <p
-            aria-hidden="true"
-            className="text-[0.8125rem] font-medium whitespace-nowrap text-ink tabular-nums"
-          >
-            {windowYears}
-          </p>
-        </div>
+        {/* 選択中はチップの題名が年の範囲の意味を示すので、帯の見本と「表示中」を出さない。 */}
+        <EraSliderWindowLabel
+          years={windowYears}
+          hasLegend={selectionChip === null}
+        />
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <EraSliderIconButton
