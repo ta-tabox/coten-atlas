@@ -84,7 +84,8 @@ function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
       episodes={{ kind: "loaded", episodes }}
       relatedSeries={[]}
       onSelect={vi.fn()}
-      onClose={vi.fn()}
+      isOpen={true}
+      onOpenChange={vi.fn()}
     />,
   );
 
@@ -106,7 +107,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -134,7 +136,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -150,7 +153,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -171,7 +175,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -191,7 +196,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -206,7 +212,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -225,7 +232,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -245,7 +253,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -286,7 +295,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -356,7 +366,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -379,7 +390,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -397,7 +409,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loading" }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -412,7 +425,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "error" }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -432,7 +446,8 @@ describe("SeriesDetailCard", () => {
           { series: OSMAN, sharedTags: ["帝政", "遊牧"] },
         ]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -455,7 +470,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[{ series: OSMAN, sharedTags: ["帝政", "遊牧"] }]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -479,7 +495,8 @@ describe("SeriesDetailCard", () => {
           { series: OSMAN, sharedTags: ["帝政", "遊牧"] },
         ]}
         onSelect={onSelect}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /オスマン帝国/ }));
@@ -495,7 +512,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -510,7 +528,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -519,8 +538,8 @@ describe("SeriesDetailCard", () => {
     ).toHaveAttribute("data-collapse-direction", "right");
   });
 
-  it("閉じるボタンを押すと、閉じる動きが終わってから onClose を呼ぶ", () => {
-    const onClose = vi.fn();
+  it("閉じるボタンを押すと、閉じる動きが終わってから onOpenChange に false を渡して呼ぶ", () => {
+    const onOpenChange = vi.fn();
 
     render(
       <SeriesDetailCard
@@ -529,15 +548,38 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={onClose}
+        isOpen={true}
+        onOpenChange={onOpenChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "詳細を閉じる" }));
 
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
 
     fireEvent.animationEnd(screen.getByRole("complementary"));
 
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("閉じている間は、詳細の代わりに「詳細を開く」のボタンだけを出し、押すと onOpenChange に true を渡して呼ぶ", () => {
+    const onOpenChange = vi.fn();
+
+    render(
+      <SeriesDetailCard
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={false}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    expect(screen.queryByRole("complementary")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "詳細を開く" }));
+
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 });

@@ -651,17 +651,17 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
-  it("詳細カードを閉じると、カードだけを置かなくなり、一覧パネルとシリーズのレイヤの選択は残る", async () => {
+  it("詳細カードを閉じると、カードを閉じた形にし、一覧パネルとシリーズのレイヤの選択は残る", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     act(() =>
       childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
         SeriesDetailCard,
-      ).onClose(),
+      ).onOpenChange(false),
     );
 
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(childPropsOf(SeriesDetailCard).isOpen).toBe(false);
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
     expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
     expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
@@ -671,10 +671,31 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() => childPropsOf(SeriesDetailCard).onClose());
+    act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
     selectFromPanel("sparta");
 
-    expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
+    expect(childPropsOf(SeriesDetailCard)).toMatchObject({
+      series: SPARTA,
+      isOpen: true,
+    });
+  });
+
+  it("閉じた詳細カードの「詳細を開く」でカードを開き直し、右の padding をカードの幅へ戻す", async () => {
+    await renderMapCanvas();
+    selectFromPanel("sparta");
+    act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
+    easeTo.mockClear();
+
+    act(() => childPropsOf(SeriesDetailCard).onOpenChange(true));
+
+    expect(childPropsOf(SeriesDetailCard).isOpen).toBe(true);
+    expect(easeTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        padding: expect.objectContaining({
+          right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+        }),
+      }),
+    );
   });
 
   it("選んだシリーズと狭いタグを共有しないシリーズは、関連するシリーズとして詳細カードへ渡さない", async () => {
@@ -857,7 +878,7 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
     selectFromPanel("sparta");
 
-    act(() => childPropsOf(SeriesDetailCard).onClose());
+    act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
 
     expect(easeTo).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -1718,7 +1739,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() => childPropsOf(SeriesDetailCard).onClose());
+    act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
     act(() => {
       selectionChipProps(eraSliderProps().selectionChip).onDeselect();
     });
@@ -1728,7 +1749,10 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
 
-    expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
+    expect(childPropsOf(SeriesDetailCard)).toMatchObject({
+      series: SPARTA,
+      isOpen: true,
+    });
   });
 
   it("スマホの幅でブラウザの戻るで URL がシリーズを指すと、シートを list の段にする", async () => {
