@@ -58,8 +58,13 @@ type EraSliderProps = {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
-  /** 固定している窓がどのシリーズの期間かを示す部品で、渡すと帯の見本と「表示中」の代わりに年の範囲の前に置く。 */
-  selectionChip: ReactNode | null;
+  /**
+   * 固定している窓がどのシリーズの期間かを示す見出しで、渡すと帯の見本・「表示中」・年の範囲の代わりに見出しの左に置く。
+   * 選択が無ければ null。
+   */
+  selectionHeading: ReactNode | null;
+  /** 見出しの右で拡大のボタンの前に置く、選択についての操作で、無ければ null。 */
+  selectionAction: ReactNode | null;
   /**
    * 窓を固定するときに描く年の範囲で、固定しなければ null。
    * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
@@ -187,7 +192,8 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
-  selectionChip,
+  selectionHeading,
+  selectionAction,
   lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
@@ -274,21 +280,12 @@ export default function EraSlider({
         時代
       </label>
 
-      {/* 選択中は、スマホの幅で 1 行目にチップ、2 行目に年の範囲とボタンを置き、デスクトップの幅ではチップを縮めて 1 行に並べる。 */}
-      <div className="mb-2 flex min-h-6.5 flex-wrap items-center gap-x-2 gap-y-1.5 md:flex-nowrap">
-        {selectionChip !== null && (
-          <div className="flex min-w-0 basis-full md:basis-auto">
-            {selectionChip}
-          </div>
-        )}
+      <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
+        {selectionHeading ?? <EraSliderWindowLabel years={windowYears} />}
 
-        {/* 選択中はチップの題名が年の範囲の意味を示すので、帯の見本と「表示中」を出さない。 */}
-        <EraSliderWindowLabel
-          years={windowYears}
-          hasLegend={selectionChip === null}
-        />
+        <div className="flex shrink-0 items-center gap-1">
+          {selectionAction}
 
-        <div className="ml-auto flex shrink-0 items-center gap-1">
           <EraSliderIconButton
             label="表示範囲を拡大して細かく調整する"
             isPressed={isZoomed}

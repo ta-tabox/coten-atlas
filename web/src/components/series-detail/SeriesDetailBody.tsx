@@ -85,8 +85,10 @@ type SeriesDetailBodyProps = {
   /** `relatedSeriesOf` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
   relatedSeries: RelatedSeries[];
   onSelect: (seriesId: string) => void;
-  /** 見出しの右端に置く、詳細を閉じるボタン。 */
-  closeButton: ReactNode;
+  /** 見出しの上に置く、詳細の操作の行で、無ければ null。 */
+  navigation: ReactNode | null;
+  /** 見出しの右端に置く、詳細を閉じるボタンで、無ければ null。 */
+  closeButton: ReactNode | null;
 };
 
 /** `series` の詳細カードの中身を、上から下へ縦に並べて描く。 */
@@ -96,6 +98,7 @@ export default function SeriesDetailBody({
   episodes,
   relatedSeries,
   onSelect,
+  navigation,
   closeButton,
 }: SeriesDetailBodyProps) {
   const period =
@@ -106,6 +109,7 @@ export default function SeriesDetailBody({
 
   return (
     <>
+      {navigation}
       <header className="flex items-start gap-3 border-b border-rule pb-3">
         <div className="grow">
           <h2

@@ -17,6 +17,9 @@ import type {
 import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
+import EraSliderDeselectButton from "@/components/era-slider/EraSliderDeselectButton";
+import EraSliderPositionLabel from "@/components/era-slider/EraSliderPositionLabel";
+import EraSliderSelectionTitle from "@/components/era-slider/EraSliderSelectionTitle";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
@@ -38,11 +41,10 @@ import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
+import SeriesDetailNavigation from "@/components/series-detail/SeriesDetailNavigation";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
-import CollapseButton from "@/components/shared/CollapseButton";
-import SelectedSeriesChip from "@/components/shared/SelectedSeriesChip";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import {
   EPISODES_KIND,
@@ -191,6 +193,50 @@ function eraSliderCloseOf({
   close: () => void;
 }): (() => void) | null {
   return !isDesktop && sheetStage === SHEET_STAGE.list ? close : null;
+}
+
+/** スマホの幅のシートで era スライダーを隠しているときだけ、スライダーを出し直す操作（`show`）を返し、出しているときは null を返す。 */
+function eraSliderShowOf({
+  isEraSliderShown,
+  show,
+}: {
+  isEraSliderShown: boolean;
+  show: () => void;
+}): (() => void) | null {
+  return isEraSliderShown ? null : show;
+}
+
+/**
+ * 選択中の era スライダーの見出しの左に置く要素（`heading`）と、右の拡大のボタンの前に置く操作（`action`）を返す。
+ * 選択が無ければどちらも null を返す。
+ *
+ * スマホの幅では同じシートの詳細が題名と期間と「一覧へ」を出すので、見出しは「歴史上の位置」だけにして操作を置かない。
+ */
+function eraSliderSelectionOf({
+  selectedSeries,
+  isDesktop,
+  years,
+  deselect,
+}: {
+  selectedSeries: Series | null;
+  isDesktop: boolean;
+  years: string;
+  deselect: () => boolean;
+}): { heading: ReactNode; action: ReactNode } {
+  if (selectedSeries === null) {
+    return { heading: null, action: null };
+  }
+
+  if (!isDesktop) {
+    return { heading: <EraSliderPositionLabel />, action: null };
+  }
+
+  return {
+    heading: (
+      <EraSliderSelectionTitle title={selectedSeries.title} years={years} />
+    ),
+    action: <EraSliderDeselectButton onDeselect={deselect} />,
+  };
 }
 
 /** 地図の視野の上・左・右・下の余白（px）。 */
@@ -390,7 +436,7 @@ export default function MapCanvas({
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
-  // 選択を外すと選択中のシリーズを示すチップも消えるので、チップの × の波が見える間だけ待たせる。
+  // 選択を解除すると、押した「選択を解除」と「一覧へ」のボタンも消えるので、波が見える間だけ待たせる。
   const { press: deselectAfterPress } = useDelayedPress<void>(() =>
     setSelectedSeriesId(null),
   );
@@ -489,26 +535,29 @@ export default function MapCanvas({
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
-          closeButton={
-            <CollapseButton
-              label="詳細を閉じる"
-              direction="down"
-              onClick={() => setSheetStage(SHEET_STAGE.era)}
+          navigation={
+            <SeriesDetailNavigation
+              onBackToList={() => deselectAfterPress()}
+              onShowEraSlider={eraSliderShowOf({
+                isEraSliderShown,
+                show: () => setIsEraSliderShown(true),
+              })}
+              onCollapse={() => setSheetStage(SHEET_STAGE.era)}
             />
           }
+          closeButton={null}
         />
       </div>
     );
   }
 
-  // era スライダーの見出しと、スマホの幅でスライダーを隠したシートの行の、どちらにも同じチップを置く。
-  const selectionChip =
-    selectedSeries === null ? null : (
-      <SelectedSeriesChip
-        title={selectedSeries.title}
-        onDeselect={() => deselectAfterPress()}
-      />
-    );
+  const { heading: selectionHeading, action: selectionAction } =
+    eraSliderSelectionOf({
+      selectedSeries,
+      isDesktop,
+      years: formatTimeRange(eraWindow),
+      deselect: () => deselectAfterPress(),
+    });
 
   const eraSlider = (
     <EraSlider
@@ -520,7 +569,8 @@ export default function MapCanvas({
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
       lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
-      selectionChip={selectionChip}
+      selectionHeading={selectionHeading}
+      selectionAction={selectionAction}
       onClose={eraSliderCloseOf({
         isDesktop,
         sheetStage,
@@ -625,7 +675,7 @@ export default function MapCanvas({
             eraSlider={eraSlider}
             eraWindowLabel={formatTimeRange(eraWindow)}
             isEraSliderShown={isEraSliderShown}
-            selectionChip={selectionChip}
+            hasRestoreEraSliderButton={selectedSeries === null}
             onEraSliderShownChange={setIsEraSliderShown}
             onTargetHeightChange={setSheetTargetHeight}
           >

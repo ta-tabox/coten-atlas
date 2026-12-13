@@ -78,6 +78,7 @@ export default function SeriesDetailCard({
         episodes={episodes}
         relatedSeries={relatedSeries}
         onSelect={onSelect}
+        navigation={null}
         closeButton={
           <CollapseButton
             label="詳細を閉じる"

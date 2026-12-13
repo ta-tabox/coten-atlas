@@ -26,6 +26,9 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import EraSlider from "@/components/era-slider/EraSlider";
+import EraSliderDeselectButton from "@/components/era-slider/EraSliderDeselectButton";
+import EraSliderPositionLabel from "@/components/era-slider/EraSliderPositionLabel";
+import EraSliderSelectionTitle from "@/components/era-slider/EraSliderSelectionTitle";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
 import SelectionParticles from "@/components/map/SelectionParticles";
@@ -43,11 +46,10 @@ import {
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
+import SeriesDetailNavigation from "@/components/series-detail/SeriesDetailNavigation";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
-import type CollapseButton from "@/components/shared/CollapseButton";
-import SelectedSeriesChip from "@/components/shared/SelectedSeriesChip";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
@@ -762,23 +764,33 @@ describe("MapCanvas", () => {
     expect(eraSliderProps().lockedWindow).toBeNull();
   });
 
-  it("シリーズを選んでいる間だけ era スライダーへ題名のチップを渡し、チップの × で選択が外れる", async () => {
+  it("シリーズを選んでいる間だけ era スライダーの見出しへ題名と期間を渡す", async () => {
     await renderMapCanvas();
 
-    expect(eraSliderProps().selectionChip).toBeNull();
+    expect(eraSliderProps().selectionHeading).toBeNull();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
-    expect(selectionChipProps(eraSliderProps().selectionChip).title).toBe(
-      "スパルタ",
-    );
+    expect(
+      propsOfElement(
+        eraSliderProps().selectionHeading,
+        EraSliderSelectionTitle,
+      ),
+    ).toEqual({ title: "スパルタ", years: "前900年〜前200年" });
+  });
 
+  it("シリーズを選んでいる間だけ era スライダーへ「選択を解除」を渡し、押すと選択が外れる", async () => {
+    await renderMapCanvas();
+
+    expect(eraSliderProps().selectionAction).toBeNull();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     deselectFromEraSlider();
 
     expect(seriesPanelProps().selectedSeriesId).toBeNull();
     expect(seriesLayersProps().selectedSeries).toBeNull();
     expect(childOfType(SeriesDetailCard)).toBeUndefined();
-    expect(eraSliderProps().selectionChip).toBeNull();
+    expect(eraSliderProps().selectionAction).toBeNull();
   });
 
   it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
@@ -1076,17 +1088,12 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeUndefined();
   });
 
-  it("詳細を下向きの閉じるボタンで閉じると、選択は外さず、シートを era の段へ下げる", async () => {
+  it("詳細の操作の行の閉じるボタンで閉じると、選択は外さず、シートを era の段へ下げる", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
-    const closeButton = childPropsOf(SeriesDetailBody)
-      .closeButton as ReactElement<ComponentProps<typeof CollapseButton>>;
-
-    expect(closeButton.props.direction).toBe("down");
-
-    act(() => closeButton.props.onClick());
+    act(() => detailNavigationProps().onCollapse());
 
     expect(bottomSheetProps().stage).toBe("era");
     expect(
@@ -1107,19 +1114,7 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  it("シートで era スライダーを隠したときに出す行へも、選択中だけ題名のチップを渡す", async () => {
-    await renderMapCanvas();
-
-    expect(bottomSheetProps().selectionChip).toBeNull();
-
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-
-    expect(selectionChipProps(bottomSheetProps().selectionChip).title).toBe(
-      "スパルタ",
-    );
-  });
-
-  it("題名のチップの × を押しても、押したボタンの波が見える間は選択を外さない", async () => {
+  it("選択中は、シートの era スライダーの見出しを「歴史上の位置」にし、「選択を解除」を渡さない", async () => {
     await renderMapCanvas();
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
@@ -1127,9 +1122,54 @@ describe("MapCanvas（スマホの幅）", () => {
       ComponentProps<typeof EraSlider>
     >;
 
+    expect(
+      isValidElement(sheetEraSlider.props.selectionHeading) &&
+        sheetEraSlider.props.selectionHeading.type === EraSliderPositionLabel,
+    ).toBe(true);
+    expect(sheetEraSlider.props.selectionAction).toBeNull();
+  });
+
+  it("選択中は取っ手の下の「時代を変える」を出さず、詳細の操作の行が era スライダーを隠したときだけ「年表で見る」を受け取る", async () => {
+    await renderMapCanvas();
+
+    expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(true);
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
+    expect(detailNavigationProps().onShowEraSlider).toBeNull();
+
+    act(() => bottomSheetProps().onEraSliderShownChange(false));
+
+    act(() => detailNavigationProps().onShowEraSlider?.());
+
+    expect(bottomSheetProps().isEraSliderShown).toBe(true);
+  });
+
+  it("詳細の「一覧へ」を押すと、選択が外れて一覧の中身へ戻る", async () => {
+    await renderMapCanvas();
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
     vi.useFakeTimers();
     act(() => {
-      selectionChipProps(sheetEraSlider.props.selectionChip).onDeselect();
+      detailNavigationProps().onBackToList();
+    });
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
+
+    expect(seriesLayersProps().selectedSeries).toBeNull();
+    expect(
+      findElementOfType(bottomSheetProps().children, SeriesPanelBody),
+    ).toBeDefined();
+  });
+
+  it("詳細の「一覧へ」を押しても、押したボタンの波が見える間は選択を外さない", async () => {
+    await renderMapCanvas();
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    vi.useFakeTimers();
+    act(() => {
+      detailNavigationProps().onBackToList();
     });
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
     vi.useRealTimers();
@@ -1147,30 +1187,41 @@ describe("MapCanvas（スマホの幅）", () => {
 });
 
 /**
- * era スライダーかシートが受け取った、選択中のシリーズを示す部品（`chip`）の props を返す。
- * `chip` が `SelectedSeriesChip` の要素でなければ throw する。
+ * 部品が props で受け取った要素（`element`）が `type` の要素なら、その props を返す。
+ * `type` の要素でなければ throw する。
  */
-function selectionChipProps(
-  chip: ReactNode,
-): ComponentProps<typeof SelectedSeriesChip> {
-  if (
-    !isValidElement<ComponentProps<typeof SelectedSeriesChip>>(chip) ||
-    chip.type !== SelectedSeriesChip
-  ) {
-    throw new Error("選択中のシリーズを示す部品が SelectedSeriesChip でない");
+function propsOfElement<P extends object>(
+  element: ReactNode,
+  type: JSXElementConstructor<P>,
+): P {
+  if (!isValidElement<P>(element) || element.type !== type) {
+    throw new Error(`受け取った要素が ${type.name} でない`);
   }
 
-  return chip.props;
+  return element.props;
+}
+
+/** スマホの幅のシートに置いた詳細の、操作の行の props を返す。 */
+function detailNavigationProps(): ComponentProps<
+  typeof SeriesDetailNavigation
+> {
+  return propsOfElement(
+    childPropsOf(SeriesDetailBody).navigation,
+    SeriesDetailNavigation,
+  );
 }
 
 /**
- * era スライダーの題名のチップの × を押し、選択を外すのを待たせる時間を進める。
+ * era スライダーの「選択を解除」を押し、選択を外すのを待たせる時間を進める。
  * 選択の待ちは、押したボタンの波を見せるためにある。
  */
 function deselectFromEraSlider(): void {
   vi.useFakeTimers();
   act(() => {
-    selectionChipProps(eraSliderProps().selectionChip).onDeselect();
+    propsOfElement(
+      eraSliderProps().selectionAction,
+      EraSliderDeselectButton,
+    ).onDeselect();
   });
   act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
   vi.useRealTimers();
@@ -1741,7 +1792,10 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
     act(() => {
-      selectionChipProps(eraSliderProps().selectionChip).onDeselect();
+      propsOfElement(
+        eraSliderProps().selectionAction,
+        EraSliderDeselectButton,
+      ).onDeselect();
     });
 
     act(() => {

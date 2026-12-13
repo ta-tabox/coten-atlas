@@ -50,7 +50,8 @@ function renderAt(position: number, zoomedEraCount = 2) {
       onPositionChange={onPositionChange}
       zoomedEraCount={zoomedEraCount}
       onClose={null}
-      selectionChip={null}
+      selectionHeading={null}
+      selectionAction={null}
     />,
   );
 
@@ -66,7 +67,8 @@ function renderAt(position: number, zoomedEraCount = 2) {
           onPositionChange={onPositionChange}
           zoomedEraCount={zoomedEraCount}
           onClose={null}
-          selectionChip={null}
+          selectionHeading={null}
+          selectionAction={null}
         />,
       ),
   };
@@ -118,7 +120,8 @@ function SliderWithPosition() {
       onPositionChange={setPosition}
       zoomedEraCount={2}
       onClose={null}
-      selectionChip={null}
+      selectionHeading={null}
+      selectionAction={null}
     />
   );
 }
@@ -422,7 +425,8 @@ describe("EraSlider", () => {
         onPositionChange={() => {}}
         zoomedEraCount={2}
         onClose={onClose}
-        selectionChip={null}
+        selectionHeading={null}
+        selectionAction={null}
       />,
     );
 
@@ -441,7 +445,7 @@ describe("EraSlider", () => {
     ).toBeNull();
   });
 
-  it("選択中のシリーズを示す部品を渡すと、見出しに描き、「表示中」を出さない", () => {
+  it("選択中の見出しを渡すと、帯の見本と「表示中」と年の範囲の代わりに描く", () => {
     render(
       <EraSlider
         lockedWindow={{ start: -900, end: -200 }}
@@ -451,18 +455,45 @@ describe("EraSlider", () => {
         onPositionChange={() => {}}
         zoomedEraCount={2}
         onClose={null}
-        selectionChip={<span data-testid="selection-chip">スパルタ</span>}
+        selectionHeading={<p data-testid="selection-heading">スパルタ</p>}
+        selectionAction={null}
       />,
     );
 
-    expect(screen.getByTestId("selection-chip")).toHaveTextContent("スパルタ");
+    expect(screen.getByTestId("selection-heading")).toHaveTextContent(
+      "スパルタ",
+    );
     expect(screen.queryByText("表示中")).toBeNull();
   });
 
-  it("選択中のシリーズを示す部品を渡さなければ、年の範囲の前に「表示中」を出す", () => {
+  it("選択中の見出しを渡さなければ、年の範囲の前に「表示中」を出す", () => {
     renderAt(0);
 
     expect(screen.getByText("表示中")).toBeInTheDocument();
+  });
+
+  it("選択についての操作を渡すと、拡大のボタンの前に描く", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: -900, end: -200 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={<button type="button">選択を解除</button>}
+      />,
+    );
+
+    const buttons = screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+
+    expect(buttons.indexOf("選択を解除")).toBeLessThan(
+      buttons.indexOf("表示範囲を拡大して細かく調整する"),
+    );
   });
 
   it("拡大中にキーボードで位置を少し動かしても、窓が範囲に収まっているあいだは範囲を動かさない", () => {
@@ -505,7 +536,8 @@ describe("EraSlider", () => {
         onPositionChange={onPositionChange}
         zoomedEraCount={2}
         onClose={null}
-        selectionChip={null}
+        selectionHeading={null}
+        selectionAction={null}
       />,
     );
 
