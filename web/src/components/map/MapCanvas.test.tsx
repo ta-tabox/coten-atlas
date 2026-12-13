@@ -37,6 +37,7 @@ import {
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+  HEADER_HEIGHT_PX,
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
@@ -416,13 +417,13 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("デスクトップの幅でなければ、初期の視野の左の padding を 0 にする", async () => {
+  it("デスクトップの幅でなければ、初期の視野の左の padding を 0 に、上の padding をヘッダーの高さにする", async () => {
     stubDesktop(false);
     await renderMapCanvas();
 
     expect(lastProps().initialViewState).toEqual({
       ...INITIAL_VIEW_STATE,
-      padding: { top: 0, bottom: 0, right: 0, left: 0 },
+      padding: { top: HEADER_HEIGHT_PX, bottom: 0, right: 0, left: 0 },
     });
   });
 
@@ -1173,7 +1174,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     expect(bottomSheetProps().stage).toBe("list");
   });
 
-  it("一覧でシリーズを選ぶと、代表点を list の段のシートに隠れない領域の中央へ移す", async () => {
+  it("一覧でシリーズを選ぶと、代表点をヘッダーと list の段のシートの間の領域の中央へ移す", async () => {
     await renderMapCanvas();
     reportListHeight();
 
@@ -1182,7 +1183,10 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     expect(easeTo).toHaveBeenLastCalledWith(
       expect.objectContaining({
         center: SPARTA_COORDINATES,
-        padding: expect.objectContaining({ bottom: 400 }),
+        padding: expect.objectContaining({
+          top: HEADER_HEIGHT_PX,
+          bottom: 400,
+        }),
       }),
     );
   });

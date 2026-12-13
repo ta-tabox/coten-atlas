@@ -1,8 +1,17 @@
 /**
- * 地図の左に置く一覧パネルと右に置く詳細カードの寸法と、パネルを開いたままにする画面の幅の定数を置く。
+ * 地図に重なる上端のヘッダー・左の一覧パネル・右の詳細カードの寸法と、パネルを開いたままにする画面の幅の定数を置く。
  *
- * パネルとカードの置き場所と幅の CSS は `MapCanvas`・`SeriesPanel`・`SeriesDetailCard` が持ち、ここは地図の視野をずらす幅をその CSS に揃えるために持つ。
+ * ヘッダー・パネル・カードの置き場所と寸法の CSS は `MapCanvas`・`SiteHeader`・`SeriesPanel`・`SeriesDetailCard` が持ち、ここは地図の視野をずらす幅をその CSS に揃えるために持つ。
  */
+
+/**
+ * 上端のヘッダーの高さ（px）。
+ * スマホの幅で、MapLibre の `padding.top` に渡し、選んだ代表点をヘッダーとシートの間の中央へ寄せる。
+ *
+ * `globals.css` のトークン `--spacing-header`（3.5rem）の、ルートの文字の大きさが 16px のときの値になる。
+ * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
+ */
+export const HEADER_HEIGHT_PX = 56;
 
 /**
  * デスクトップの幅で、一覧パネルの右端までの画面の左端からの距離（px）。
