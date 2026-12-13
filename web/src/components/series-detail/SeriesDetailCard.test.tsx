@@ -88,7 +88,7 @@ function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
     />,
   );
 
-  const row = screen.getByText(title).closest("li");
+  const row = screen.getByTitle(title).closest("li");
 
   if (row === null) {
     throw new Error(`回の行が無い（title=${title}）`);
@@ -255,12 +255,88 @@ describe("SeriesDetailCard", () => {
     expect(labels.queryAllByRole("link")).toEqual([]);
   });
 
+  it("回の行は、題号から先頭と末尾の括弧を外して出し、回の番号を題の左に出す", () => {
+    const row = renderEpisodeRow(
+      [
+        episodeOf({
+          guid: "sparta-5",
+          title: "【2-5】最強の兵士【COTEN RADIO スパルタ編5】",
+          links: { spotify: SPOTIFY_EPISODE_URL },
+        }),
+      ],
+      "【2-5】最強の兵士【COTEN RADIO スパルタ編5】",
+    );
+
+    expect(within(row).getByText("最強の兵士")).toBeVisible();
+    expect(within(row).getByText("5")).toBeVisible();
+  });
+
+  it("回の行は、括弧を残した全文の題号を title 属性と読み上げの名前に持つ", () => {
+    const title = "【2-5】最強の兵士【COTEN RADIO スパルタ編5】";
+
+    render(
+      <SeriesDetailCard
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{
+          kind: "loaded",
+          episodes: [
+            episodeOf({
+              guid: "sparta-5",
+              title,
+              links: { spotify: SPOTIFY_EPISODE_URL },
+            }),
+          ],
+        }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: title })).toHaveAttribute(
+      "title",
+      title,
+    );
+  });
+
+  it("配信リンクを持たない回の行も、全文の題号を title 属性と読み上げの文に持つ", () => {
+    const row = renderEpisodeRow(
+      [episodeOf({ guid: "sparta-6", title: "【2-6】最後の王", links: {} })],
+      "【2-6】最後の王",
+    );
+
+    expect(row.querySelector('[title="【2-6】最後の王"]')).not.toBeNull();
+    expect(within(row).getByText("【2-6】最後の王")).toBeInTheDocument();
+    expect(within(row).queryByRole("button")).toBeNull();
+  });
+
+  it("回の行を押すボタンは、その回の配信リンクの並びを開く先に指す", () => {
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
+    const popoverId = within(row)
+      .getByRole("button")
+      .getAttribute("popovertarget");
+
+    if (popoverId === null) {
+      throw new Error("行のボタンが popovertarget を持たない");
+    }
+
+    const popover = row.ownerDocument.getElementById(popoverId);
+
+    expect(popover).toHaveAttribute("popover", "auto");
+    expect(
+      within(popover as HTMLElement)
+        .getAllByRole("link", { hidden: true })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
+  });
+
   it("回の URL を持つ基盤は、その回の URL を開くリンクを基盤の順に出す", () => {
     const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
 
     expect(
       within(row)
-        .getAllByRole("link")
+        .getAllByRole("link", { hidden: true })
         .map((link) => link.getAttribute("href")),
     ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
   });
@@ -270,7 +346,7 @@ describe("SeriesDetailCard", () => {
 
     expect(
       within(row)
-        .getAllByRole("link")
+        .getAllByRole("link", { hidden: true })
         .map((link) => link.textContent),
     ).toEqual([
       "Spotify（新しいタブで開く）",
@@ -290,7 +366,7 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    for (const link of screen.getAllByRole("link")) {
+    for (const link of screen.getAllByRole("link", { hidden: true })) {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link.getAttribute("rel")?.split(" ")).toEqual(
         expect.arrayContaining(["noopener", "noreferrer"]),
@@ -298,7 +374,7 @@ describe("SeriesDetailCard", () => {
     }
   });
 
-  it("Apple Podcasts の URL だけを持たない回は、Apple Podcasts を押せない形で出し、Spotify はリンクにする", () => {
+  it("Apple Podcasts の URL だけを持たない回は、Apple Podcasts を出さず、Spotify だけをリンクにする", () => {
     const row = renderEpisodeRow(
       [
         episodeOf({
@@ -310,42 +386,22 @@ describe("SeriesDetailCard", () => {
       "Spotify だけの回",
     );
 
-    const links = within(row).getAllByRole("link");
-    const unavailable = row.querySelectorAll("[data-unavailable-platform]");
-
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      SPOTIFY_EPISODE_URL,
-    ]);
-    expect([...unavailable].map((icon) => icon.textContent)).toEqual([
-      "Apple Podcasts（この回のリンクはありません）",
-    ]);
-    expect(unavailable[0]).toHaveAttribute("aria-disabled", "true");
+    expect(
+      within(row)
+        .getAllByRole("link", { hidden: true })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([SPOTIFY_EPISODE_URL]);
+    expect(within(row).queryByText(/Apple Podcasts/)).toBeNull();
   });
 
-  it("配信リンクを持たない回は、どの基盤も番組ページへ向けず、押せない形で出す", () => {
+  it("配信リンクを持たない回は、どの基盤も番組ページへ向けず、基盤の名前も出さない", () => {
     const row = renderEpisodeRow(
       [episodeOf({ guid: "sparta-3", title: "リンク無しの回", links: {} })],
       "リンク無しの回",
     );
 
-    const unavailable = row.querySelectorAll("[data-unavailable-platform]");
-
-    expect(within(row).queryAllByRole("link")).toEqual([]);
-    expect([...unavailable].map((icon) => icon.textContent)).toEqual([
-      "Spotify（この回のリンクはありません）",
-      "Apple Podcasts（この回のリンクはありません）",
-    ]);
-  });
-
-  it("配信リンクを持たない基盤の空き枠は、基盤のマークを描かない", () => {
-    const row = renderEpisodeRow(
-      [episodeOf({ guid: "sparta-4", title: "マーク無しの回", links: {} })],
-      "マーク無しの回",
-    );
-
-    for (const slot of row.querySelectorAll("[data-unavailable-platform]")) {
-      expect(slot.querySelector("svg")).toBeNull();
-    }
+    expect(within(row).queryAllByRole("link", { hidden: true })).toEqual([]);
+    expect(within(row).queryByText(/Spotify|Apple Podcasts/)).toBeNull();
   });
 
   it("YouTube は回ごとでなく、公式チャンネルへのリンクを 1 本だけ出す", () => {
