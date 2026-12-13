@@ -441,7 +441,7 @@ describe("EraSlider", () => {
     ).toBeNull();
   });
 
-  it("選択中のシリーズを示す部品を渡すと、見出しに描く", () => {
+  it("選択中のシリーズを示す部品を渡すと、見出しに描き、「表示中」を出さない", () => {
     render(
       <EraSlider
         lockedWindow={{ start: -900, end: -200 }}
@@ -456,6 +456,13 @@ describe("EraSlider", () => {
     );
 
     expect(screen.getByTestId("selection-chip")).toHaveTextContent("スパルタ");
+    expect(screen.queryByText("表示中")).toBeNull();
+  });
+
+  it("選択中のシリーズを示す部品を渡さなければ、年の範囲の前に「表示中」を出す", () => {
+    renderAt(0);
+
+    expect(screen.getByText("表示中")).toBeInTheDocument();
   });
 
   it("拡大中にキーボードで位置を少し動かしても、窓が範囲に収まっているあいだは範囲を動かさない", () => {

@@ -57,7 +57,7 @@ type EraSliderProps = {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
-  /** 固定している窓がどのシリーズの期間かを示す部品で、無ければ null にして年の範囲の文字だけを出す。 */
+  /** 固定している窓がどのシリーズの期間かを示す部品で、渡すと帯の見本と「表示中」の代わりに年の範囲の前に置く。 */
   selectionChip: ReactNode | null;
   /**
    * 窓を固定するときに描く年の範囲で、固定しなければ null。
@@ -272,16 +272,28 @@ export default function EraSlider({
         時代
       </label>
 
-      <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
+      {/* 選択中は、スマホの幅で 1 行目にチップ、2 行目に年の範囲とボタンを置き、デスクトップの幅ではチップを縮めて 1 行に並べる。 */}
+      <div className="mb-2 flex min-h-6.5 flex-wrap items-center gap-x-2 gap-y-1.5 md:flex-nowrap">
+        {selectionChip !== null && (
+          <div className="flex min-w-0 basis-full md:basis-auto">
+            {selectionChip}
+          </div>
+        )}
+
         <div className="flex shrink-0 items-baseline gap-1.5">
-          {/* 右の年の範囲が、トラックの上の帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
-          <span
-            aria-hidden="true"
-            className="era-slider-window h-2.75 w-3 shrink-0 self-center rounded-xs"
-          />
-          <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
-            表示中
-          </span>
+          {/* 選択中はチップの題名が年の範囲の意味を示すので、帯の見本と「表示中」を出さない。 */}
+          {selectionChip === null && (
+            <>
+              {/* 右の年の範囲が、トラックの上の帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
+              <span
+                aria-hidden="true"
+                className="era-slider-window h-2.75 w-3 shrink-0 self-center rounded-xs"
+              />
+              <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
+                表示中
+              </span>
+            </>
+          )}
           {/* スライダーの aria-valuetext が同じ範囲を読み上げるので、スクリーンリーダーには重ねて読ませない。 */}
           <p
             aria-hidden="true"
@@ -291,11 +303,7 @@ export default function EraSlider({
           </p>
         </div>
 
-        {selectionChip !== null && (
-          <div className="flex min-w-0 flex-1">{selectionChip}</div>
-        )}
-
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <EraSliderIconButton
             label="表示範囲を拡大して細かく調整する"
             isPressed={isZoomed}
