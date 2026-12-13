@@ -110,7 +110,7 @@ export default function ListenLinksPopover({
       popover="auto"
       onBeforeToggle={placeBeforeOpen}
       onToggle={notifyOpenChange}
-      className="inset-auto m-0 rounded-box border border-rule bg-paper py-1.5 pl-2 shadow-md"
+      className="inset-auto m-0 overflow-visible rounded-box border border-rule bg-paper p-2 shadow-md"
     >
       <ListenLinks episode={episode} />
     </div>
