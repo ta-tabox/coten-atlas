@@ -73,6 +73,7 @@ export default function ListenLinksPopover({
     const rect = anchor.getBoundingClientRect();
 
     // React の再描画を待つと、前に開いた位置で一度描かれるので、style を直に書く。
+    event.currentTarget.style.transformOrigin = "top right";
     event.currentTarget.style.top = `${rect.bottom - OVERLAP_PX}px`;
     event.currentTarget.style.right = `${window.innerWidth - rect.right}px`;
   }
@@ -80,16 +81,22 @@ export default function ListenLinksPopover({
   /** 開いた並びが画面の下端からはみ出していたら、`anchorRef` の要素の右上の角の上へ置き直す。 */
   function placeAboveIfOverflowing(popover: HTMLDivElement): void {
     const anchor = anchorRef.current;
-    const popoverRect = popover.getBoundingClientRect();
+    // 開く動きの途中は `scale` で縮んでいるので、高さは変形の掛からない `offsetHeight` で測る。
+    const popoverHeight = popover.offsetHeight;
 
-    if (anchor === null || popoverRect.bottom <= window.innerHeight) {
+    if (
+      anchor === null ||
+      popover.getBoundingClientRect().top + popoverHeight <= window.innerHeight
+    ) {
       return;
     }
 
     const anchorTop = anchor.getBoundingClientRect().top;
 
+    popover.style.transformOrigin = "bottom right";
+
     // 行の上にも並びの高さ分の余白が無い低い画面では、上端を画面の上端に揃え、並びを画面の外へ出さない。
-    popover.style.top = `${Math.max(0, anchorTop - popoverRect.height + OVERLAP_PX)}px`;
+    popover.style.top = `${Math.max(0, anchorTop - popoverHeight + OVERLAP_PX)}px`;
   }
 
   /** 並びが開いた・閉じたことを `onOpenChange` で親へ知らせ、開いたときは画面の下端からはみ出さない位置へ置き直す。 */
@@ -108,6 +115,7 @@ export default function ListenLinksPopover({
       ref={popoverRef}
       id={id}
       popover="auto"
+      data-listen-popover
       onBeforeToggle={placeBeforeOpen}
       onToggle={notifyOpenChange}
       className="inset-auto m-0 overflow-visible rounded-box border border-rule bg-paper p-2 shadow-md"
