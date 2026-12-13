@@ -177,6 +177,26 @@ test("list の段で、閉じるボタンが era スライダーを隠し、「�
   });
 });
 
+test("選択中に list の段で era スライダーを隠しても、取っ手の下に題名のチップが残り、その × で選択が外れる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, listItem }) => {
+    await tapHandle(page);
+    await listItem.click();
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+
+    await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
+    await expect(page.getByTestId("era-slider")).toBeHidden();
+
+    await page
+      .getByTestId("bottom-sheet-handle")
+      .getByRole("button", { name: /の選択を外す$/ })
+      .click();
+
+    await expect(listItem).toBeVisible();
+  });
+});
+
 test("取っ手をもう一度押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
   page,
 }) => {
@@ -239,7 +259,7 @@ test("全面の段で一覧から選ぶと、list の段へ縮む", async ({ pag
   });
 });
 
-test("詳細カードを閉じると、選択を残したままシートが era の段へ下がり、「選択を外す」を押すと一覧へ戻る", async ({
+test("詳細カードを閉じると、選択を残したままシートが era の段へ下がり、題名のチップの × を押すと一覧へ戻る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
@@ -253,7 +273,7 @@ test("詳細カードを閉じると、選択を残したままシートが era 
 
     await expect(slider).toHaveAttribute("data-locked", "true");
 
-    await slider.getByRole("button", { name: "選択を外す" }).click();
+    await slider.getByRole("button", { name: /の選択を外す$/ }).click();
 
     await expect(slider).not.toHaveAttribute("data-locked");
 

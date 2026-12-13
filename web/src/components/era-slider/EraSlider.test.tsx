@@ -50,7 +50,7 @@ function renderAt(position: number, zoomedEraCount = 2) {
       onPositionChange={onPositionChange}
       zoomedEraCount={zoomedEraCount}
       onClose={null}
-      onDeselect={null}
+      selectionChip={null}
     />,
   );
 
@@ -66,7 +66,7 @@ function renderAt(position: number, zoomedEraCount = 2) {
           onPositionChange={onPositionChange}
           zoomedEraCount={zoomedEraCount}
           onClose={null}
-          onDeselect={null}
+          selectionChip={null}
         />,
       ),
   };
@@ -118,7 +118,7 @@ function SliderWithPosition() {
       onPositionChange={setPosition}
       zoomedEraCount={2}
       onClose={null}
-      onDeselect={null}
+      selectionChip={null}
     />
   );
 }
@@ -422,7 +422,7 @@ describe("EraSlider", () => {
         onPositionChange={() => {}}
         zoomedEraCount={2}
         onClose={onClose}
-        onDeselect={null}
+        selectionChip={null}
       />,
     );
 
@@ -441,8 +441,7 @@ describe("EraSlider", () => {
     ).toBeNull();
   });
 
-  it("選択を外す操作を渡すと「選択を外す」のボタンを出し、押すと渡した操作を呼ぶ", () => {
-    const onDeselect = vi.fn(() => true);
+  it("選択中のシリーズを示す部品を渡すと、見出しに描く", () => {
     render(
       <EraSlider
         lockedWindow={{ start: -900, end: -200 }}
@@ -452,19 +451,11 @@ describe("EraSlider", () => {
         onPositionChange={() => {}}
         zoomedEraCount={2}
         onClose={null}
-        onDeselect={onDeselect}
+        selectionChip={<span data-testid="selection-chip">スパルタ</span>}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "選択を外す" }));
-
-    expect(onDeselect).toHaveBeenCalledTimes(1);
-  });
-
-  it("選択を外す操作を渡さなければ、「選択を外す」のボタンを出さない", () => {
-    renderAt(0);
-
-    expect(screen.queryByRole("button", { name: "選択を外す" })).toBeNull();
+    expect(screen.getByTestId("selection-chip")).toHaveTextContent("スパルタ");
   });
 
   it("拡大中にキーボードで位置を少し動かしても、窓が範囲に収まっているあいだは範囲を動かさない", () => {
@@ -507,7 +498,7 @@ describe("EraSlider", () => {
         onPositionChange={onPositionChange}
         zoomedEraCount={2}
         onClose={null}
-        onDeselect={null}
+        selectionChip={null}
       />,
     );
 

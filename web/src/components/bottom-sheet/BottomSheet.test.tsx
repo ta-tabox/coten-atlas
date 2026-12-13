@@ -3,6 +3,7 @@
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import type { SheetStage } from "@/lib/map/sheet";
@@ -18,7 +19,11 @@ beforeEach(() => {
 });
 
 /** `stage` の段のシートを描き、段の変更と era スライダーの出し入れを受ける関数を返す。 */
-function renderSheet(stage: SheetStage, isEraSliderShown = true) {
+function renderSheet(
+  stage: SheetStage,
+  isEraSliderShown = true,
+  selectionChip: ReactNode | null = null,
+) {
   const onStageChange = vi.fn();
   const onEraSliderShownChange = vi.fn();
   const onTargetHeightChange = vi.fn();
@@ -32,6 +37,7 @@ function renderSheet(stage: SheetStage, isEraSliderShown = true) {
       eraWindowLabel="前463年〜213年"
       isEraSliderShown={isEraSliderShown}
       onEraSliderShownChange={onEraSliderShownChange}
+      selectionChip={selectionChip}
       onTargetHeightChange={onTargetHeightChange}
     >
       <p>中身</p>
@@ -111,6 +117,30 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
     fireEvent.click(screen.getByRole("button", { name: /時代を変える/ }));
 
     expect(onEraSliderShownChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it("list の段で era スライダーを出していないとき、選択中のシリーズを示す部品を「時代を変える」ボタンの隣に描く", () => {
+    renderSheet(
+      "list",
+      false,
+      <span data-testid="selection-chip">スパルタ</span>,
+    );
+
+    expect(screen.getByTestId("selection-chip")).toHaveTextContent("スパルタ");
+  });
+
+  it("選択中のシリーズを示す部品の押下では、シートの段を変えない", () => {
+    const { onStageChange } = renderSheet(
+      "list",
+      false,
+      <button type="button">外す</button>,
+    );
+    const chipButton = screen.getByRole("button", { name: "外す" });
+
+    fireEvent.pointerDown(chipButton, pointerAt(100));
+    fireEvent.pointerUp(chipButton, pointerAt(100));
+
+    expect(onStageChange).not.toHaveBeenCalled();
   });
 
   it("「時代を変える」ボタンに、カレントウィンドウの年の範囲を表示する", () => {

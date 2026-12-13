@@ -41,6 +41,7 @@ import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
+import SelectedSeriesChip from "@/components/shared/SelectedSeriesChip";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import {
   EPISODES_KIND,
@@ -388,7 +389,7 @@ export default function MapCanvas({
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
-  // 選択を外すと era スライダーの固定が解けて「選択を外す」のボタンも消えるので、波が見える間だけ待たせる。
+  // 選択を外すと選択中のシリーズを示すチップも消えるので、チップの × の波が見える間だけ待たせる。
   const { press: deselectAfterPress } = useDelayedPress<void>(() =>
     setSelectedSeriesId(null),
   );
@@ -493,6 +494,15 @@ export default function MapCanvas({
     );
   }
 
+  // era スライダーの見出しと、スマホの幅でスライダーを隠したシートの行の、どちらにも同じチップを置く。
+  const selectionChip =
+    selectedSeries === null ? null : (
+      <SelectedSeriesChip
+        title={selectedSeries.title}
+        onDeselect={() => deselectAfterPress()}
+      />
+    );
+
   const eraSlider = (
     <EraSlider
       eras={eras}
@@ -503,7 +513,7 @@ export default function MapCanvas({
         isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
       }
       lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
-      onDeselect={selectedSeries === null ? null : () => deselectAfterPress()}
+      selectionChip={selectionChip}
       onClose={eraSliderCloseOf({
         isDesktop,
         sheetStage,
@@ -607,6 +617,7 @@ export default function MapCanvas({
             eraSlider={eraSlider}
             eraWindowLabel={formatTimeRange(eraWindow)}
             isEraSliderShown={isEraSliderShown}
+            selectionChip={selectionChip}
             onEraSliderShownChange={setIsEraSliderShown}
             onTargetHeightChange={setSheetTargetHeight}
           >

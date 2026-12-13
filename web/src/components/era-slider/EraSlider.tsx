@@ -16,8 +16,7 @@
  * MapLibre の DOM へ入れない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
-import { useRef, useState } from "react";
-import EraSliderDeselectButton from "@/components/era-slider/EraSliderDeselectButton";
+import { type ReactNode, useRef, useState } from "react";
 import EraSliderIconButton from "@/components/era-slider/EraSliderIconButton";
 import EraSliderPanButton from "@/components/era-slider/EraSliderPanButton";
 import { useEraTrackGesture } from "@/components/era-slider/use-era-track-gesture";
@@ -58,11 +57,8 @@ type EraSliderProps = {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
-  /**
-   * シリーズの選択を外す操作が無ければ null で、あるときだけ拡大のボタンの前に「選択を外す」のボタンを置く。
-   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
-   */
-  onDeselect: (() => boolean) | null;
+  /** 固定している窓がどのシリーズの期間かを示す部品で、無ければ null にして年の範囲の文字だけを出す。 */
+  selectionChip: ReactNode | null;
   /**
    * 窓を固定するときに描く年の範囲で、固定しなければ null。
    * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
@@ -189,7 +185,7 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
-  onDeselect,
+  selectionChip,
   lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
@@ -277,7 +273,7 @@ export default function EraSlider({
       </label>
 
       <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-1.5">
+        <div className="flex shrink-0 items-baseline gap-1.5">
           {/* 右の年の範囲が、トラックの上の帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
           <span
             aria-hidden="true"
@@ -295,11 +291,11 @@ export default function EraSlider({
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
-          {onDeselect !== null && (
-            <EraSliderDeselectButton onDeselect={onDeselect} />
-          )}
+        {selectionChip !== null && (
+          <div className="flex min-w-0 flex-1">{selectionChip}</div>
+        )}
 
+        <div className="flex shrink-0 items-center gap-1">
           <EraSliderIconButton
             label="表示範囲を拡大して細かく調整する"
             isPressed={isZoomed}

@@ -46,6 +46,7 @@ import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
+import SelectedSeriesChip from "@/components/shared/SelectedSeriesChip";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
@@ -739,18 +740,23 @@ describe("MapCanvas", () => {
     expect(eraSliderProps().lockedWindow).toBeNull();
   });
 
-  it("シリーズを選んでいる間だけ era スライダーへ選択を外す操作を渡し、その操作で選択が外れる", async () => {
+  it("シリーズを選んでいる間だけ era スライダーへ題名のチップを渡し、チップの × で選択が外れる", async () => {
     await renderMapCanvas();
 
-    expect(eraSliderProps().onDeselect).toBeNull();
+    expect(eraSliderProps().selectionChip).toBeNull();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(selectionChipProps(eraSliderProps().selectionChip).title).toBe(
+      "スパルタ",
+    );
+
     deselectFromEraSlider();
 
     expect(seriesPanelProps().selectedSeriesId).toBeNull();
     expect(seriesLayersProps().selectedSeries).toBeNull();
     expect(childOfType(SeriesDetailCard)).toBeUndefined();
-    expect(eraSliderProps().onDeselect).toBeNull();
+    expect(eraSliderProps().selectionChip).toBeNull();
   });
 
   it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
@@ -1074,7 +1080,19 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  it("era スライダーの「選択を外す」を押しても、押したボタンの波が見える間は選択を外さない", async () => {
+  it("シートで era スライダーを隠したときに出す行へも、選択中だけ題名のチップを渡す", async () => {
+    await renderMapCanvas();
+
+    expect(bottomSheetProps().selectionChip).toBeNull();
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(selectionChipProps(bottomSheetProps().selectionChip).title).toBe(
+      "スパルタ",
+    );
+  });
+
+  it("題名のチップの × を押しても、押したボタンの波が見える間は選択を外さない", async () => {
     await renderMapCanvas();
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
@@ -1084,7 +1102,7 @@ describe("MapCanvas（スマホの幅）", () => {
 
     vi.useFakeTimers();
     act(() => {
-      sheetEraSlider.props.onDeselect?.();
+      selectionChipProps(sheetEraSlider.props.selectionChip).onDeselect();
     });
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
     vi.useRealTimers();
@@ -1102,13 +1120,30 @@ describe("MapCanvas（スマホの幅）", () => {
 });
 
 /**
- * era スライダーの「選択を外す」を押し、選択を外すのを待たせる時間を進める。
+ * era スライダーかシートが受け取った、選択中のシリーズを示す部品（`chip`）の props を返す。
+ * `chip` が `SelectedSeriesChip` の要素でなければ throw する。
+ */
+function selectionChipProps(
+  chip: ReactNode,
+): ComponentProps<typeof SelectedSeriesChip> {
+  if (
+    !isValidElement<ComponentProps<typeof SelectedSeriesChip>>(chip) ||
+    chip.type !== SelectedSeriesChip
+  ) {
+    throw new Error("選択中のシリーズを示す部品が SelectedSeriesChip でない");
+  }
+
+  return chip.props;
+}
+
+/**
+ * era スライダーの題名のチップの × を押し、選択を外すのを待たせる時間を進める。
  * 選択の待ちは、押したボタンの波を見せるためにある。
  */
 function deselectFromEraSlider(): void {
   vi.useFakeTimers();
   act(() => {
-    eraSliderProps().onDeselect?.();
+    selectionChipProps(eraSliderProps().selectionChip).onDeselect();
   });
   act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
   vi.useRealTimers();
@@ -1679,7 +1714,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     act(() => childPropsOf(SeriesDetailCard).onClose());
     act(() => {
-      eraSliderProps().onDeselect?.();
+      selectionChipProps(eraSliderProps().selectionChip).onDeselect();
     });
 
     act(() => {
