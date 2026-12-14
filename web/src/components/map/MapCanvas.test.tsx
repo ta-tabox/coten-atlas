@@ -57,7 +57,10 @@ import {
   MAP_WORKER_URL,
 } from "@/lib/map/config";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
-import { locusColorsOf } from "@/lib/map/layers/series-circle";
+import {
+  locusColorsOf,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -512,11 +515,12 @@ describe("MapCanvas", () => {
     expect(lastProps().attributionControl).toEqual({ compact: false });
   });
 
-  it("クリックを拾う相手を代表点とクラスターの淡い円のレイヤに限る", async () => {
+  it("クリックを拾う相手を、代表点・選択中の代表点・クラスターの淡い円のレイヤに限る", async () => {
     await renderMapCanvas();
 
     expect(lastProps().interactiveLayerIds).toEqual([
       SERIES_UNDERLAY_LAYER.id,
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
       CLUSTER_UNDERLAY_LAYER.id,
     ]);
   });

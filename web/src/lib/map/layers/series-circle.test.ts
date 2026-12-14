@@ -11,6 +11,7 @@ import {
 } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import {
+  circleLayerOf,
   dotColorOf,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
   selectedCircleLayersAboveClusterOf,
@@ -18,6 +19,8 @@ import {
   selectionCircleLayerOf,
   seriesCircleLayerIn,
   underlayLayerOf,
+  unselectedCircleLayerOf,
+  withoutSeries,
 } from "@/lib/map/layers/series-circle";
 import {
   HALO_WIDTH,
@@ -453,5 +456,51 @@ describe("selectedCircleLayersAboveClusterOf", () => {
         "circle-radius"
       ],
     );
+  });
+});
+
+describe("withoutSeries", () => {
+  const layer = circleLayerOf([{ id: "a", color: MAP_COLORS.dot }]);
+
+  it("シリーズを指定すると、そのシリーズの事物を除く filter を足す", () => {
+    expect(withoutSeries(layer, "s1").filter).toEqual([
+      "all",
+      layer.filter,
+      ["!=", ["get", "seriesId"], "s1"],
+    ]);
+  });
+
+  it("シリーズが null なら、レイヤをそのまま返す", () => {
+    expect(withoutSeries(layer, null)).toBe(layer);
+  });
+});
+
+describe("unselectedCircleLayerOf", () => {
+  const locusColors = [
+    { id: "a", color: MAP_COLORS.selected },
+    { id: "b", color: MAP_COLORS.dot },
+  ];
+
+  it("選択中のシリーズの事物を除き、選択中の見た目（大きい芯・太い縁）は持たない", () => {
+    const layer = unselectedCircleLayerOf({
+      locusColors,
+      selectedSeriesId: "a",
+    });
+
+    expect(layer.filter).toEqual([
+      "all",
+      ["in", ["get", "id"], ["literal", ["a", "b"]]],
+      ["!=", ["get", "seriesId"], "a"],
+    ]);
+    expect(layer.layout).toBeUndefined();
+    expect(layer.paint?.["circle-radius"]).toEqual(
+      circleLayerOf(locusColors).paint?.["circle-radius"],
+    );
+  });
+
+  it("選択が無いときは、circleLayerOf の円をそのまま返す", () => {
+    expect(
+      unselectedCircleLayerOf({ locusColors, selectedSeriesId: null }),
+    ).toEqual(circleLayerOf(locusColors));
   });
 });

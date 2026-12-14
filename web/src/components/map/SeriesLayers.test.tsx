@@ -20,9 +20,10 @@ import {
 import {
   locusColorsOf,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
-  selectionCircleLayerIn,
+  selectedCircleLayersAboveClusterOf,
   seriesCircleLayerIn,
   underlayLayerOf,
+  unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
@@ -214,7 +215,7 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("シリーズを選んでいる間は、選択モードの円のレイヤを Layer へ渡す", () => {
+  it("シリーズを選んでいる間は、選択中のシリーズを除く円のレイヤと、選択中のシリーズだけの重ね描きのレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}
@@ -230,13 +231,25 @@ describe("SeriesLayers", () => {
       />,
     );
 
+    const locusColors = locusColorsOf({
+      currentWindow: WINDOW_INSIDE,
+      loci: LOCI,
+      selectedSeries: SPARTA,
+      contemporarySeries: [],
+    });
+
     expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
-      ...selectionCircleLayerIn({
-        currentWindow: WINDOW_INSIDE,
-        loci: LOCI,
-        selectedSeries: SPARTA,
-        contemporarySeries: [],
+      ...unselectedCircleLayerOf({
+        locusColors,
+        selectedSeriesId: SPARTA.id,
       }),
+      source: SERIES_SOURCE_ID,
+    });
+    expect(lastLayerPropsOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
+      ...selectedCircleLayersAboveClusterOf({
+        locusColors,
+        selectedSeriesId: SPARTA.id,
+      }).core,
       source: SERIES_SOURCE_ID,
     });
   });

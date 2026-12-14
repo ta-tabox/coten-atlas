@@ -137,6 +137,21 @@ describe("usePointPresence", () => {
     expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
   });
 
+  it("選択中のシリーズがあるとき、消えていく事物を足した filter からも、選択中のシリーズの事物を除く", () => {
+    const { rerender } = renderPresence({
+      locusColors: [SPARTA, ATHENS],
+      selectedSeriesId: "sparta",
+    });
+
+    rerender({ locusColors: [SPARTA], selectedSeriesId: "sparta" });
+
+    const filter = setFilter.mock.calls
+      .filter(([layerId]) => layerId === SERIES_CIRCLE_LAYER.id)
+      .at(-1)?.[1];
+
+    expect(filter?.at(-1)).toEqual(["!=", ["get", "seriesId"], "sparta"]);
+  });
+
   it("消えた事物を、縮み終えるまで filter に残し、縮み終えたら filter から外す", () => {
     const { rerender } = renderPresence({
       locusColors: [SPARTA, ATHENS],

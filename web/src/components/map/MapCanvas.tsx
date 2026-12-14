@@ -61,7 +61,10 @@ import {
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
-import { locusColorsOf } from "@/lib/map/layers/series-circle";
+import {
+  locusColorsOf,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
@@ -544,6 +547,7 @@ export default function MapCanvas({
       style={{ width: "100%", height: "100dvh" }}
       interactiveLayerIds={[
         SERIES_UNDERLAY_LAYER.id,
+        SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
         CLUSTER_UNDERLAY_LAYER.id,
       ]}
       onZoomEnd={updateZoom}

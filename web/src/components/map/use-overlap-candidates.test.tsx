@@ -12,6 +12,7 @@ import type {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
@@ -175,7 +176,13 @@ describe("useOverlapCandidates", () => {
         [-22, -22],
         [22, 22],
       ],
-      { layers: [SERIES_UNDERLAY_LAYER.id, CLUSTER_UNDERLAY_LAYER.id] },
+      {
+        layers: [
+          SERIES_UNDERLAY_LAYER.id,
+          SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+          CLUSTER_UNDERLAY_LAYER.id,
+        ],
+      },
     );
     expect(seriesIds).toEqual(["sparta"]);
   });

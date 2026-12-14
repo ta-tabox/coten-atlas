@@ -69,7 +69,7 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
     const { selectedSeriesId, previousSeriesId } = change;
 
     return runFrames((elapsedMs) => {
-      // クラスターの上へ重ね描きした選択中の芯も、元の芯と同じ半径で動かす。
+      // 選んだ点はクラスターの上のレイヤに、外した点は元のレイヤにあるので、同じ半径の式を両方へ設定する。
       for (const layerId of [
         SERIES_CIRCLE_LAYER.id,
         SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,

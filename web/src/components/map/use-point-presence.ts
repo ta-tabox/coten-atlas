@@ -23,7 +23,10 @@ import {
   PRESENCE_STATE,
   presenceChangeOf,
 } from "@/lib/map/layers/point-presence";
-import { circleLayerOf, type LocusColor } from "@/lib/map/layers/series-circle";
+import {
+  type LocusColor,
+  unselectedCircleLayerOf,
+} from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
   SERIES_SOURCE_ID,
@@ -88,14 +91,25 @@ function disappearingColorsOf(
 
 /**
  * 芯と淡い円の `filter` と色を、今の描画の事物（`currentColors`）に消えていく途中の事物（`disappearing`）を足した形で設定する。
+ * 選択中のシリーズ（`selectedSeriesId`）の事物は、クラスターの上のレイヤが描くので、ここでは除く。
  * `disappearing` が空なら、レイヤの定義どおりの `filter` と色に戻す。
  */
 function paintShownLoci(
   map: MapInstance,
-  currentColors: readonly LocusColor[],
-  disappearing: readonly LocusColor[],
+  {
+    currentColors,
+    disappearing,
+    selectedSeriesId,
+  }: {
+    currentColors: readonly LocusColor[];
+    disappearing: readonly LocusColor[];
+    selectedSeriesId: string | null;
+  },
 ): void {
-  const layer = circleLayerOf([...currentColors, ...disappearing]);
+  const layer = unselectedCircleLayerOf({
+    locusColors: [...currentColors, ...disappearing],
+    selectedSeriesId,
+  });
 
   for (const layerId of [SERIES_CIRCLE_LAYER.id, SERIES_UNDERLAY_LAYER.id]) {
     if (map.getLayer(layerId) !== undefined) {
@@ -226,7 +240,11 @@ export function usePointPresence({
 
     // レイヤの部品は描くたびに filter と色を定義どおりに戻すので、消えていく点があれば描くたびに足し直す。
     if (disappearing.length > 0) {
-      paintShownLoci(map, locusColors, disappearing);
+      paintShownLoci(map, {
+        currentColors: locusColors,
+        disappearing,
+        selectedSeriesId,
+      });
     }
 
     if (motions.current.size === 0 || frame.current !== null) {
@@ -253,11 +271,14 @@ export function usePointPresence({
       );
 
       if (isAnyDisappeared) {
-        paintShownLoci(
-          map,
-          [...(lastColors.current ?? [])].map(([id, color]) => ({ id, color })),
-          disappearingColorsOf(motions.current),
-        );
+        paintShownLoci(map, {
+          currentColors: [...(lastColors.current ?? [])].map(([id, color]) => ({
+            id,
+            color,
+          })),
+          disappearing: disappearingColorsOf(motions.current),
+          selectedSeriesId,
+        });
       }
 
       frame.current =

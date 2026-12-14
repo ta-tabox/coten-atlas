@@ -8,6 +8,7 @@
 import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
 import { parseClusterSeriesIds } from "@/lib/map/clusters";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { CandidatePoint } from "@/lib/map/overlap-candidates";
 
@@ -51,7 +52,13 @@ export function listPointsUnder(
           [x - TOUCH_HIT_HALF_SIZE_PX, y - TOUCH_HIT_HALF_SIZE_PX],
           [x + TOUCH_HIT_HALF_SIZE_PX, y + TOUCH_HIT_HALF_SIZE_PX],
         ],
-        { layers: [SERIES_UNDERLAY_LAYER.id, CLUSTER_UNDERLAY_LAYER.id] },
+        {
+          layers: [
+            SERIES_UNDERLAY_LAYER.id,
+            SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+            CLUSTER_UNDERLAY_LAYER.id,
+          ],
+        },
       )
     : event.features;
 

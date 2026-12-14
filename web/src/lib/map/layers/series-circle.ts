@@ -265,8 +265,8 @@ export function underlayLayerOf(
 }
 
 /**
- * 選択中のシリーズの点を、クラスターの円より上に描き直す芯と淡い円のレイヤの id。
- * 元の芯と淡い円（`SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER`）は選択中の点も描くが、クラスターより下にある。
+ * 選択中のシリーズの点を、クラスターの円より上に描く芯と淡い円のレイヤの id。
+ * 選択中でない点を描く芯と淡い円（`SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER`）は、クラスターより下にある。
  */
 export const SELECTED_ABOVE_CLUSTER_LAYER_IDS = {
   underlay: "series-selected-underlay",
@@ -274,12 +274,12 @@ export const SELECTED_ABOVE_CLUSTER_LAYER_IDS = {
 } as const;
 
 /**
- * 選択中のシリーズ（`selectedSeriesId`）の点だけを、クラスターの円より上に描き直す芯と淡い円のレイヤを返す。
+ * 選択中のシリーズ（`selectedSeriesId`）の点だけを、クラスターの円より上に描く芯と淡い円のレイヤを返す。
  * 事物と色は `selectionCircleLayerOf` と同じで、`locusColors` を渡す。
  * `selectedSeriesId` が null なら、どの点も描かない。
  *
  * 選択の有無で同じ id を返し、レイヤの並びを変えない。
- * 描き直す位置がクラスターより上になることは、`SeriesLayers` がレイヤを置く順で決まる。
+ * 選択中の点を描くのはこのレイヤだけで、選択中でない点は `unselectedCircleLayerOf` のレイヤが描く。
  */
 export function selectedCircleLayersAboveClusterOf({
   locusColors,
@@ -306,4 +306,41 @@ export function selectedCircleLayersAboveClusterOf({
       id: SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
     },
   };
+}
+
+/**
+ * `layer` が描く事物から、`seriesId` のシリーズの事物を除く `filter` を足したレイヤを返す。
+ * `seriesId` が null なら、`layer` をそのまま返す。
+ */
+export function withoutSeries(
+  layer: SeriesLayerSpecification,
+  seriesId: string | null,
+): SeriesLayerSpecification {
+  if (seriesId === null) {
+    return layer;
+  }
+
+  return {
+    ...layer,
+    filter: [
+      "all",
+      layer.filter,
+      ["!=", ["get", "seriesId"], seriesId],
+    ] as SeriesLayerSpecification["filter"],
+  };
+}
+
+/**
+ * `locusColors` の事物のうち、選択中のシリーズ（`selectedSeriesId`）の事物を除いて描く芯のレイヤを返す。
+ * 選択中のシリーズの事物は、クラスターの上の `selectedCircleLayersAboveClusterOf` のレイヤが描く。
+ * `selectedSeriesId` が null なら、`circleLayerOf` の円をそのまま返す。
+ */
+export function unselectedCircleLayerOf({
+  locusColors,
+  selectedSeriesId,
+}: {
+  locusColors: readonly LocusColor[];
+  selectedSeriesId: string | null;
+}): SeriesLayerSpecification {
+  return withoutSeries(circleLayerOf(locusColors), selectedSeriesId);
 }
