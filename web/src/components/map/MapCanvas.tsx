@@ -352,6 +352,7 @@ export default function MapCanvas({
   });
 
   const { clusters, singleLocusColors, updateZoom } = useClusters({
+    mapRef,
     loci: taggedLoci,
     locusColors,
     selectedSeriesId,

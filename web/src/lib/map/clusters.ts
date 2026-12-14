@@ -20,6 +20,11 @@ const WORLD_SIZE_AT_ZOOM_0_PX = 512;
  * `coordinates` は経度と緯度の平均である。
  */
 export type LocusCluster = {
+  /**
+   * クラスターを見分ける値で、まとめた事物の id をつないで作る。
+   * 同じ事物の組なら、組み直しても同じ値になる。
+   */
+  id: string;
   coordinates: [number, number];
   locusIds: string[];
   seriesIds: string[];
@@ -95,9 +100,12 @@ export function clusterLociOf({
         0,
       ) / members.length;
 
+    const locusIds = members.map(({ feature }) => feature.properties.id);
+
     clusters.push({
+      id: locusIds.join("|"),
       coordinates: [mean((c) => c[0]), mean((c) => c[1])],
-      locusIds: members.map(({ feature }) => feature.properties.id),
+      locusIds,
       seriesIds: [
         ...new Set(members.map(({ feature }) => feature.properties.seriesId)),
       ],
@@ -109,17 +117,18 @@ export function clusterLociOf({
 
 /**
  * クラスター（`clusters`）を、地図の GeoJSON source へ渡す形に直す。
- * 各 feature の `properties` は、件数 `count` と、シリーズの id の JSON 配列の文字列 `seriesIds` を持つ。
+ * 各 feature の `properties` は、クラスターの id `clusterId` と、件数 `count` と、シリーズの id の JSON 配列の文字列 `seriesIds` を持つ。
  *
  * MapLibre は properties の値に string と数値しか返さないので、`seriesIds` は文字列で持ち、`parseClusterSeriesIds` で読み戻す。
  */
 export function clusterCollectionOf(clusters: readonly LocusCluster[]) {
   return {
     type: "FeatureCollection" as const,
-    features: clusters.map(({ coordinates, locusIds, seriesIds }) => ({
+    features: clusters.map(({ id, coordinates, locusIds, seriesIds }) => ({
       type: "Feature" as const,
       geometry: { type: "Point" as const, coordinates },
       properties: {
+        clusterId: id,
         count: locusIds.length,
         seriesIds: JSON.stringify(seriesIds),
       },

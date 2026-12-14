@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import type { ViewStateChangeEvent } from "react-map-gl/maplibre";
+import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { describe, expect, it } from "vitest";
 import { useClusters } from "@/components/map/use-clusters";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -15,6 +15,9 @@ function locusAt(id: string, seriesId: string, longitude: number) {
     properties: { id, seriesId, name: id, timeStart: 1900, timeEnd: 1950 },
   };
 }
+
+/** 地図の無い参照で、クラスターの現れる・消える動きは始まらない。 */
+const mapRef = { current: null as MapRef | null };
 
 /** 初期のズームで 12px 以内に重なる 2 点と、離れた 1 点。 */
 const LOCI: MapLocusCollection = {
@@ -37,7 +40,12 @@ function zoomEndAt(zoom: number): ViewStateChangeEvent {
 describe("useClusters", () => {
   it("重なった事物をクラスターにまとめ、単独の円で描く事物の色からクラスターに入った事物を除く", () => {
     const { result } = renderHook(() =>
-      useClusters({ loci: LOCI, locusColors: COLORS, selectedSeriesId: null }),
+      useClusters({
+        mapRef,
+        loci: LOCI,
+        locusColors: COLORS,
+        selectedSeriesId: null,
+      }),
     );
 
     expect(result.current.clusters.map(({ locusIds }) => locusIds)).toEqual([
@@ -48,7 +56,12 @@ describe("useClusters", () => {
 
   it("選択中のシリーズの事物は、重なっていてもクラスターにまとめず単独の円に残す", () => {
     const { result } = renderHook(() =>
-      useClusters({ loci: LOCI, locusColors: COLORS, selectedSeriesId: "sa" }),
+      useClusters({
+        mapRef,
+        loci: LOCI,
+        locusColors: COLORS,
+        selectedSeriesId: "sa",
+      }),
     );
 
     expect(result.current.clusters).toEqual([]);
@@ -57,7 +70,12 @@ describe("useClusters", () => {
 
   it("ズームが止まって離れて見える大きさになると、クラスターをほどく", () => {
     const { result } = renderHook(() =>
-      useClusters({ loci: LOCI, locusColors: COLORS, selectedSeriesId: null }),
+      useClusters({
+        mapRef,
+        loci: LOCI,
+        locusColors: COLORS,
+        selectedSeriesId: null,
+      }),
     );
 
     act(() => result.current.updateZoom(zoomEndAt(10)));

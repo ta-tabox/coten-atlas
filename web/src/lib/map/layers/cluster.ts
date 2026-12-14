@@ -4,6 +4,10 @@
  */
 
 import {
+  PRESENCE_STATE,
+  withPresenceScale,
+} from "@/lib/map/layers/point-presence";
+import {
   HALO_WIDTH,
   MAP_COLORS,
   type SeriesLayerSpecification,
@@ -12,12 +16,21 @@ import {
 
 export const CLUSTER_SOURCE_ID = "series-clusters";
 
-/** クラスターの淡い円のレイヤで、地図のクリックとホバーの判定は `CLUSTER_UNDERLAY_LAYER` で取る。 */
+/**
+ * クラスターを見分ける値を持つ、`properties` の名前。
+ * 現れる・消える動きは、この値の feature-state に倍率を設定する。
+ */
+export const CLUSTER_ID_PROPERTY = "clusterId";
+
+/**
+ * クラスターの淡い円のレイヤで、地図のクリックとホバーの判定は `CLUSTER_UNDERLAY_LAYER` で取る。
+ * 円と文字の大きさは、クラスターごとの現れる・消える動きの倍率（`PRESENCE_STATE.scale`）を乗じる。
+ */
 export const CLUSTER_UNDERLAY_LAYER: SeriesLayerSpecification = {
   id: "series-cluster-underlay",
   type: "circle",
   paint: {
-    "circle-radius": 15,
+    "circle-radius": withPresenceScale(15),
     "circle-color": MAP_COLORS.dot,
     "circle-opacity": 0.25,
   },
@@ -31,10 +44,11 @@ export const CLUSTER_CIRCLE_LAYER: SeriesLayerSpecification = {
   id: "series-cluster-circle",
   type: "circle",
   paint: {
-    "circle-radius": 9,
+    "circle-radius": withPresenceScale(9),
     "circle-color": MAP_COLORS.dot,
     "circle-stroke-color": MAP_COLORS.paper,
-    "circle-stroke-width": HALO_WIDTH,
+    // 半径 0 のときに縁だけが点として残らないよう、縁の幅にも倍率を乗じる。
+    "circle-stroke-width": withPresenceScale(HALO_WIDTH),
   },
 };
 
@@ -52,5 +66,9 @@ export const CLUSTER_COUNT_LAYER: SeriesSymbolLayerSpecification = {
     "text-allow-overlap": true,
     "text-ignore-placement": true,
   },
-  paint: { "text-color": MAP_COLORS.paper },
+  paint: {
+    "text-color": MAP_COLORS.paper,
+    // 文字の大きさは feature-state を読めないので、倍率は不透明度に乗せる。
+    "text-opacity": ["coalesce", ["feature-state", PRESENCE_STATE.scale], 1],
+  },
 };

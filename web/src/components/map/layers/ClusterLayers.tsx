@@ -10,6 +10,7 @@ import { clusterCollectionOf, type LocusCluster } from "@/lib/map/clusters";
 import {
   CLUSTER_CIRCLE_LAYER,
   CLUSTER_COUNT_LAYER,
+  CLUSTER_ID_PROPERTY,
   CLUSTER_SOURCE_ID,
   CLUSTER_UNDERLAY_LAYER,
 } from "@/lib/map/layers/cluster";
@@ -25,6 +26,7 @@ export default function ClusterLayers({ clusters }: ClusterLayersProps) {
       id={CLUSTER_SOURCE_ID}
       type="geojson"
       data={clusterCollectionOf(clusters)}
+      promoteId={CLUSTER_ID_PROPERTY}
     >
       <Layer {...CLUSTER_UNDERLAY_LAYER} source={CLUSTER_SOURCE_ID} />
       <Layer {...CLUSTER_CIRCLE_LAYER} source={CLUSTER_SOURCE_ID} />
