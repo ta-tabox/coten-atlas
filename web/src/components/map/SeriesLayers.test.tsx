@@ -12,12 +12,14 @@ import type { LayerProps } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import type { CurrentWindow } from "@/lib/era/window";
+import { CLUSTER_CIRCLE_LAYER } from "@/lib/map/layers/cluster";
 import {
   SELECTED_SERIES_RING_LAYER,
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
 import {
   locusColorsOf,
+  SELECTED_OVERLAY_LAYER_IDS,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
   underlayLayerOf,
@@ -96,6 +98,28 @@ function lastLayerPropsOf(id: string): LayerProps {
 describe("SeriesLayers", () => {
   beforeEach(() => {
     layer.mockClear();
+  });
+
+  it("下から、単独の点・クラスター・選択中の点の重ね描き・選択中の輪の順にレイヤを描く", () => {
+    render(
+      <SeriesLayers
+        loci={LOCI}
+        currentWindow={WINDOW_INSIDE}
+        selectedSeries={SPARTA}
+        clusters={[]}
+        locusColors={[]}
+      />,
+    );
+    const order = layer.mock.calls.map(([props]) => props.id);
+    const indices = [
+      SERIES_CIRCLE_LAYER.id,
+      CLUSTER_CIRCLE_LAYER.id,
+      SELECTED_OVERLAY_LAYER_IDS.core,
+      SELECTED_SERIES_RING_LAYER.id,
+    ].map((id) => order.indexOf(id));
+
+    expect(indices).not.toContain(-1);
+    expect(indices).toEqual([...indices].sort((x, y) => x - y));
   });
 
   it("カレントウィンドウから組んだ円のレイヤを Layer へ渡す", () => {

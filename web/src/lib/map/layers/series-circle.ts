@@ -263,3 +263,46 @@ export function underlayLayerOf(
     },
   };
 }
+
+/**
+ * 選択中のシリーズの事物を、クラスターの上へ重ね描きする芯と淡い円のレイヤの id。
+ * 元の芯と淡い円（`SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER`）は選択中の事物も描くので、クラスターに重なる位置の選択中の点だけが、この重ね描きで見える。
+ */
+export const SELECTED_OVERLAY_LAYER_IDS = {
+  underlay: "series-selected-underlay",
+  core: "series-selected-circle",
+} as const;
+
+/**
+ * `selectionCircleLayerOf` と同じ事物と色を、`selectedSeriesId` のシリーズの事物だけに絞って描く、重ね描きの芯と淡い円のレイヤを返す。
+ * `selectedSeriesId` が null なら、どの事物も描かない。
+ *
+ * レイヤはクラスターより後に置かれるので、選択中の点はクラスターの円に隠れない。
+ * 常に同じ id で返すので、選択の有無でレイヤの並びが変わらない。
+ */
+export function selectedOverlayLayersOf({
+  locusColors,
+  selectedSeriesId,
+}: {
+  locusColors: readonly LocusColor[];
+  selectedSeriesId: string | null;
+}): { underlay: SeriesLayerSpecification; core: SeriesLayerSpecification } {
+  const layer = selectionCircleLayerOf({ locusColors, selectedSeriesId });
+  const core: SeriesLayerSpecification = {
+    ...layer,
+    id: SELECTED_OVERLAY_LAYER_IDS.core,
+    filter: [
+      "all",
+      layer.filter,
+      ["==", ["get", "seriesId"], selectedSeriesId ?? ""],
+    ] as SeriesLayerSpecification["filter"],
+  };
+
+  return {
+    core,
+    underlay: {
+      ...underlayLayerOf(core),
+      id: SELECTED_OVERLAY_LAYER_IDS.underlay,
+    },
+  };
+}

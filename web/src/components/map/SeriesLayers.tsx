@@ -13,6 +13,7 @@
 
 import { Layer, Source } from "react-map-gl/maplibre";
 import ClusterLayers from "@/components/map/layers/ClusterLayers";
+import SelectedSeriesCircleLayer from "@/components/map/layers/SelectedSeriesCircleLayer";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
@@ -41,9 +42,10 @@ type SeriesLayersProps = {
 };
 
 /**
- * `loci` を geojson の source へ載せ、`locusColors` の事物をその色で描く芯と淡い円のレイヤと、現れた点から外へ薄れる輪のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
+ * `loci` を geojson の source へ載せ、`locusColors` の事物をその色で描く芯と淡い円のレイヤと、現れた点から外へ薄れる輪のレイヤを重ねて描く。
+ * その上にクラスターを、さらに上に選択中のシリーズの事物の重ね描きと、`selectedSeries` の事物を囲む輪を描く。
  *
- * 輪のレイヤを芯と淡い円のレイヤより後に置くので、輪はそれらの上に描かれる。
+ * 選択中の点を最も上に置くので、選択中の点はクラスターの円に隠れず、選択中でない点はクラスターの円に隠れる。
  */
 export default function SeriesLayers({
   loci,
@@ -52,23 +54,28 @@ export default function SeriesLayers({
   locusColors,
   clusters,
 }: SeriesLayersProps) {
+  const selectedSeriesId = selectedSeries?.id ?? null;
+
   return (
     <>
-      {/* クラスターを先に重ね、選択中のシリーズの点は後から単独の点として上に描く。 */}
-      <ClusterLayers clusters={clusters} />
       {/* 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。 */}
       <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
         <SeriesCircleLayer
           locusColors={locusColors}
-          selectedSeriesId={selectedSeries?.id ?? null}
+          selectedSeriesId={selectedSeriesId}
         />
         <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
-        <SelectedSeriesRingLayer
-          loci={loci}
-          currentWindow={currentWindow}
-          selectedSeriesId={selectedSeries?.id ?? null}
-        />
       </Source>
+      <ClusterLayers clusters={clusters} />
+      <SelectedSeriesCircleLayer
+        locusColors={locusColors}
+        selectedSeriesId={selectedSeriesId}
+      />
+      <SelectedSeriesRingLayer
+        loci={loci}
+        currentWindow={currentWindow}
+        selectedSeriesId={selectedSeriesId}
+      />
     </>
   );
 }

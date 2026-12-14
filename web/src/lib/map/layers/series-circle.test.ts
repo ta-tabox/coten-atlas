@@ -12,7 +12,10 @@ import {
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import {
   dotColorOf,
+  SELECTED_OVERLAY_LAYER_IDS,
+  selectedOverlayLayersOf,
   selectionCircleLayerIn,
+  selectionCircleLayerOf,
   seriesCircleLayerIn,
   underlayLayerOf,
 } from "@/lib/map/layers/series-circle";
@@ -391,5 +394,60 @@ describe("underlayLayerOf", () => {
       dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 150, end: 250 }))),
       MAP_COLORS.dot,
     ]);
+  });
+});
+
+describe("selectedOverlayLayersOf", () => {
+  const locusColors = [
+    { id: "a", color: MAP_COLORS.selected },
+    { id: "b", color: MAP_COLORS.dot },
+  ];
+
+  it("選択中のシリーズの事物だけを描く filter を、芯と淡い円の両方に設定する", () => {
+    const { core, underlay } = selectedOverlayLayersOf({
+      locusColors,
+      selectedSeriesId: "a",
+    });
+    const expected = [
+      "all",
+      ["in", ["get", "id"], ["literal", ["a", "b"]]],
+      ["==", ["get", "seriesId"], "a"],
+    ];
+
+    expect(core.filter).toEqual(expected);
+    expect(underlay.filter).toEqual(expected);
+  });
+
+  it("元の芯と淡い円とは別の id で返し、選択が無いときも同じ id で返す", () => {
+    const withSelection = selectedOverlayLayersOf({
+      locusColors,
+      selectedSeriesId: "a",
+    });
+    const withoutSelection = selectedOverlayLayersOf({
+      locusColors,
+      selectedSeriesId: null,
+    });
+
+    expect(withSelection.core.id).toBe(SELECTED_OVERLAY_LAYER_IDS.core);
+    expect(withSelection.underlay.id).toBe(SELECTED_OVERLAY_LAYER_IDS.underlay);
+    expect(withoutSelection.core.id).toBe(SELECTED_OVERLAY_LAYER_IDS.core);
+    expect(withoutSelection.core.filter).toEqual([
+      "all",
+      ["in", ["get", "id"], ["literal", ["a", "b"]]],
+      ["==", ["get", "seriesId"], ""],
+    ]);
+  });
+
+  it("芯は選択中の事物を大きく描く半径を持つ", () => {
+    const { core } = selectedOverlayLayersOf({
+      locusColors,
+      selectedSeriesId: "a",
+    });
+
+    expect(core.paint?.["circle-radius"]).toEqual(
+      selectionCircleLayerOf({ locusColors, selectedSeriesId: "a" }).paint?.[
+        "circle-radius"
+      ],
+    );
   });
 });
