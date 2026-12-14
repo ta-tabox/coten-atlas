@@ -349,7 +349,7 @@ export default function BottomSheet({
         id={bodyId}
         data-sheet-region
         data-open={isListShown}
-        className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden border-t border-rule"
+        className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden"
       >
         {children}
       </div>
