@@ -25,12 +25,15 @@ import {
 } from "@/lib/map/layers/point-presence";
 import {
   type LocusColor,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+  selectedCircleLayersAboveClusterOf,
   unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
   SERIES_SOURCE_ID,
   SERIES_UNDERLAY_LAYER,
+  type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
@@ -91,7 +94,7 @@ function disappearingColorsOf(
 
 /**
  * 芯と淡い円の `filter` と色を、今の描画の事物（`currentColors`）に消えていく途中の事物（`disappearing`）を足した形で設定する。
- * 選択中のシリーズ（`selectedSeriesId`）の事物は、クラスターの上のレイヤが描くので、ここでは除く。
+ * 選択中のシリーズ（`selectedSeriesId`）の事物は、クラスターの上のレイヤへ設定し、元のレイヤからは除く。
  * `disappearing` が空なら、レイヤの定義どおりの `filter` と色に戻す。
  */
 function paintShownLoci(
@@ -106,12 +109,20 @@ function paintShownLoci(
     selectedSeriesId: string | null;
   },
 ): void {
-  const layer = unselectedCircleLayerOf({
-    locusColors: [...currentColors, ...disappearing],
+  const locusColors = [...currentColors, ...disappearing];
+  const unselected = unselectedCircleLayerOf({ locusColors, selectedSeriesId });
+  const selected = selectedCircleLayersAboveClusterOf({
+    locusColors,
     selectedSeriesId,
   });
+  const layersById: [string, SeriesLayerSpecification][] = [
+    [SERIES_CIRCLE_LAYER.id, unselected],
+    [SERIES_UNDERLAY_LAYER.id, unselected],
+    [SELECTED_ABOVE_CLUSTER_LAYER_IDS.core, selected.core],
+    [SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay, selected.underlay],
+  ];
 
-  for (const layerId of [SERIES_CIRCLE_LAYER.id, SERIES_UNDERLAY_LAYER.id]) {
+  for (const [layerId, layer] of layersById) {
     if (map.getLayer(layerId) !== undefined) {
       map.setFilter(layerId, layer.filter);
       map.setPaintProperty(
