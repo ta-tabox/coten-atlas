@@ -22,6 +22,7 @@ import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
+import { useClusters } from "@/components/map/use-clusters";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
@@ -53,7 +54,6 @@ import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import { delayedEasingOf } from "@/lib/map/camera-easing";
-import { clusterLociOf } from "@/lib/map/clusters";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
@@ -265,9 +265,6 @@ export default function MapCanvas({
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
   const [isBasemapFailed, setIsBasemapFailed] = useState(false);
-
-  // クラスターはズームごとに組み直すので、ズームが止まるたびの値を持つ。
-  const [zoom, setZoom] = useState<number>(INITIAL_VIEW_STATE.zoom);
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -351,20 +348,11 @@ export default function MapCanvas({
     contemporarySeries,
   });
 
-  // 重なった点はクラスターにまとめ、単独の点として描く事物からクラスターに入った事物を除く。
-  // 選択中のシリーズの点はまとめず、単独の点としてクラスターの上に描く。
-  const clusters = clusterLociOf({
+  const { clusters, singleLocusColors, updateZoom } = useClusters({
     loci: taggedLoci,
-    shownLocusIds: new Set(locusColors.map(({ id }) => id)),
-    unclusteredSeriesId: selectedSeriesId,
-    zoom,
+    locusColors,
+    selectedSeriesId,
   });
-  const clusteredLocusIds = new Set(
-    clusters.flatMap(({ locusIds }) => locusIds),
-  );
-  const singleLocusColors = locusColors.filter(
-    ({ id }) => !clusteredLocusIds.has(id),
-  );
 
   usePointPresence({
     mapRef,
@@ -558,7 +546,7 @@ export default function MapCanvas({
         SERIES_UNDERLAY_LAYER.id,
         CLUSTER_UNDERLAY_LAYER.id,
       ]}
-      onZoomEnd={(event) => setZoom(event.viewState.zoom)}
+      onZoomEnd={updateZoom}
       onClick={selectFromMap}
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
