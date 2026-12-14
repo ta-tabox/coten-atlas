@@ -18,17 +18,19 @@ type SeriesDetailNavigationProps = {
    * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
    */
   onBackToList: () => boolean;
-  /** era スライダーを出し直す操作で、スライダーが出ていて要らなければ null にし、「年表で見る」のボタンを出さない。 */
-  onShowEraSlider: (() => void) | null;
+  /** シートで era スライダーを出していなければ、「年表で見る」のボタンを出す。 */
+  isEraSliderShown: boolean;
+  onShowEraSlider: () => void;
   onCollapse: () => void;
 };
 
 /**
- * 左に「← 一覧へ」、右に「年表で見る」と下向きの閉じるボタンを並べる。
+ * 左に「← 一覧へ」、右に「年表で見る」（era スライダーを隠しているときだけ）と下向きの閉じるボタンを並べる。
  * 「← 一覧へ」は `onBackToList` が押下を受けたときだけ、押した位置から波を出す。
  */
 export default function SeriesDetailNavigation({
   onBackToList,
+  isEraSliderShown,
   onShowEraSlider,
   onCollapse,
 }: SeriesDetailNavigationProps) {
@@ -56,7 +58,7 @@ export default function SeriesDetailNavigation({
       </button>
 
       <div className="flex items-center gap-2">
-        {onShowEraSlider !== null && (
+        {!isEraSliderShown && (
           <button
             type="button"
             onClick={onShowEraSlider}

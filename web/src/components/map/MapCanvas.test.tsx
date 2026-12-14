@@ -25,10 +25,8 @@ import type {
 } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
-import EraSlider from "@/components/era-slider/EraSlider";
-import EraSliderDeselectButton from "@/components/era-slider/EraSliderDeselectButton";
-import EraSliderPositionLabel from "@/components/era-slider/EraSliderPositionLabel";
-import EraSliderSelectionTitle from "@/components/era-slider/EraSliderSelectionTitle";
+import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
+import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
 import SelectionParticles from "@/components/map/SelectionParticles";
@@ -326,8 +324,8 @@ function mapErrorEvent(style: unknown): MapErrorEvent {
 }
 
 /** 地図の children にある EraSlider の props を返す。 */
-function eraSliderProps(): ComponentProps<typeof EraSlider> {
-  return childPropsOf(EraSlider);
+function eraSliderProps(): ComponentProps<typeof DesktopEraSlider> {
+  return childPropsOf(DesktopEraSlider);
 }
 
 /** 地図の children にある SeriesPanel の props を返す。 */
@@ -764,33 +762,21 @@ describe("MapCanvas", () => {
     expect(eraSliderProps().lockedWindow).toBeNull();
   });
 
-  it("シリーズを選んでいる間だけ era スライダーの見出しへ題名を渡す", async () => {
+  it("シリーズを選ぶと era スライダーへ選択中のシリーズを渡し、「選択を解除」で選択が外れる", async () => {
     await renderMapCanvas();
 
-    expect(eraSliderProps().selectionHeading).toBeNull();
+    expect(eraSliderProps().selectedSeries).toBeNull();
 
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
-    expect(
-      propsOfElement(
-        eraSliderProps().selectionHeading,
-        EraSliderSelectionTitle,
-      ),
-    ).toEqual({ title: "スパルタ" });
-  });
+    expect(eraSliderProps().selectedSeries).toBe(SPARTA);
 
-  it("シリーズを選んでいる間だけ era スライダーへ「選択を解除」を渡し、押すと選択が外れる", async () => {
-    await renderMapCanvas();
-
-    expect(eraSliderProps().selectionAction).toBeNull();
-
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     deselectFromEraSlider();
 
     expect(seriesPanelProps().selectedSeriesId).toBeNull();
     expect(seriesLayersProps().selectedSeries).toBeNull();
     expect(childOfType(SeriesDetailCard)).toBeUndefined();
-    expect(eraSliderProps().selectionAction).toBeNull();
+    expect(eraSliderProps().selectedSeries).toBeNull();
   });
 
   it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
@@ -1114,22 +1100,21 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  it("選択中は、シートの era スライダーの見出しを「歴史上の位置」にし、「選択を解除」を渡さない", async () => {
+  it("シートの era スライダーへ、選択中かを渡す", async () => {
     await renderMapCanvas();
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-
-    const sheetEraSlider = bottomSheetProps().eraSlider as ReactElement<
-      ComponentProps<typeof EraSlider>
-    >;
 
     expect(
-      isValidElement(sheetEraSlider.props.selectionHeading) &&
-        sheetEraSlider.props.selectionHeading.type === EraSliderPositionLabel,
+      propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
+    ).toBe(false);
+
+    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+
+    expect(
+      propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
     ).toBe(true);
-    expect(sheetEraSlider.props.selectionAction).toBeNull();
   });
 
-  it("選択中は取っ手の下の「時代を変える」を出さず、詳細の操作の行が era スライダーを隠したときだけ「年表で見る」を受け取る", async () => {
+  it("選択中は取っ手の下の「時代を変える」を出さず、詳細の操作の行へ era スライダーを出しているかと出し直す操作を渡す", async () => {
     await renderMapCanvas();
 
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(true);
@@ -1137,11 +1122,13 @@ describe("MapCanvas（スマホの幅）", () => {
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
 
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
-    expect(detailNavigationProps().onShowEraSlider).toBeNull();
+    expect(detailNavigationProps().isEraSliderShown).toBe(true);
 
     act(() => bottomSheetProps().onEraSliderShownChange(false));
 
-    act(() => detailNavigationProps().onShowEraSlider?.());
+    expect(detailNavigationProps().isEraSliderShown).toBe(false);
+
+    act(() => detailNavigationProps().onShowEraSlider());
 
     expect(bottomSheetProps().isEraSliderShown).toBe(true);
   });
@@ -1218,10 +1205,7 @@ function detailNavigationProps(): ComponentProps<
 function deselectFromEraSlider(): void {
   vi.useFakeTimers();
   act(() => {
-    propsOfElement(
-      eraSliderProps().selectionAction,
-      EraSliderDeselectButton,
-    ).onDeselect();
+    eraSliderProps().onDeselect();
   });
   act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
   vi.useRealTimers();
@@ -1792,10 +1776,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     act(() => lastProps().onClick?.(mouseEventOn("sparta")));
     act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
     act(() => {
-      propsOfElement(
-        eraSliderProps().selectionAction,
-        EraSliderDeselectButton,
-      ).onDeselect();
+      eraSliderProps().onDeselect();
     });
 
     act(() => {
