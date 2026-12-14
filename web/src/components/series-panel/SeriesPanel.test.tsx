@@ -287,6 +287,21 @@ describe("SeriesPanel", () => {
     expect(screen.getByRole("button", { name: /スパルタ/ })).toBeVisible();
   });
 
+  it("一覧を閉じるボタンは、左へ閉じる向きのアイコンで描く", () => {
+    render(
+      <OpenableSeriesPanel
+        sections={SECTIONS}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "一覧を閉じる" }),
+    ).toHaveAttribute("data-collapse-direction", "left");
+  });
+
   it("一覧を閉じるボタンを押すと、閉じる動きが終わるまで一覧を残し、終わったら閉じる", () => {
     render(
       <OpenableSeriesPanel

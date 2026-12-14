@@ -15,21 +15,28 @@
 import { type RefObject, useEffect, useRef } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import {
   APPEAR_RING_MS,
   appearRingAt,
   appearScaleAt,
   disappearScaleAt,
+  HIDDEN_STATE_CLEAR_MS,
   PRESENCE_STATE,
   presenceChangeOf,
 } from "@/lib/map/layers/point-presence";
-import { circleLayerOf, type LocusColor } from "@/lib/map/layers/series-circle";
+import {
+  type LocusColor,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+  selectedCircleLayersAboveClusterOf,
+  unselectedCircleLayerOf,
+} from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
   SERIES_SOURCE_ID,
   SERIES_UNDERLAY_LAYER,
+  type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 type MapInstance = ReturnType<MapRef["getMap"]>;
 
@@ -57,7 +64,7 @@ function paintMotion(
       [PRESENCE_STATE.ringOpacity]: 0,
     });
 
-    return elapsedMs >= POINT_MOTION["duration-tap"];
+    return elapsedMs >= MOTION_TOKENS["duration-tap"];
   }
 
   const ring = motion.hasRing
@@ -71,8 +78,8 @@ function paintMotion(
   });
 
   const durationMs = motion.hasRing
-    ? Math.max(POINT_MOTION["duration-tap"], APPEAR_RING_MS)
-    : POINT_MOTION["duration-tap"];
+    ? Math.max(MOTION_TOKENS["duration-tap"], APPEAR_RING_MS)
+    : MOTION_TOKENS["duration-tap"];
 
   return elapsedMs >= durationMs;
 }
@@ -88,16 +95,35 @@ function disappearingColorsOf(
 
 /**
  * 芯と淡い円の `filter` と色を、今の描画の事物（`currentColors`）に消えていく途中の事物（`disappearing`）を足した形で設定する。
+ * 選択中のシリーズ（`selectedSeriesId`）の事物は、クラスターの上のレイヤへ設定し、元のレイヤからは除く。
  * `disappearing` が空なら、レイヤの定義どおりの `filter` と色に戻す。
  */
 function paintShownLoci(
   map: MapInstance,
-  currentColors: readonly LocusColor[],
-  disappearing: readonly LocusColor[],
+  {
+    currentColors,
+    disappearing,
+    selectedSeriesId,
+  }: {
+    currentColors: readonly LocusColor[];
+    disappearing: readonly LocusColor[];
+    selectedSeriesId: string | null;
+  },
 ): void {
-  const layer = circleLayerOf([...currentColors, ...disappearing]);
+  const locusColors = [...currentColors, ...disappearing];
+  const unselected = unselectedCircleLayerOf({ locusColors, selectedSeriesId });
+  const selected = selectedCircleLayersAboveClusterOf({
+    locusColors,
+    selectedSeriesId,
+  });
+  const layersById: [string, SeriesLayerSpecification][] = [
+    [SERIES_CIRCLE_LAYER.id, unselected],
+    [SERIES_UNDERLAY_LAYER.id, unselected],
+    [SELECTED_ABOVE_CLUSTER_LAYER_IDS.core, selected.core],
+    [SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay, selected.underlay],
+  ];
 
-  for (const layerId of [SERIES_CIRCLE_LAYER.id, SERIES_UNDERLAY_LAYER.id]) {
+  for (const [layerId, layer] of layersById) {
     if (map.getLayer(layerId) !== undefined) {
       map.setFilter(layerId, layer.filter);
       map.setPaintProperty(
@@ -108,12 +134,6 @@ function paintShownLoci(
     }
   }
 }
-
-/**
- * 消え終えた点の倍率 0 を、filter から外れるまで待ってから外すまでの時間（ミリ秒）。
- * feature-state はすぐ描画に効くが、filter の変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えた点が本来の大きさで一瞬描かれる。
- */
-const HIDDEN_STATE_CLEAR_MS = 1000;
 
 /**
  * 動き終えた事物（`finished`）を動いている事物（`motions`）から外し、消え終えた事物があれば true を返す。
@@ -226,7 +246,11 @@ export function usePointPresence({
 
     // レイヤの部品は描くたびに filter と色を定義どおりに戻すので、消えていく点があれば描くたびに足し直す。
     if (disappearing.length > 0) {
-      paintShownLoci(map, locusColors, disappearing);
+      paintShownLoci(map, {
+        currentColors: locusColors,
+        disappearing,
+        selectedSeriesId,
+      });
     }
 
     if (motions.current.size === 0 || frame.current !== null) {
@@ -253,11 +277,14 @@ export function usePointPresence({
       );
 
       if (isAnyDisappeared) {
-        paintShownLoci(
-          map,
-          [...(lastColors.current ?? [])].map(([id, color]) => ({ id, color })),
-          disappearingColorsOf(motions.current),
-        );
+        paintShownLoci(map, {
+          currentColors: [...(lastColors.current ?? [])].map(([id, color]) => ({
+            id,
+            color,
+          })),
+          disappearing: disappearingColorsOf(motions.current),
+          selectedSeriesId,
+        });
       }
 
       frame.current =

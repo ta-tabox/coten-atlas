@@ -7,10 +7,13 @@ import { renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePointPresence } from "@/components/map/use-point-presence";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
 import { PRESENCE_STATE } from "@/lib/map/layers/point-presence";
-import type { LocusColor } from "@/lib/map/layers/series-circle";
+import {
+  type LocusColor,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 const setFeatureState = vi.fn();
 const removeFeatureState = vi.fn();
@@ -137,6 +140,40 @@ describe("usePointPresence", () => {
     expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
   });
 
+  it("選択中のシリーズがあるとき、消えていく事物を足した filter からも、選択中のシリーズの事物を除く", () => {
+    const { rerender } = renderPresence({
+      locusColors: [SPARTA, ATHENS],
+      selectedSeriesId: "sparta",
+    });
+
+    rerender({ locusColors: [SPARTA], selectedSeriesId: "sparta" });
+
+    const filter = setFilter.mock.calls
+      .filter(([layerId]) => layerId === SERIES_CIRCLE_LAYER.id)
+      .at(-1)?.[1];
+
+    expect(filter?.at(-1)).toEqual(["!=", ["get", "seriesId"], "sparta"]);
+  });
+
+  it("選択中のシリーズの事物が消えるとき、縮み終えるまでクラスターの上のレイヤの filter に残す", () => {
+    const { rerender } = renderPresence({
+      locusColors: [SPARTA, ATHENS],
+      selectedSeriesId: "sparta",
+    });
+
+    rerender({ locusColors: [ATHENS], selectedSeriesId: "sparta" });
+
+    const idsOf = (layerId: string): unknown =>
+      setFilter.mock.calls
+        .filter(([id]) => id === layerId)
+        .at(-1)?.[1][1][2][1];
+
+    expect(idsOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual([
+      ATHENS.id,
+      SPARTA.id,
+    ]);
+  });
+
   it("消えた事物を、縮み終えるまで filter に残し、縮み終えたら filter から外す", () => {
     const { rerender } = renderPresence({
       locusColors: [SPARTA, ATHENS],
@@ -151,7 +188,7 @@ describe("usePointPresence", () => {
 
     expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeLessThan(1);
 
-    runFramesAt(POINT_MOTION["duration-tap"]);
+    runFramesAt(MOTION_TOKENS["duration-tap"]);
 
     expect(lastFilteredIds()).toEqual([SPARTA.id]);
     expect(pendingFrames).toHaveLength(0);
@@ -166,7 +203,7 @@ describe("usePointPresence", () => {
     });
 
     rerender({ locusColors: [SPARTA], selectedSeriesId: null });
-    runFramesAt(POINT_MOTION["duration-tap"]);
+    runFramesAt(MOTION_TOKENS["duration-tap"]);
 
     expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeCloseTo(0);
     expect(removeFeatureState).not.toHaveBeenCalled();
@@ -223,7 +260,7 @@ describe("usePointPresence", () => {
     });
 
     rerender({ locusColors: [SPARTA], selectedSeriesId: null });
-    runFramesAt(POINT_MOTION["duration-tap"]);
+    runFramesAt(MOTION_TOKENS["duration-tap"]);
     unmount();
     vi.runAllTimers();
     vi.useRealTimers();

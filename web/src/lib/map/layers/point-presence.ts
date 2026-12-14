@@ -6,12 +6,13 @@
  * 選んだ点の芯の動き（`@/lib/map/layers/point-motion`）も `circle-radius` を毎フレーム設定し直すので、倍率を式の外の feature-state に置くと、二つの動きが同じ paint を取り合わない。
  */
 
-import { easeTap, POINT_MOTION } from "@/lib/map/layers/point-motion";
+import { easeTap } from "@/lib/map/layers/point-motion";
 import {
   MAP_COLORS,
   SERIES_CIRCLE_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]
@@ -28,8 +29,14 @@ export const PRESENCE_STATE = {
 } as const;
 
 /**
+ * 消え終えた点とクラスターの倍率 0 を、描画する対象から外れるまで待ってから外すまでの時間（ミリ秒）。
+ * feature-state はすぐ描画に効くが、filter や source のデータの変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えたものが本来の大きさで一瞬描かれる。
+ */
+export const HIDDEN_STATE_CLEAR_MS = 1000;
+
+/**
  * 点が現れるときの輪の時間（ミリ秒）。
- * 輪は点が広がり終えた後も外へ薄れ続けるので、広がる時間（`POINT_MOTION["duration-tap"]`）より長くする。
+ * 輪は点が広がり終えた後も外へ薄れ続けるので、広がる時間（`MOTION_TOKENS["duration-tap"]`）より長くする。
  */
 export const APPEAR_RING_MS = 600;
 
@@ -68,7 +75,7 @@ export function presenceChangeOf(
  * 動き終えた後は 1 を返す。
  */
 export function appearScaleAt(elapsedMs: number): number {
-  return easeTap(clampUnit(elapsedMs / POINT_MOTION["duration-tap"]));
+  return easeTap(clampUnit(elapsedMs / MOTION_TOKENS["duration-tap"]));
 }
 
 /**

@@ -15,14 +15,15 @@ import type { SelectionChange } from "@/components/map/use-selection-change";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import {
   coreRadiusOf,
-  POINT_MOTION,
   pulseRingAt,
   releaseScaleAt,
   tapScaleAt,
 } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 /**
  * `step` を、始めてからの経過時間（ミリ秒）を渡して毎フレーム呼び、`step` が false を返したら止める。
@@ -68,22 +69,28 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
     const { selectedSeriesId, previousSeriesId } = change;
 
     return runFrames((elapsedMs) => {
-      if (map.getLayer(SERIES_CIRCLE_LAYER.id) !== undefined) {
-        map.setPaintProperty(
-          SERIES_CIRCLE_LAYER.id,
-          "circle-radius",
-          withPresenceScale(
-            coreRadiusOf({
-              selectedSeriesId,
-              selectedScale: tapScaleAt(elapsedMs),
-              previousSeriesId,
-              previousScale: releaseScaleAt(elapsedMs),
-            }),
-          ),
-        );
+      // 選んだ点はクラスターの上のレイヤに、外した点は元のレイヤにあるので、同じ半径の式を両方へ設定する。
+      for (const layerId of [
+        SERIES_CIRCLE_LAYER.id,
+        SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
+      ]) {
+        if (map.getLayer(layerId) !== undefined) {
+          map.setPaintProperty(
+            layerId,
+            "circle-radius",
+            withPresenceScale(
+              coreRadiusOf({
+                selectedSeriesId,
+                selectedScale: tapScaleAt(elapsedMs),
+                previousSeriesId,
+                previousScale: releaseScaleAt(elapsedMs),
+              }),
+            ),
+          );
+        }
       }
 
-      return elapsedMs < POINT_MOTION["duration-tap"];
+      return elapsedMs < MOTION_TOKENS["duration-tap"];
     });
   }, [mapRef, change]);
 

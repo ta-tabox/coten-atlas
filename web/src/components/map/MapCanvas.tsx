@@ -16,23 +16,31 @@ import type {
 } from "react-map-gl/maplibre";
 import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
-import EraSlider from "@/components/era-slider/EraSlider";
+import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
+import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
-import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
+import { useClusters } from "@/components/map/use-clusters";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
-import { useIsDesktop } from "@/components/map/use-is-desktop";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
 import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
-import { useUrlState } from "@/components/map/use-url-state";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
+import {
+  DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+  HEADER_HEIGHT_PX,
+  PANEL_RIGHT_EDGE_PX,
+} from "@/components/screen/panel-layout";
+import { useEpisodes } from "@/components/screen/use-episodes";
+import { useIsDesktop } from "@/components/screen/use-is-desktop";
+import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
+import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
@@ -41,9 +49,7 @@ import {
   EPISODES_KIND,
   type EpisodesState,
   episodesForSeries,
-  fetchEpisodes,
 } from "@/lib/episodes";
-import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
 import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
@@ -54,8 +60,11 @@ import {
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
-import { POINT_MOTION } from "@/lib/map/layers/point-motion";
-import { locusColorsOf } from "@/lib/map/layers/series-circle";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import {
+  locusColorsOf,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
@@ -66,6 +75,7 @@ import { relatedSeriesOf } from "@/lib/map/related-series";
 import { selectionPanelSectionsOf } from "@/lib/map/series-panel";
 import { listHeightPx, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { panelTagsOf, taggedSeriesOf } from "@/lib/map/tag-filter";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
@@ -84,12 +94,12 @@ const PAN_DURATION_MS = 1200;
  *
  * 選んだ点のアニメーションを止まった地図の上で見せてから移すので、そのアニメーションの時間と同じにする。
  */
-const PAN_DELAY_MS = POINT_MOTION["duration-tap"];
+const PAN_DELAY_MS = MOTION_TOKENS["duration-tap"];
 
 /** 地図の中心を代表点へ移す動きの、`PAN_DELAY_MS` だけ待ってから進むイージング。 */
 const PAN_EASING = delayedEasingOf(PAN_DELAY_MS, PAN_DURATION_MS);
 
-/** 一覧パネルの開閉に合わせて地図の視野をずらすのにかける時間（ミリ秒）。 */
+/** 一覧パネルと詳細カードの開閉に合わせて地図の視野をずらすのにかける時間（ミリ秒）。 */
 const PADDING_DURATION_MS = 300;
 
 type MapCanvasProps = {
@@ -187,6 +197,41 @@ function eraSliderCloseOf({
   return !isDesktop && sheetStage === SHEET_STAGE.list ? close : null;
 }
 
+/** 地図の視野の上・左・右・下の余白（px）。 */
+type ViewPadding = { top: number; left: number; right: number; bottom: number };
+
+/**
+ * 地図の視野から、一覧パネルに隠れる左の幅・詳細カードに隠れる右の幅・ヘッダーに隠れる上の高さ・シートに隠れる下の高さを除く余白（px）を返す。
+ * デスクトップの幅では左と右だけを、スマホの幅では上と下だけを 0 でなくする。
+ */
+function viewPaddingOf({
+  isDesktop,
+  isPanelOpen,
+  isDetailCardOpen,
+  sheetTargetHeight,
+}: {
+  isDesktop: boolean;
+  isPanelOpen: boolean;
+  isDetailCardOpen: boolean;
+  sheetTargetHeight: number;
+}): ViewPadding {
+  if (!isDesktop) {
+    return {
+      top: HEADER_HEIGHT_PX,
+      left: 0,
+      right: 0,
+      bottom: sheetTargetHeight,
+    };
+  }
+
+  return {
+    top: 0,
+    left: isPanelOpen ? PANEL_RIGHT_EDGE_PX : 0,
+    right: isDetailCardOpen ? DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX : 0,
+    bottom: 0,
+  };
+}
+
 /** ベースマップの上に、上端のヘッダー・`loci` の代表点・`seriesList` の一覧・`eras` の era スライダー・選択したシリーズの詳細カードを重ねて描く。 */
 export default function MapCanvas({
   loci,
@@ -209,10 +254,12 @@ export default function MapCanvas({
   // 絞り込みで選択中のシリーズが地図と一覧パネルから消えても選択は外さず詳細カードも開いたままなので、選択を移す操作は、移す先のシリーズが `selectedTags` のタグを持つかを確かめなくてよい。
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
-  const [episodes, setEpisodes] = useState<EpisodesState>({
-    kind: EPISODES_KIND.loading,
-  });
+  const episodes = useEpisodes();
   const [isPanelOpen, setIsPanelOpen] = useState(true);
+
+  // デスクトップの幅の詳細カードを閉じても選択は外さないので、カードを開いているかを選択と別の state に持つ。
+  // シリーズを選ぶたびに開き直す。
+  const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
   const [sheetStage, setSheetStage] = useState(() =>
     initialSheetStageOf(selectedSeriesId),
   );
@@ -224,62 +271,52 @@ export default function MapCanvas({
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
-  // 一覧パネルに隠れる左の幅と、シートに隠れる下の高さを地図の視野から除き、点が隠れない領域に描かれるようにする。
-  const paddingLeft = isDesktop && isPanelOpen ? PANEL_RIGHT_EDGE_PX : 0;
-  const initialPadding = { top: 0, bottom: 0, right: 0, left: paddingLeft };
-
-  // 視野へ最後に渡した余白。
-  // 選択の移動が余白を渡した後に、同じ余白だけの移動が重なって選択の移動を打ち切るのを避ける。
-  const appliedPadding = useRef({ left: paddingLeft, bottom: 0 });
-
-  /** 現在の幅と段に合う余白が、最後に視野へ渡した余白と違えば、`duration` ミリ秒かけて視野へ渡す。 */
-  function syncPadding(duration: number): void {
-    const next = {
-      left: paddingLeft,
-      bottom: isDesktop ? 0 : sheetTargetHeight,
-    };
-
-    if (
-      next.left === appliedPadding.current.left &&
-      next.bottom === appliedPadding.current.bottom
-    ) {
-      return;
-    }
-
-    appliedPadding.current = next;
-    mapRef.current?.easeTo({
-      padding: { top: 0, right: 0, ...next },
-      duration,
-    });
-  }
-
-  // initialViewState は最初の描画にしか効かないので、一覧パネルの開閉・シートの段・幅の変化は easeTo で視野へ渡す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: syncPadding は毎回作り直す関数で、余白を決める値を依存に並べる。
-  useEffect(() => {
-    syncPadding(PADDING_DURATION_MS);
-  }, [paddingLeft, isDesktop, sheetTargetHeight]);
-
-  // エピソードは詳細カードを開く前の、マウントした直後に取得する。
-  // 詳細カードを開いてから取得を始めると、クリックのたびに 750 件を超える JSON の到着を待つ。
-  useEffect(() => {
-    let mounted = true;
-
-    void fetchEpisodes().then((fetched) => {
-      if (mounted) {
-        setEpisodes(fetched);
-      }
-    });
-
-    // アンマウント後に setEpisodes を呼ばない。
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
   // 「選択が無い」を null に統一する。
   // find の undefined をそのまま保持すると、同じ状態が null と undefined の 2 通りで表れる。
   const selectedSeries: Series | null =
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
+
+  const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
+
+  const viewPadding = viewPaddingOf({
+    isDesktop,
+    isPanelOpen,
+    isDetailCardOpen: isDetailCardShown,
+    sheetTargetHeight,
+  });
+
+  // 視野へ最後に渡した余白。
+  // 選択の移動が余白を渡した後に、同じ余白だけの移動が重なって選択の移動を打ち切るのを避ける。
+  const appliedPadding = useRef(viewPadding);
+
+  /** 現在の幅・段・選択に合う余白が、最後に視野へ渡した余白と違えば、`duration` ミリ秒かけて視野へ渡す。 */
+  function syncPadding(duration: number): void {
+    if (
+      viewPadding.top === appliedPadding.current.top &&
+      viewPadding.left === appliedPadding.current.left &&
+      viewPadding.right === appliedPadding.current.right &&
+      viewPadding.bottom === appliedPadding.current.bottom
+    ) {
+      return;
+    }
+
+    appliedPadding.current = viewPadding;
+    mapRef.current?.easeTo({
+      padding: viewPadding,
+      duration,
+    });
+  }
+
+  // initialViewState は最初の描画にしか効かないので、一覧パネルと詳細カードの開閉・シートの段・幅の変化は easeTo で視野へ渡す。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: syncPadding は毎回作り直す関数で、余白を決める値を依存に並べる。
+  useEffect(() => {
+    syncPadding(PADDING_DURATION_MS);
+  }, [
+    viewPadding.top,
+    viewPadding.left,
+    viewPadding.right,
+    viewPadding.bottom,
+  ]);
 
   // 選択時のアニメーションは、この選択の変化（`change`）を受ける二か所で描く。
   // 点の芯と輪は地図のレイヤの paint を書き換える `usePointMotion`、飛び散る粒は地図に重ねた要素の `SelectionParticles`（下の JSX）が描く。
@@ -314,16 +351,28 @@ export default function MapCanvas({
     contemporarySeries,
   });
 
-  usePointPresence({ mapRef, locusColors, selectedSeriesId });
+  const { clusters, singleLocusColors, updateZoom } = useClusters({
+    mapRef,
+    loci: taggedLoci,
+    locusColors,
+    selectedSeriesId,
+  });
+
+  usePointPresence({
+    mapRef,
+    locusColors: singleLocusColors,
+    selectedSeriesId,
+  });
 
   /**
-   * `seriesId` のシリーズを選択し、代表点を持つならその代表点へ地図の中心を移す。
-   * スマホの幅では、シートを `list` の段にして詳細カードを見せ、代表点を `list` の段のシートに隠れない領域の中央へ移す。
+   * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、ヘッダー・一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
+   * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅ではシートを `list` の段にして詳細カードを見せ、ヘッダーと `list` の段のシートの間の中央へ移す。
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズのどこから選んでも、この関数だけを呼ぶ。
    */
   function select(seriesId: string): void {
     setSelectedSeriesId(seriesId);
+    setIsDetailCardOpen(true);
 
     if (!isDesktop) {
       setSheetStage(SHEET_STAGE.list);
@@ -337,21 +386,18 @@ export default function MapCanvas({
       return;
     }
 
-    if (isDesktop) {
-      mapRef.current?.panTo(anchor.geometry.coordinates, {
-        duration: PAN_DELAY_MS + PAN_DURATION_MS,
-        easing: PAN_EASING,
-      });
+    // 詳細カードとスマホの幅の `list` の段のシートは選択の後の描画で開くので、開いた後の余白を移動と同時に渡す。
+    const padding = viewPaddingOf({
+      isDesktop,
+      isPanelOpen,
+      isDetailCardOpen: true,
+      sheetTargetHeight: listHeightPx(window.innerHeight),
+    });
 
-      return;
-    }
-
-    const bottom = listHeightPx(window.innerHeight);
-
-    appliedPadding.current = { left: paddingLeft, bottom };
+    appliedPadding.current = padding;
     mapRef.current?.easeTo({
       center: anchor.geometry.coordinates,
-      padding: { top: 0, right: 0, left: paddingLeft, bottom },
+      padding,
       duration: PAN_DELAY_MS + PAN_DURATION_MS,
       easing: PAN_EASING,
     });
@@ -359,27 +405,26 @@ export default function MapCanvas({
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
+  // 選択を解除すると、押した「選択を解除」と「一覧へ」のボタンも消えるので、波が見える間だけ待たせる。
+  const { press: deselectAfterPress } = useDelayedPress<void>(() =>
+    setSelectedSeriesId(null),
+  );
+
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
-   * 2 シリーズ以上が重なっていれば、選択を変えず候補の一覧を出す。
-   * 当たらなければ選択を外す。
+   * 2 シリーズ以上が重なっているか、どの代表点にも当たらなければ、選択を変えない。
+   * 重なっていれば候補の一覧を出す。
+   *
+   * 選択中に地図の空きを押す操作は、同じ時代のほかの点を見るための移動やダブルクリックの拡大の一部なので、選択を外す操作にしない。
    */
   function selectFromMap(event: MapLayerMouseEvent): void {
     const seriesIds = overlap.openCandidatesAt(event);
 
-    if (seriesIds.length >= 2) {
+    if (seriesIds.length !== 1) {
       return;
     }
 
-    const [seriesId] = seriesIds;
-
-    if (seriesId === undefined) {
-      setSelectedSeriesId(null);
-
-      return;
-    }
-
-    select(seriesId);
+    select(seriesIds[0]);
   }
 
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
@@ -452,36 +497,35 @@ export default function MapCanvas({
     );
   } else {
     sheetContent = (
-      <div className="flex min-h-0 flex-1 flex-col px-5 py-4 leading-[1.7]">
+      <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
         <SeriesDetailBody
           series={selectedSeries}
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
-          onClose={() => setSelectedSeriesId(null)}
+          navigation={
+            <SeriesDetailSheetNavigation
+              onBackToList={() => deselectAfterPress()}
+              isEraSliderShown={isEraSliderShown}
+              onShowEraSlider={() => setIsEraSliderShown(true)}
+              onCollapse={() => setSheetStage(SHEET_STAGE.era)}
+            />
+          }
+          closeButton={null}
         />
       </div>
     );
   }
 
-  const eraSlider = (
-    <EraSlider
-      eras={eras}
-      presentEnd={presentEnd}
-      position={eraPosition}
-      onPositionChange={moveEraPosition}
-      zoomedEraCount={
-        isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
-      }
-      lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
-      onClose={eraSliderCloseOf({
-        isDesktop,
-        sheetStage,
-        close: () => setIsEraSliderShown(false),
-      })}
-    />
-  );
+  // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。
+  const eraSliderBaseProps = {
+    eras,
+    presentEnd,
+    position: eraPosition,
+    onPositionChange: moveEraPosition,
+    lockedWindow: lockedWindowOf(selectedSeries, eraWindow),
+  };
 
   // react-map-gl は maplibre 本体を実行時に動的 import するので、プリレンダでは空のコンテナだけが出る。
   // MapLibreMap を next/dynamic の ssr: false で包まなくてよい。
@@ -496,13 +540,18 @@ export default function MapCanvas({
       initialViewState={{
         ...INITIAL_VIEW_STATE,
         ...initialCenterOf(loci, selectedSeries),
-        padding: initialPadding,
+        padding: viewPadding,
       }}
       maxZoom={PUBLIC_MAP_MAX_ZOOM}
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
       style={{ width: "100%", height: "100dvh" }}
-      interactiveLayerIds={[SERIES_UNDERLAY_LAYER.id]}
+      interactiveLayerIds={[
+        SERIES_UNDERLAY_LAYER.id,
+        SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+        CLUSTER_UNDERLAY_LAYER.id,
+      ]}
+      onZoomEnd={updateZoom}
       onClick={selectFromMap}
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
@@ -519,7 +568,8 @@ export default function MapCanvas({
         loci={taggedLoci}
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
-        locusColors={locusColors}
+        locusColors={singleLocusColors}
+        clusters={clusters}
       />
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}
@@ -553,17 +603,23 @@ export default function MapCanvas({
           </div>
           {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
           <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
-            {eraSlider}
+            <DesktopEraSlider
+              {...eraSliderBaseProps}
+              selectedSeries={selectedSeries}
+              onDeselect={() => deselectAfterPress()}
+            />
           </div>
           {selectedSeries !== null && (
-            <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-2rem)] max-w-[calc(100vw-2rem)] flex-col">
+            // 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。
+            <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">
               <SeriesDetailCard
                 series={selectedSeries}
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
                 onSelect={selectAfterPress}
-                onClose={() => setSelectedSeriesId(null)}
+                isOpen={isDetailCardOpen}
+                onOpenChange={setIsDetailCardOpen}
               />
             </div>
           )}
@@ -575,9 +631,20 @@ export default function MapCanvas({
             stage={sheetStage}
             onStageChange={setSheetStage}
             label={selectedSeries === null ? "シリーズ一覧" : "シリーズの詳細"}
-            eraSlider={eraSlider}
+            eraSlider={
+              <SheetEraSlider
+                {...eraSliderBaseProps}
+                isSelected={selectedSeries !== null}
+                onClose={eraSliderCloseOf({
+                  isDesktop,
+                  sheetStage,
+                  close: () => setIsEraSliderShown(false),
+                })}
+              />
+            }
             eraWindowLabel={formatTimeRange(eraWindow)}
             isEraSliderShown={isEraSliderShown}
+            hasRestoreEraSliderButton={selectedSeries === null}
             onEraSliderShownChange={setIsEraSliderShown}
             onTargetHeightChange={setSheetTargetHeight}
           >

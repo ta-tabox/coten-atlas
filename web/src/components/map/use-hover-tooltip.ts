@@ -22,6 +22,7 @@ import type {
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import { isTouchEvent, listPointsUnder } from "@/components/map/points-under";
+import { withProjectedAnchor } from "@/components/map/project-anchor";
 import {
   candidateSeriesIdsOf,
   type ScreenPoint,
@@ -127,15 +128,8 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
     cancelPending();
 
     const map = mapRef.current;
-    const projected = map?.project(target.coordinates);
 
-    setHover({
-      ...target,
-      anchor:
-        projected === undefined
-          ? target.anchor
-          : { x: projected.x, y: projected.y },
-    });
+    setHover(map === null ? target : withProjectedAnchor(target, map));
   }
 
   function isSkippingDelay(): boolean {
@@ -219,9 +213,7 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
         return null;
       }
 
-      const { x, y } = map.project(current.coordinates);
-
-      return { ...current, anchor: { x, y } };
+      return withProjectedAnchor(current, map);
     });
   }
 

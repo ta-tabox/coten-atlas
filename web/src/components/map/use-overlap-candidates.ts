@@ -14,6 +14,7 @@ import type {
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import { listPointsUnder } from "@/components/map/points-under";
+import { withProjectedAnchor } from "@/components/map/project-anchor";
 import {
   candidateSeriesIdsOf,
   type ScreenPoint,
@@ -129,9 +130,7 @@ export function useOverlapCandidates({
         return null;
       }
 
-      const { x, y } = map.project(current.coordinates);
-
-      return { ...current, anchor: { x, y } };
+      return withProjectedAnchor(current, map);
     });
   }
 

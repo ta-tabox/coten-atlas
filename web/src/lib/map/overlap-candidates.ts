@@ -9,8 +9,9 @@ export type ScreenPoint = { x: number; y: number };
 export type CandidatePoint = ScreenPoint & { seriesId: string };
 
 /**
- * 候補に入れる点を、基準の点からの中心間の距離（px）で区切る値。
+ * 候補に入れる点と、クラスターにまとめる点を、基準の点からの中心間の距離（px）で区切る値。
  * 円の直径（半径 6px の 2 倍）で、これより近い点は円が重なって指でも狙い分けられない。
+ * クラスターの範囲も同じ値にするので、クラスターの中身は押した位置の候補と一致する。
  */
 export const CANDIDATE_DISTANCE_PX = 12;
 

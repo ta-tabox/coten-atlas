@@ -263,3 +263,84 @@ export function underlayLayerOf(
     },
   };
 }
+
+/**
+ * 選択中のシリーズの点を、クラスターの円より上に描く芯と淡い円のレイヤの id。
+ * 選択中でない点を描く芯と淡い円（`SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER`）は、クラスターより下にある。
+ */
+export const SELECTED_ABOVE_CLUSTER_LAYER_IDS = {
+  underlay: "series-selected-underlay",
+  core: "series-selected-circle",
+} as const;
+
+/**
+ * 選択中のシリーズ（`selectedSeriesId`）の点だけを、クラスターの円より上に描く芯と淡い円のレイヤを返す。
+ * 事物と色は `selectionCircleLayerOf` と同じで、`locusColors` を渡す。
+ * `selectedSeriesId` が null なら、どの点も描かない。
+ *
+ * `usePointPresence` と `usePointMotion` が、選択の有無によらず同じ id へ filter と paint を設定するので、同じ id を返す。
+ * 選択中でない点は `unselectedCircleLayerOf` のレイヤが描く。
+ */
+export function selectedCircleLayersAboveClusterOf({
+  locusColors,
+  selectedSeriesId,
+}: {
+  locusColors: readonly LocusColor[];
+  selectedSeriesId: string | null;
+}): { underlay: SeriesLayerSpecification; core: SeriesLayerSpecification } {
+  const layer = selectionCircleLayerOf({ locusColors, selectedSeriesId });
+  const core: SeriesLayerSpecification = {
+    ...layer,
+    id: SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
+    filter: [
+      "all",
+      layer.filter,
+      ["==", ["get", "seriesId"], selectedSeriesId ?? ""],
+    ] as SeriesLayerSpecification["filter"],
+  };
+
+  return {
+    core,
+    underlay: {
+      ...underlayLayerOf(core),
+      id: SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+    },
+  };
+}
+
+/**
+ * `layer` が描く事物から、`seriesId` のシリーズの事物を除く `filter` を足したレイヤを返す。
+ * `seriesId` が null なら、`layer` をそのまま返す。
+ */
+export function withoutSeries(
+  layer: SeriesLayerSpecification,
+  seriesId: string | null,
+): SeriesLayerSpecification {
+  if (seriesId === null) {
+    return layer;
+  }
+
+  return {
+    ...layer,
+    filter: [
+      "all",
+      layer.filter,
+      ["!=", ["get", "seriesId"], seriesId],
+    ] as SeriesLayerSpecification["filter"],
+  };
+}
+
+/**
+ * `locusColors` の事物のうち、選択中のシリーズ（`selectedSeriesId`）の事物を除いて描く芯のレイヤを返す。
+ * 選択中のシリーズの事物は、クラスターの上の `selectedCircleLayersAboveClusterOf` のレイヤが描く。
+ * `selectedSeriesId` が null なら、`circleLayerOf` の円をそのまま返す。
+ */
+export function unselectedCircleLayerOf({
+  locusColors,
+  selectedSeriesId,
+}: {
+  locusColors: readonly LocusColor[];
+  selectedSeriesId: string | null;
+}): SeriesLayerSpecification {
+  return withoutSeries(circleLayerOf(locusColors), selectedSeriesId);
+}

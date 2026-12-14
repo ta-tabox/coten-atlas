@@ -9,9 +9,9 @@
  */
 
 import { useId, useState } from "react";
-import CloseButton from "@/components/close-button/CloseButton";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
+import CollapseButton from "@/components/shared/CollapseButton";
 import type { SeriesPanelSections } from "@/lib/map/series-panel";
 import type { PanelTag } from "@/lib/map/tag-filter";
 
@@ -81,7 +81,12 @@ export default function SeriesPanel({
             コテンラジオのシリーズ
           </h2>
 
-          <CloseButton label="一覧を閉じる" onClick={close} isExpanded={true} />
+          <CollapseButton
+            label="一覧を閉じる"
+            direction="left"
+            onClick={close}
+            isExpanded={true}
+          />
         </header>
 
         <SeriesPanelBody

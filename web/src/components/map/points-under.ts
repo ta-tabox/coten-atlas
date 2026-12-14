@@ -6,6 +6,9 @@
  */
 
 import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
+import { parseClusterSeriesIds } from "@/lib/map/clusters";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { CandidatePoint } from "@/lib/map/overlap-candidates";
 
@@ -49,27 +52,35 @@ export function listPointsUnder(
           [x - TOUCH_HIT_HALF_SIZE_PX, y - TOUCH_HIT_HALF_SIZE_PX],
           [x + TOUCH_HIT_HALF_SIZE_PX, y + TOUCH_HIT_HALF_SIZE_PX],
         ],
-        { layers: [SERIES_UNDERLAY_LAYER.id] },
+        {
+          layers: [
+            SERIES_UNDERLAY_LAYER.id,
+            SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+            CLUSTER_UNDERLAY_LAYER.id,
+          ],
+        },
       )
     : event.features;
 
   return (features ?? []).flatMap((feature) => {
-    const { seriesId } = feature.properties;
-
-    if (typeof seriesId !== "string" || feature.geometry.type !== "Point") {
+    if (feature.geometry.type !== "Point") {
       return [];
     }
 
+    // クラスターの feature はまとめたシリーズ全部を指すので、同じ位置の点として展開する。
+    const { seriesId, seriesIds } = feature.properties;
+    const seriesIdsUnder =
+      typeof seriesId === "string"
+        ? [seriesId]
+        : parseClusterSeriesIds(seriesIds);
     const [longitude, latitude] = feature.geometry.coordinates;
     const screen = map.project([longitude, latitude]);
 
-    return [
-      {
-        x: screen.x,
-        y: screen.y,
-        seriesId,
-        coordinates: [longitude, latitude],
-      },
-    ];
+    return seriesIdsUnder.map((id) => ({
+      x: screen.x,
+      y: screen.y,
+      seriesId: id,
+      coordinates: [longitude, latitude] as [number, number],
+    }));
   });
 }
