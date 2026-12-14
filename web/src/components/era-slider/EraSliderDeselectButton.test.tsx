@@ -1,5 +1,8 @@
 /**
- * 検証するのは、押下が `onDeselect` へ渡ることと、押下を受けたかで波を出すかが決まることである。
+ * デスクトップの幅の era スライダーの見出しに置く「選択を解除」のボタンの部品（`EraSliderDeselectButton`）の単体テストを置く。
+ * 押すと `onDeselect` を呼ぶことと、`onDeselect` が押下を受けたかで押した位置から波を出すかが決まることを検証する。
+ *
+ * 選択を解除するのを波が見える間だけ待たせることは `MapCanvas.test.tsx` が検証するので、ここには書かない。
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

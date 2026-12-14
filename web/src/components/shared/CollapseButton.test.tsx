@@ -1,5 +1,8 @@
 /**
- * 検証するのは、読み上げの名前と閉じる向きの出し分けと、押下が `onClick` へ渡ることである。
+ * 一覧パネルと詳細を閉じるボタンの部品（`CollapseButton`）の単体テストを置く。
+ * 押すと `onClick` を呼ぶことと、閉じる向き（左・右・下）を `data-collapse-direction` に出すことを検証する。
+ *
+ * どの部品がどの向きを渡すかは `SeriesPanel.test.tsx`・`SeriesDetailCard.test.tsx`・`SeriesDetailSheetNavigation.test.tsx` が検証するので、ここには書かない。
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
