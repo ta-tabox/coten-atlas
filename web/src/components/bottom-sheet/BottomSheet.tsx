@@ -61,6 +61,11 @@ type BottomSheetProps = {
   isEraSliderShown: boolean;
   onEraSliderShownChange: (isShown: boolean) => void;
   /**
+   * `list` の段で era スライダーを隠しているときに、取っ手の下へスライダーを出し直すボタンを出すか。
+   * 中身の側が出し直すボタンを持つときは false にする。
+   */
+  hasRestoreEraSliderButton: boolean;
+  /**
    * 段が変わった後にシートが取る高さ（px）を、段が変わるたびに渡して呼ぶ。
    * 高さの動きの途中の値ではなく、動き終わった後の値を渡す。
    */
@@ -125,6 +130,7 @@ export default function BottomSheet({
   eraWindowLabel,
   isEraSliderShown,
   onEraSliderShownChange,
+  hasRestoreEraSliderButton,
   onTargetHeightChange,
   children,
 }: BottomSheetProps) {
@@ -307,7 +313,7 @@ export default function BottomSheet({
         </button>
 
         {/* ボタンは、押しても行のスワイプとタップを始めないよう、ポインタの押下を行へ伝えない。 */}
-        {isEraSliderHidden && (
+        {isEraSliderHidden && hasRestoreEraSliderButton && (
           <div className="flex items-center px-3 pb-2">
             {restoreEraSliderButton}
           </div>
@@ -343,7 +349,7 @@ export default function BottomSheet({
         id={bodyId}
         data-sheet-region
         data-open={isListShown}
-        className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden border-t border-rule"
+        className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden"
       >
         {children}
       </div>
