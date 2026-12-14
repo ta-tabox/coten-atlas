@@ -8,6 +8,7 @@ import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useClusterPresence } from "@/components/map/use-cluster-presence";
 import type { LocusCluster } from "@/lib/map/clusters";
+import { CLUSTER_SOURCE_ID } from "@/lib/map/layers/cluster";
 import { PRESENCE_STATE } from "@/lib/map/layers/point-presence";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
@@ -101,7 +102,7 @@ describe("useClusterPresence", () => {
 
     expect(lastScaleOf(CD.id)).toBe(1);
     expect(removeFeatureState).toHaveBeenCalledWith({
-      source: "series-clusters",
+      source: CLUSTER_SOURCE_ID,
       id: CD.id,
     });
   });

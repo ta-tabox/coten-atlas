@@ -278,8 +278,8 @@ export const SELECTED_ABOVE_CLUSTER_LAYER_IDS = {
  * 事物と色は `selectionCircleLayerOf` と同じで、`locusColors` を渡す。
  * `selectedSeriesId` が null なら、どの点も描かない。
  *
- * 選択の有無で同じ id を返し、レイヤの並びを変えない。
- * 選択中の点を描くのはこのレイヤだけで、選択中でない点は `unselectedCircleLayerOf` のレイヤが描く。
+ * `usePointPresence` と `usePointMotion` が、選択の有無によらず同じ id へ filter と paint を設定するので、同じ id を返す。
+ * 選択中でない点は `unselectedCircleLayerOf` のレイヤが描く。
  */
 export function selectedCircleLayersAboveClusterOf({
   locusColors,
