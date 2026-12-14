@@ -215,12 +215,10 @@ function eraSliderShowOf({
 function eraSliderSelectionOf({
   selectedSeries,
   isDesktop,
-  years,
   deselect,
 }: {
   selectedSeries: Series | null;
   isDesktop: boolean;
-  years: string;
   deselect: () => boolean;
 }): { heading: ReactNode; action: ReactNode } {
   if (selectedSeries === null) {
@@ -232,9 +230,7 @@ function eraSliderSelectionOf({
   }
 
   return {
-    heading: (
-      <EraSliderSelectionTitle title={selectedSeries.title} years={years} />
-    ),
+    heading: <EraSliderSelectionTitle title={selectedSeries.title} />,
     action: <EraSliderDeselectButton onDeselect={deselect} />,
   };
 }
@@ -555,7 +551,6 @@ export default function MapCanvas({
     eraSliderSelectionOf({
       selectedSeries,
       isDesktop,
-      years: formatTimeRange(eraWindow),
       deselect: () => deselectAfterPress(),
     });
 

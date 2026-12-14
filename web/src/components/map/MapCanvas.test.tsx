@@ -764,7 +764,7 @@ describe("MapCanvas", () => {
     expect(eraSliderProps().lockedWindow).toBeNull();
   });
 
-  it("シリーズを選んでいる間だけ era スライダーの見出しへ題名と期間を渡す", async () => {
+  it("シリーズを選んでいる間だけ era スライダーの見出しへ題名を渡す", async () => {
     await renderMapCanvas();
 
     expect(eraSliderProps().selectionHeading).toBeNull();
@@ -776,7 +776,7 @@ describe("MapCanvas", () => {
         eraSliderProps().selectionHeading,
         EraSliderSelectionTitle,
       ),
-    ).toEqual({ title: "スパルタ", years: "前900年〜前200年" });
+    ).toEqual({ title: "スパルタ" });
   });
 
   it("シリーズを選んでいる間だけ era スライダーへ「選択を解除」を渡し、押すと選択が外れる", async () => {
