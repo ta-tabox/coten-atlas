@@ -20,6 +20,7 @@ import {
   appearRingAt,
   appearScaleAt,
   disappearScaleAt,
+  HIDDEN_STATE_CLEAR_MS,
   PRESENCE_STATE,
   presenceChangeOf,
 } from "@/lib/map/layers/point-presence";
@@ -133,12 +134,6 @@ function paintShownLoci(
     }
   }
 }
-
-/**
- * 消え終えた点の倍率 0 を、filter から外れるまで待ってから外すまでの時間（ミリ秒）。
- * feature-state はすぐ描画に効くが、filter の変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えた点が本来の大きさで一瞬描かれる。
- */
-const HIDDEN_STATE_CLEAR_MS = 1000;
 
 /**
  * 動き終えた事物（`finished`）を動いている事物（`motions`）から外し、消え終えた事物があれば true を返す。

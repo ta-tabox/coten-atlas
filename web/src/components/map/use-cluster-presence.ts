@@ -17,6 +17,7 @@ import { CLUSTER_SOURCE_ID } from "@/lib/map/layers/cluster";
 import {
   appearScaleAt,
   disappearScaleAt,
+  HIDDEN_STATE_CLEAR_MS,
   PRESENCE_STATE,
   presenceChangeOf,
 } from "@/lib/map/layers/point-presence";
@@ -26,12 +27,6 @@ type MapInstance = ReturnType<MapRef["getMap"]>;
 
 /** 動いているクラスター 1 つの、動きの種類と始めた時刻（`performance.now()` のミリ秒）。 */
 type ClusterMotion = { kind: "appear" | "disappear"; startedAt: number };
-
-/**
- * 縮み終えたクラスターの倍率 0 を、source のデータから外れるまで待ってから外すまでの時間（ミリ秒）。
- * feature-state はすぐ描画に効くが、データの変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えたクラスターが本来の大きさで一瞬描かれる。
- */
-const HIDDEN_STATE_CLEAR_MS = 1000;
 
 type UseClusterPresenceArgs = {
   mapRef: RefObject<MapRef | null>;
