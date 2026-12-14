@@ -16,7 +16,8 @@ import type {
 } from "react-map-gl/maplibre";
 import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
-import EraSlider from "@/components/era-slider/EraSlider";
+import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
+import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
@@ -38,6 +39,7 @@ import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
+import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
@@ -47,7 +49,6 @@ import {
   type EpisodesState,
   episodesForSeries,
 } from "@/lib/episodes";
-import { ZOOMED_ERA_COUNT } from "@/lib/era/view";
 import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
@@ -412,7 +413,7 @@ export default function MapCanvas({
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
-  // 選択を外すと era スライダーの固定が解けて「選択を外す」のボタンも消えるので、波が見える間だけ待たせる。
+  // 選択を解除すると、押した「選択を解除」と「一覧へ」のボタンも消えるので、波が見える間だけ待たせる。
   const { press: deselectAfterPress } = useDelayedPress<void>(() =>
     setSelectedSeriesId(null),
   );
@@ -504,37 +505,35 @@ export default function MapCanvas({
     );
   } else {
     sheetContent = (
-      <div className="flex min-h-0 flex-1 flex-col px-5 py-4 leading-[1.7]">
+      <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
         <SeriesDetailBody
           series={selectedSeries}
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
-          onClose={() => setSheetStage(SHEET_STAGE.era)}
+          navigation={
+            <SeriesDetailSheetNavigation
+              onBackToList={() => deselectAfterPress()}
+              isEraSliderShown={isEraSliderShown}
+              onShowEraSlider={() => setIsEraSliderShown(true)}
+              onCollapse={() => setSheetStage(SHEET_STAGE.era)}
+            />
+          }
+          closeButton={null}
         />
       </div>
     );
   }
 
-  const eraSlider = (
-    <EraSlider
-      eras={eras}
-      presentEnd={presentEnd}
-      position={eraPosition}
-      onPositionChange={moveEraPosition}
-      zoomedEraCount={
-        isDesktop ? ZOOMED_ERA_COUNT.desktop : ZOOMED_ERA_COUNT.mobile
-      }
-      lockedWindow={lockedWindowOf(selectedSeries, eraWindow)}
-      onDeselect={selectedSeries === null ? null : () => deselectAfterPress()}
-      onClose={eraSliderCloseOf({
-        isDesktop,
-        sheetStage,
-        close: () => setIsEraSliderShown(false),
-      })}
-    />
-  );
+  // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。
+  const eraSliderBaseProps = {
+    eras,
+    presentEnd,
+    position: eraPosition,
+    onPositionChange: moveEraPosition,
+    lockedWindow: lockedWindowOf(selectedSeries, eraWindow),
+  };
 
   // react-map-gl は maplibre 本体を実行時に動的 import するので、プリレンダでは空のコンテナだけが出る。
   // MapLibreMap を next/dynamic の ssr: false で包まなくてよい。
@@ -611,17 +610,23 @@ export default function MapCanvas({
           </div>
           {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
           <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
-            {eraSlider}
+            <DesktopEraSlider
+              {...eraSliderBaseProps}
+              selectedSeries={selectedSeries}
+              onDeselect={() => deselectAfterPress()}
+            />
           </div>
-          {isDetailCardShown && (
-            <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-2rem)] max-w-[calc(100vw-2rem)] flex-col">
+          {selectedSeries !== null && (
+            // 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。
+            <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">
               <SeriesDetailCard
                 series={selectedSeries}
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
                 relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
                 onSelect={selectAfterPress}
-                onClose={() => setIsDetailCardOpen(false)}
+                isOpen={isDetailCardOpen}
+                onOpenChange={setIsDetailCardOpen}
               />
             </div>
           )}
@@ -633,9 +638,20 @@ export default function MapCanvas({
             stage={sheetStage}
             onStageChange={setSheetStage}
             label={selectedSeries === null ? "シリーズ一覧" : "シリーズの詳細"}
-            eraSlider={eraSlider}
+            eraSlider={
+              <SheetEraSlider
+                {...eraSliderBaseProps}
+                isSelected={selectedSeries !== null}
+                onClose={eraSliderCloseOf({
+                  isDesktop,
+                  sheetStage,
+                  close: () => setIsEraSliderShown(false),
+                })}
+              />
+            }
             eraWindowLabel={formatTimeRange(eraWindow)}
             isEraSliderShown={isEraSliderShown}
+            hasRestoreEraSliderButton={selectedSeries === null}
             onEraSliderShownChange={setIsEraSliderShown}
             onTargetHeightChange={setSheetTargetHeight}
           >

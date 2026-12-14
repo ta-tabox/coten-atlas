@@ -50,7 +50,8 @@ function renderAt(position: number, zoomedEraCount = 2) {
       onPositionChange={onPositionChange}
       zoomedEraCount={zoomedEraCount}
       onClose={null}
-      onDeselect={null}
+      selectionHeading={null}
+      selectionAction={null}
     />,
   );
 
@@ -66,7 +67,8 @@ function renderAt(position: number, zoomedEraCount = 2) {
           onPositionChange={onPositionChange}
           zoomedEraCount={zoomedEraCount}
           onClose={null}
-          onDeselect={null}
+          selectionHeading={null}
+          selectionAction={null}
         />,
       ),
   };
@@ -118,7 +120,8 @@ function SliderWithPosition() {
       onPositionChange={setPosition}
       zoomedEraCount={2}
       onClose={null}
-      onDeselect={null}
+      selectionHeading={null}
+      selectionAction={null}
     />
   );
 }
@@ -422,7 +425,8 @@ describe("EraSlider", () => {
         onPositionChange={() => {}}
         zoomedEraCount={2}
         onClose={onClose}
-        onDeselect={null}
+        selectionHeading={null}
+        selectionAction={null}
       />,
     );
 
@@ -441,8 +445,7 @@ describe("EraSlider", () => {
     ).toBeNull();
   });
 
-  it("選択を外す操作を渡すと「選択を外す」のボタンを出し、押すと渡した操作を呼ぶ", () => {
-    const onDeselect = vi.fn(() => true);
+  it("選択中の見出しを渡すと、帯の見本と「表示中」と年の範囲の代わりに描く", () => {
     render(
       <EraSlider
         lockedWindow={{ start: -900, end: -200 }}
@@ -452,19 +455,45 @@ describe("EraSlider", () => {
         onPositionChange={() => {}}
         zoomedEraCount={2}
         onClose={null}
-        onDeselect={onDeselect}
+        selectionHeading={<p data-testid="selection-heading">スパルタ</p>}
+        selectionAction={null}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "選択を外す" }));
-
-    expect(onDeselect).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("selection-heading")).toHaveTextContent(
+      "スパルタ",
+    );
+    expect(screen.queryByText("表示中")).toBeNull();
   });
 
-  it("選択を外す操作を渡さなければ、「選択を外す」のボタンを出さない", () => {
+  it("選択中の見出しを渡さなければ、年の範囲の前に「表示中」を出す", () => {
     renderAt(0);
 
-    expect(screen.queryByRole("button", { name: "選択を外す" })).toBeNull();
+    expect(screen.getByText("表示中")).toBeInTheDocument();
+  });
+
+  it("選択についての操作を渡すと、拡大のボタンの前に描く", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: -900, end: -200 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={<button type="button">選択を解除</button>}
+      />,
+    );
+
+    const buttons = screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+
+    expect(buttons.indexOf("選択を解除")).toBeLessThan(
+      buttons.indexOf("表示範囲を拡大して細かく調整する"),
+    );
   });
 
   it("拡大中にキーボードで位置を少し動かしても、窓が範囲に収まっているあいだは範囲を動かさない", () => {
@@ -495,6 +524,50 @@ describe("EraSlider", () => {
     expect(firstCellLeftPercent()).toBeLessThan(before);
   });
 
+  it("窓を固定し、帯がトラックに対して広ければ、始まりと終わりの年を帯の両端に分けて描く", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: 1000, end: 1900 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("era-boundary-year")
+        .map((label) => label.textContent),
+    ).toEqual(["1000", "1900"]);
+  });
+
+  it("窓を固定し、帯が狭くて両端の年が重なるなら、1 つの文字にまとめて描く", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: 1800, end: 1810 }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("era-boundary-year")
+        .map((label) => label.textContent),
+    ).toEqual(["1800–1810"]);
+  });
+
   it("窓を固定すると、位置によらず固定した年の範囲を表示し、操作を受けない", () => {
     const onPositionChange = vi.fn();
 
@@ -507,7 +580,8 @@ describe("EraSlider", () => {
         onPositionChange={onPositionChange}
         zoomedEraCount={2}
         onClose={null}
-        onDeselect={null}
+        selectionHeading={null}
+        selectionAction={null}
       />,
     );
 
@@ -518,7 +592,7 @@ describe("EraSlider", () => {
       screen
         .getAllByTestId("era-boundary-year")
         .map((label) => label.textContent),
-    ).toEqual(["前900", "前200"]);
+    ).toEqual(["前900–前200"]);
     expect(slider).toBeDisabled();
     expect(screen.getByTestId("era-slider-thumb")).not.toHaveAttribute(
       "data-visible",

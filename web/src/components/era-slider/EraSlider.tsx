@@ -16,10 +16,10 @@
  * MapLibre の DOM へ入れない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
-import { useRef, useState } from "react";
-import EraSliderDeselectButton from "@/components/era-slider/EraSliderDeselectButton";
+import { type ReactNode, useRef, useState } from "react";
 import EraSliderIconButton from "@/components/era-slider/EraSliderIconButton";
 import EraSliderPanButton from "@/components/era-slider/EraSliderPanButton";
+import EraSliderWindowLabel from "@/components/era-slider/EraSliderWindowLabel";
 import { useEraTrackGesture } from "@/components/era-slider/use-era-track-gesture";
 import ChevronsLeftIcon from "@/components/icons/ChevronsLeftIcon";
 import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
@@ -59,10 +59,12 @@ type EraSliderProps = {
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
   /**
-   * シリーズの選択を外す操作が無ければ null で、あるときだけ拡大のボタンの前に「選択を外す」のボタンを置く。
-   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   * 固定している窓がどのシリーズの期間かを示す見出しで、渡すと帯の見本・「表示中」・年の範囲の代わりに見出しの左に置く。
+   * 選択が無ければ null。
    */
-  onDeselect: (() => boolean) | null;
+  selectionHeading: ReactNode | null;
+  /** 見出しの右で拡大のボタンの前に置く、選択についての操作で、無ければ null。 */
+  selectionAction: ReactNode | null;
   /**
    * 窓を固定するときに描く年の範囲で、固定しなければ null。
    * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
@@ -76,37 +78,47 @@ type DrawnWindow = {
   years: string;
 };
 
-/** 描く境目の年 1 つと、トラックの左端から測った、その年を中心に置く位置。 */
+/** 帯の下に描く年の文字 1 つと、トラックの左端から測った、その文字を中心に置く位置。 */
 type BoundaryLabel = {
   key: string;
-  year: number;
+  text: string;
   leftPercent: number;
 };
 
 /**
+ * 帯の幅（トラックの幅に対する %）がこれより狭いとき、帯の両端の年を分けて置かず、帯の中央に 1 つの文字でまとめる。
+ *
+ * 9px の年の文字 2 つが重ならない帯の幅は、トラックの最も狭いスマホの幅（約 350px）で約 30px（約 9%）なので、余裕を持たせた値にする。
+ */
+const MIN_SPLIT_BAND_PERCENT = 12;
+
+/**
  * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）の始まりと終わりの年を、帯の左端（`bandLeft`）と右端（`bandRight`）に置く境目の年として返す。
- * 始まりと終わりが同じ年なら、1 つだけ返す。
+ * 帯が `MIN_SPLIT_BAND_PERCENT` より狭ければ、二つの年が重ならないよう「始まり–終わり」の 1 つの文字にして帯の中央に置き、始まりと終わりが同じ年なら、その年だけを返す。
  *
  * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
+ * まとめるときの区切りは全角の「〜」でなく en dash にし、小さな文字で区切りの両側が空いて年が離れて見えないようにする。
  */
 function lockedEdgeLabelsOf(
   lockedWindow: CurrentWindow,
   bandLeft: number,
   bandRight: number,
 ): BoundaryLabel[] {
-  const start = {
-    key: "start",
-    year: lockedWindow.start,
-    leftPercent: bandLeft,
-  };
+  const start = formatYearWithoutUnit(lockedWindow.start);
+  const end = formatYearWithoutUnit(lockedWindow.end);
+  const center = (bandLeft + bandRight) / 2;
 
   if (lockedWindow.start === lockedWindow.end) {
-    return [start];
+    return [{ key: "range", text: start, leftPercent: center }];
+  }
+
+  if (bandRight - bandLeft < MIN_SPLIT_BAND_PERCENT) {
+    return [{ key: "range", text: `${start}–${end}`, leftPercent: center }];
   }
 
   return [
-    start,
-    { key: "end", year: lockedWindow.end, leftPercent: bandRight },
+    { key: "start", text: start, leftPercent: bandLeft },
+    { key: "end", text: end, leftPercent: bandRight },
   ];
 }
 
@@ -152,12 +164,12 @@ function emphasizedEraLabelsOf(
   return [
     {
       key: "start",
-      year: startYearOf(eras, emphasizedIndex),
+      text: formatYearWithoutUnit(startYearOf(eras, emphasizedIndex)),
       leftPercent: (emphasizedIndex / eras.length) * 100,
     },
     {
       key: "end",
-      year: endYearOf(eras[emphasizedIndex], presentEnd),
+      text: formatYearWithoutUnit(endYearOf(eras[emphasizedIndex], presentEnd)),
       leftPercent: ((emphasizedIndex + 1) / eras.length) * 100,
     },
   ];
@@ -173,8 +185,16 @@ function viewEdgeLabelsOf(
     positionToYear({ position, eras, presentEnd });
 
   return [
-    { key: "start", year: yearAt(view.min), leftPercent: 0 },
-    { key: "end", year: yearAt(view.min + view.span), leftPercent: 100 },
+    {
+      key: "start",
+      text: formatYearWithoutUnit(yearAt(view.min)),
+      leftPercent: 0,
+    },
+    {
+      key: "end",
+      text: formatYearWithoutUnit(yearAt(view.min + view.span)),
+      leftPercent: 100,
+    },
   ];
 }
 
@@ -189,7 +209,8 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
-  onDeselect,
+  selectionHeading,
+  selectionAction,
   lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
@@ -277,28 +298,10 @@ export default function EraSlider({
       </label>
 
       <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-1.5">
-          {/* 右の年の範囲が、トラックの上の帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
-          <span
-            aria-hidden="true"
-            className="era-slider-window h-2.75 w-3 shrink-0 self-center rounded-xs"
-          />
-          <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
-            表示中
-          </span>
-          {/* スライダーの aria-valuetext が同じ範囲を読み上げるので、スクリーンリーダーには重ねて読ませない。 */}
-          <p
-            aria-hidden="true"
-            className="text-[0.8125rem] font-medium whitespace-nowrap text-ink tabular-nums"
-          >
-            {windowYears}
-          </p>
-        </div>
+        {selectionHeading ?? <EraSliderWindowLabel years={windowYears} />}
 
         <div className="flex shrink-0 items-center gap-1">
-          {onDeselect !== null && (
-            <EraSliderDeselectButton onDeselect={onDeselect} />
-          )}
+          {selectionAction}
 
           <EraSliderIconButton
             label="表示範囲を拡大して細かく調整する"
@@ -428,14 +431,14 @@ export default function EraSlider({
           aria-hidden="true"
           className={`pointer-events-none absolute bottom-0 h-3 text-[0.5625rem] font-medium text-ink-muted/70 tabular-nums transition-[left,right] duration-200 ease-out-expo ${isZoomed ? "inset-x-6" : "inset-x-0"}`}
         >
-          {boundaryLabels.map(({ key, year, leftPercent }) => (
+          {boundaryLabels.map(({ key, text, leftPercent }) => (
             <span
               key={key}
               data-testid="era-boundary-year"
               style={{ left: `${leftPercent}%` }}
               className="absolute top-0 -translate-x-1/2 leading-none whitespace-nowrap transition-[left] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
             >
-              {formatYearWithoutUnit(year)}
+              {text}
             </span>
           ))}
         </div>
