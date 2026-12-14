@@ -38,7 +38,7 @@ function locusAt({
   };
 }
 
-/** ズーム 5 で `CANDIDATE_DISTANCE_PX` 以内に重なる 2 点と、遠い 1 点。 */
+/** ズーム 5 で `CLUSTER_DISTANCE_PX` 以内に重なる 2 点と、遠い 1 点。 */
 const LOCI: MapLocusCollection = {
   type: "FeatureCollection",
   features: [

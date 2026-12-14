@@ -44,6 +44,17 @@ function featureAt(seriesId: string, x = 0, y = 0) {
   };
 }
 
+/** 画面の位置 (`x`, `y`) にある、`seriesIds` をまとめたクラスターの feature。 */
+function clusterAt(seriesIds: string[], x = 0, y = 0) {
+  return {
+    properties: {
+      count: seriesIds.length,
+      seriesIds: JSON.stringify(seriesIds),
+    },
+    geometry: { type: "Point", coordinates: [x, y] },
+  } as unknown as ReturnType<typeof featureAt>;
+}
+
 /**
  * 画面の位置 (`x`, `y`) のクリックのイベントを作る。
  * `features` はマウスの入力で MapLibre が押した位置の点として渡す値で、`pointerType` を渡すと `originalEvent` にその入力の種類を持たせる。
@@ -76,15 +87,12 @@ describe("useOverlapCandidates", () => {
     easeTo.mockClear();
   });
 
-  it("同じ座標の 2 シリーズを押すと、候補の一覧を開き、その点を地図の中央より少し下へ動かす", () => {
+  it("2 シリーズのクラスターを押すと、候補の一覧を開き、クラスターを地図の中央より少し下へ動かす", () => {
     const { result } = renderOverlapHook();
 
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("sparta", 30, 40), featureAt("athens", 30, 40)], {
-          x: 30,
-          y: 40,
-        }),
+        clickAt([clusterAt(["sparta", "athens"], 30, 40)], { x: 30, y: 40 }),
       );
     });
 
@@ -112,15 +120,34 @@ describe("useOverlapCandidates", () => {
     expect(easeTo).not.toHaveBeenCalled();
   });
 
-  it("基準の点から 12px を超えて離れた点は、判定の範囲に入っていても候補に入れない", () => {
+  it("クラスターの縁を押したとき、近くの単独の点は候補に入れず、クラスターのシリーズだけを出す", () => {
     const { result } = renderOverlapHook();
 
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("sparta"), featureAt("athens", 13, 0)]),
+        clickAt([featureAt("single", 8, 0), clusterAt(["sparta", "athens"])], {
+          x: -10,
+        }),
       );
     });
 
+    expect(result.current.view?.candidates.map(({ id }) => id)).toEqual([
+      "sparta",
+      "athens",
+    ]);
+  });
+
+  it("単独の点を押したとき、近くのクラスターは候補に入れず、その点のシリーズだけを返す", () => {
+    const { result } = renderOverlapHook();
+    let seriesIds: string[] = [];
+
+    act(() => {
+      seriesIds = result.current.openCandidatesAt(
+        clickAt([clusterAt(["sparta", "athens"], 8, 0), featureAt("single")]),
+      );
+    });
+
+    expect(seriesIds).toEqual(["single"]);
     expect(result.current.view).toBeNull();
   });
 
@@ -128,7 +155,7 @@ describe("useOverlapCandidates", () => {
     const { result } = renderOverlapHook();
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("sparta"), featureAt("athens")]),
+        clickAt([clusterAt(["sparta", "athens"])]),
       );
     });
     let seriesIds: string[] = ["x"];
@@ -139,25 +166,6 @@ describe("useOverlapCandidates", () => {
 
     expect(seriesIds).toEqual([]);
     expect(result.current.view).toBeNull();
-  });
-
-  it("クラスターを押すと、クラスターがまとめたシリーズ全部を候補の一覧に出す", () => {
-    const { result } = renderOverlapHook();
-    const cluster = {
-      properties: { count: 2, seriesIds: JSON.stringify(["sparta", "athens"]) },
-      geometry: { type: "Point", coordinates: [0, 0] },
-    };
-
-    act(() => {
-      result.current.openCandidatesAt(
-        clickAt([cluster as unknown as ReturnType<typeof featureAt>]),
-      );
-    });
-
-    expect(result.current.view?.candidates.map(({ id }) => id).sort()).toEqual([
-      "athens",
-      "sparta",
-    ]);
   });
 
   it("タッチの入力では、押した位置の周り 44px 四方を調べ、点の中心から 20px 離れた点も拾う", () => {
@@ -209,7 +217,7 @@ describe("useOverlapCandidates", () => {
     const { result } = renderOverlapHook();
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("sparta"), featureAt("athens")]),
+        clickAt([clusterAt(["sparta", "athens"])]),
       );
     });
 
@@ -234,10 +242,7 @@ describe("useOverlapCandidates", () => {
     const { result } = renderOverlapHook();
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("sparta", 10, 40), featureAt("athens", 10, 40)], {
-          x: 10,
-          y: 40,
-        }),
+        clickAt([clusterAt(["sparta", "athens"], 10, 40)], { x: 10, y: 40 }),
       );
     });
 
@@ -251,7 +256,7 @@ describe("useOverlapCandidates", () => {
     const { result } = renderOverlapHook();
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("sparta"), featureAt("athens")]),
+        clickAt([clusterAt(["sparta", "athens"])]),
       );
     });
 
@@ -266,7 +271,7 @@ describe("useOverlapCandidates", () => {
     const { result } = renderOverlapHook();
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("sparta"), featureAt("athens")]),
+        clickAt([clusterAt(["sparta", "athens"])]),
       );
     });
 

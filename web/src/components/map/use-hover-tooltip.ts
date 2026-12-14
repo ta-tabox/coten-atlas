@@ -5,7 +5,7 @@
  * タッチの入力はホバーとみなさないので、タッチの入力の間はツールチップが出ない。
  *
  * 重なった代表点の選び分けは持たない。
- * ホバーした位置で重なる点は、クリックと同じ関数（`candidateSeriesIdsOf`）で候補に決める。
+ * ホバーした位置の feature は、クリックと同じ関数（`nearestTargetOf`）で 1 件に決め、その feature が持つシリーズを出す。
  *
  * マウスが通り過ぎるだけでツールチップが出続けないよう、代表点にホバーしてから `TOOLTIP_SHOW_DELAY_MS` 待って出す。
  * ツールチップが出ている間と、消えてから `TOOLTIP_SKIP_WINDOW_MS` 以内は、隣の代表点へ移ったときに待たず出す。
@@ -21,10 +21,10 @@ import type {
   MapRef,
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
-import { isTouchEvent, listPointsUnder } from "@/components/map/points-under";
+import { isTouchEvent, listTargetsUnder } from "@/components/map/points-under";
 import { withProjectedAnchor } from "@/components/map/project-anchor";
 import {
-  candidateSeriesIdsOf,
+  nearestTargetOf,
   type ScreenPoint,
 } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
@@ -53,7 +53,7 @@ type HoverState = {
 
 /** ツールチップを描くのに要る値。 */
 export type HoverView = {
-  /** ホバーした位置に近い順のシリーズ。 */
+  /** ホバーした feature（単独の代表点かクラスター）が持つシリーズ。 */
   series: Series[];
   /** ツールチップが指す代表点の、画面上の位置。 */
   anchor: ScreenPoint;
@@ -146,46 +146,47 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
    */
   function showTooltipAt(event: MapLayerMouseEvent): void {
     const map = mapRef.current;
-    const points =
+    const target = nearestTargetOf(
+      event.point,
       map === null || isTouchEvent(event) || lastPointerType.current === "touch"
         ? []
-        : listPointsUnder(map, event);
-    const seriesIds = candidateSeriesIdsOf(event.point, points);
-    const nearest = points.find((point) => point.seriesId === seriesIds[0]);
+        : listTargetsUnder(map, event),
+    );
 
-    if (nearest === undefined) {
+    if (target === undefined) {
       clear();
 
       return;
     }
 
-    const target: HoverState = {
+    const { seriesIds } = target;
+    const next: HoverState = {
       seriesIds,
-      coordinates: nearest.coordinates,
-      anchor: { x: nearest.x, y: nearest.y },
+      coordinates: target.coordinates,
+      anchor: { x: target.x, y: target.y },
     };
     const key = seriesIds.join();
 
     if (isSkippingDelay()) {
       if (
         hover?.seriesIds.join() !== key ||
-        hover.anchor.x !== nearest.x ||
-        hover.anchor.y !== nearest.y
+        hover.anchor.x !== target.x ||
+        hover.anchor.y !== target.y
       ) {
-        show(target);
+        show(next);
       }
 
       return;
     }
 
     if (pending.current?.seriesIds.join() === key) {
-      pending.current = target;
+      pending.current = next;
 
       return;
     }
 
     cancelPending();
-    pending.current = target;
+    pending.current = next;
     timer.current = setTimeout(() => {
       if (pending.current !== null) {
         show(pending.current);

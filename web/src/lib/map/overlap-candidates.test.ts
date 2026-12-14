@@ -1,61 +1,38 @@
 import { describe, expect, it } from "vitest";
-import {
-  CANDIDATE_DISTANCE_PX,
-  candidateSeriesIdsOf,
-} from "@/lib/map/overlap-candidates";
+import { type HitTarget, nearestTargetOf } from "@/lib/map/overlap-candidates";
 
 const PRESSED = { x: 100, y: 100 };
 
-describe("candidateSeriesIdsOf", () => {
-  it("判定の範囲に点が無ければ空配列を返す", () => {
-    expect(candidateSeriesIdsOf(PRESSED, [])).toEqual([]);
+/** 画面の位置 (`x`, `y`) にある、`seriesIds` を持つ feature。 */
+function targetAt(x: number, seriesIds: string[]): HitTarget {
+  return { x, y: 100, seriesIds, coordinates: [0, 0] };
+}
+
+describe("nearestTargetOf", () => {
+  it("当たった feature が無ければ undefined を返す", () => {
+    expect(nearestTargetOf(PRESSED, [])).toBeUndefined();
   });
 
-  it("同じ座標の 2 シリーズの点は、両方が候補になる", () => {
-    const ids = candidateSeriesIdsOf(PRESSED, [
-      { x: 100, y: 100, seriesId: "a" },
-      { x: 100, y: 100, seriesId: "b" },
-    ]);
+  it("押した位置に最も近い 1 件を返し、近くにある別の feature のシリーズは混ぜない", () => {
+    const cluster = targetAt(104, ["a", "b"]);
+    const single = targetAt(110, ["c"]);
 
-    expect([...ids].sort()).toEqual(["a", "b"]);
+    expect(nearestTargetOf(PRESSED, [single, cluster])).toBe(cluster);
   });
 
-  it("基準の点から中心間 12px ちょうどの点は候補に入り、12px を超える点は入らない", () => {
-    const ids = candidateSeriesIdsOf(PRESSED, [
-      { x: 100, y: 100, seriesId: "base" },
-      { x: 100 + CANDIDATE_DISTANCE_PX, y: 100, seriesId: "edge" },
-      { x: 100 + CANDIDATE_DISTANCE_PX + 0.5, y: 100, seriesId: "far" },
-    ]);
+  it("クラスターの縁を押しても、近い単独の点が混ざらず、クラスターのシリーズだけを持つ", () => {
+    const cluster = targetAt(85, ["a", "b"]);
+    const single = targetAt(95, ["c"]);
 
-    expect(ids).toEqual(["base", "edge"]);
+    expect(
+      nearestTargetOf({ x: 78, y: 100 }, [cluster, single])?.seriesIds,
+    ).toEqual(["a", "b"]);
   });
 
-  it("押した位置から遠い点が基準を挟んで 12px 以内でも、基準の点から 12px を超えれば入らない", () => {
-    const ids = candidateSeriesIdsOf(PRESSED, [
-      { x: 89, y: 100, seriesId: "left" },
-      { x: 102, y: 100, seriesId: "base" },
-      { x: 114, y: 100, seriesId: "right" },
-    ]);
+  it("距離が等しい feature は、先に並んだ 1 件を返す", () => {
+    const upper = targetAt(100, ["upper"]);
+    const lower = targetAt(100, ["lower"]);
 
-    expect(ids).toEqual(["base", "right"]);
-  });
-
-  it("同じシリーズの点が 2 つあっても、seriesId は 1 回だけ返る", () => {
-    const ids = candidateSeriesIdsOf(PRESSED, [
-      { x: 100, y: 100, seriesId: "a" },
-      { x: 104, y: 100, seriesId: "a" },
-    ]);
-
-    expect(ids).toEqual(["a"]);
-  });
-
-  it("押した位置に近い順に返す", () => {
-    const ids = candidateSeriesIdsOf(PRESSED, [
-      { x: 108, y: 100, seriesId: "far" },
-      { x: 101, y: 100, seriesId: "near" },
-      { x: 104, y: 100, seriesId: "mid" },
-    ]);
-
-    expect(ids).toEqual(["near", "mid", "far"]);
+    expect(nearestTargetOf(PRESSED, [upper, lower])).toBe(upper);
   });
 });

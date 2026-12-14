@@ -346,17 +346,18 @@ function seriesLayersProps(): ComponentProps<typeof SeriesLayers> {
 }
 
 /**
- * `seriesIds` の代表点を同じ座標に持つ、地図のクリックのイベントを作る。
- * MapCanvas が読むのは feature の `seriesId` と座標だけなので、他の欄は埋めない。
+ * `seriesIds` に当たった、地図のクリックのイベントを作る。
+ * 1 件なら単独の代表点、2 件以上なら、それらをまとめた 1 つのクラスターに当たったイベントにする。
+ * MapCanvas が読むのは feature の `seriesId`・`seriesIds` と座標だけなので、他の欄は埋めない。
  */
 function mouseEventOn(...seriesIds: string[]): MapLayerMouseEvent {
-  return {
-    point: { x: 0, y: 0 },
-    features: seriesIds.map((seriesId) => ({
-      properties: { seriesId },
-      geometry: { type: "Point", coordinates: [0, 0] },
-    })),
-  } as unknown as MapLayerMouseEvent;
+  const geometry = { type: "Point", coordinates: [0, 0] };
+  const features =
+    seriesIds.length < 2
+      ? seriesIds.map((seriesId) => ({ properties: { seriesId }, geometry }))
+      : [{ properties: { seriesIds: JSON.stringify(seriesIds) }, geometry }];
+
+  return { point: { x: 0, y: 0 }, features } as unknown as MapLayerMouseEvent;
 }
 
 /** `Locus` が無い地点のマウスイベントを作る。 */
