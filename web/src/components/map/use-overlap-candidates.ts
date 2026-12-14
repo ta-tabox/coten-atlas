@@ -3,8 +3,7 @@
 /**
  * 地図のクリックで当たった代表点かクラスターが持つシリーズを候補に決め、候補の一覧が指す位置の状態を持つフックを置く。
  *
- * 2 シリーズ以上を持つクラスターを押すと、そのクラスターを地図の中央より少し下へ動かす。
- * 候補の一覧がクラスターの上に出ても、ヘッダーに隠れず、スマホの幅のシートにも重ならない高さを空けるためである。
+ * 候補の一覧がクラスターの上に出ても、ヘッダーに隠れず、スマホの幅のシートにも重ならない高さを空けるため、2 シリーズ以上を持つクラスターを押すと、そのクラスターを地図の中央より少し下へ動かす。
  */
 
 import { type RefObject, useCallback, useEffect, useState } from "react";
@@ -13,8 +12,8 @@ import type {
   MapRef,
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
-import { listTargetsUnder } from "@/components/map/points-under";
 import { withProjectedAnchor } from "@/components/map/project-anchor";
+import { listTargetsUnder } from "@/components/map/targets-under";
 import {
   nearestTargetOf,
   type ScreenPoint,

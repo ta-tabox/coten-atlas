@@ -21,8 +21,8 @@ import type {
   MapRef,
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
-import { isTouchEvent, listTargetsUnder } from "@/components/map/points-under";
 import { withProjectedAnchor } from "@/components/map/project-anchor";
+import { isTouchEvent, listTargetsUnder } from "@/components/map/targets-under";
 import {
   nearestTargetOf,
   type ScreenPoint,
@@ -160,7 +160,7 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
     }
 
     const { seriesIds } = target;
-    const next: HoverState = {
+    const nextHover: HoverState = {
       seriesIds,
       coordinates: target.coordinates,
       anchor: { x: target.x, y: target.y },
@@ -173,20 +173,20 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
         hover.anchor.x !== target.x ||
         hover.anchor.y !== target.y
       ) {
-        show(next);
+        show(nextHover);
       }
 
       return;
     }
 
     if (pending.current?.seriesIds.join() === key) {
-      pending.current = next;
+      pending.current = nextHover;
 
       return;
     }
 
     cancelPending();
-    pending.current = next;
+    pending.current = nextHover;
     timer.current = setTimeout(() => {
       if (pending.current !== null) {
         show(pending.current);
