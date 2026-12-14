@@ -12,7 +12,10 @@
  * MapLibre の paint は CSS 変数を読めないので、円と輪の色は `MAP_COLORS` に生の値で持つ。
  */
 
-import type { CircleLayerSpecification } from "react-map-gl/maplibre";
+import type {
+  CircleLayerSpecification,
+  SymbolLayerSpecification,
+} from "react-map-gl/maplibre";
 import { type CurrentWindow, fadeOf, overlapRatio } from "@/lib/era/window";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
@@ -23,6 +26,12 @@ import type { MapLocusCollection } from "@/lib/map/loci";
  * `@/lib/map/layers/` のうちこのファイル以外は `react-map-gl/maplibre` を import できないので、レイヤの型はこの別名で受け取る。
  */
 export type SeriesLayerSpecification = Omit<CircleLayerSpecification, "source">;
+
+/** `SeriesLayerSpecification` の symbol 版で、クラスターの件数の文字のレイヤに使う。 */
+export type SeriesSymbolLayerSpecification = Omit<
+  SymbolLayerSpecification,
+  "source"
+>;
 
 /**
  * 地図の円と輪の色を、`globals.css` の `@theme` のトークン名から `--color-` を除いた名前をキーにして持つ表。

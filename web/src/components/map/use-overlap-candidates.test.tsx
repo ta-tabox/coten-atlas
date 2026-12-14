@@ -11,6 +11,8 @@ import type {
 } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
@@ -139,6 +141,25 @@ describe("useOverlapCandidates", () => {
     expect(result.current.view).toBeNull();
   });
 
+  it("クラスターを押すと、クラスターがまとめたシリーズ全部を候補の一覧に出す", () => {
+    const { result } = renderOverlapHook();
+    const cluster = {
+      properties: { count: 2, seriesIds: JSON.stringify(["sparta", "athens"]) },
+      geometry: { type: "Point", coordinates: [0, 0] },
+    };
+
+    act(() => {
+      result.current.openCandidatesAt(
+        clickAt([cluster as unknown as ReturnType<typeof featureAt>]),
+      );
+    });
+
+    expect(result.current.view?.candidates.map(({ id }) => id).sort()).toEqual([
+      "athens",
+      "sparta",
+    ]);
+  });
+
   it("タッチの入力では、押した位置の周り 44px 四方を調べ、点の中心から 20px 離れた点も拾う", () => {
     queryRenderedFeatures.mockReturnValue([featureAt("sparta", 20, 0)]);
     const { result } = renderOverlapHook();
@@ -155,7 +176,13 @@ describe("useOverlapCandidates", () => {
         [-22, -22],
         [22, 22],
       ],
-      { layers: [SERIES_UNDERLAY_LAYER.id] },
+      {
+        layers: [
+          SERIES_UNDERLAY_LAYER.id,
+          SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+          CLUSTER_UNDERLAY_LAYER.id,
+        ],
+      },
     );
     expect(seriesIds).toEqual(["sparta"]);
   });

@@ -12,15 +12,18 @@ import type { LayerProps } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import type { CurrentWindow } from "@/lib/era/window";
+import { CLUSTER_CIRCLE_LAYER } from "@/lib/map/layers/cluster";
 import {
   SELECTED_SERIES_RING_LAYER,
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
 import {
   locusColorsOf,
-  selectionCircleLayerIn,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+  selectedCircleLayersAboveClusterOf,
   seriesCircleLayerIn,
   underlayLayerOf,
+  unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
@@ -98,12 +101,35 @@ describe("SeriesLayers", () => {
     layer.mockClear();
   });
 
+  it("下から、単独の点・クラスター・選択中の点の重ね描き・選択中の輪の順にレイヤを描く", () => {
+    render(
+      <SeriesLayers
+        loci={LOCI}
+        currentWindow={WINDOW_INSIDE}
+        selectedSeries={SPARTA}
+        clusters={[]}
+        locusColors={[]}
+      />,
+    );
+    const order = layer.mock.calls.map(([props]) => props.id);
+    const indices = [
+      SERIES_CIRCLE_LAYER.id,
+      CLUSTER_CIRCLE_LAYER.id,
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
+      SELECTED_SERIES_RING_LAYER.id,
+    ].map((id) => order.indexOf(id));
+
+    expect(indices).not.toContain(-1);
+    expect(indices).toEqual([...indices].sort((x, y) => x - y));
+  });
+
   it("カレントウィンドウから組んだ円のレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -125,6 +151,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -142,6 +169,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_ACROSS_END}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_ACROSS_END,
           loci: LOCI,
@@ -167,6 +195,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -186,12 +215,13 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("シリーズを選んでいる間は、選択モードの円のレイヤを Layer へ渡す", () => {
+  it("シリーズを選んでいる間は、選択中のシリーズを除く円のレイヤと、選択中のシリーズだけの重ね描きのレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
@@ -201,13 +231,25 @@ describe("SeriesLayers", () => {
       />,
     );
 
+    const locusColors = locusColorsOf({
+      currentWindow: WINDOW_INSIDE,
+      loci: LOCI,
+      selectedSeries: SPARTA,
+      contemporarySeries: [],
+    });
+
     expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
-      ...selectionCircleLayerIn({
-        currentWindow: WINDOW_INSIDE,
-        loci: LOCI,
-        selectedSeries: SPARTA,
-        contemporarySeries: [],
+      ...unselectedCircleLayerOf({
+        locusColors,
+        selectedSeriesId: SPARTA.id,
       }),
+      source: SERIES_SOURCE_ID,
+    });
+    expect(lastLayerPropsOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
+      ...selectedCircleLayersAboveClusterOf({
+        locusColors,
+        selectedSeriesId: SPARTA.id,
+      }).core,
       source: SERIES_SOURCE_ID,
     });
   });
@@ -218,6 +260,7 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
         locusColors={locusColorsOf({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,

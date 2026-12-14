@@ -22,6 +22,7 @@ import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
+import { useClusters } from "@/components/map/use-clusters";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
@@ -59,7 +60,11 @@ import {
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
 import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
-import { locusColorsOf } from "@/lib/map/layers/series-circle";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import {
+  locusColorsOf,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
@@ -346,7 +351,18 @@ export default function MapCanvas({
     contemporarySeries,
   });
 
-  usePointPresence({ mapRef, locusColors, selectedSeriesId });
+  const { clusters, singleLocusColors, updateZoom } = useClusters({
+    mapRef,
+    loci: taggedLoci,
+    locusColors,
+    selectedSeriesId,
+  });
+
+  usePointPresence({
+    mapRef,
+    locusColors: singleLocusColors,
+    selectedSeriesId,
+  });
 
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、ヘッダー・一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
@@ -530,7 +546,12 @@ export default function MapCanvas({
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
       style={{ width: "100%", height: "100dvh" }}
-      interactiveLayerIds={[SERIES_UNDERLAY_LAYER.id]}
+      interactiveLayerIds={[
+        SERIES_UNDERLAY_LAYER.id,
+        SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+        CLUSTER_UNDERLAY_LAYER.id,
+      ]}
+      onZoomEnd={updateZoom}
       onClick={selectFromMap}
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
@@ -547,7 +568,8 @@ export default function MapCanvas({
         loci={taggedLoci}
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
-        locusColors={locusColors}
+        locusColors={singleLocusColors}
+        clusters={clusters}
       />
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}

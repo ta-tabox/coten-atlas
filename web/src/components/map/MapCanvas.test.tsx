@@ -56,7 +56,11 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
-import { locusColorsOf } from "@/lib/map/layers/series-circle";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import {
+  locusColorsOf,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+} from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -96,7 +100,7 @@ const project = vi.hoisted(() =>
 
 /**
  * `react-map-gl/maplibre` の既定の export と差し替えるモック関数。
- * 受け取った props を記録し、`ref` がオブジェクトなら `easeTo`・`project`・`queryRenderedFeatures` と、レイヤを持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
+ * 受け取った props を記録し、`ref` がオブジェクトなら `easeTo`・`project`・`queryRenderedFeatures` と、レイヤも source も持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
  */
 const map = vi.hoisted(() =>
   vi.fn<(props: MockMapProps) => null>((props) => {
@@ -105,7 +109,10 @@ const map = vi.hoisted(() =>
         easeTo,
         project,
         queryRenderedFeatures,
-        getMap: () => ({ getLayer: () => undefined }),
+        getMap: () => ({
+          getLayer: () => undefined,
+          getSource: () => undefined,
+        }),
       } as unknown as MapRef;
     }
 
@@ -511,10 +518,14 @@ describe("MapCanvas", () => {
     expect(lastProps().attributionControl).toEqual({ compact: false });
   });
 
-  it("クリックを拾う相手を代表点の淡い円のレイヤに限る", async () => {
+  it("クリックを拾う相手を、代表点・選択中の代表点・クラスターの淡い円のレイヤに限る", async () => {
     await renderMapCanvas();
 
-    expect(lastProps().interactiveLayerIds).toEqual([SERIES_UNDERLAY_LAYER.id]);
+    expect(lastProps().interactiveLayerIds).toEqual([
+      SERIES_UNDERLAY_LAYER.id,
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+      CLUSTER_UNDERLAY_LAYER.id,
+    ]);
   });
 
   it("Locus に入ったときだけ cursor を pointer にする", async () => {
