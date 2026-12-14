@@ -7,13 +7,21 @@ import {
 import { locusColorsOf } from "@/lib/map/layers/series-circle";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
-/** ズーム 5 で `CANDIDATE_DISTANCE_PX` 以内に重なる 2 点と、遠い 1 点。 */
-function locusAt(
-  id: string,
-  seriesId: string,
-  longitude: number,
-  years: [number, number] = [1900, 1950],
-) {
+/**
+ * 緯度 50 度、経度 `longitude` にある、`seriesId` のシリーズの事物 `id` を 1 件作る。
+ * 年は `years` で、既定は 1900 年から 1950 年。
+ */
+function locusAt({
+  id,
+  seriesId,
+  longitude,
+  years = [1900, 1950],
+}: {
+  id: string;
+  seriesId: string;
+  longitude: number;
+  years?: [number, number];
+}) {
   return {
     type: "Feature" as const,
     geometry: {
@@ -30,12 +38,13 @@ function locusAt(
   };
 }
 
+/** ズーム 5 で `CANDIDATE_DISTANCE_PX` 以内に重なる 2 点と、遠い 1 点。 */
 const LOCI: MapLocusCollection = {
   type: "FeatureCollection",
   features: [
-    locusAt("a", "sa", 10),
-    locusAt("b", "sb", 10.1),
-    locusAt("c", "sc", 20),
+    locusAt({ id: "a", seriesId: "sa", longitude: 10 }),
+    locusAt({ id: "b", seriesId: "sb", longitude: 10.1 }),
+    locusAt({ id: "c", seriesId: "sc", longitude: 20 }),
   ],
 };
 
@@ -82,9 +91,24 @@ describe("clusterLociOf", () => {
     const loci: MapLocusCollection = {
       type: "FeatureCollection",
       features: [
-        locusAt("in1", "s1", 10, [1900, 1950]),
-        locusAt("in2", "s2", 10.1, [1900, 1950]),
-        locusAt("out", "s3", 10.05, [1000, 1100]),
+        locusAt({
+          id: "in1",
+          seriesId: "s1",
+          longitude: 10,
+          years: [1900, 1950],
+        }),
+        locusAt({
+          id: "in2",
+          seriesId: "s2",
+          longitude: 10.1,
+          years: [1900, 1950],
+        }),
+        locusAt({
+          id: "out",
+          seriesId: "s3",
+          longitude: 10.05,
+          years: [1000, 1100],
+        }),
       ],
     };
     const shownLocusIds = new Set(
