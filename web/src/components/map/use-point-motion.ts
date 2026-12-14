@@ -21,7 +21,7 @@ import {
 } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
-import { SELECTED_OVERLAY_LAYER_IDS } from "@/lib/map/layers/series-circle";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
@@ -72,7 +72,7 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
       // クラスターの上へ重ね描きした選択中の芯も、元の芯と同じ半径で動かす。
       for (const layerId of [
         SERIES_CIRCLE_LAYER.id,
-        SELECTED_OVERLAY_LAYER_IDS.core,
+        SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
       ]) {
         if (map.getLayer(layerId) !== undefined) {
           map.setPaintProperty(

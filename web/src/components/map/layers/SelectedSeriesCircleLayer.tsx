@@ -1,15 +1,16 @@
 "use client";
 
 /**
- * 選択中のシリーズの事物を、クラスターの上へ芯と淡い円で重ね描きする部品を置く。
- * 選択中でない事物の円は持たず、`SeriesCircleLayer` が持つ。
+ * 選択中のシリーズの点を、クラスターの円より上に描き直す部品を置く。
+ * `SeriesCircleLayer` は選択中の点も描くが、クラスターより下なので、クラスターに重なる位置の選択中の点は隠れる。
+ * この部品は、選択中の点だけをクラスターより上に描き直し、選択中でない点は描かない。
  * source は持たず、`<Layer>` へ `SERIES_SOURCE_ID` を渡して、`SeriesLayers` の `<Source>` が載せた事物を描く。
  */
 
 import { Layer } from "react-map-gl/maplibre";
 import {
   type LocusColor,
-  selectedOverlayLayersOf,
+  selectedCircleLayersAboveClusterOf,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 
@@ -25,7 +26,7 @@ export default function SelectedSeriesCircleLayer({
   locusColors,
   selectedSeriesId,
 }: SelectedSeriesCircleLayerProps) {
-  const { underlay, core } = selectedOverlayLayersOf({
+  const { underlay, core } = selectedCircleLayersAboveClusterOf({
     locusColors,
     selectedSeriesId,
   });

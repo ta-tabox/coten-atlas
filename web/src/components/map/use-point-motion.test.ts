@@ -11,7 +11,7 @@ import type { SelectionChange } from "@/components/map/use-selection-change";
 import { pulseRingAt, tapScaleAt } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
-import { SELECTED_OVERLAY_LAYER_IDS } from "@/lib/map/layers/series-circle";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 
 const setPaintProperty = vi.fn();
@@ -140,7 +140,7 @@ describe("usePointMotion", () => {
     runFramesAt(1100);
 
     expect(
-      lastPaintOf(SELECTED_OVERLAY_LAYER_IDS.core, "circle-radius"),
+      lastPaintOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core, "circle-radius"),
     ).toEqual(lastPaintOf(SERIES_CIRCLE_LAYER.id, "circle-radius"));
   });
 

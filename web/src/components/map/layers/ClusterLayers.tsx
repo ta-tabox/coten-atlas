@@ -1,9 +1,8 @@
 "use client";
 
 /**
- * 重なった代表点のクラスターを、二重円と件数の文字で描く部品を置く。
- * クラスターを求める計算は持たず、`@/lib/map/clusters` が持つ。
- * 単独の点の円は持たず、`SeriesCircleLayer` が持つ。
+ * 重なった代表点のクラスターだけを、専用の source とレイヤで描く部品を置く。
+ * クラスターに入らない単独の点は `SeriesCircleLayer` が描き、クラスターを求める計算は `@/lib/map/clusters` が持つ。
  */
 
 import { Layer, Source } from "react-map-gl/maplibre";

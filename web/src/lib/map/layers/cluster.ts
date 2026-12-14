@@ -1,9 +1,6 @@
 /**
- * クラスターの二重円と件数の文字を描くレイヤの定義を置く。
- * 単独の点の円は持たず、`@/lib/map/layers/shared` が持つ。
- *
- * クラスターは単独の点と同じ二重円（芯と淡い円）にし、芯の中に件数を出す。
- * 大きさは単独の点とクラスターの 2 段だけで、件数では変えない。
+ * 重なった代表点のクラスターを描くレイヤの定義を置く。
+ * クラスターに入らない単独の点のレイヤは持たず、`@/lib/map/layers/shared` が持つ。
  */
 
 import {
@@ -26,7 +23,10 @@ export const CLUSTER_UNDERLAY_LAYER: SeriesLayerSpecification = {
   },
 };
 
-/** 件数の文字が収まる大きさの芯のレイヤ。 */
+/**
+ * クラスターの芯のレイヤ。
+ * 単独の点と同じ二重円（芯と淡い円）にし、大きさは件数によらず一定にする。
+ */
 export const CLUSTER_CIRCLE_LAYER: SeriesLayerSpecification = {
   id: "series-cluster-circle",
   type: "circle",

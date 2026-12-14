@@ -19,7 +19,7 @@ import {
 } from "@/lib/map/layers/selected-series-ring";
 import {
   locusColorsOf,
-  SELECTED_OVERLAY_LAYER_IDS,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
   selectionCircleLayerIn,
   seriesCircleLayerIn,
   underlayLayerOf,
@@ -114,7 +114,7 @@ describe("SeriesLayers", () => {
     const indices = [
       SERIES_CIRCLE_LAYER.id,
       CLUSTER_CIRCLE_LAYER.id,
-      SELECTED_OVERLAY_LAYER_IDS.core,
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
       SELECTED_SERIES_RING_LAYER.id,
     ].map((id) => order.indexOf(id));
 

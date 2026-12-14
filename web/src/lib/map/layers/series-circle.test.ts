@@ -12,8 +12,8 @@ import {
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import {
   dotColorOf,
-  SELECTED_OVERLAY_LAYER_IDS,
-  selectedOverlayLayersOf,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+  selectedCircleLayersAboveClusterOf,
   selectionCircleLayerIn,
   selectionCircleLayerOf,
   seriesCircleLayerIn,
@@ -397,14 +397,14 @@ describe("underlayLayerOf", () => {
   });
 });
 
-describe("selectedOverlayLayersOf", () => {
+describe("selectedCircleLayersAboveClusterOf", () => {
   const locusColors = [
     { id: "a", color: MAP_COLORS.selected },
     { id: "b", color: MAP_COLORS.dot },
   ];
 
   it("選択中のシリーズの事物だけを描く filter を、芯と淡い円の両方に設定する", () => {
-    const { core, underlay } = selectedOverlayLayersOf({
+    const { core, underlay } = selectedCircleLayersAboveClusterOf({
       locusColors,
       selectedSeriesId: "a",
     });
@@ -419,18 +419,22 @@ describe("selectedOverlayLayersOf", () => {
   });
 
   it("元の芯と淡い円とは別の id で返し、選択が無いときも同じ id で返す", () => {
-    const withSelection = selectedOverlayLayersOf({
+    const withSelection = selectedCircleLayersAboveClusterOf({
       locusColors,
       selectedSeriesId: "a",
     });
-    const withoutSelection = selectedOverlayLayersOf({
+    const withoutSelection = selectedCircleLayersAboveClusterOf({
       locusColors,
       selectedSeriesId: null,
     });
 
-    expect(withSelection.core.id).toBe(SELECTED_OVERLAY_LAYER_IDS.core);
-    expect(withSelection.underlay.id).toBe(SELECTED_OVERLAY_LAYER_IDS.underlay);
-    expect(withoutSelection.core.id).toBe(SELECTED_OVERLAY_LAYER_IDS.core);
+    expect(withSelection.core.id).toBe(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core);
+    expect(withSelection.underlay.id).toBe(
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+    );
+    expect(withoutSelection.core.id).toBe(
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
+    );
     expect(withoutSelection.core.filter).toEqual([
       "all",
       ["in", ["get", "id"], ["literal", ["a", "b"]]],
@@ -439,7 +443,7 @@ describe("selectedOverlayLayersOf", () => {
   });
 
   it("芯は選択中の事物を大きく描く半径を持つ", () => {
-    const { core } = selectedOverlayLayersOf({
+    const { core } = selectedCircleLayersAboveClusterOf({
       locusColors,
       selectedSeriesId: "a",
     });

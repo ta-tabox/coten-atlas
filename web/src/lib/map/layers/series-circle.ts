@@ -265,22 +265,23 @@ export function underlayLayerOf(
 }
 
 /**
- * 選択中のシリーズの事物を、クラスターの上へ重ね描きする芯と淡い円のレイヤの id。
- * 元の芯と淡い円（`SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER`）は選択中の事物も描くので、クラスターに重なる位置の選択中の点だけが、この重ね描きで見える。
+ * 選択中のシリーズの点を、クラスターの円より上に描き直す芯と淡い円のレイヤの id。
+ * 元の芯と淡い円（`SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER`）は選択中の点も描くが、クラスターより下にある。
  */
-export const SELECTED_OVERLAY_LAYER_IDS = {
+export const SELECTED_ABOVE_CLUSTER_LAYER_IDS = {
   underlay: "series-selected-underlay",
   core: "series-selected-circle",
 } as const;
 
 /**
- * `selectionCircleLayerOf` と同じ事物と色を、`selectedSeriesId` のシリーズの事物だけに絞って描く、重ね描きの芯と淡い円のレイヤを返す。
- * `selectedSeriesId` が null なら、どの事物も描かない。
+ * 選択中のシリーズ（`selectedSeriesId`）の点だけを、クラスターの円より上に描き直す芯と淡い円のレイヤを返す。
+ * 事物と色は `selectionCircleLayerOf` と同じで、`locusColors` を渡す。
+ * `selectedSeriesId` が null なら、どの点も描かない。
  *
- * レイヤはクラスターより後に置かれるので、選択中の点はクラスターの円に隠れない。
- * 常に同じ id で返すので、選択の有無でレイヤの並びが変わらない。
+ * 選択の有無で同じ id を返し、レイヤの並びを変えない。
+ * 描き直す位置がクラスターより上になることは、`SeriesLayers` がレイヤを置く順で決まる。
  */
-export function selectedOverlayLayersOf({
+export function selectedCircleLayersAboveClusterOf({
   locusColors,
   selectedSeriesId,
 }: {
@@ -290,7 +291,7 @@ export function selectedOverlayLayersOf({
   const layer = selectionCircleLayerOf({ locusColors, selectedSeriesId });
   const core: SeriesLayerSpecification = {
     ...layer,
-    id: SELECTED_OVERLAY_LAYER_IDS.core,
+    id: SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
     filter: [
       "all",
       layer.filter,
@@ -302,7 +303,7 @@ export function selectedOverlayLayersOf({
     core,
     underlay: {
       ...underlayLayerOf(core),
-      id: SELECTED_OVERLAY_LAYER_IDS.underlay,
+      id: SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
     },
   };
 }
