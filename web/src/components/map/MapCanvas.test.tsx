@@ -44,7 +44,7 @@ import {
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
-import SeriesDetailNavigation from "@/components/series-detail/SeriesDetailNavigation";
+import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
@@ -1190,11 +1190,11 @@ function propsOfElement<P extends object>(
 
 /** スマホの幅のシートに置いた詳細の、操作の行の props を返す。 */
 function detailNavigationProps(): ComponentProps<
-  typeof SeriesDetailNavigation
+  typeof SeriesDetailSheetNavigation
 > {
   return propsOfElement(
     childPropsOf(SeriesDetailBody).navigation,
-    SeriesDetailNavigation,
+    SeriesDetailSheetNavigation,
   );
 }
 

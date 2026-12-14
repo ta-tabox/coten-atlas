@@ -39,7 +39,7 @@ import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
-import SeriesDetailNavigation from "@/components/series-detail/SeriesDetailNavigation";
+import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
@@ -489,7 +489,7 @@ export default function MapCanvas({
           relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
           navigation={
-            <SeriesDetailNavigation
+            <SeriesDetailSheetNavigation
               onBackToList={() => deselectAfterPress()}
               isEraSliderShown={isEraSliderShown}
               onShowEraSlider={() => setIsEraSliderShown(true)}

@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * シートに置いた詳細の上端に並べる、一覧へ戻るボタン・年表を出し直すボタン・シートを下げるボタンの行を描く部品を置く。
+ * スマホの幅のシートに置いた詳細の上端に並べる、一覧へ戻るボタン・年表を出し直すボタン・シートを下げるボタンの行を描く部品を置く。
+ * デスクトップの幅の詳細カードには置かず、カードは見出しの閉じるボタンだけを持つ。
  * どのボタンも押した後の処理は持たず、受け取った関数を呼ぶ。
  */
 
@@ -12,7 +13,7 @@ import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 import CollapseButton from "@/components/shared/CollapseButton";
 
-type SeriesDetailNavigationProps = {
+type SeriesDetailSheetNavigationProps = {
   /**
    * 一覧へ戻るボタンの押下で呼ぶ。
    * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
@@ -28,12 +29,12 @@ type SeriesDetailNavigationProps = {
  * 左に「← 一覧へ」、右に「年表で見る」（era スライダーを隠しているときだけ）と下向きの閉じるボタンを並べる。
  * 「← 一覧へ」は `onBackToList` が押下を受けたときだけ、押した位置から波を出す。
  */
-export default function SeriesDetailNavigation({
+export default function SeriesDetailSheetNavigation({
   onBackToList,
   isEraSliderShown,
   onShowEraSlider,
   onCollapse,
-}: SeriesDetailNavigationProps) {
+}: SeriesDetailSheetNavigationProps) {
   const { ripple, startRipple, clearRipple } = usePressRipple();
 
   function pressBack(event: MouseEvent<HTMLButtonElement>): void {

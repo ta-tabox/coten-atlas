@@ -3,7 +3,7 @@
  * 選択の有無で、見出しに年の範囲と「表示中」を置くか、「歴史上の位置」だけを置くかを検証する。
  *
  * スライダーの本体（トラック・つまみ・拡大・帯の下の年）は `EraSlider.test.tsx` が検証するので、ここには書かない。
- * 選択中の題名と選択の解除は `SeriesDetailNavigation.test.tsx` と `MapCanvas.test.tsx` が検証するので、ここには書かない。
+ * 選択中の題名と選択の解除は `SeriesDetailSheetNavigation.test.tsx` と `MapCanvas.test.tsx` が検証するので、ここには書かない。
  */
 
 import { render, screen } from "@testing-library/react";

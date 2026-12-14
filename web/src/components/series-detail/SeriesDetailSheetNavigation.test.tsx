@@ -5,15 +5,15 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import SeriesDetailNavigation from "@/components/series-detail/SeriesDetailNavigation";
+import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 
 afterEach(cleanup);
 
-describe("SeriesDetailNavigation", () => {
+describe("SeriesDetailSheetNavigation", () => {
   it("「一覧へ」を押すと onBackToList を呼び、押下を受けたら波を出す", () => {
     const onBackToList = vi.fn(() => true);
     const { container } = render(
-      <SeriesDetailNavigation
+      <SeriesDetailSheetNavigation
         onBackToList={onBackToList}
         isEraSliderShown={true}
         onShowEraSlider={vi.fn()}
@@ -29,7 +29,7 @@ describe("SeriesDetailNavigation", () => {
 
   it("onBackToList が押下を受けなければ、波を出さない", () => {
     const { container } = render(
-      <SeriesDetailNavigation
+      <SeriesDetailSheetNavigation
         onBackToList={() => false}
         isEraSliderShown={true}
         onShowEraSlider={vi.fn()}
@@ -45,7 +45,7 @@ describe("SeriesDetailNavigation", () => {
   it("era スライダーを隠しているときだけ「年表で見る」を出し、押すと出し直す操作を呼ぶ", () => {
     const onShowEraSlider = vi.fn();
     const { rerender } = render(
-      <SeriesDetailNavigation
+      <SeriesDetailSheetNavigation
         onBackToList={() => true}
         isEraSliderShown={true}
         onShowEraSlider={vi.fn()}
@@ -56,7 +56,7 @@ describe("SeriesDetailNavigation", () => {
     expect(screen.queryByRole("button", { name: "年表で見る" })).toBeNull();
 
     rerender(
-      <SeriesDetailNavigation
+      <SeriesDetailSheetNavigation
         onBackToList={() => true}
         isEraSliderShown={false}
         onShowEraSlider={onShowEraSlider}
@@ -71,7 +71,7 @@ describe("SeriesDetailNavigation", () => {
   it("下向きの閉じるボタンを押すと onCollapse を呼ぶ", () => {
     const onCollapse = vi.fn();
     render(
-      <SeriesDetailNavigation
+      <SeriesDetailSheetNavigation
         onBackToList={() => true}
         isEraSliderShown={true}
         onShowEraSlider={vi.fn()}
