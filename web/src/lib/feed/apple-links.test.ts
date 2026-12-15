@@ -118,6 +118,6 @@ describe("findAppleEpisode", () => {
   });
 
   it("guid が一致する回が無ければ undefined を返す", () => {
-    expect(findAppleEpisode(found, "guid-other")).toBeUndefined();
+    expect(findAppleEpisode(found, "guid-other")).toBeNull();
   });
 });

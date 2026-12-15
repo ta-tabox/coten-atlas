@@ -42,7 +42,7 @@ export default function SeriesPicker({
           <SeriesPickerItem
             series={series}
             isSelected={series.id === selectedSeriesId}
-            movedAnchor={movedLociById.get(series.anchor)}
+            movedAnchor={movedLociById.get(series.anchor) ?? null}
             onSelect={onSelect}
             onReset={onReset}
           />

@@ -175,7 +175,7 @@ describe("findAnchorLocus", () => {
   it("位置なしのシリーズには undefined を返す", () => {
     const loci = toMapLoci(lociOf(MECCA, SPARTA_CITY), SERIES);
 
-    expect(findAnchorLocus(loci, SERIES[2])).toBeUndefined();
+    expect(findAnchorLocus(loci, SERIES[2])).toBeNull();
   });
 });
 

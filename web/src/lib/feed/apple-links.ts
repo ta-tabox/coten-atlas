@@ -40,13 +40,15 @@ export function listUnlinkedEpisodes(episodes: readonly Episode[]): Episode[] {
 
 /**
  * Apple Podcasts の回（`appleEpisodes`）のうち、`guid` が一致する 1 回を返す。
- * 一致する回が無ければ undefined を返す。
+ * 一致する回が無ければ null を返す。
  *
  * Search API は検索語に近い他の回も返すので、検索した回の URL として使うのは、`guid` が一致した回だけにする。
  */
 export function findAppleEpisode(
   appleEpisodes: readonly AppleEpisode[],
   guid: string,
-): AppleEpisode | undefined {
-  return appleEpisodes.find((appleEpisode) => appleEpisode.guid === guid);
+): AppleEpisode | null {
+  return (
+    appleEpisodes.find((appleEpisode) => appleEpisode.guid === guid) ?? null
+  );
 }

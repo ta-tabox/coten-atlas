@@ -62,7 +62,7 @@ export function getSeasonKey(
 
   const correction = findCorrection(corrections, item.guid);
 
-  if (correction !== undefined) {
+  if (correction !== null) {
     return { source: "correction", season: correction.season };
   }
 
@@ -111,7 +111,7 @@ export function listUncorrectedSeasonMismatches(
       titleSeason !== null &&
       item.season !== null &&
       titleSeason !== item.season &&
-      findCorrection(corrections, item.guid) === undefined
+      findCorrection(corrections, item.guid) === null
     );
   });
 }
@@ -125,15 +125,15 @@ function isBonusEpisode(item: FeedItem): boolean {
 
 /**
  * 訂正表 `corrections` から、`guid` が一致する最初の行を探して返す。
- * 行が無ければ undefined。
+ * 行が無ければ null。
  *
- * 行の `season` は null を取りうるので、行が無いことを null でなく undefined で返し、割り当てないと訂正した回と見分ける。
+ * 行の `season` も null を取りうるので、戻り値の null は行が無いことで、`season` が null の行は割り当てないと訂正した回である。
  */
 function findCorrection(
   corrections: SeasonCorrectionList,
   guid: string,
-): SeasonCorrection | undefined {
-  return corrections.find((correction) => correction.guid === guid);
+): SeasonCorrection | null {
+  return corrections.find((correction) => correction.guid === guid) ?? null;
 }
 
 /**

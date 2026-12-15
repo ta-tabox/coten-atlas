@@ -21,7 +21,7 @@ type SeriesPickerItemProps = {
    * `series` の代表点の、変更前と変更後の座標。
    * 座標が変わっていなければ undefined。
    */
-  movedAnchor: MovedLocus | undefined;
+  movedAnchor: MovedLocus | null;
   /** シリーズの名前のボタンが押されたときに、`series` の id を渡して呼ぶ。 */
   onSelect: (seriesId: string) => void;
   /** 元に戻すボタンが押されたときに、`movedAnchor` を渡して呼ぶ。 */
@@ -59,7 +59,7 @@ export default function SeriesPickerItem({
           {series.anchor === ANCHOR_UNLOCATED ? "位置なし" : series.anchor}
         </span>
       </button>
-      {movedAnchor !== undefined && (
+      {movedAnchor !== null && (
         <div
           data-moved-anchor={movedAnchor.id}
           className="flex flex-col gap-1 pr-1 pb-2 pl-4 text-[0.7rem] text-ink tabular-nums"
