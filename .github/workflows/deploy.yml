@@ -121,22 +121,15 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: scripts
+          path: repo
 
-      # ブランチから配信する方式は push の後に GitHub 側でビルドが走り、終わるまで前の版を返す。
-      # 前の版へ到達テストを当てると、この commit を検証しないまま本番へ進むので、成果物に書いた SHA が返るまで待ってから到達テストを回す。
+      # 待たずに到達テストを回すと、前の版を検証したまま本番へ進む。
       - name: Reachability test
         env:
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
         run: |
-          for _ in $(seq 60); do
-            if [ "$(curl -fsS "${PAGE_URL}deployed-commit.txt" 2> /dev/null || true)" = "$GITHUB_SHA" ]; then
-              scripts/check-reachability.sh "$PAGE_URL"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::10 分待っても ${PAGE_URL} が commit $GITHUB_SHA を返さなかった。検証用リポジトリの Settings → Pages で gh-pages ブランチからの配信が有効かを確かめる"
-          exit 1
+          repo/scripts/wait-for-deployed-commit.sh "$PAGE_URL" "$GITHUB_SHA"
+          repo/scripts/check-reachability.sh "$PAGE_URL"
 
   deploy:
     needs: [build, deploy-staging]

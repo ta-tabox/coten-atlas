@@ -2,7 +2,6 @@
 #
 # 配信されたページを一度取得し、HTML の src・href 属性に書かれた `/` で始まるパスへ到達できるかだけを検証する。
 #
-# 呼ぶのは `.github/workflows/deploy.yml` の配信の直後のステップで、本番と検証環境の両方が同じ判定を使う。
 # ブラウザは立てず、画面が動くかは見ない（配信物の自足は pnpm check のスモークが見る）。
 #
 # 使い方:
@@ -10,7 +9,11 @@
 
 set -euo pipefail
 
-PAGE_URL="$1"
+PAGE_URL="${1:-}"
+if [ -z "$PAGE_URL" ]; then
+  echo "check-reachability.sh: 検証するページの URL を引数で渡す(例: check-reachability.sh https://ta-tabox.github.io/coten-atlas/)" >&2
+  exit 2
+fi
 
 # 配信の直後は CDN が古い版を返しうるので、ページの取得は再試行する。
 # 伝播の途中では 404 が返るため --retry-all-errors を足す（既定の --retry は 5xx と接続の失敗にしか反応しない）。
