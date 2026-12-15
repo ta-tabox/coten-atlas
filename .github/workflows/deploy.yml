@@ -142,15 +142,14 @@ jobs:
         with:
           fetch-depth: 1
           sparse-checkout: scripts
-          path: repo
 
       # 待たずに到達テストを回すと、前の版を検証したまま本番へ進む。
       - name: Reachability test
         env:
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
         run: |
-          repo/scripts/wait-for-deployed-commit.sh "$PAGE_URL" "$GITHUB_SHA"
-          repo/scripts/check-reachability.sh "$PAGE_URL"
+          scripts/wait-for-deployed-commit.sh "$PAGE_URL" "$GITHUB_SHA"
+          scripts/check-reachability.sh "$PAGE_URL"
 
   deploy:
     needs: [build, deploy-staging]
