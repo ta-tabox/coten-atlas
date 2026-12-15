@@ -90,6 +90,8 @@ jobs:
 
     # 検証環境への書き込みは GITHUB_TOKEN でなくデプロイキーが持つので、このリポジトリへの権限は読み取りだけでよい。
     # デプロイキーの秘密鍵は environment staging の secret STAGING_DEPLOY_KEY に置き、公開鍵は検証用リポジトリに書き込み可で登録する。
+    # environment staging の Deployment branches は main だけに限る。
+    # 限らないと、main 以外のブランチのワークフローが secret を読んで検証用リポジトリへ書き込める。
     permissions:
       contents: read
 
@@ -105,16 +107,33 @@ jobs:
           path: site
 
       # GitHub Actions から配信する方式（deploy-pages）は自分のリポジトリにしか配信できないので、検証用リポジトリの gh-pages ブランチへ push し、そのブランチから配信させる。
-      # force_orphan で履歴を持たせないのは、検証環境が直近の 1 版だけを表示すれば足りるからで、残すとビルドの成果物でリポジトリが膨らむ。
-      # .nojekyll はこのアクションが既定で足し、無いと Jekyll が _next/ を配信から外す。
+      # 履歴を持たせないのは、検証環境が直近の 1 版だけを表示すれば足りるからで、残すとビルドの成果物でリポジトリが膨らむ。
+      # デプロイキーを第三者のアクションへ渡さないよう、push は git と ssh だけで行う。
+      # 接続先の鍵は GitHub が公開している github.com のホスト鍵に固定し、初回接続の鍵を信用しない。
+      # .nojekyll が無いと、Jekyll が _next/ を配信から外す。
       - name: Push to staging repository
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          deploy_key: ${{ secrets.STAGING_DEPLOY_KEY }}
-          external_repository: ${{ github.repository_owner }}/${{ env.STAGING_REPOSITORY_NAME }}
-          publish_branch: gh-pages
-          publish_dir: site
-          force_orphan: true
+        working-directory: site
+        env:
+          DEPLOY_KEY: ${{ secrets.STAGING_DEPLOY_KEY }}
+          STAGING_REMOTE: git@github.com:${{ github.repository_owner }}/${{ env.STAGING_REPOSITORY_NAME }}.git
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::secret STAGING_DEPLOY_KEY が environment staging に無い。検証用リポジトリに書き込み可で登録したデプロイキーの秘密鍵を置く"
+            exit 1
+          fi
+
+          key_file="$RUNNER_TEMP/staging-deploy-key"
+          known_hosts_file="$RUNNER_TEMP/staging-known-hosts"
+          printf '%s\n' "$DEPLOY_KEY" > "$key_file"
+          chmod 600 "$key_file"
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$known_hosts_file"
+          export GIT_SSH_COMMAND="ssh -i $key_file -o IdentitiesOnly=yes -o UserKnownHostsFile=$known_hosts_file -o StrictHostKeyChecking=yes"
+
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Deploy $GITHUB_SHA"
+          git push --force "$STAGING_REMOTE" gh-pages
 
       - name: Checkout reachability test
         uses: actions/checkout@v6
