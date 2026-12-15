@@ -48,6 +48,7 @@
     "tailwindcss": "^4.3.3",
     "tsc-alias": "^1.9.3",
     "typescript": "^7.0.2",
+    "vite": "^8.4.2",
     "vitest": "^4.1.11"
   }
 }
