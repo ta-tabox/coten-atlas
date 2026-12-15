@@ -104,7 +104,7 @@ export function useUrlState(source: UseUrlStateArgs): UrlStateHandle {
       return;
     }
 
-    // 次の変化か unmount の cleanup が、待っている書き込みを取り消す。
+    // 次の変化か unmount のときに、effect が返す関数が、待っている書き込みを取り消す。
     const timer = window.setTimeout(() => {
       window.history.replaceState(null, "", url);
     }, ERA_URL_DEBOUNCE_MS);
