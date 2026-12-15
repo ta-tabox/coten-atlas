@@ -79,10 +79,10 @@ export function useOverlapCandidates({
    */
   function openCandidatesAt(event: MapLayerMouseEvent): string[] {
     const map = mapRef.current;
-    const target = map === null ? undefined : findTargetUnder(map, event);
+    const target = map === null ? null : findTargetUnder(map, event);
     const seriesIds = target?.seriesIds ?? [];
 
-    if (seriesIds.length < 2 || map === null || target === undefined) {
+    if (seriesIds.length < 2 || map === null || target === null) {
       setOverlap(null);
 
       return seriesIds;

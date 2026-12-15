@@ -65,22 +65,26 @@ function toTargets(
 }
 
 /**
- * 地図のマウスイベントが当たった代表点かクラスターのうち、候補のシリーズを持つ 1 件を返す。
- * 当たったものが無ければ undefined を返す。
- * クラスターはまとめたシリーズ全部を、単独の代表点は自分のシリーズだけを持つ。
- *
- * マウスの入力は、地図が円に当たった feature を上のレイヤから先に並べて返すので、先頭の 1 件を選ぶ。
- * タッチの入力は、イベントの位置の周り 44px 四方を調べ、円に当たっていない feature も返るので、押した位置に最も近い 1 件を選ぶ。
- * `isTouchEvent` が false の入力は、そのような端末のタッチも含めて判定が淡い円の大きさに留まる。
+ * マウスの入力のイベントで、地図が返した feature の先頭の 1 件を返す。
+ * 地図は円に当たった feature だけを上のレイヤから先に並べて返すので、先頭は見えている円を押した結果と一致する。
+ * 当たった feature が無ければ null を返す。
  */
-export function findTargetUnder(
+function findTargetUnderMouse(
   map: MapRef,
   event: MapLayerMouseEvent,
-): HitTarget | undefined {
-  if (!isTouchEvent(event)) {
-    return toTargets(map, event.features ?? [])[0];
-  }
+): HitTarget | null {
+  return toTargets(map, event.features ?? [])[0] ?? null;
+}
 
+/**
+ * タッチの入力のイベントで、押した位置の周り 44px 四方に入る feature のうち、押した位置に最も近い 1 件を返す。
+ * 検索の範囲は円に当たっていない feature も返し、レイヤの順は指に近い順にならないので、距離で選ぶ。
+ * 範囲に feature が無ければ null を返す。
+ */
+function findTargetUnderTouch(
+  map: MapRef,
+  event: MapLayerMouseEvent,
+): HitTarget | null {
   const { x, y } = event.point;
   const features = map.queryRenderedFeatures(
     [
@@ -97,4 +101,20 @@ export function findTargetUnder(
   );
 
   return nearestTargetOf(event.point, toTargets(map, features));
+}
+
+/**
+ * 地図のマウスイベントが当たった代表点かクラスターのうち、候補のシリーズを持つ 1 件を返す。
+ * 当たったものが無ければ null を返す。
+ * クラスターはまとめたシリーズ全部を、単独の代表点は自分のシリーズだけを持つ。
+ *
+ * `isTouchEvent` が false の入力は、そのような端末のタッチも含めて判定が淡い円の大きさに留まる。
+ */
+export function findTargetUnder(
+  map: MapRef,
+  event: MapLayerMouseEvent,
+): HitTarget | null {
+  return isTouchEvent(event)
+    ? findTargetUnderTouch(map, event)
+    : findTargetUnderMouse(map, event);
 }

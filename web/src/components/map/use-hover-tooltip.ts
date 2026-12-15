@@ -145,10 +145,10 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
     const map = mapRef.current;
     const target =
       map === null || isTouchEvent(event) || lastPointerType.current === "touch"
-        ? undefined
+        ? null
         : findTargetUnder(map, event);
 
-    if (target === undefined) {
+    if (target === null) {
       clear();
 
       return;

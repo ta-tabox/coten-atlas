@@ -10,7 +10,7 @@ function targetAt(x: number, seriesIds: string[]): HitTarget {
 
 describe("nearestTargetOf", () => {
   it("当たった feature が無ければ undefined を返す", () => {
-    expect(nearestTargetOf(PRESSED, [])).toBeUndefined();
+    expect(nearestTargetOf(PRESSED, [])).toBeNull();
   });
 
   it("押した位置に最も近い 1 件を返し、近くにある別の feature のシリーズは混ぜない", () => {

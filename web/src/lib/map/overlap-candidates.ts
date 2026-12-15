@@ -17,7 +17,7 @@ export type HitTarget = ScreenPoint & {
 
 /**
  * `targets` のうち、押した位置（`pressed`）に最も近い 1 件を返す。
- * `targets` が空なら undefined を返す。
+ * `targets` が空なら null を返す。
  *
  * 距離が等しいときは、先に並んだ 1 件を返す。
  * `queryRenderedFeatures` は上のレイヤの feature を先に返すので、同じ位置に重なった選択中の点とクラスターは、見えている上の円が選ばれる。
@@ -26,8 +26,8 @@ export type HitTarget = ScreenPoint & {
 export function nearestTargetOf(
   pressed: ScreenPoint,
   targets: readonly HitTarget[],
-): HitTarget | undefined {
-  let nearest: HitTarget | undefined;
+): HitTarget | null {
+  let nearest: HitTarget | null = null;
   let nearestDistance = Number.POSITIVE_INFINITY;
 
   for (const target of targets) {
