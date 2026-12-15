@@ -41,15 +41,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
-import { fetchAppleLookup, fetchAppleUnlinked } from "@scripts/apple-podcasts";
+import {
+  fetchAppleLookup,
+  fetchAppleUnlinked,
+} from "@scripts/sync/apple-podcasts";
 import {
   assertCatalogDir,
   EPISODES_FILE,
   SEASON_CORRECTIONS_FILE,
   SERIES_FILE,
-} from "@scripts/catalog-files";
-import { readJsonFile, writeJsonFile } from "@scripts/json-file";
-import { fetchSpotifyLatest, fetchSpotifyUnlinked } from "@scripts/spotify";
+} from "@scripts/sync/catalog-files";
+import { readJsonFile, writeJsonFile } from "@scripts/sync/json-file";
+import {
+  fetchSpotifyLatest,
+  fetchSpotifyUnlinked,
+} from "@scripts/sync/spotify";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
   getSeasonKey,

@@ -418,7 +418,7 @@ catalog/
     ├── CLAUDE.md          # 空殻（本文はルート）
     ├── src/               # Next.js が束ねる範囲。置き場は `.claude/rules/layers.md` が正（`app/` の構造は App Router の規約）
     ├── public/            # そのまま配信される静的ファイル。中身は生成物なので追跡しない
-    ├── scripts/           # `web/` から走らせる補助スクリプト
+    ├── scripts/           # `web/` から走らせる補助スクリプト（同期の部品と取得の境界は `sync/`）
     ├── tests/             # `src/` に併置しないテスト
     ├── package.json       # 依存とタスクの定義
     ├── next.config.ts     # ビルドと配信の設定（static export / GitHub Pages）

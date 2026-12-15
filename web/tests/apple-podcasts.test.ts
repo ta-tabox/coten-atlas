@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchAppleUnlinked } from "@scripts/apple-podcasts";
+import { fetchAppleUnlinked } from "@scripts/sync/apple-podcasts";
 import type { Episode } from "@/lib/schema/episode";
 
 const COLLECTION_ID = 1450522865;
