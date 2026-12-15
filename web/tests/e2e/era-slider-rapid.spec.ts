@@ -84,6 +84,6 @@ test("つまみを素早く往復させた後も、地図の canvas が表示さ
     expect(replaceStateCount).toBeLessThan(REPLACE_STATE_LIMIT);
     expect(errors).toEqual([]);
   } finally {
-    await server.close();
+    server.close();
   }
 });
