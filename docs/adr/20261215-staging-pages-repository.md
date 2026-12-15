@@ -39,6 +39,7 @@ GitHub Pages はリポジトリ 1 つにサイト 1 つで、GitHub Actions か�
 - 検証用リポジトリの作成・Pages の有効化・デプロイキーの登録は人間がリポジトリの設定で行う
 - 設定が揃うまでは、`develop` への push で `deploy-staging` ジョブが失敗する
 - 検証環境も public のリポジトリの Pages なので、誰でも開ける
+- 検証環境は本番と同じオリジン（`https://<所有者>.github.io`）に立つので、検証環境のページのスクリプトは本番の cookie と localStorage を読み書きできる
 - 検証環境は公開先のパスの接頭辞が本番と違うので、`develop` と `main` は同じ内容でも別々にビルドする
 
 ## 覆る条件
