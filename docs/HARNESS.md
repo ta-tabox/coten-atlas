@@ -227,7 +227,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 | `scripts/cloud-session.sh`             | リモートのセッションごとの準備のうちクラウドでだけ要る分（名義と mise の検査・shims の PATH の受け渡し）  |
 | `scripts/cloud-snapshot.sh`            | リモートのスナップショットに残す準備（mise の版・ランタイム・依存・smoke テストのブラウザ）               |
 | `scripts/setup.sh`                     | どの実行環境でも要る環境準備（§3「揃えるもの」）                                                          |
-| `web/pnpm-workspace.yaml`              | pnpm の store の置き場（`storeDir`）                                                                      |
+| `web/pnpm-workspace.yaml`              | pnpm の store の置き場（`storeDir`）・間接依存の版の固定（`overrides`）                                   |
 | `.claude/hooks/guard-force-push.sh`    | force push 系を ask へ回す PreToolUse フック                                                              |
 | `.claude/hooks/guard-gh-api.sh`        | `gh api` の戻せない書き込みを ask へ回す PreToolUse フック                                                |
 | `.githooks/commit-msg`                 | コミット本文の禁止語を commit の前で止める git フック                                                     |
