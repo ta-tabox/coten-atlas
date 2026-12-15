@@ -6,6 +6,7 @@
  *
  * 選択の変化は `history.pushState` で履歴に積み、ブラウザの戻る・進むで選択を移せるようにする。
  * era の位置の変化は履歴に積まず `history.replaceState` で書き換え、スライダーを動かすたびに戻る先が増えないようにする。
+ * Safari は 10 秒に 100 回を超える `replaceState` で SecurityError を throw し、effect の中の throw は React が画面ごと外すので、era の位置の書き込みは最後の変化から `ERA_URL_DEBOUNCE_MS` 後の 1 回にまとめる。
  * 戻る・進むで発火する `popstate` では URL から状態を読み直し、読み直した状態を履歴へ書き戻さない。
  * URL の値を読み捨てたときは、リンクの書き手が気付けるように、読み捨てた理由を `console.warn` へ出す。
  */
@@ -14,6 +15,9 @@ import { useEffect, useRef, useState } from "react";
 import { getUrlState, type MapUrlRead, toUrlSearch } from "@/lib/map/url-state";
 import type { EraList } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
+
+/** era の位置の変化を URL へ書くまで、最後の変化から待つ時間（ミリ秒）。 */
+export const ERA_URL_DEBOUNCE_MS = 300;
 
 type UseUrlStateArgs = {
   seriesList: SeriesList;
@@ -96,9 +100,16 @@ export function useUrlState(source: UseUrlStateArgs): UrlStateHandle {
 
     if (isSelectionChanged) {
       window.history.pushState(null, "", url);
-    } else {
-      window.history.replaceState(null, "", url);
+
+      return;
     }
+
+    // 次の変化か unmount の cleanup が、待っている書き込みを取り消す。
+    const timer = window.setTimeout(() => {
+      window.history.replaceState(null, "", url);
+    }, ERA_URL_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timer);
   }, [state, eras, presentEnd]);
 
   // 読み直す処理は最新の `source` と era の位置を使うので、購読を張り直さずに済むよう ref で渡す。
