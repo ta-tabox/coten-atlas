@@ -543,7 +543,7 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [139.755, 35.688] },
+      "geometry": { "type": "Point", "coordinates": [139.754, 35.688] },
       "properties": {
         "id": "edo",
         "seriesId": "seppuku",
