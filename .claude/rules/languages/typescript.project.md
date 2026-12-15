@@ -8,6 +8,21 @@ paths:
 `typescript.md`（共有の雛形とバイト一致させる配布物）に加えて読み込まれる。
 雛形からの逸脱と追加だけを持ち、`typescript.md` は書き換えない。
 
+## 「無い」の表し方
+
+自前の関数の戻り値・引数・変数で、該当なしを表す値は `null` にする。
+`typescript.md` が求める「どちらかに決める」の、このリポジトリの答えである。
+
+次の値は外部の API や言語が `undefined` を返す・求めるので、型を写すだけとして `undefined` のままにする。
+
+- `Array.prototype.find`・`Map.get`・`Record` の添字の結果と、optional chaining の結果
+- MapLibre の `getLayer`・`getSource`・`getStyle`、イベントの `originalEvent`、`dataset`
+- React の属性を省くための `undefined`（`aria-current`・`data-*`・`cursor`）
+- zod の `.optional()` と、それが導く省略できる欄（feed の `RawFeedItem` を含む）
+- 環境変数（`Record<string, string | undefined>`）
+
+写した値を自前の関数が返すときは、`?? null` で `null` に揃える。
+
 ## 機械が見ている分
 
 表の全体と各規則を何のために見るかは `typescript.md`「機械が見ている分」が持ち、ここは雛形に無い規則だけを持つ。
