@@ -146,7 +146,7 @@ function readPreviousEpisodes(file: string): Map<string, Episode> {
  * 前回の同期で `guid` の回に付いていた seriesId を返す。
  * 前回に無い回と、前回は未割当だった回は null を返す。
  */
-function previousSeriesIdOf(
+function getPreviousSeriesId(
   previous: ReadonlyMap<string, Episode>,
   guid: string,
 ): string | null {
@@ -206,7 +206,7 @@ function warnLostAssignments(
 ): void {
   const lost = assignments.filter(
     ({ item, seriesId }) =>
-      seriesId === null && previousSeriesIdOf(previous, item.guid) !== null,
+      seriesId === null && getPreviousSeriesId(previous, item.guid) !== null,
   );
 
   if (lost.length > 0) {
@@ -229,7 +229,7 @@ function warnReassigned(
   previous: ReadonlyMap<string, Episode>,
 ): void {
   const reassigned = assignments.filter(({ item, seriesId }) => {
-    const previousSeriesId = previousSeriesIdOf(previous, item.guid);
+    const previousSeriesId = getPreviousSeriesId(previous, item.guid);
 
     return (
       seriesId !== null &&
@@ -243,7 +243,7 @@ function warnReassigned(
       `前回と別のシリーズへ割り当たった回が ${reassigned.length} 件ある: ${reassigned
         .map(
           ({ item, seriesId }) =>
-            `${item.guid}（${previousSeriesIdOf(previous, item.guid)} → ${seriesId}）`,
+            `${item.guid}（${getPreviousSeriesId(previous, item.guid)} → ${seriesId}）`,
         )
         .join(", ")}`,
     );
