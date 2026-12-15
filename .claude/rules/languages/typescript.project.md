@@ -21,6 +21,7 @@ paths:
 - zod の `.optional()` と、それが導く省略できる欄（feed の `RawFeedItem` を含む）
 - 環境変数（`Record<string, string | undefined>`）
 
+テストのヘルパは、結果を `toBeUndefined()` で比べるだけの検索なので、`undefined` のままにする。
 写した値を自前の関数が返すときは、`?? null` で `null` に揃える。
 
 ## 機械が見ている分
