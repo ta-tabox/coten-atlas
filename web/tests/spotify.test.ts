@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchSpotifyLatest, fetchSpotifyUnlinked } from "@scripts/spotify";
+import {
+  fetchSpotifyLatest,
+  fetchSpotifyUnlinked,
+} from "@scripts/sync/spotify";
 import type { Episode } from "@/lib/schema/episode";
 
 /** 認証情報の環境変数を設定する。 */
