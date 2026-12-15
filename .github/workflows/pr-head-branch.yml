@@ -1,0 +1,42 @@
+name: PR head branch
+
+# main への PR を出してよいブランチを develop・hotfix/*・sync/episodes に限る。
+# main への push は本番へ配信するので、検証環境（develop か hotfix/* の配信先）を通らない変更が main へ入るのを、マージの前に止める。
+# sync/episodes は配信フィードの同期のボットのブランチで、catalog/episodes.json だけを変え、見た目を変えないので main へ直接入れる。
+# このジョブがマージを止めるのは、main のブランチ保護でこのジョブを必須の検査に指定したときだけである。
+
+on:
+  pull_request:
+    branches: [main]
+    # base を main へ付け替えたときも見るので edited を入れる。
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  check-head-branch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # ブランチ名は fork の側で自由に付けられるので、このリポジトリのブランチであることも見る。
+      # 値は ${{ }} で run: の中へ展開せず env で受け、ブランチ名がシェルの構文として解釈されるのを防ぐ。
+      - name: Check head branch
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REPOSITORY" != "$BASE_REPOSITORY" ]; then
+            echo "::error::main への PR は、このリポジトリの develop・hotfix/*・sync/episodes から出す（head は $HEAD_REPOSITORY）"
+            exit 1
+          fi
+
+          case "$HEAD_REF" in
+            develop | hotfix/* | sync/episodes)
+              echo "head の $HEAD_REF は main へ PR を出してよいブランチである"
+              ;;
+            *)
+              echo "::error::main への PR は develop・hotfix/*・sync/episodes から出す（head は $HEAD_REF）。作業のブランチは develop へ PR を出す"
+              exit 1
+              ;;
+          esac
