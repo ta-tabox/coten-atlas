@@ -37,7 +37,8 @@ type PresenceFrameCallbacks = {
 
 /**
  * 動いている事物の `Map`（`motions`）と、フレームの繰り返しを始める関数（`startFrames`）を返す。
- * 呼ぶ側は `motions` へ動きを足してから `startFrames` を呼び、繰り返しが既に動いているか `motions` が空なら `startFrames` は何もしない。
+ * 呼ぶ側は `motions` へ動きを足してから `startFrames` を呼び、繰り返しが既に動いているか `motions` が空なら `startFrames` は繰り返しを始めない。
+ * 繰り返しは、最後に `startFrames` へ渡した `callbacks` を呼ぶ。
  * 現れ終えた事物の feature-state はすぐ外し、消え終えた事物の倍率 0 は `HIDDEN_STATE_CLEAR_MS` 後に、その間に動き始めていなければ外す。
  */
 export function usePresenceFrames<M extends PresenceMotionBase>({
@@ -50,13 +51,14 @@ export function usePresenceFrames<M extends PresenceMotionBase>({
   const motions = useRef(new Map<string, M>()).current;
   const frame = useRef<number | null>(null);
   const clearTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  // 繰り返しの途中で呼ぶ側の値（選択中のシリーズなど）が変わっても新しい値で後片付けするよう、最初でなく最後に渡された callbacks を呼ぶ。
+  const latestCallbacks = useRef<PresenceFrameCallbacks | null>(null);
 
   // 呼ぶ側の effect の依存に入れても描画のたびに effect を走らせないよう、`startFrames` を描画をまたいで同じ関数に保つ。
   const startFrames = useCallback(
-    (
-      map: MapInstance,
-      { onDisappeared, onSourceLost }: PresenceFrameCallbacks,
-    ): void => {
+    (map: MapInstance, callbacks: PresenceFrameCallbacks): void => {
+      latestCallbacks.current = callbacks;
+
       if (motions.size === 0 || frame.current !== null) {
         return;
       }
@@ -66,7 +68,7 @@ export function usePresenceFrames<M extends PresenceMotionBase>({
         if (map.getSource(sourceId) === undefined) {
           motions.clear();
           frame.current = null;
-          onSourceLost?.();
+          latestCallbacks.current?.onSourceLost?.();
 
           return;
         }
@@ -81,7 +83,7 @@ export function usePresenceFrames<M extends PresenceMotionBase>({
         );
 
         if (disappearedIds.length > 0) {
-          onDisappeared(disappearedIds);
+          latestCallbacks.current?.onDisappeared(disappearedIds);
         }
 
         frame.current = motions.size > 0 ? requestAnimationFrame(tick) : null;
