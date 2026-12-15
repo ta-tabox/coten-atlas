@@ -6,7 +6,7 @@ name: Check
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 # 検査は checkout・ランタイムとブラウザの取得・pnpm check だけで、リポジトリへ書き込まないので、トークンを読み取りに絞る。
 # 絞らないとトークンの権限はリポジトリの設定に依り、書き込みを許す設定のとき、依存のコードが書き込みの権限を持つ。
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # PR は連続 push で古い run を捨てる（cancel-in-progress: true）。
-    # main は捨てると直近の commit が緑を持たなくなるので false。
+    # main と develop は捨てると直近の commit が緑を持たなくなるので false。
     concurrency:
       group: check-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
