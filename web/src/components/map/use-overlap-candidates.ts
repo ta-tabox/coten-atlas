@@ -13,11 +13,8 @@ import type {
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import { withProjectedAnchor } from "@/components/map/project-anchor";
-import { listTargetsUnder } from "@/components/map/targets-under";
-import {
-  nearestTargetOf,
-  type ScreenPoint,
-} from "@/lib/map/overlap-candidates";
+import { findTargetUnder } from "@/components/map/targets-under";
+import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
 /**
@@ -76,16 +73,13 @@ export function useOverlapCandidates({
   }, [isOpen, close]);
 
   /**
-   * クリックが当たった feature（単独の代表点かクラスター）のうち、押した位置に最も近い 1 件が持つシリーズ id を返す。
+   * クリックが当たった feature（単独の代表点かクラスター）の 1 件が持つシリーズ id を返す。
    * 2 件以上（クラスター）なら、候補の一覧を開いてクラスターを中央より少し下へ動かす。
    * 1 件以下なら、開いている候補の一覧を閉じる。
    */
   function openCandidatesAt(event: MapLayerMouseEvent): string[] {
     const map = mapRef.current;
-    const target = nearestTargetOf(
-      event.point,
-      map === null ? [] : listTargetsUnder(map, event),
-    );
+    const target = map === null ? undefined : findTargetUnder(map, event);
     const seriesIds = target?.seriesIds ?? [];
 
     if (seriesIds.length < 2 || map === null || target === undefined) {

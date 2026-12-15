@@ -2,15 +2,19 @@
 
 /**
  * 地図のマウスイベントが当たった代表点とクラスターを、画面上の位置とシリーズに直す関数を置く。
- * 当たった feature のどれを候補にするかは持たず、`@/lib/map/overlap-candidates` が持つ。
+ * タッチの入力で複数の feature が返ったときの選び方は持たず、`@/lib/map/overlap-candidates` が持つ。
  */
 
-import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
+import type {
+  MapGeoJSONFeature,
+  MapLayerMouseEvent,
+  MapRef,
+} from "react-map-gl/maplibre";
 import { parseClusterSeriesIds } from "@/lib/map/clusters";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
-import type { HitTarget } from "@/lib/map/overlap-candidates";
+import { type HitTarget, nearestTargetOf } from "@/lib/map/overlap-candidates";
 
 /**
  * タッチの入力で、押した位置の周りの判定の範囲の一辺の半分（px）。
@@ -32,35 +36,12 @@ export function isTouchEvent(event: MapLayerMouseEvent): boolean {
   );
 }
 
-/**
- * 地図のマウスイベントが当たった代表点とクラスターを、feature 1 件につき 1 件の `HitTarget` にして返す。
- * クラスターはまとめたシリーズ全部を、単独の代表点は自分のシリーズだけを持つ。
- *
- * タッチの入力はイベントの位置の周り 44px 四方、それ以外はイベントの位置の点だけを調べる。
- * `isTouchEvent` が false の入力は、そのような端末のタッチも含めて判定が淡い円の大きさに留まる。
- */
-export function listTargetsUnder(
+/** `features` の Point を、feature 1 件につき 1 件の `HitTarget` にして、並びを保って返す。 */
+function toTargets(
   map: MapRef,
-  event: MapLayerMouseEvent,
+  features: readonly MapGeoJSONFeature[],
 ): HitTarget[] {
-  const { x, y } = event.point;
-  const features = isTouchEvent(event)
-    ? map.queryRenderedFeatures(
-        [
-          [x - TOUCH_HIT_HALF_SIZE_PX, y - TOUCH_HIT_HALF_SIZE_PX],
-          [x + TOUCH_HIT_HALF_SIZE_PX, y + TOUCH_HIT_HALF_SIZE_PX],
-        ],
-        {
-          layers: [
-            SERIES_UNDERLAY_LAYER.id,
-            SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
-            CLUSTER_UNDERLAY_LAYER.id,
-          ],
-        },
-      )
-    : event.features;
-
-  return (features ?? []).flatMap((feature) => {
+  return features.flatMap((feature) => {
     if (feature.geometry.type !== "Point") {
       return [];
     }
@@ -81,4 +62,39 @@ export function listTargetsUnder(
       },
     ];
   });
+}
+
+/**
+ * 地図のマウスイベントが当たった代表点かクラスターのうち、候補のシリーズを持つ 1 件を返す。
+ * 当たったものが無ければ undefined を返す。
+ * クラスターはまとめたシリーズ全部を、単独の代表点は自分のシリーズだけを持つ。
+ *
+ * マウスの入力は、地図が円に当たった feature を上のレイヤから先に並べて返すので、先頭の 1 件を選ぶ。
+ * タッチの入力は、イベントの位置の周り 44px 四方を調べ、円に当たっていない feature も返るので、押した位置に最も近い 1 件を選ぶ。
+ * `isTouchEvent` が false の入力は、そのような端末のタッチも含めて判定が淡い円の大きさに留まる。
+ */
+export function findTargetUnder(
+  map: MapRef,
+  event: MapLayerMouseEvent,
+): HitTarget | undefined {
+  if (!isTouchEvent(event)) {
+    return toTargets(map, event.features ?? [])[0];
+  }
+
+  const { x, y } = event.point;
+  const features = map.queryRenderedFeatures(
+    [
+      [x - TOUCH_HIT_HALF_SIZE_PX, y - TOUCH_HIT_HALF_SIZE_PX],
+      [x + TOUCH_HIT_HALF_SIZE_PX, y + TOUCH_HIT_HALF_SIZE_PX],
+    ],
+    {
+      layers: [
+        SERIES_UNDERLAY_LAYER.id,
+        SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+        CLUSTER_UNDERLAY_LAYER.id,
+      ],
+    },
+  );
+
+  return nearestTargetOf(event.point, toTargets(map, features));
 }

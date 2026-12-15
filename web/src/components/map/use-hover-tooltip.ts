@@ -5,7 +5,7 @@
  * タッチの入力はホバーとみなさないので、タッチの入力の間はツールチップが出ない。
  *
  * 重なった代表点の選び分けは持たない。
- * ホバーした位置の feature は、クリックと同じ関数（`nearestTargetOf`）で 1 件に決め、その feature が持つシリーズを出す。
+ * ホバーした位置の feature は、クリックと同じ関数（`findTargetUnder`）で 1 件に決め、その feature が持つシリーズを出す。
  *
  * マウスが通り過ぎるだけでツールチップが出続けないよう、代表点にホバーしてから `TOOLTIP_SHOW_DELAY_MS` 待って出す。
  * ツールチップが出ている間と、消えてから `TOOLTIP_SKIP_WINDOW_MS` 以内は、隣の代表点へ移ったときに待たず出す。
@@ -22,11 +22,8 @@ import type {
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import { withProjectedAnchor } from "@/components/map/project-anchor";
-import { isTouchEvent, listTargetsUnder } from "@/components/map/targets-under";
-import {
-  nearestTargetOf,
-  type ScreenPoint,
-} from "@/lib/map/overlap-candidates";
+import { findTargetUnder, isTouchEvent } from "@/components/map/targets-under";
+import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
 /**
@@ -146,12 +143,10 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
    */
   function showTooltipAt(event: MapLayerMouseEvent): void {
     const map = mapRef.current;
-    const target = nearestTargetOf(
-      event.point,
+    const target =
       map === null || isTouchEvent(event) || lastPointerType.current === "touch"
-        ? []
-        : listTargetsUnder(map, event),
-    );
+        ? undefined
+        : findTargetUnder(map, event);
 
     if (target === undefined) {
       clear();

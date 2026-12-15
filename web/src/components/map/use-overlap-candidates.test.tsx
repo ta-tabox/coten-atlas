@@ -120,14 +120,26 @@ describe("useOverlapCandidates", () => {
     expect(easeTo).not.toHaveBeenCalled();
   });
 
-  it("クラスターの縁を押したとき、近くの単独の点は候補に入れず、クラスターのシリーズだけを出す", () => {
+  it("マウスで複数の feature に当たったとき、先頭の 1 件が持つシリーズだけを出し、近さでは選ばない", () => {
+    const { result } = renderOverlapHook();
+    let seriesIds: string[] = [];
+
+    act(() => {
+      seriesIds = result.current.openCandidatesAt(
+        clickAt([featureAt("single", 8, 0), clusterAt(["sparta", "athens"])]),
+      );
+    });
+
+    expect(seriesIds).toEqual(["single"]);
+    expect(result.current.view).toBeNull();
+  });
+
+  it("マウスでクラスターが先頭の feature のとき、下の単独の点は混ぜず、クラスターのシリーズだけを出す", () => {
     const { result } = renderOverlapHook();
 
     act(() => {
       result.current.openCandidatesAt(
-        clickAt([featureAt("single", 8, 0), clusterAt(["sparta", "athens"])], {
-          x: -10,
-        }),
+        clickAt([clusterAt(["sparta", "athens"]), featureAt("single", 8, 0)]),
       );
     });
 
@@ -137,18 +149,21 @@ describe("useOverlapCandidates", () => {
     ]);
   });
 
-  it("単独の点を押したとき、近くのクラスターは候補に入れず、その点のシリーズだけを返す", () => {
+  it("タッチで複数の feature が返ったとき、押した位置に最も近い 1 件が持つシリーズだけを出す", () => {
+    queryRenderedFeatures.mockReturnValue([
+      featureAt("single", 12, 0),
+      clusterAt(["sparta", "athens"], 4, 0),
+    ]);
     const { result } = renderOverlapHook();
-    let seriesIds: string[] = [];
 
     act(() => {
-      seriesIds = result.current.openCandidatesAt(
-        clickAt([clusterAt(["sparta", "athens"], 8, 0), featureAt("single")]),
-      );
+      result.current.openCandidatesAt(clickAt([], { pointerType: "touch" }));
     });
 
-    expect(seriesIds).toEqual(["single"]);
-    expect(result.current.view).toBeNull();
+    expect(result.current.view?.candidates.map(({ id }) => id)).toEqual([
+      "sparta",
+      "athens",
+    ]);
   });
 
   it("点に当たらないクリックは、開いている候補の一覧を閉じて、空配列を返す", () => {
