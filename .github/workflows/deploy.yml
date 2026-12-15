@@ -1,9 +1,9 @@
 name: Deploy
 
-# main の内容を、検証環境（別リポジトリの GitHub Pages）へ配信し、到達テストが通った後に本番の GitHub Pages へ配信する。
-# 本番の配信は environment github-pages に付けた承認者の承認を待つ（承認者はリポジトリの Settings → Environments で決め、付けなければ待たない）。
+# develop と hotfix/* の内容を検証環境（別リポジトリの GitHub Pages）へ、main の内容を本番の GitHub Pages へ配信する。
+# 本番へ出す前に人が検証環境で見て確かめる区切りは、develop（か hotfix/*）から main への PR のマージが持つ。
 # 品質の判定は持たない（型・静的・テストは check.yml の pnpm check が見る）。
-# 配信の後にしか分からないので、配信されたページの src・href のパスへ到達できるかだけは deploy ジョブの後段の到達テスト（scripts/check-reachability.sh）が検証する。
+# 配信の後にしか分からないので、配信されたページの src・href のパスへ到達できるかだけは、配信するジョブの後段の到達テスト（scripts/check-reachability.sh）が検証する。
 # ランタイムの立て方は check.yml と揃える（食い違うと、check が緑の commit で配信だけが落ちる）。
 
 # 検証環境を置く、このリポジトリと同じ所有者のリポジトリの名前。
@@ -13,7 +13,7 @@ env:
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop, "hotfix/**"]
   workflow_dispatch:
 
 # ここで配るのは全ジョブに渡る分なので、checkout の読み取りに要る contents: read だけに絞る。
@@ -22,12 +22,12 @@ on:
 permissions:
   contents: read
 
-# Pages のデプロイは同時に 1 本しか走らないので、後続の push は待たせる。
+# 配信先ごとにデプロイを同時に 1 本へ絞り、後続の push は待たせる。
 # run の目的が判定でなく配信そのものなので、check.yml と違って途中で捨てない。
 # 捨てると、その commit の内容が配信されないまま次へ進む。
-# 本番の承認を待つ run もこのグループを持ち続けるので、検証環境は承認を待つ commit を表示したまま、後続の push に上書きされない。
+# 本番と検証環境は配信先が違うので、グループを分けて互いを待たせない。
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || 'staging-pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -58,25 +58,27 @@ jobs:
       # 回すのは build の一本だけに留める。
       # check.yml が Playwright のブラウザを入れているのは、配信物を実際にブラウザで開くスモークのためである。
       # next build はブラウザを使わないので、ここでは入れない。
-      - run: pnpm build
+      # 検証環境は配信先のパスがリポジトリ名の分だけ違うので、main 以外のビルドだけ接頭辞を変える。
+      - name: Build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ github.ref != 'refs/heads/main' && format('/{0}', env.STAGING_REPOSITORY_NAME) || '' }}
+        run: pnpm build
 
       # このステップは uses: なので defaults の working-directory が効かない。
       # 静的出力は web/out に出るので、パスはリポジトリのルートから見た形で書く。
-      # 保持期間の既定は 1 日で、本番の承認がそれより遅れると deploy ジョブが成果物を取得できないので延ばす。
       - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: web/out
-          retention-days: 7
 
-      # 検証環境は配信先のパスがリポジトリ名の分だけ違うので、同じ commit を接頭辞だけ変えてもう一度ビルドする。
       # 配信された版がこの commit かを deploy-staging ジョブが確かめるので、commit の SHA を成果物に書く。
-      - name: Build for staging
-        run: |
-          NEXT_PUBLIC_BASE_PATH="/$STAGING_REPOSITORY_NAME" pnpm build
-          printf '%s' "$GITHUB_SHA" > out/deployed-commit.txt
+      - name: Write deployed commit
+        if: github.ref != 'refs/heads/main'
+        run: printf '%s' "$GITHUB_SHA" > out/deployed-commit.txt
 
       - name: Upload staging artifact
+        if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: staging-site
@@ -84,14 +86,15 @@ jobs:
           retention-days: 1
 
   deploy-staging:
+    if: github.ref != 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     # 検証環境への書き込みは GITHUB_TOKEN でなくデプロイキーが持つので、このリポジトリへの権限は読み取りだけでよい。
     # デプロイキーの秘密鍵は environment staging の secret STAGING_DEPLOY_KEY に置き、公開鍵は検証用リポジトリに書き込み可で登録する。
-    # environment staging の Deployment branches は main だけに限る。
-    # 限らないと、main 以外のブランチのワークフローが secret を読んで検証用リポジトリへ書き込める。
+    # environment staging の Deployment branches は develop と hotfix/* だけに限る。
+    # 限らないと、作業中のブランチのワークフローが secret を読んで検証用リポジトリへ書き込める。
     permissions:
       contents: read
 
@@ -152,7 +155,8 @@ jobs:
           scripts/check-reachability.sh "$PAGE_URL"
 
   deploy:
-    needs: [build, deploy-staging]
+    if: github.ref == 'refs/heads/main'
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
