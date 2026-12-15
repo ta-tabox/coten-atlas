@@ -1,13 +1,18 @@
 /**
  * 重なった代表点を、ズームごとにクラスターへまとめる関数と、クラスターを地図の source へ渡す形に直す関数を置く。
- * 候補の一覧に出すシリーズの決め方は持たず、`@/lib/map/overlap-candidates` が持つ。
+ * 押した位置の候補を決める処理は持たず、`@/lib/map/overlap-candidates` が持つ。
  *
  * MapLibre の `cluster: true` を使わないのは、source の全点を数えるので era スライダーの窓の外の点が数に入るためである。
  * `clusterLociOf` は描く事物の id（`shownLocusIds`）だけを受け取って数える。
  */
 
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { CANDIDATE_DISTANCE_PX } from "@/lib/map/overlap-candidates";
+
+/**
+ * 事物をクラスターにまとめる、中心間の距離（px）。
+ * 円の直径（半径 6px の 2 倍）で、これより近い点は円が重なって指でも狙い分けられない。
+ */
+export const CLUSTER_DISTANCE_PX = 12;
 
 /**
  * ズーム 0 で世界全体を描く正方形の一辺（px）。
@@ -45,10 +50,8 @@ function toWorldPx(
 }
 
 /**
- * `loci` のうち `shownLocusIds` の事物を、ズーム `zoom` の画面上で、先に並んだ事物から中心間が `CANDIDATE_DISTANCE_PX` 以内の事物をまとめ、2 件以上のまとまりだけをクラスターにして返す。
+ * `loci` のうち `shownLocusIds` の事物を、ズーム `zoom` の画面上で、先に並んだ事物から中心間が `CLUSTER_DISTANCE_PX` 以内の事物をまとめ、2 件以上のまとまりだけをクラスターにして返す。
  * `unclusteredSeriesId` のシリーズの事物は、まとめる対象から外す。
- *
- * まとめる距離を候補の判定の距離と同じにするので、クラスターを押したときの候補は、クラスターがまとめた事物のシリーズと一致する。
  */
 export function clusterLociOf({
   loci,
@@ -83,7 +86,7 @@ export function clusterLociOf({
       ({ feature, screen }) =>
         !clustered.has(feature.properties.id) &&
         Math.hypot(screen.x - base.screen.x, screen.y - base.screen.y) <=
-          CANDIDATE_DISTANCE_PX,
+          CLUSTER_DISTANCE_PX,
     );
 
     for (const { feature } of members) {
