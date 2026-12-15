@@ -2,7 +2,7 @@
  * era スライダーのつまみを素早く往復させても、ページが落ちず、URL の書き換えが回数の上限を超えないことを見る。
  *
  * Safari は `history.replaceState` を 10 秒に 100 回より多く呼ぶと SecurityError を throw する。
- * 例外は effect の中で起きるので React が画面ごと外す。
+ * effect の中で例外が起きると React は画面全体を unmount するので、ページが表示されなくなる。
  * 例外が出るのは WebKit だけで、ヘッドレスの Chromium は 200 回の移動に 20 秒以上かかりテストの制限に収まらないので、WebKit の project（`e2e-iphone`）だけで走らせる。
  *
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
@@ -16,9 +16,10 @@ const MOVE_COUNT = 200;
 
 /**
  * WebKit が `history.replaceState` の呼び出しを許す、10 秒あたりの回数。
- * 入力の合間が待ちを超える回数は実機の負荷で動くので、書き換えの回数は上限との大小だけを見る。
+ * つまみの移動は WebKit で 10 秒以内に終わるので、テストはドラッグ全体の呼び出し回数をこの値と比べる。
+ * 入力の間隔が書き込みを待つ時間を超えると回数が増え、その頻度は実機の負荷で変わるので、回数が 1 かは見ない。
  */
-const REPLACE_STATE_LIMIT = 100;
+const REPLACE_STATE_LIMIT_PER_10_SECONDS = 100;
 
 test.skip(
   ({ browserName }) => browserName !== "webkit",
@@ -81,7 +82,7 @@ test("つまみを素早く往復させた後も、地図の canvas が表示さ
           .__eraRapid.replaceState,
     );
 
-    expect(replaceStateCount).toBeLessThan(REPLACE_STATE_LIMIT);
+    expect(replaceStateCount).toBeLessThan(REPLACE_STATE_LIMIT_PER_10_SECONDS);
     expect(errors).toEqual([]);
   } finally {
     server.close();

@@ -6,7 +6,7 @@
  *
  * 選択の変化は `history.pushState` で履歴に積み、ブラウザの戻る・進むで選択を移せるようにする。
  * era の位置の変化は履歴に積まず `history.replaceState` で書き換え、スライダーを動かすたびに戻る先が増えないようにする。
- * Safari は 10 秒に 100 回を超える `replaceState` で SecurityError を throw し、effect の中の throw は React が画面ごと外すので、era の位置の書き込みは最後の変化から `ERA_URL_DEBOUNCE_MS` 後の 1 回にまとめる。
+ * Safari は 10 秒に 100 回を超える `replaceState` で SecurityError を throw し、effect の中の throw は React が画面全体を unmount するので、era の位置の書き込みは最後の変化から `ERA_URL_DEBOUNCE_MS` 後の 1 回にまとめる。
  * 戻る・進むで発火する `popstate` では URL から状態を読み直し、読み直した状態を履歴へ書き戻さない。
  * URL の値を読み捨てたときは、リンクの書き手が気付けるように、読み捨てた理由を `console.warn` へ出す。
  */
