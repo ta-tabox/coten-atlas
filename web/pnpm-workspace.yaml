@@ -3,7 +3,7 @@
 # Linux（CI・リモート）では既定と同じ場所なので何も変わらない。
 storeDir: ${HOME}/.local/share/pnpm/store
 
-# vite は vitest と @vitejs/plugin-react の間接依存で、両者の更新では lockfile の 8.2.2 が動かない。
+# vite は vitest と @vitejs/plugin-react の間接依存で、vitest と @vitejs/plugin-react の更新では lockfile の vite が 8.2.2 から上がらない。
 # CVE-2026-140097 の修正版 8.2.5 以上へ固定する。
 overrides:
   vite: ^8.2.5
