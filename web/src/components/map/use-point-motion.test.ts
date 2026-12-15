@@ -11,6 +11,7 @@ import type { SelectionChange } from "@/components/map/use-selection-change";
 import { pulseRingAt, tapScaleAt } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
+import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
 
 const setPaintProperty = vi.fn();
@@ -127,6 +128,20 @@ describe("usePointMotion", () => {
         coreRadius,
       ]),
     );
+  });
+
+  it("選択の変化を受けると、クラスターの上へ重ね描きした選択中の芯にも、元の芯と同じ半径を設定する", () => {
+    setReducedMotion(false);
+
+    const { rerender } = renderMotion(null);
+
+    rerender(changeOf(1, "sparta"));
+    runFramesAt(1000);
+    runFramesAt(1100);
+
+    expect(
+      lastPaintOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core, "circle-radius"),
+    ).toEqual(lastPaintOf(SERIES_CIRCLE_LAYER.id, "circle-radius"));
   });
 
   it("選択を外した変化を受けると輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {

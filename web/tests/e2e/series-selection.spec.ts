@@ -161,3 +161,27 @@ test("地図の円を押すと、詳細カードが開く", async ({ page }) => 
     page.getByRole("button", { name: "詳細を閉じる" }),
   ).toBeVisible();
 });
+
+test("詳細カードを閉じると「詳細を開く」のボタンが残り、押すと同じシリーズの詳細カードが開き直す", async ({
+  page,
+}) => {
+  const items = page
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem");
+  const label = (await items.first().textContent()) ?? "";
+
+  await items.filter({ hasText: label }).getByRole("button").click();
+
+  const card = page
+    .getByRole("complementary")
+    .filter({ has: page.getByRole("button", { name: "詳細を閉じる" }) });
+  const title =
+    (await card.getByRole("heading", { level: 2 }).textContent()) ?? "";
+
+  await card.getByRole("button", { name: "詳細を閉じる" }).click();
+  await expect(card).toHaveCount(0);
+
+  await page.getByRole("button", { name: "詳細を開く" }).click();
+
+  await expect(card.getByRole("heading", { level: 2 })).toHaveText(title);
+});

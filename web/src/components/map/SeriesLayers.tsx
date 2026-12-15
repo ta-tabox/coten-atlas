@@ -12,9 +12,12 @@
  */
 
 import { Layer, Source } from "react-map-gl/maplibre";
+import ClusterLayers from "@/components/map/layers/ClusterLayers";
+import SelectedSeriesCircleLayer from "@/components/map/layers/SelectedSeriesCircleLayer";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
+import type { LocusCluster } from "@/lib/map/clusters";
 import { APPEAR_RING_LAYER } from "@/lib/map/layers/point-presence";
 import type { LocusColor } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
@@ -34,32 +37,45 @@ type SeriesLayersProps = {
   selectedSeries: Series | null;
   /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
+  /** 単独の点でなく二重円と件数で描く、重なった代表点のクラスター。 */
+  clusters: readonly LocusCluster[];
 };
 
 /**
- * `loci` を geojson の source へ載せ、`locusColors` の事物をその色で描く芯と淡い円のレイヤと、現れた点から外へ薄れる輪のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
+ * `loci` を geojson の source へ載せ、`locusColors` の事物をその色で描く芯と淡い円のレイヤと、現れた点から外へ薄れる輪のレイヤを重ねて描く。
+ * その上にクラスターを、さらに上に選択中のシリーズの事物の重ね描きと、`selectedSeries` の事物を囲む輪を描く。
  *
- * 輪のレイヤを芯と淡い円のレイヤより後に置くので、輪はそれらの上に描かれる。
+ * 選択中の点を最も上に置くので、選択中の点はクラスターの円に隠れず、選択中でない点はクラスターの円に隠れる。
  */
 export default function SeriesLayers({
   loci,
   currentWindow,
   selectedSeries,
   locusColors,
+  clusters,
 }: SeriesLayersProps) {
+  const selectedSeriesId = selectedSeries?.id ?? null;
+
   return (
-    // 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。
-    <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
-      <SeriesCircleLayer
+    <>
+      {/* 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。 */}
+      <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
+        <SeriesCircleLayer
+          locusColors={locusColors}
+          selectedSeriesId={selectedSeriesId}
+        />
+        <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
+      </Source>
+      <ClusterLayers clusters={clusters} />
+      <SelectedSeriesCircleLayer
         locusColors={locusColors}
-        selectedSeriesId={selectedSeries?.id ?? null}
+        selectedSeriesId={selectedSeriesId}
       />
-      <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
       <SelectedSeriesRingLayer
         loci={loci}
         currentWindow={currentWindow}
-        selectedSeriesId={selectedSeries?.id ?? null}
+        selectedSeriesId={selectedSeriesId}
       />
-    </Source>
+    </>
   );
 }

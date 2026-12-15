@@ -29,6 +29,12 @@ export const PRESENCE_STATE = {
 } as const;
 
 /**
+ * 消え終えた点とクラスターの倍率 0 を、描画する対象から外れるまで待ってから外すまでの時間（ミリ秒）。
+ * feature-state はすぐ描画に効くが、filter や source のデータの変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えたものが本来の大きさで一瞬描かれる。
+ */
+export const HIDDEN_STATE_CLEAR_MS = 1000;
+
+/**
  * 点が現れるときの輪の時間（ミリ秒）。
  * 輪は点が広がり終えた後も外へ薄れ続けるので、広がる時間（`MOTION_TOKENS["duration-tap"]`）より長くする。
  */
