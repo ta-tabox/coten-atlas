@@ -16,7 +16,7 @@ const MOVE_COUNT = 200;
 
 /**
  * WebKit が `history.replaceState` の呼び出しを許す、10 秒あたりの回数。
- * つまみの移動は WebKit で 10 秒以内に終わるので、テストはドラッグ全体の呼び出し回数をこの値と比べる。
+ * テストはドラッグ全体の呼び出し回数を、この値と比べる。
  * 入力の間隔が書き込みを待つ時間を超えると回数が増え、その頻度は実機の負荷で変わるので、回数が 1 かは見ない。
  */
 const REPLACE_STATE_LIMIT_PER_10_SECONDS = 100;
@@ -38,12 +38,12 @@ test("つまみを素早く往復させた後も、地図の canvas が表示さ
     }
   });
   await page.addInitScript(() => {
-    const counter = { replaceState: 0 };
+    const replaceStateCalls = { count: 0 };
     const original = window.history.replaceState.bind(window.history);
 
-    Object.assign(window, { __eraRapid: counter });
+    Object.assign(window, { __eraRapid: replaceStateCalls });
     window.history.replaceState = (...args) => {
-      counter.replaceState += 1;
+      replaceStateCalls.count += 1;
 
       return original(...args);
     };
@@ -78,8 +78,8 @@ test("つまみを素早く往復させた後も、地図の canvas が表示さ
 
     const replaceStateCount = await page.evaluate(
       () =>
-        (window as unknown as { __eraRapid: { replaceState: number } })
-          .__eraRapid.replaceState,
+        (window as unknown as { __eraRapid: { count: number } }).__eraRapid
+          .count,
     );
 
     expect(replaceStateCount).toBeLessThan(REPLACE_STATE_LIMIT_PER_10_SECONDS);
