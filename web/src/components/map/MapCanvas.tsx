@@ -7,7 +7,7 @@
  * 画面の複数の部品が読む状態はこのコンポーネントが持ち、子へは props で渡す。
  */
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ErrorEvent as MapErrorEvent,
   MapLayerMouseEvent,
@@ -333,8 +333,15 @@ export default function MapCanvas({
   });
   const contemporarySeries = getContemporarySeries(seriesList, selectedSeries);
 
-  const taggedSeries = getTaggedSeries(seriesList, selectedTags);
-  const taggedLoci = lociForSeries(loci, taggedSeries);
+  // era の位置が変わるたびに、`<Source>` が事物の GeoJSON 全件を深く比べずに済むよう、絞り込んだ事物はタグが変わるまで同じ参照を保つ。
+  const taggedSeries = useMemo(
+    () => getTaggedSeries(seriesList, selectedTags),
+    [seriesList, selectedTags],
+  );
+  const taggedLoci = useMemo(
+    () => lociForSeries(loci, taggedSeries),
+    [loci, taggedSeries],
+  );
   const taggedSections = getSelectionPanelSections({
     seriesList: taggedSeries,
     loci: taggedLoci,

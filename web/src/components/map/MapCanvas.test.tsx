@@ -1828,6 +1828,19 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(window.location.search).toBe("?series=sparta");
   });
 
+  it("era の位置を変えても、絞り込みのタグが変わらなければ、シリーズのレイヤへ渡す事物の参照は変わらない", async () => {
+    await renderMapCanvas();
+    const lociBefore = seriesLayersProps().loci;
+
+    act(() => eraSliderProps().onPositionChange(0.8125));
+
+    expect(seriesLayersProps().loci).toBe(lociBefore);
+
+    act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
+
+    expect(seriesLayersProps().loci).not.toBe(lociBefore);
+  });
+
   it("ブラウザの戻るで URL が変わると、選択を URL から読み直し、履歴に積み増さない", async () => {
     await renderMapCanvas();
 
