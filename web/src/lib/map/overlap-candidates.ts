@@ -1,48 +1,43 @@
 /**
- * 押した位置で重なる代表点から、選び分ける候補のシリーズを決める関数を置く。
+ * タッチの入力で返った代表点とクラスターから、押した位置に最も近い 1 件を選ぶ関数を置く。
+ * 事物をクラスターにまとめる距離は持たず、`@/lib/map/clusters` が持つ。
  */
 
 /** 画面上の位置（px）。 */
 export type ScreenPoint = { x: number; y: number };
 
-/** 判定の範囲に入った代表点 1 件の、画面上の位置とシリーズ。 */
-export type CandidatePoint = ScreenPoint & { seriesId: string };
-
 /**
- * 候補に入れる点と、クラスターにまとめる点を、基準の点からの中心間の距離（px）で区切る値。
- * 円の直径（半径 6px の 2 倍）で、これより近い点は円が重なって指でも狙い分けられない。
- * クラスターの範囲も同じ値にするので、クラスターの中身は押した位置の候補と一致する。
+ * 地図が描いた feature 1 件（単独の代表点かクラスター）の、画面上の位置・経度と緯度・持つシリーズ。
+ * 単独の代表点は 1 シリーズ、クラスターはまとめたシリーズ全部を持つ。
  */
-export const CANDIDATE_DISTANCE_PX = 12;
-
-/** 2 点の画面上の距離（px）を返す。 */
-function distanceBetween(a: ScreenPoint, b: ScreenPoint): number {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
+export type HitTarget = ScreenPoint & {
+  seriesIds: string[];
+  coordinates: [number, number];
+};
 
 /**
- * 押した位置（`pressed`）に最も近い点を基準に、中心間が `CANDIDATE_DISTANCE_PX` 以内の点のシリーズを、押した位置に近い順で返す。
- * `points` が空なら空配列を返す。
+ * `targets` のうち、押した位置（`pressed`）に最も近い 1 件を返す。
+ * `targets` が空なら null を返す。
  *
- * 同じシリーズの点が複数あるときは、押した位置に最も近い点だけを数え、`seriesId` を重複させない。
- * 判定の範囲を広げた入力（タッチ）で、遠くの点が候補に混ざるのを止めるために、基準の点からの距離で区切る。
+ * 距離が等しいときは、先に並んだ 1 件を返す。
+ * `queryRenderedFeatures` は上のレイヤの feature を先に返すので、同じ位置に重なった選択中の点とクラスターは、見えている上の円が選ばれる。
+ * 候補を選んだ 1 件が持つシリーズに限るのは、範囲に入ったクラスターの近くの単独の点が混ざらないようにするためである。
  */
-export function candidateSeriesIdsOf(
+export function nearestTargetOf(
   pressed: ScreenPoint,
-  points: readonly CandidatePoint[],
-): string[] {
-  const byDistance = points
-    .map((point) => ({ point, distance: distanceBetween(pressed, point) }))
-    .sort((a, b) => a.distance - b.distance);
+  targets: readonly HitTarget[],
+): HitTarget | null {
+  let nearest: HitTarget | null = null;
+  let nearestDistance = Number.POSITIVE_INFINITY;
 
-  if (byDistance.length === 0) {
-    return [];
+  for (const target of targets) {
+    const distance = Math.hypot(pressed.x - target.x, pressed.y - target.y);
+
+    if (distance < nearestDistance) {
+      nearest = target;
+      nearestDistance = distance;
+    }
   }
 
-  const base = byDistance[0].point;
-  const near = byDistance.filter(
-    ({ point }) => distanceBetween(base, point) <= CANDIDATE_DISTANCE_PX,
-  );
-
-  return [...new Set(near.map(({ point }) => point.seriesId))];
+  return nearest;
 }

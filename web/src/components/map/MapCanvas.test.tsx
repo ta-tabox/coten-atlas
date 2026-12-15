@@ -346,17 +346,32 @@ function seriesLayersProps(): ComponentProps<typeof SeriesLayers> {
 }
 
 /**
- * `seriesIds` の代表点を同じ座標に持つ、地図のクリックのイベントを作る。
- * MapCanvas が読むのは feature の `seriesId` と座標だけなので、他の欄は埋めない。
+ * 押した位置 (0, 0) にある `feature` 1 件だけを持つ、地図のマウスイベントを作る。
+ * クリックにもホバーにも使う。
+ * 地図のモックの `project` は座標をそのまま画面の位置にするので、`feature` の座標も (0, 0) にして、押した位置との距離を 0 にする。
  */
-function mouseEventOn(...seriesIds: string[]): MapLayerMouseEvent {
+function mouseEventOver(
+  properties: Record<string, string>,
+): MapLayerMouseEvent {
+  const feature = {
+    properties,
+    geometry: { type: "Point", coordinates: [0, 0] },
+  };
+
   return {
     point: { x: 0, y: 0 },
-    features: seriesIds.map((seriesId) => ({
-      properties: { seriesId },
-      geometry: { type: "Point", coordinates: [0, 0] },
-    })),
+    features: [feature],
   } as unknown as MapLayerMouseEvent;
+}
+
+/** 単独の代表点 `seriesId` の上のマウスイベントを作る。 */
+function mouseEventOnPoint(seriesId: string): MapLayerMouseEvent {
+  return mouseEventOver({ seriesId });
+}
+
+/** `seriesIds` のシリーズをまとめた 1 つのクラスターの上のマウスイベントを作る。 */
+function mouseEventOnCluster(...seriesIds: string[]): MapLayerMouseEvent {
+  return mouseEventOver({ seriesIds: JSON.stringify(seriesIds) });
 }
 
 /** `Locus` が無い地点のマウスイベントを作る。 */
@@ -533,7 +548,7 @@ describe("MapCanvas", () => {
 
     expect(lastProps().cursor).not.toBe("pointer");
 
-    act(() => lastProps().onMouseEnter?.(mouseEventOn("sparta")));
+    act(() => lastProps().onMouseEnter?.(mouseEventOnPoint("sparta")));
 
     expect(lastProps().cursor).toBe("pointer");
 
@@ -551,7 +566,7 @@ describe("MapCanvas", () => {
   it("事物のクリックで、その seriesId のシリーズを詳細カードへ渡す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: SPARTA },
@@ -561,7 +576,7 @@ describe("MapCanvas", () => {
   it("選択中に事物の無い所をクリックしても、選択を外さず詳細カードを開いたままにする", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
     expect(childPropsOf(SeriesDetailCard).series).toBe(SPARTA);
@@ -644,7 +659,7 @@ describe("MapCanvas", () => {
   it("事物のクリックで選んだシリーズの id を、一覧パネルとシリーズのレイヤへ渡す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
     expect(seriesLayersProps().selectedSeries?.id).toBe("sparta");
@@ -665,7 +680,7 @@ describe("MapCanvas", () => {
   it("詳細カードを閉じると、カードを閉じた形にし、一覧パネルとシリーズのレイヤの選択は残る", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() =>
       childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
         SeriesDetailCard,
@@ -681,7 +696,7 @@ describe("MapCanvas", () => {
   it("詳細カードを閉じた後に同じシリーズを一覧パネルで選ぶと、詳細カードを開き直す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
     selectFromPanel("sparta");
 
@@ -712,7 +727,7 @@ describe("MapCanvas", () => {
   it("選んだシリーズと狭いタグを共有しないシリーズは、関連するシリーズとして詳細カードへ渡さない", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(
       childPropsOf<ComponentProps<typeof SeriesDetailCard>>(SeriesDetailCard)
@@ -723,7 +738,7 @@ describe("MapCanvas", () => {
   it("詳細カードで関連するシリーズを押すと、そのシリーズへ選択が移り、一覧パネルとシリーズのレイヤも同じ id になる", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() =>
       childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
         SeriesDetailCard,
@@ -740,7 +755,7 @@ describe("MapCanvas", () => {
   it("シリーズを選ぶと、シリーズのレイヤへ渡すカレントウィンドウを、そのシリーズの timeRange にする", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
   });
@@ -764,7 +779,7 @@ describe("MapCanvas", () => {
   it("シリーズを選ぶと、era スライダーにそのシリーズの timeRange を固定して描かせ、選択を外すと固定を解く", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
 
@@ -778,7 +793,7 @@ describe("MapCanvas", () => {
 
     expect(eraSliderProps().selectedSeries).toBeNull();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(eraSliderProps().selectedSeries).toBe(SPARTA);
 
@@ -793,7 +808,7 @@ describe("MapCanvas", () => {
   it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() => eraSliderProps().onPositionChange(0.9));
 
     expect(eraSliderProps().position).toBe(INITIAL_POSITION);
@@ -803,7 +818,7 @@ describe("MapCanvas", () => {
   it("選択を外すと、選択の前のスライダーの位置から求めたカレントウィンドウへ戻す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     deselectFromEraSlider();
 
     expect(seriesLayersProps().currentWindow).toEqual(
@@ -870,7 +885,7 @@ describe("MapCanvas", () => {
     act(() => seriesPanelProps().onOpenChange(false));
     easeTo.mockClear();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(easeTo).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -924,7 +939,7 @@ describe("MapCanvas", () => {
   it("事物のクリックで選んでも、一覧パネルで選んだときと同じくその代表点へ地図の中心を移す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(easeTo).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ center: SPARTA_COORDINATES }),
@@ -1007,7 +1022,7 @@ describe("MapCanvas", () => {
   it("選択中のシリーズが絞り込みで一覧パネルと地図から消えても、選択は外れず詳細カードを開いたままにする", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
 
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
@@ -1074,7 +1089,7 @@ describe("MapCanvas（スマホの幅）", () => {
   it("地図の点を押すと、シートを list の段にして詳細カードの中身を置く", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(bottomSheetProps().stage).toBe("list");
     expect(
@@ -1088,7 +1103,7 @@ describe("MapCanvas（スマホの幅）", () => {
   it("詳細の操作の行の閉じるボタンで閉じると、選択は外さず、シートを era の段へ下げる", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     act(() => detailNavigationProps().onCollapse());
 
@@ -1118,7 +1133,7 @@ describe("MapCanvas（スマホの幅）", () => {
       propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
     ).toBe(false);
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(
       propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
@@ -1130,7 +1145,7 @@ describe("MapCanvas（スマホの幅）", () => {
 
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(true);
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
     expect(detailNavigationProps().isEraSliderShown).toBe(true);
@@ -1146,7 +1161,7 @@ describe("MapCanvas（スマホの幅）", () => {
 
   it("詳細の「一覧へ」を押すと、選択が外れて一覧の中身へ戻る", async () => {
     await renderMapCanvas();
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     vi.useFakeTimers();
     act(() => {
@@ -1163,7 +1178,7 @@ describe("MapCanvas（スマホの幅）", () => {
 
   it("詳細の「一覧へ」を押しても、押したボタンの波が見える間は選択を外さない", async () => {
     await renderMapCanvas();
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     vi.useFakeTimers();
     act(() => {
@@ -1299,7 +1314,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     await renderMapCanvas();
     reportListHeight();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(easeTo).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -1368,7 +1383,7 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
   it("同じ座標の事物を押すと、候補の一覧に 2 シリーズが並び、選択はまだ変わらない", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
     expect(
       childPropsOf(SeriesCandidateOverlay).candidates.map(({ id }) => id),
@@ -1381,7 +1396,7 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
     "候補の一覧で %s の行を押すと、そのシリーズを選択して詳細カードを出し、候補の一覧を閉じる",
     async (seriesId) => {
       await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
-      act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+      act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
       act(() => childPropsOf(SeriesCandidateOverlay).onSelect(seriesId));
 
@@ -1393,7 +1408,7 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
   it("重ならない点を押すと、候補の一覧を出さずにそのまま選択する", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
     expect(childPropsOf(SeriesDetailCard).series.id).toBe("sparta");
@@ -1401,8 +1416,8 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
 
   it("候補が 0 件のクリックで、候補の一覧を閉じ、選択は変えない", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
-    act(() => lastProps().onClick?.(mouseEventOn("okane-no-rekishi")));
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("okane-no-rekishi")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
@@ -1427,7 +1442,7 @@ describe("MapCanvas（スマホの幅の重なった代表点の選び分け）"
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
     const stage = bottomSheetProps().stage;
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
     expect(bottomSheetProps().stage).toBe(stage);
     expect(
@@ -1437,7 +1452,7 @@ describe("MapCanvas（スマホの幅の重なった代表点の選び分け）"
 
   it("候補の一覧の行を押すと、そのシリーズの詳細カードの中身をシートに置く", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
     act(() => childPropsOf(SeriesCandidateOverlay).onSelect("athens"));
 
@@ -1447,13 +1462,16 @@ describe("MapCanvas（スマホの幅の重なった代表点の選び分け）"
 });
 
 describe("MapCanvas（代表点へのホバー）", () => {
-  /** `pointerType` の入力から来た、`seriesIds` の代表点の上のマウスイベントを作る。 */
+  /**
+   * `over` の位置のマウスイベントに、`pointerType` の入力から来たことを足す。
+   * `over` を渡さなければ、feature が無い位置のイベントにする。
+   */
   function moveOn(
     pointerType: string | undefined,
-    ...seriesIds: string[]
+    over: MapLayerMouseEvent = mouseEventOnBlank(),
   ): MapLayerMouseEvent {
     return {
-      ...mouseEventOn(...seriesIds),
+      ...over,
       originalEvent: pointerType === undefined ? undefined : { pointerType },
     } as unknown as MapLayerMouseEvent;
   }
@@ -1465,9 +1483,9 @@ describe("MapCanvas（代表点へのホバー）", () => {
     });
   }
 
-  /** マウスを `seriesIds` の代表点にホバーし、ツールチップが出るまでの待ちを明けさせる。 */
-  function hoverAndWait(...seriesIds: string[]): void {
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", ...seriesIds)));
+  /** マウスを `over` の位置にホバーし、ツールチップが出るまでの待ちを明けさせる。 */
+  function hoverAndWait(over: MapLayerMouseEvent): void {
+    act(() => lastProps().onMouseMove?.(moveOn("mouse", over)));
     wait(TOOLTIP_SHOW_DELAY_MS);
   }
 
@@ -1504,7 +1522,9 @@ describe("MapCanvas（代表点へのホバー）", () => {
   it("マウスを代表点にホバーしても待ちが明けるまではツールチップを出さず、明けるとそのシリーズのツールチップを出し、選択は変えない", async () => {
     await renderWithFakeTimers();
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS - 1);
 
     expect(tooltipIds()).toBeUndefined();
@@ -1518,9 +1538,13 @@ describe("MapCanvas（代表点へのホバー）", () => {
   it("同じ代表点の上でマウスが動き続けても、待ちを延ばさずツールチップを出す", async () => {
     await renderWithFakeTimers();
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS - 100);
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(100);
 
     expect(tooltipIds()).toEqual(["sparta"]);
@@ -1528,7 +1552,9 @@ describe("MapCanvas（代表点へのホバー）", () => {
 
   it("待ちが明ける前に代表点から離れると、ツールチップを出さない", async () => {
     await renderWithFakeTimers();
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS - 1);
 
     act(() => lastProps().onMouseMove?.(moveOn("mouse")));
@@ -1539,7 +1565,7 @@ describe("MapCanvas（代表点へのホバー）", () => {
 
   it("ツールチップが出た後に離すと、すぐに消す", async () => {
     await renderWithFakeTimers();
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
 
     act(() => lastProps().onMouseLeave?.(moveOn("mouse")));
 
@@ -1548,31 +1574,41 @@ describe("MapCanvas（代表点へのホバー）", () => {
 
   it("ツールチップが出ている間に別の代表点へ移ると、待たずにそのツールチップへ替える", async () => {
     await renderWithFakeTimers(OVERLAPPING_SERIES);
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "okane-no-rekishi")));
+    act(() =>
+      lastProps().onMouseMove?.(
+        moveOn("mouse", mouseEventOnPoint("okane-no-rekishi")),
+      ),
+    );
 
     expect(tooltipIds()).toEqual(["okane-no-rekishi"]);
   });
 
   it("ツールチップが消えてから待たずに出せる時間の内に別の代表点へホバーすると、待たずに出す", async () => {
     await renderWithFakeTimers();
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
     act(() => lastProps().onMouseMove?.(moveOn("mouse")));
     wait(TOOLTIP_SKIP_WINDOW_MS - 1);
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "okane-no-rekishi")));
+    act(() =>
+      lastProps().onMouseMove?.(
+        moveOn("mouse", mouseEventOnPoint("okane-no-rekishi")),
+      ),
+    );
 
     expect(tooltipIds()).toEqual(["okane-no-rekishi"]);
   });
 
   it("ツールチップが消えてから待たずに出せる時間を過ぎると、また待ってから出す", async () => {
     await renderWithFakeTimers();
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
     act(() => lastProps().onMouseMove?.(moveOn("mouse")));
     wait(TOOLTIP_SKIP_WINDOW_MS);
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
 
     expect(tooltipIds()).toBeUndefined();
   });
@@ -1580,14 +1616,14 @@ describe("MapCanvas（代表点へのホバー）", () => {
   it("重なった代表点にホバーすると、重なったシリーズを全部ツールチップに並べる", async () => {
     await renderWithFakeTimers(OVERLAPPING_SERIES);
 
-    hoverAndWait("sparta", "athens");
+    hoverAndWait(mouseEventOnCluster("sparta", "athens"));
 
     expect(tooltipIds()).toEqual(["sparta", "athens"]);
   });
 
   it("タッチの入力ではツールチップを出さず、押した代表点のシリーズを選択する", async () => {
     await renderWithFakeTimers();
-    const touched = moveOn("touch", "sparta");
+    const touched = moveOn("touch", mouseEventOnPoint("sparta"));
 
     queryRenderedFeatures.mockReturnValueOnce(touched.features as never);
     act(() => lastProps().onMouseMove?.(touched));
@@ -1615,22 +1651,28 @@ describe("MapCanvas（代表点へのホバー）", () => {
     await renderWithFakeTimers();
     firePointer("pointerdown", "touch");
 
-    act(() => lastProps().onMouseMove?.(moveOn(undefined, "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn(undefined, mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS);
 
     expect(tooltipIds()).toBeUndefined();
 
     firePointer("pointermove", "mouse");
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
 
     expect(tooltipIds()).toEqual(["sparta"]);
   });
 
   it("候補の一覧が開いている間は、ツールチップを出さない", async () => {
     await renderWithFakeTimers(OVERLAPPING_SERIES);
-    hoverAndWait("sparta", "athens");
+    hoverAndWait(mouseEventOnCluster("sparta", "athens"));
 
-    act(() => lastProps().onClick?.(moveOn("mouse", "sparta", "athens")));
+    act(() =>
+      lastProps().onClick?.(
+        moveOn("mouse", mouseEventOnCluster("sparta", "athens")),
+      ),
+    );
 
     expect(childOfType(SeriesCandidateOverlay)).toBeDefined();
     expect(tooltipIds()).toBeUndefined();
@@ -1732,7 +1774,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     await renderMapCanvas();
     const lengthBefore = window.history.length;
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(window.location.search).toBe("?series=sparta");
     expect(window.history.length).toBe(lengthBefore + 1);
@@ -1751,7 +1793,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
   it("ブラウザの戻るで URL が変わると、選択を URL から読み直し、履歴に積み増さない", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     const lengthBefore = window.history.length;
 
     act(() => {
@@ -1784,7 +1826,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
   it("詳細カードを閉じて選択を外した後に、ブラウザの戻るで URL がシリーズを指すと、詳細カードを開き直す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() => childPropsOf(SeriesDetailCard).onOpenChange(false));
     act(() => {
       eraSliderProps().onDeselect();
