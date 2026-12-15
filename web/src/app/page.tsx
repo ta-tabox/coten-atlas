@@ -7,12 +7,12 @@
  * エピソードだけはビルド時に読まず、`MapCanvas` が実行時に fetch する。
  *
  * `presentEnd` もビルドした時点の年で確定させ、ブラウザの時計を読まない。
- * ブラウザの時計を読まない理由は docs/adr/20260911-era-fade-window-only.md が持つ。
+ * ブラウザの時計を読まない理由は docs/adr/20260911-present-end-at-build.md が持つ。
  */
 
 import MapCanvas from "@/components/map/MapCanvas";
 import { loadEras, loadLoci, loadSeries } from "@/lib/catalog-dir";
-import { presentEndOf } from "@/lib/era/scale";
+import { getPresentEnd } from "@/lib/era/scale";
 import { toMapLoci } from "@/lib/map/loci";
 
 /** `catalog/` から読んだシリーズ・事物・時代区分とビルドした時点の年を `MapCanvas` へ渡し、地図のトップページを描く。 */
@@ -24,7 +24,7 @@ export default function Page() {
       loci={toMapLoci(loadLoci(), seriesList)}
       seriesList={seriesList}
       eras={loadEras()}
-      presentEnd={presentEndOf(new Date())}
+      presentEnd={getPresentEnd(new Date())}
     />
   );
 }

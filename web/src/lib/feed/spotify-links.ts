@@ -25,7 +25,7 @@ function normalizeTitle(title: string): string {
 }
 
 /** 公開日（`YYYY-MM-DD`）と題から、回を結ぶ鍵を作る。 */
-function keyOf(date: string, title: string): string {
+function getKey(date: string, title: string): string {
   return `${date}\t${normalizeTitle(title)}`;
 }
 
@@ -57,14 +57,14 @@ export function setSpotifyUrls(
   spotifyEpisodes: readonly SpotifyEpisode[],
 ): Episode[] {
   const spotifyByKey = groupBy(spotifyEpisodes, ({ releaseDate, title }) =>
-    keyOf(releaseDate, title),
+    getKey(releaseDate, title),
   );
   const episodesByKey = groupBy(episodes, ({ pubDate, title }) =>
-    keyOf(pubDate.slice(0, 10), title),
+    getKey(pubDate.slice(0, 10), title),
   );
 
   return episodes.map((episode) => {
-    const key = keyOf(episode.pubDate.slice(0, 10), episode.title);
+    const key = getKey(episode.pubDate.slice(0, 10), episode.title);
     const candidates = spotifyByKey.get(key) ?? [];
     const sameKeyEpisodes = episodesByKey.get(key) ?? [];
 

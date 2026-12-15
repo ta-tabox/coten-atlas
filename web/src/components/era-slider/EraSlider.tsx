@@ -1,24 +1,25 @@
 "use client";
 
 /**
- * 時代区分を 1 本のトラックに並べ、現在窓の位置を選ばせる era スライダーの部品を置く。
+ * 時代区分を 1 本のトラックに並べ、カレントウィンドウの位置を選ばせる era スライダーの部品を置く。
  * 拡大すると、一部の era（`zoomedEraCount` 個）だけがトラックに入り、左右のボタンと指の送りで表示範囲をずらして細かく選べる。
  *
  * 位置を保持しない。
  * 表示するのは props で受け取った `position` で、動かされた位置は `onPositionChange` で返す。
  * 拡大しているか・表示範囲の左端だけを、この部品が持つ。
- * 現在窓の求め方は `@/lib/era/window`、表示範囲の求め方は `@/lib/era/view`、指の操作の受け方は `./use-era-track-gesture` が担当する。
+ * カレントウィンドウの求め方は `@/lib/era/window`、表示範囲の求め方は `@/lib/era/view`、指の操作の受け方は `./use-era-track-gesture` が担当する。
  *
- * 現在窓の中心が乗る era は、セルの幅を変えずに背景・太字・下線で強調する。
+ * カレントウィンドウの中心が乗る era は、セルの幅を変えずに背景・太字・下線で強調する。
  * セルの幅を変えると、指を止めていても下のセルが動き、指の位置と年の対応が崩れる。
  * `<input type="range">` はキーボードの操作と読み上げだけを受け、画面には出さない。
  *
  * MapLibre の DOM へ入れない理由は docs/adr/20260831-map-dom-boundary.md が正。
  */
 
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import EraSliderIconButton from "@/components/era-slider/EraSliderIconButton";
 import EraSliderPanButton from "@/components/era-slider/EraSliderPanButton";
+import EraSliderWindowLabel from "@/components/era-slider/EraSliderWindowLabel";
 import { useEraTrackGesture } from "@/components/era-slider/use-era-track-gesture";
 import ChevronsLeftIcon from "@/components/icons/ChevronsLeftIcon";
 import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
@@ -28,21 +29,24 @@ import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
 import { eraIndexAt, positionToYear, STEPS_PER_ERA } from "@/lib/era/scale";
 import {
   FULL_VIEW,
+  getPanStep,
+  getViewPercent,
+  getZoomedSpan,
   keepWindowInView,
-  panStepOf,
   panViewMinBy,
   type ViewRange,
   viewMinCenteredOn,
-  viewPercentOf,
-  zoomedSpanOf,
 } from "@/lib/era/view";
 import {
+  type CurrentWindow,
+  type CurrentWindowPositions,
   currentWindow,
   currentWindowPositions,
+  getWindowPositions,
   WINDOW_WIDTH_IN_ERAS,
 } from "@/lib/era/window";
 import { formatTimeRange, formatYearWithoutUnit } from "@/lib/format";
-import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
+import { type EraList, getEndYear } from "@/lib/schema/era";
 
 const SLIDER_ID = "era-slider";
 
@@ -54,29 +58,105 @@ type EraSliderProps = {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
+  /**
+   * 固定している窓がどのシリーズの期間かを示す見出しで、渡すと帯の見本・「表示中」・年の範囲の代わりに見出しの左に置く。
+   * 選択が無ければ null。
+   */
+  selectionHeading: ReactNode | null;
+  /** 見出しの右で拡大のボタンの前に置く、選択についての操作で、無ければ null。 */
+  selectionAction: ReactNode | null;
+  /**
+   * 窓を固定するときに描く年の範囲で、固定しなければ null。
+   * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
+   */
+  lockedWindow: CurrentWindow | null;
 };
 
-/** 描く境目の年 1 つと、トラックの左端から測った、その年を中心に置く位置。 */
+/** スライダーが描く窓の、両端の位置と年の範囲の文字。 */
+type DrawnWindow = {
+  positions: CurrentWindowPositions;
+  years: string;
+};
+
+/** 帯の下に描く年の文字 1 つと、トラックの左端から測った、その文字を中心に置く位置。 */
 type BoundaryLabel = {
   key: string;
-  year: number;
+  text: string;
   leftPercent: number;
 };
 
+/**
+ * 帯の幅（トラックの幅に対する %）がこれより狭いとき、帯の両端の年を分けて置かず、帯の中央に 1 つの文字でまとめる。
+ *
+ * 9px の年の文字 2 つが重ならない帯の幅は、トラックの最も狭いスマホの幅（約 350px）で約 30px（約 9%）なので、余裕を持たせた値にする。
+ */
+const MIN_SPLIT_BAND_PERCENT = 12;
+
+/**
+ * 窓を固定しているとき、固定した年の範囲（`lockedWindow`）の始まりと終わりの年を、帯の左端（`bandLeft`）と右端（`bandRight`）に置く境目の年として返す。
+ * 帯が `MIN_SPLIT_BAND_PERCENT` より狭ければ、二つの年が重ならないよう「始まり–終わり」の 1 つの文字にして帯の中央に置き、始まりと終わりが同じ年なら、その年だけを返す。
+ *
+ * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
+ * まとめるときの区切りは全角の「〜」でなく en dash にし、小さな文字で区切りの両側が空いて年が離れて見えないようにする。
+ */
+function getLockedEdgeLabels(
+  lockedWindow: CurrentWindow,
+  bandLeft: number,
+  bandRight: number,
+): BoundaryLabel[] {
+  const start = formatYearWithoutUnit(lockedWindow.start);
+  const end = formatYearWithoutUnit(lockedWindow.end);
+  const center = (bandLeft + bandRight) / 2;
+
+  if (lockedWindow.start === lockedWindow.end) {
+    return [{ key: "range", text: start, leftPercent: center }];
+  }
+
+  if (bandRight - bandLeft < MIN_SPLIT_BAND_PERCENT) {
+    return [{ key: "range", text: `${start}–${end}`, leftPercent: center }];
+  }
+
+  return [
+    { key: "start", text: start, leftPercent: bandLeft },
+    { key: "end", text: end, leftPercent: bandRight },
+  ];
+}
+
+/**
+ * スライダーが描く窓を返す。
+ * `lockedWindow` があればその年の範囲を、無ければ `position` の周りの窓を描く。
+ */
+function getDrawnWindow({
+  position,
+  eras,
+  presentEnd,
+  lockedWindow,
+}: {
+  position: number;
+  eras: EraList;
+  presentEnd: number;
+  lockedWindow: CurrentWindow | null;
+}): DrawnWindow {
+  if (lockedWindow === null) {
+    return {
+      positions: currentWindowPositions({ position, eras }),
+      years: formatTimeRange(currentWindow({ position, eras, presentEnd })),
+    };
+  }
+
+  return {
+    positions: getWindowPositions({ window: lockedWindow, eras, presentEnd }),
+    years: formatTimeRange(lockedWindow),
+  };
+}
+
 /** `eras` の `index` 番目の始まりの年を返す。 */
-function startYearOf(eras: EraList, index: number): number {
+function getStartYear(eras: EraList, index: number): number {
   return eras[index].start;
 }
 
-/** `eras` の `index` 番目の終わりの年を返し、終わっていない era なら `presentEnd` を返す。 */
-function endYearOf(eras: EraList, index: number, presentEnd: number): number {
-  const { end } = eras[index];
-
-  return end === ERA_END_PRESENT ? presentEnd : end;
-}
-
 /** 全体を映しているとき、強調した era の始まりと終わりの年を、そのセルの両端の縦線を中心に置く境目の年として返す。 */
-function emphasizedEraLabelsOf(
+function getEmphasizedEraLabels(
   eras: EraList,
   emphasizedIndex: number,
   presentEnd: number,
@@ -84,19 +164,21 @@ function emphasizedEraLabelsOf(
   return [
     {
       key: "start",
-      year: startYearOf(eras, emphasizedIndex),
+      text: formatYearWithoutUnit(getStartYear(eras, emphasizedIndex)),
       leftPercent: (emphasizedIndex / eras.length) * 100,
     },
     {
       key: "end",
-      year: endYearOf(eras, emphasizedIndex, presentEnd),
+      text: formatYearWithoutUnit(
+        getEndYear(eras[emphasizedIndex], presentEnd),
+      ),
       leftPercent: ((emphasizedIndex + 1) / eras.length) * 100,
     },
   ];
 }
 
 /** 拡大しているとき、表示範囲の左端と右端の年を、トラックの両端の縦線を中心に置く境目の年として返す。 */
-function viewEdgeLabelsOf(
+function getViewEdgeLabels(
   view: ViewRange,
   eras: EraList,
   presentEnd: number,
@@ -105,14 +187,22 @@ function viewEdgeLabelsOf(
     positionToYear({ position, eras, presentEnd });
 
   return [
-    { key: "start", year: yearAt(view.min), leftPercent: 0 },
-    { key: "end", year: yearAt(view.min + view.span), leftPercent: 100 },
+    {
+      key: "start",
+      text: formatYearWithoutUnit(yearAt(view.min)),
+      leftPercent: 0,
+    },
+    {
+      key: "end",
+      text: formatYearWithoutUnit(yearAt(view.min + view.span)),
+      leftPercent: 100,
+    },
   ];
 }
 
 /**
- * `eras` の区間を 1 本のトラックに等幅で並べ、`position` の周りの現在窓を帯で重ねたスライダー。
- * 現在窓は、年の範囲の文字とトラックの上の帯の 2 つで示し、`position` が指す 1 点はつまみで示す。
+ * `eras` の区間を 1 本のトラックに等幅で並べ、`position` の周りのカレントウィンドウを帯で重ねたスライダー。
+ * カレントウィンドウは、年の範囲の文字とトラックの上の帯の 2 つで示し、`position` が指す 1 点はつまみで示す。
  */
 export default function EraSlider({
   eras,
@@ -121,14 +211,20 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
+  selectionHeading,
+  selectionAction,
+  lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
   const maxStep = eraCount * STEPS_PER_ERA;
-  const zoomSpan = zoomedSpanOf(eraCount, zoomedEraCount);
-  const windowPositions = currentWindowPositions({ position, eras });
-  const windowYears = formatTimeRange(
-    currentWindow({ position, eras, presentEnd }),
-  );
+  const zoomSpan = getZoomedSpan(eraCount, zoomedEraCount);
+  const isLocked = lockedWindow !== null;
+  const { positions: windowPositions, years: windowYears } = getDrawnWindow({
+    position,
+    eras,
+    presentEnd,
+    lockedWindow,
+  });
   const emphasizedIndex = eraIndexAt(
     (windowPositions.start + windowPositions.end) / 2,
     eras,
@@ -138,7 +234,7 @@ export default function EraSlider({
   const [viewMin, setViewMin] = useState(0);
   const [syncedPosition, setSyncedPosition] = useState(position);
 
-  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲が現在窓を見失わないよう左端を直す。
+  // キーボードや外部の操作で位置が動いたとき、拡大した表示範囲がカレントウィンドウが表示範囲の外に出ないよう左端を直す。
   // 左右のボタンは位置を動かさないので、窓を範囲の外へずらして見ることはできる。
   if (syncedPosition !== position) {
     setSyncedPosition(position);
@@ -163,18 +259,24 @@ export default function EraSlider({
   });
 
   const bandLeft = Math.min(
-    Math.max(viewPercentOf(windowPositions.start, view), 0),
+    Math.max(getViewPercent(windowPositions.start, view), 0),
     100,
   );
   const bandRight = Math.min(
-    Math.max(viewPercentOf(windowPositions.end, view), 0),
+    Math.max(getViewPercent(windowPositions.end, view), 0),
     100,
   );
-  const thumbPercent = viewPercentOf(position, view);
-  const isThumbVisible = thumbPercent >= 0 && thumbPercent <= 100;
-  const boundaryLabels = isZoomed
-    ? viewEdgeLabelsOf(view, eras, presentEnd)
-    : emphasizedEraLabelsOf(eras, emphasizedIndex, presentEnd);
+  const thumbPercent = getViewPercent(position, view);
+  const isThumbVisible = !isLocked && thumbPercent >= 0 && thumbPercent <= 100;
+  // 固定している間は、トラックとつまみにポインタの操作を渡さない。
+  const pointerHandlers = isLocked ? {} : trackHandlers;
+  const unlockedLabels = isZoomed
+    ? getViewEdgeLabels(view, eras, presentEnd)
+    : getEmphasizedEraLabels(eras, emphasizedIndex, presentEnd);
+  const boundaryLabels =
+    lockedWindow === null
+      ? unlockedLabels
+      : getLockedEdgeLabels(lockedWindow, bandLeft, bandRight);
 
   function toggleZoom() {
     if (!isZoomed) {
@@ -189,6 +291,7 @@ export default function EraSlider({
       data-testid="era-slider"
       data-dragging={isDragging ? "true" : undefined}
       data-zoomed={isZoomed ? "true" : undefined}
+      data-locked={isLocked ? "true" : undefined}
       className="group font-body text-ink"
     >
       {/* 画面にはスライダーの見出しを出さないが、スクリーンリーダーにはスライダーの名前として読ませる。 */}
@@ -197,25 +300,11 @@ export default function EraSlider({
       </label>
 
       <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-1.5">
-          {/* 右の年の範囲が、トラックの上の青い帯で示す範囲であることを、帯と同じ形の見本で結ぶ。 */}
-          <span
-            aria-hidden="true"
-            className="h-2.75 w-3 shrink-0 self-center rounded-xs border-x-2 border-point bg-point/15"
-          />
-          <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
-            表示中
-          </span>
-          {/* スライダーの aria-valuetext が同じ範囲を読み上げるので、スクリーンリーダーには重ねて読ませない。 */}
-          <p
-            aria-hidden="true"
-            className="text-[0.8125rem] font-medium whitespace-nowrap text-ink tabular-nums"
-          >
-            {windowYears}
-          </p>
-        </div>
+        {selectionHeading ?? <EraSliderWindowLabel years={windowYears} />}
 
         <div className="flex shrink-0 items-center gap-1">
+          {selectionAction}
+
           <EraSliderIconButton
             label="表示範囲を拡大して細かく調整する"
             isPressed={isZoomed}
@@ -249,7 +338,7 @@ export default function EraSlider({
             edge="start"
             icon={<ChevronsLeftIcon className="size-3" />}
             onClick={() =>
-              setViewMin(panViewMinBy(viewMin, -panStepOf(eraCount), zoomSpan))
+              setViewMin(panViewMinBy(viewMin, -getPanStep(eraCount), zoomSpan))
             }
           />
 
@@ -258,8 +347,8 @@ export default function EraSlider({
             <div
               ref={trackRef}
               data-testid="era-slider-track"
-              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none"
-              {...trackHandlers}
+              className="relative size-full cursor-pointer touch-none overflow-hidden bg-paper select-none group-data-[locked=true]:cursor-not-allowed"
+              {...pointerHandlers}
             >
               <ol className="absolute inset-0 m-0 list-none p-0">
                 {eras.map((era, index) => {
@@ -271,7 +360,7 @@ export default function EraSlider({
                       data-emphasized={isEmphasized ? "true" : undefined}
                       // 拡大の範囲に応じて位置と幅が連続に変わるので、Tailwind のユーティリティでなく style で渡す。
                       style={{
-                        left: `${viewPercentOf(index / eraCount, view)}%`,
+                        left: `${getViewPercent(index / eraCount, view)}%`,
                         width: `${100 / eraCount / view.span}%`,
                       }}
                       className="era-slider-cell"
@@ -289,7 +378,7 @@ export default function EraSlider({
                   left: `${bandLeft}%`,
                   width: `${Math.max(0, bandRight - bandLeft)}%`,
                 }}
-                className="pointer-events-none absolute inset-y-0 z-10 border-x-2 border-point bg-point/15 transition-[left,width] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
+                className="era-slider-window pointer-events-none absolute inset-y-0 z-10 transition-[left,width] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
               />
 
               <input
@@ -301,6 +390,7 @@ export default function EraSlider({
                 step={1}
                 value={Math.round(position * maxStep)}
                 aria-valuetext={windowYears}
+                disabled={isLocked}
                 onChange={(event) => {
                   onPositionChange(Number(event.target.value) / maxStep);
                 }}
@@ -316,7 +406,7 @@ export default function EraSlider({
             edge="end"
             icon={<ChevronsRightIcon className="size-3" />}
             onClick={() =>
-              setViewMin(panViewMinBy(viewMin, panStepOf(eraCount), zoomSpan))
+              setViewMin(panViewMinBy(viewMin, getPanStep(eraCount), zoomSpan))
             }
           />
         </div>
@@ -334,7 +424,7 @@ export default function EraSlider({
             }}
             className="era-slider-thumb"
             data-visible={isThumbVisible ? "true" : undefined}
-            {...trackHandlers}
+            {...pointerHandlers}
           />
         </div>
 
@@ -343,14 +433,14 @@ export default function EraSlider({
           aria-hidden="true"
           className={`pointer-events-none absolute bottom-0 h-3 text-[0.5625rem] font-medium text-ink-muted/70 tabular-nums transition-[left,right] duration-200 ease-out-expo ${isZoomed ? "inset-x-6" : "inset-x-0"}`}
         >
-          {boundaryLabels.map(({ key, year, leftPercent }) => (
+          {boundaryLabels.map(({ key, text, leftPercent }) => (
             <span
               key={key}
               data-testid="era-boundary-year"
               style={{ left: `${leftPercent}%` }}
               className="absolute top-0 -translate-x-1/2 leading-none whitespace-nowrap transition-[left] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
             >
-              {formatYearWithoutUnit(year)}
+              {text}
             </span>
           ))}
         </div>

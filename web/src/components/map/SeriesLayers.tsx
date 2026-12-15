@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * シリーズの事物を、円と輪のレイヤで地図へ描く部品を置く。
+ * シリーズの事物を、芯と淡い円と輪のレイヤで地図へ描く部品を置く。
  *
  * source と、地図上の見た目ごとのレイヤの部品（`@/components/map/layers/`）を並べるだけで、地図そのものは持たない。
  * 置く先は `MapCanvas` の子で、react-map-gl は親の地図を context から取得する。
@@ -11,51 +11,71 @@
  * ここは組み終わった値を source へ載せるだけで、シリーズを取得し直さない。
  */
 
-import { Source } from "react-map-gl/maplibre";
-import ContemporarySeriesRingLayer from "@/components/map/layers/ContemporarySeriesRingLayer";
+import { Layer, Source } from "react-map-gl/maplibre";
+import ClusterLayers from "@/components/map/layers/ClusterLayers";
+import SelectedSeriesCircleLayer from "@/components/map/layers/SelectedSeriesCircleLayer";
 import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingLayer";
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
+import type { LocusCluster } from "@/lib/map/clusters";
+import { APPEAR_RING_LAYER } from "@/lib/map/layers/point-presence";
+import type { LocusColor } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
 
 type SeriesLayersProps = {
   loci: MapLocusCollection;
-  /** 円の不透明度を決める、era スライダーの現在窓。 */
+  /** era スライダーのカレントウィンドウで、選択中のシリーズの事物のうち、ウィンドウと重なるものだけを選択中として示す。 */
   currentWindow: CurrentWindow;
   /**
-   * 輪で囲み、年の重なりで同時代のシリーズを決める起点のシリーズ。
+   * 選択中のシリーズ。
    * 選択が無ければ null。
    *
    * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
+  /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `getLocusColors` が返した値を渡す。 */
+  locusColors: readonly LocusColor[];
+  /** 単独の点でなく二重円と件数で描く、重なった代表点のクラスター。 */
+  clusters: readonly LocusCluster[];
 };
 
 /**
- * `loci` を geojson の source へ載せ、`currentWindow` から不透明度を決めた円のレイヤと、`selectedSeries` と同時代のシリーズの事物を縁取る輪のレイヤと、`selectedSeries` の事物を囲む輪のレイヤを重ねて描く。
+ * `loci` を geojson の source へ載せ、`locusColors` の事物をその色で描く芯と淡い円のレイヤと、現れた点から外へ薄れる輪のレイヤを重ねて描く。
+ * その上にクラスターを、さらに上に選択中のシリーズの事物の重ね描きと、`selectedSeries` の事物を囲む輪を描く。
  *
- * 輪のレイヤを円のレイヤより後に置くので、輪は円の上に描かれる。
+ * 選択中の点を最も上に置くので、選択中の点はクラスターの円に隠れず、選択中でない点はクラスターの円に隠れる。
  */
 export default function SeriesLayers({
   loci,
   currentWindow,
   selectedSeries,
+  locusColors,
+  clusters,
 }: SeriesLayersProps) {
+  const selectedSeriesId = selectedSeries?.id ?? null;
+
   return (
-    <Source id={SERIES_SOURCE_ID} type="geojson" data={loci}>
-      <SeriesCircleLayer loci={loci} currentWindow={currentWindow} />
-      <ContemporarySeriesRingLayer
-        loci={loci}
-        currentWindow={currentWindow}
-        selectedSeries={selectedSeries}
+    <>
+      {/* 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。 */}
+      <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
+        <SeriesCircleLayer
+          locusColors={locusColors}
+          selectedSeriesId={selectedSeriesId}
+        />
+        <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
+      </Source>
+      <ClusterLayers clusters={clusters} />
+      <SelectedSeriesCircleLayer
+        locusColors={locusColors}
+        selectedSeriesId={selectedSeriesId}
       />
       <SelectedSeriesRingLayer
         loci={loci}
         currentWindow={currentWindow}
-        selectedSeriesId={selectedSeries?.id ?? null}
+        selectedSeriesId={selectedSeriesId}
       />
-    </Source>
+    </>
   );
 }

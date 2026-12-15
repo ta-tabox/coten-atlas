@@ -18,7 +18,11 @@ beforeEach(() => {
 });
 
 /** `stage` の段のシートを描き、段の変更と era スライダーの出し入れを受ける関数を返す。 */
-function renderSheet(stage: SheetStage, isEraSliderShown = true) {
+function renderSheet(
+  stage: SheetStage,
+  isEraSliderShown = true,
+  hasRestoreEraSliderButton = true,
+) {
   const onStageChange = vi.fn();
   const onEraSliderShownChange = vi.fn();
   const onTargetHeightChange = vi.fn();
@@ -32,6 +36,7 @@ function renderSheet(stage: SheetStage, isEraSliderShown = true) {
       eraWindowLabel="前463年〜213年"
       isEraSliderShown={isEraSliderShown}
       onEraSliderShownChange={onEraSliderShownChange}
+      hasRestoreEraSliderButton={hasRestoreEraSliderButton}
       onTargetHeightChange={onTargetHeightChange}
     >
       <p>中身</p>
@@ -113,7 +118,13 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
     expect(onEraSliderShownChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 
-  it("「時代を変える」ボタンに、現在窓の年の範囲を表示する", () => {
+  it("取っ手の下へ出し直すボタンを出さない設定なら、list の段で era スライダーを隠しても「時代を変える」ボタンを出さない", () => {
+    renderSheet("list", false, false);
+
+    expect(screen.queryByRole("button", { name: /時代を変える/ })).toBeNull();
+  });
+
+  it("「時代を変える」ボタンに、カレントウィンドウの年の範囲を表示する", () => {
     renderSheet("list", false);
 
     expect(

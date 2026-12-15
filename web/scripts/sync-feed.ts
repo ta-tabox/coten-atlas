@@ -41,20 +41,26 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
-import { fetchAppleLookup, fetchAppleUnlinked } from "@scripts/apple-podcasts";
+import {
+  fetchAppleLookup,
+  fetchAppleUnlinked,
+} from "@scripts/sync/apple-podcasts";
 import {
   assertCatalogDir,
   EPISODES_FILE,
   SEASON_CORRECTIONS_FILE,
   SERIES_FILE,
-} from "@scripts/catalog-files";
-import { readJsonFile, writeJsonFile } from "@scripts/json-file";
-import { fetchSpotifyLatest, fetchSpotifyUnlinked } from "@scripts/spotify";
+} from "@scripts/sync/catalog-files";
+import { readJsonFile, writeJsonFile } from "@scripts/sync/json-file";
+import {
+  fetchSpotifyLatest,
+  fetchSpotifyUnlinked,
+} from "@scripts/sync/spotify";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
+  getSeasonKey,
+  getSeriesId,
   listUncorrectedSeasonMismatches,
-  seasonKeyOf,
-  seriesIdOf,
 } from "@/lib/feed/assign";
 import { type Assignment, toEpisode } from "@/lib/feed/episode";
 import { parseFeed } from "@/lib/feed/parse";
@@ -146,7 +152,7 @@ function readPreviousEpisodes(file: string): Map<string, Episode> {
  * 前回の同期で `guid` の回に付いていた seriesId を返す。
  * 前回に無い回と、前回は未割当だった回は null を返す。
  */
-function previousSeriesIdOf(
+function getPreviousSeriesId(
   previous: ReadonlyMap<string, Episode>,
   guid: string,
 ): string | null {
@@ -206,7 +212,7 @@ function warnLostAssignments(
 ): void {
   const lost = assignments.filter(
     ({ item, seriesId }) =>
-      seriesId === null && previousSeriesIdOf(previous, item.guid) !== null,
+      seriesId === null && getPreviousSeriesId(previous, item.guid) !== null,
   );
 
   if (lost.length > 0) {
@@ -229,7 +235,7 @@ function warnReassigned(
   previous: ReadonlyMap<string, Episode>,
 ): void {
   const reassigned = assignments.filter(({ item, seriesId }) => {
-    const previousSeriesId = previousSeriesIdOf(previous, item.guid);
+    const previousSeriesId = getPreviousSeriesId(previous, item.guid);
 
     return (
       seriesId !== null &&
@@ -243,7 +249,7 @@ function warnReassigned(
       `前回と別のシリーズへ割り当たった回が ${reassigned.length} 件ある: ${reassigned
         .map(
           ({ item, seriesId }) =>
-            `${item.guid}（${previousSeriesIdOf(previous, item.guid)} → ${seriesId}）`,
+            `${item.guid}（${getPreviousSeriesId(previous, item.guid)} → ${seriesId}）`,
         )
         .join(", ")}`,
     );
@@ -464,9 +470,9 @@ async function main(): Promise<void> {
 
   const syncedAt = new Date().toISOString();
   const assignments: Assignment[] = items.map((item) => {
-    const key = seasonKeyOf(item, corrections);
+    const key = getSeasonKey(item, corrections);
 
-    return { item, key, seriesId: seriesIdOf(key.season, series) };
+    return { item, key, seriesId: getSeriesId(key.season, series) };
   });
 
   warnLostAssignments(assignments, previous);

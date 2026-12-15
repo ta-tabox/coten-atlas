@@ -13,7 +13,7 @@ import type { MapLocusCollection } from "@/lib/map/loci";
 
 type SelectedSeriesRingLayerProps = {
   loci: MapLocusCollection;
-  /** 輪を描く事物を、円が描かれている事物に絞る era スライダーの現在窓。 */
+  /** 輪を描く事物を、円が描かれている事物に絞る era スライダーのカレントウィンドウ。 */
   currentWindow: CurrentWindow;
   /**
    * 輪で囲むシリーズの id。
@@ -22,7 +22,7 @@ type SelectedSeriesRingLayerProps = {
   selectedSeriesId: string | null;
 };
 
-/** 選択中のシリーズ（`selectedSeriesId`）の事物のうち、現在窓（`currentWindow`）と重なるものを輪で囲む。 */
+/** 選択中のシリーズ（`selectedSeriesId`）の事物のうち、カレントウィンドウ（`currentWindow`）と重なるものを輪で囲む。 */
 export default function SelectedSeriesRingLayer({
   loci,
   currentWindow,

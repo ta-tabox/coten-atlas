@@ -9,7 +9,6 @@
 
 @import "tailwindcss";
 
-/* `--color-point`・`--color-selected`・`--color-contemporary` は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d5e4f7;
@@ -18,8 +17,15 @@
   --color-heading: #6e4e48;
   --color-point: #507db2;
   --color-link: #507db2;
-  --color-selected: #b91900;
-  --color-contemporary: #ec8a78;
+  /* 次の 4 色は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
+  --color-dot: #8c4a32;
+  --color-dot-mid: #ad7e6c;
+  --color-dot-faint: #c8a99c;
+  --color-selected: #d94826;
+  --color-particle-1: #ff6859;
+  --color-particle-2: #ffa780;
+  --color-particle-3: #ffbb5c;
+  --color-particle-4: #008d94;
 
   --font-heading:
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic,
@@ -33,10 +39,24 @@
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
+  /* 配信基盤のマークの角の丸みで、`SpotifyIcon` の四角の角（32px のときの `rx` 7）と同じ値を持つので、どちらかを変えるときは両方を直す。 */
+  --radius-mark: 0.4375rem;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-ripple: ripple 0.4s ease-out forwards;
+  /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
+  --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
+  --duration-tap: 640ms;
+  --duration-release: 200ms;
+  --duration-pulse: 1600ms;
+
+  --animate-ripple: ripple 550ms ease-out forwards;
+  --animate-particle: particle 1200ms var(--ease-tap) forwards;
+  --animate-panel-in: panel-in 200ms var(--ease-tap) both;
+  --animate-panel-out: panel-out 160ms ease-in forwards;
+  /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
+  --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
+  --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
 
   @keyframes ripple {
     from {
@@ -46,6 +66,51 @@
 
     to {
       transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  @keyframes panel-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  @keyframes sheet-expand {
+    from {
+      opacity: 0;
+      transform: scale(0.5, 0.1);
+    }
+  }
+
+  @keyframes sheet-collapse {
+    to {
+      opacity: 0;
+      transform: scale(0.5, 0.1);
+    }
+  }
+
+  /* 粒ごとの飛ぶ先は、粒の要素が `--particle-x`・`--particle-y` に持つ。 */
+  @keyframes particle {
+    from {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    to {
+      transform: translate(
+          calc(-50% + var(--particle-x)),
+          calc(-50% + var(--particle-y))
+        )
+        scale(0);
       opacity: 0;
     }
   }
@@ -83,6 +148,12 @@
   }
 }
 
+/* `stable-scrollbar` は、縦にスクロールする枠に、スクロールバーの幅を常に空けておく。
+   絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。 */
+@utility stable-scrollbar {
+  scrollbar-gutter: stable;
+}
+
 /* era スライダーの 3 つの部品は、拡大・強調・ドラッグ中・つまみの表示の組み合わせで見た目が変わり、className に並べると一行で読めないので、状態を `data-*` 属性で指す規則として持つ。
    `data-zoomed` と `data-dragging` は、スライダーの根の要素が持つ。
    ドラッグ中は、指に合わせて動く要素の transition を外し、動きが指に遅れないようにする。 */
@@ -114,6 +185,22 @@
 
   [data-dragging="true"] & {
     @apply transition-none;
+  }
+
+  /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
+  [data-locked="true"] & {
+    @apply bg-rule/40 font-medium text-ink-muted/60;
+    box-shadow: none;
+  }
+}
+
+/* `era-slider-window` は、トラックの上の窓の帯と、見出しの横の帯の見本に、窓の色を当てる。
+   窓を固定している間は、選択中のシリーズに合わせた窓であることを示すため、選択の色にする。 */
+@utility era-slider-window {
+  @apply border-x-2 border-point bg-point/15;
+
+  [data-locked="true"] & {
+    @apply border-selected bg-selected/15;
   }
 }
 
@@ -219,9 +306,37 @@
     visibility 0s linear 0s;
 }
 
+/* 配信のボタンの並び（`ListenLinksPopover`）は、開くときに角から広がって現れ、閉じるときに同じ角へ縮んで消える。
+   時間とイージングは、一覧パネルと詳細カードの出入り（`--animate-panel-in`・`--animate-panel-out`）と揃える。
+   `display` と `overlay` を離散的に遷移させ、閉じる動きが終わるまで並びを最前面に残す。 */
+[data-listen-popover] {
+  opacity: 0;
+  scale: 0.95;
+  transition:
+    opacity 160ms ease-in,
+    scale 160ms ease-in,
+    display 160ms allow-discrete,
+    overlay 160ms allow-discrete;
+}
+
+[data-listen-popover]:popover-open {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-tap);
+}
+
+@starting-style {
+  [data-listen-popover]:popover-open {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-sheet-region],
-  [data-sheet-era] {
+  [data-sheet-era],
+  [data-listen-popover] {
     transition: none;
   }
 }

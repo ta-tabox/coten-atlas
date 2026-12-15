@@ -1,15 +1,16 @@
 /**
  * エピソード 1 回を、配信基盤ごとに別タブで開くリンクの並びを描く部品を置く。
  *
- * 開く URL は `listenUrlOf` が決め、この部品は `PLATFORMS` の順にリンクを描くだけにする。
+ * 開く URL は回の `links` だけから取り、`links` に URL を持たない基盤は描かない。
+ * 番組全体のページを代わりに開くと、利用者は遷移先で目的の回を探すことになるので、URL を持たない基盤は何も開かない。
  * Apple Podcasts の規定は、形と大きさの揃ったアイコンの並びの中でだけアイコン単体を認めるので、マークはどの基盤も同じ 32px の角丸の四角で描く。
  * 32px は、Spotify の四角の中のマークが規定の最小の 21px になる大きさである。
  */
 
 import type { ComponentType } from "react";
 import ApplePodcastsIcon from "@/components/icons/ApplePodcastsIcon";
+import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import SpotifyIcon from "@/components/icons/SpotifyIcon";
-import { listenUrlOf } from "@/lib/links/listen-url";
 import type { Episode } from "@/lib/schema/episode";
 import { PLATFORMS, type Platform } from "@/lib/schema/link";
 
@@ -27,29 +28,38 @@ const PLATFORM_ICONS: Record<
   "apple-podcasts": ApplePodcastsIcon,
 };
 
-/** エピソード（`episode`）を配信基盤ごとに開くリンクを、横一列に描く。 */
+/** エピソード（`episode`）を配信基盤ごとに開くリンクを、ホバーで右上へずれる矢印を各マークの右上に添えて、横一列に描く。 */
 export default function ListenLinks({
   episode,
 }: {
   episode: Pick<Episode, "links">;
 }) {
   return (
-    <ul className="flex flex-none items-center">
+    // 右端のマークの矢印は、マークの外へ 4px、ホバーでさらに 2px はみ出すので、その分の余白を右に取る。
+    <ul className="flex flex-none items-center pr-1.5">
       {PLATFORMS.map((platform) => {
+        const url = episode.links[platform];
+
+        if (url === undefined) {
+          return null;
+        }
+
         const Icon = PLATFORM_ICONS[platform];
 
         return (
           <li key={platform}>
             <a
-              href={listenUrlOf(episode, platform)}
+              href={url}
               title={`${PLATFORM_NAMES[platform]} で開く`}
               // 地図の選択状態を残すため、配信基盤のページは別タブで開く。
               // noopener は開いたページに window.opener を渡さず、noreferrer は配信基盤へ Referer ヘッダを送らない。
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-10 items-center justify-center rounded-control hover:bg-rule/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+              className="group relative flex size-10 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
             >
               <Icon className="size-8" />
+              {/* 配信基盤の規定がマークの改変を禁じるので、矢印はマークに重ねず、マークの外の右上の隅に置く。 */}
+              <ArrowUpRightIcon className="absolute -top-1 -right-1 size-2.5 text-ink-muted" />
               {/* マークは aria-hidden なので、基盤名と別タブで開くことをスクリーンリーダーには文字で伝える。 */}
               <span className="sr-only">
                 {PLATFORM_NAMES[platform]}（新しいタブで開く）

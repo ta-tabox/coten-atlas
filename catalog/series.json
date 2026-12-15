@@ -302,12 +302,12 @@
   {
     "id": "seppuku",
     "title": "切腹",
-    "anchor": "unlocated",
+    "anchor": "edo",
     "timeRange": { "start": 988, "end": 1868 },
     "region": "日本",
     "season": 31,
     "links": {},
-    "tags": ["武士", "死", "概念史"]
+    "tags": ["武士", "死", "出来事"]
   },
   {
     "id": "nichirosenso",

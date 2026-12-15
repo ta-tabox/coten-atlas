@@ -16,7 +16,7 @@
  */
 
 import * as z from "zod";
-import { duplicatesOf } from "@/lib/schema/duplicates";
+import { getDuplicates } from "@/lib/schema/duplicates";
 import { linksSchema } from "@/lib/schema/link";
 import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
 
@@ -78,7 +78,7 @@ export const episodeCollectionSchema = z
   .superRefine((collection, ctx) => {
     const guids = collection.episodes.map((episode) => episode.guid);
 
-    for (const guid of duplicatesOf(guids)) {
+    for (const guid of getDuplicates(guids)) {
       ctx.addIssue({ code: "custom", message: `guid が重複している: ${guid}` });
     }
   });

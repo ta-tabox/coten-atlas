@@ -6,7 +6,7 @@
  */
 
 import { expect, type Locator, test } from "@playwright/test";
-import { exportRoot, openExport, viewportOf } from "@scripts/smoke";
+import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -21,7 +21,7 @@ function isOverlapping(a: Box, b: Box): boolean {
 }
 
 /** `locators` の要素の矩形を左から順に返し、画面に無い要素があれば throw する。 */
-async function boxesOf(locators: Locator): Promise<Box[]> {
+async function getBoxes(locators: Locator): Promise<Box[]> {
   const boxes: Box[] = [];
 
   for (const locator of await locators.all()) {
@@ -40,7 +40,7 @@ async function boxesOf(locators: Locator): Promise<Box[]> {
 test("初期表示と、拡大して未来の端までずらした状態で、境目の年が重ならず、era スライダーが画面の内側にある", async ({
   page,
 }) => {
-  const size = viewportOf(page);
+  const size = getViewport(page);
 
   const server = await openExport(page, exportRoot(), { pagePath: "/" });
 
@@ -81,7 +81,7 @@ test("初期表示と、拡大して未来の端までずらした状態で、�
         })
         .toBe(true);
 
-      const boxes = await boxesOf(years);
+      const boxes = await getBoxes(years);
 
       expect(boxes).toHaveLength(2);
       expect(isOverlapping(boxes[0], boxes[1]), "境目の年の重なり").toBe(false);
@@ -110,7 +110,7 @@ test("先史を選んだとき、境目の年「前10000」と「前800」が重
     await expect
       .poll(
         async () => {
-          const boxes = await boxesOf(years);
+          const boxes = await getBoxes(years);
 
           return isOverlapping(boxes[0], boxes[1]);
         },
@@ -118,11 +118,11 @@ test("先史を選んだとき、境目の年「前10000」と「前800」が重
       )
       .toBe(false);
 
-    const [first, last] = await boxesOf(years);
+    const [first, last] = await getBoxes(years);
 
     expect(first.x, "始まりの年の左端").toBeGreaterThanOrEqual(0);
     expect(last.x + last.width, "終わりの年の右端").toBeLessThanOrEqual(
-      viewportOf(page).width,
+      getViewport(page).width,
     );
   } finally {
     server.close();

@@ -1,6 +1,6 @@
 /**
  * 同期の入口（`sync-feed.ts`）が読み書きする `catalog/` のファイルのパスを置く。
- * ファイルの中身の読み書きは持たず、`scripts/json-file.ts` が持つ。
+ * ファイルの中身の読み書きは持たず、`scripts/sync/json-file.ts` が持つ。
  *
  * パスは `pnpm` の作業ディレクトリ（`web/`）から辿る。
  * スクリプトは `dist/` へ出力してから走るので、`import.meta.url` から辿ると出力先の深さの分だけずれた場所を指す。

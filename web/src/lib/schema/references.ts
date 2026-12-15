@@ -10,7 +10,7 @@
  * - loci → series（brokenLocusSeriesReferences・lociOutsideSeriesTimeRange）: `seriesId` が実在すること、年を書いた事物がシリーズの年代に収まること。
  *   参照を外した事物は年を解決するシリーズを持たず、はみ出した年の事物はシリーズが一覧に出ない時代の地図へ現れる
  * - series → eras（seriesOutsideEraSpace）: `timeRange` が era 空間に収まること。
- *   はみ出した年はスライダーのどの位置でも現在窓に入らず、era 空間の完全に外にあるシリーズは地図に一度も現れない
+ *   はみ出した年はスライダーのどの位置でもカレントウィンドウに入らず、era 空間の完全に外にあるシリーズは地図に一度も現れない
  *
  * episode が `season` を持つのに `seriesId` が null の状態は見ない。
  * 同期は `series.json` にまだ無い season の回へ null を書くので、シリーズを足す前には正しく起きる状態である。
@@ -20,7 +20,7 @@
  */
 
 import type { EpisodeCollection } from "@/lib/schema/episode";
-import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
+import { ERA_END_PRESENT, type EraList, getEndYear } from "@/lib/schema/era";
 import { type LocusCollection, TIME_RANGE_OF_SERIES } from "@/lib/schema/locus";
 import {
   ANCHOR_UNLOCATED,
@@ -198,10 +198,10 @@ export function seriesOutsideEraSpace({
   presentEnd: number;
 }): string[] {
   const spaceStart = eras[0].start;
-  const lastEnd = eras[eras.length - 1].end;
-  const spaceEnd = lastEnd === ERA_END_PRESENT ? presentEnd : lastEnd;
+  const lastEra = eras[eras.length - 1];
+  const spaceEnd = getEndYear(lastEra, presentEnd);
   const spaceEndSource =
-    lastEnd === ERA_END_PRESENT
+    lastEra.end === ERA_END_PRESENT
       ? `最後の era の end が ${ERA_END_PRESENT} なので presentEnd`
       : "最後の era の end";
 

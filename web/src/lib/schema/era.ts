@@ -4,7 +4,7 @@
  *
  * 年は西暦の整数で、負値が紀元前を指す。
  * 列は年の昇順で、前の区間の `end` と次の区間の `start` が一致していなければならない。
- * スライダー位置から現在窓を出すのは区間内の線形補間なので、隙間があるとそこを指した位置に対応する年が存在せず、重なりがあると同じ年が二箇所から指される。
+ * スライダー位置からカレントウィンドウを出すのは区間内の線形補間なので、隙間があるとそこを指した位置に対応する年が存在せず、重なりがあると同じ年が二箇所から指される。
  *
  * 最後の era だけは `end` に `ERA_END_PRESENT` を置ける。
  * まだ終わっていない時代へ終わりの年を書くと、その年が来たときに確かめ直す作業が残る。
@@ -12,10 +12,11 @@
  * 手書きの書き間違いは黙って捨てられるとどこにも映らないので、スキーマに無いキーは拒否する。
  *
  * 入口は parseEras。
+ * 終わっていない era の右端の年を埋める入口は `getEndYear`。
  */
 
 import * as z from "zod";
-import { duplicatesOf } from "@/lib/schema/duplicates";
+import { getDuplicates } from "@/lib/schema/duplicates";
 import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
 
 /**
@@ -68,7 +69,7 @@ export const eraListSchema = z
   // 空の列を許すと、スライダーが動く空間そのものが無くなる。
   .min(1)
   .superRefine((eras, ctx) => {
-    for (const id of duplicatesOf(eras.map((era) => era.id))) {
+    for (const id of getDuplicates(eras.map((era) => era.id))) {
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
 
@@ -95,6 +96,27 @@ export const eraListSchema = z
 
 export type Era = z.infer<typeof eraSchema>;
 export type EraList = z.infer<typeof eraListSchema>;
+
+/**
+ * `era` の右端の年を返す。
+ * `era.end` が `ERA_END_PRESENT` なら `presentEnd` を返す。
+ *
+ * `presentEnd` が `era.start` 以下だと区間の幅が無くなるので、throw する。
+ * `presentEnd` は `eraListSchema` の検証を通らないので、この関数が検査する。
+ */
+export function getEndYear(era: Era, presentEnd: number): number {
+  if (era.end !== ERA_END_PRESENT) {
+    return era.end;
+  }
+
+  if (presentEnd <= era.start) {
+    throw new Error(
+      `presentEnd=${presentEnd} が era ${era.id} の始まり（${era.start}）より後ろに無い`,
+    );
+  }
+
+  return presentEnd;
+}
 
 /**
  * `catalog/eras.json` から読んだ値（`input`）を `eraListSchema` に通して返す。

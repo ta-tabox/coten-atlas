@@ -1,10 +1,9 @@
 "use client";
 
 /**
- * 地図のクリックで重なった代表点を候補のシリーズに決め、候補の一覧が指す代表点の状態を持つフックを置く。
+ * 地図のクリックで当たった代表点かクラスターが持つシリーズを候補に決め、候補の一覧が指す位置の状態を持つフックを置く。
  *
- * 重なった点を押すと、その点を地図の中央より少し下へ動かす。
- * 候補の一覧が点の上に出ても、ヘッダーに隠れず、スマホの幅のシートにも重ならない高さを空けるためである。
+ * 候補の一覧がクラスターの上に出ても、ヘッダーに隠れず、スマホの幅のシートにも重ならない高さを空けるため、2 シリーズ以上を持つクラスターを押すと、そのクラスターを地図の中央より少し下へ動かす。
  */
 
 import { type RefObject, useCallback, useEffect, useState } from "react";
@@ -13,11 +12,9 @@ import type {
   MapRef,
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
-import { listPointsUnder } from "@/components/map/points-under";
-import {
-  candidateSeriesIdsOf,
-  type ScreenPoint,
-} from "@/lib/map/overlap-candidates";
+import { withProjectedAnchor } from "@/components/map/project-anchor";
+import { findTargetUnder } from "@/components/map/targets-under";
+import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
 /**
@@ -41,7 +38,7 @@ type OverlapState = {
 
 /** 候補の一覧を描くのに要る値。 */
 export type OverlapView = {
-  /** 押した位置に近い順の候補。 */
+  /** 当たったクラスターが持つシリーズ。 */
   candidates: Series[];
   /** 候補の一覧が指す代表点の、画面上の位置。 */
   anchor: ScreenPoint;
@@ -76,17 +73,16 @@ export function useOverlapCandidates({
   }, [isOpen, close]);
 
   /**
-   * クリックが当たった代表点のシリーズ id を、押した位置に近い順で返す。
-   * 2 件以上なら、候補の一覧を開いて重なった点を中央より少し下へ動かす。
+   * クリックが当たった feature（単独の代表点かクラスター）の 1 件が持つシリーズ id を返す。
+   * 2 件以上（クラスター）なら、候補の一覧を開いてクラスターを中央より少し下へ動かす。
    * 1 件以下なら、開いている候補の一覧を閉じる。
    */
   function openCandidatesAt(event: MapLayerMouseEvent): string[] {
     const map = mapRef.current;
-    const points = map === null ? [] : listPointsUnder(map, event);
-    const seriesIds = candidateSeriesIdsOf(event.point, points);
-    const nearest = points.find((point) => point.seriesId === seriesIds[0]);
+    const target = map === null ? null : findTargetUnder(map, event);
+    const seriesIds = target?.seriesIds ?? [];
 
-    if (seriesIds.length < 2 || map === null || nearest === undefined) {
+    if (seriesIds.length < 2 || map === null || target === null) {
       setOverlap(null);
 
       return seriesIds;
@@ -94,11 +90,11 @@ export function useOverlapCandidates({
 
     setOverlap({
       seriesIds,
-      coordinates: nearest.coordinates,
-      anchor: { x: nearest.x, y: nearest.y },
+      coordinates: target.coordinates,
+      anchor: { x: target.x, y: target.y },
     });
     map.easeTo({
-      center: nearest.coordinates,
+      center: target.coordinates,
       offset: [0, OVERLAP_POINT_OFFSET_PX],
       duration: OVERLAP_PAN_DURATION_MS,
     });
@@ -129,9 +125,7 @@ export function useOverlapCandidates({
         return null;
       }
 
-      const { x, y } = map.project(current.coordinates);
-
-      return { ...current, anchor: { x, y } };
+      return withProjectedAnchor(current, map);
     });
   }
 

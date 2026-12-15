@@ -6,7 +6,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
-import { listenUrlOf } from "@/lib/links/listen-url";
 import type { Episode } from "@/lib/schema/episode";
 import {
   ANCHOR_UNLOCATED,
@@ -18,7 +17,7 @@ import {
 type EpisodeFixture = Pick<Episode, "guid" | "title" | "links">;
 
 /** `fixture` の残りの欄を埋めて、スキーマを通る `Episode` を返す。 */
-function episodeOf(fixture: EpisodeFixture): Episode {
+function toFixtureEpisode(fixture: EpisodeFixture): Episode {
   return {
     pubDate: "2026-08-19T21:00:00.000Z",
     season: 2,
@@ -59,15 +58,45 @@ const OSMAN: Series = {
   tags: ["集団", "帝国", "戦争"],
 };
 
-const EPISODE_URL = "https://open.spotify.com/episode/0000000000000000000000";
+const SPOTIFY_EPISODE_URL =
+  "https://open.spotify.com/episode/0000000000000000000000";
+
+const APPLE_EPISODE_URL =
+  "https://podcasts.apple.com/jp/podcast/id1450522865?i=1000000000000";
 
 const EPISODES: Episode[] = [
-  episodeOf({
+  toFixtureEpisode({
     guid: "sparta-1",
     title: "【2-1】スパルタ編1",
-    links: { spotify: EPISODE_URL },
+    links: {
+      spotify: SPOTIFY_EPISODE_URL,
+      "apple-podcasts": APPLE_EPISODE_URL,
+    },
   }),
 ];
+
+/** シリーズ `SPARTA` の詳細カードを、回の一覧を `episodes` にして描き、題が `title` の回の行を返す。 */
+function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
+  render(
+    <SeriesDetailCard
+      series={SPARTA}
+      placeName="スパルタ"
+      episodes={{ kind: "loaded", episodes }}
+      relatedSeries={[]}
+      onSelect={vi.fn()}
+      isOpen={true}
+      onOpenChange={vi.fn()}
+    />,
+  );
+
+  const row = screen.getByTitle(title).closest("li");
+
+  if (row === null) {
+    throw new Error(`回の行が無い（title=${title}）`);
+  }
+
+  return row;
+}
 
 describe("SeriesDetailCard", () => {
   it("シリーズ名と、整形した年代と地名を出す", () => {
@@ -78,7 +107,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -106,7 +136,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -122,7 +153,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -143,7 +175,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -163,7 +196,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -178,7 +212,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -197,7 +232,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -217,7 +253,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -227,54 +264,105 @@ describe("SeriesDetailCard", () => {
     expect(labels.queryAllByRole("link")).toEqual([]);
   });
 
-  it("各回に配信基盤ごとのリンクが 2 本あり、回を基盤で開く URL を指す", () => {
-    render(
-      <SeriesDetailCard
-        series={SPARTA}
-        placeName="スパルタ"
-        episodes={{ kind: "loaded", episodes: EPISODES }}
-        relatedSeries={[]}
-        onSelect={vi.fn()}
-        onClose={vi.fn()}
-      />,
+  it("回の行は、題号から先頭と末尾の括弧を外して出し、回の番号を題の左に出す", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-5",
+          title: "【2-5】最強の兵士【COTEN RADIO スパルタ編5】",
+          links: { spotify: SPOTIFY_EPISODE_URL },
+        }),
+      ],
+      "【2-5】最強の兵士【COTEN RADIO スパルタ編5】",
     );
 
-    const row = screen.getByText("【2-1】スパルタ編1").closest("li");
-
-    if (row === null) {
-      throw new Error("回の行が無い");
-    }
-
-    const links = within(row).getAllByRole("link");
-
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      listenUrlOf(EPISODES[0], "spotify"),
-      listenUrlOf(EPISODES[0], "apple-podcasts"),
-    ]);
-    expect(links[0]).toHaveAttribute("href", EPISODE_URL);
+    expect(within(row).getByText("最強の兵士")).toBeVisible();
+    expect(within(row).getByText("5")).toBeVisible();
   });
 
-  it("リンクの名前は基盤名と、新しいタブで開くことを持つ", () => {
+  it("回の行は、括弧を残した全文の題号を title 属性と読み上げの名前に持つ", () => {
+    const title = "【2-5】最強の兵士【COTEN RADIO スパルタ編5】";
+
     render(
       <SeriesDetailCard
         series={SPARTA}
         placeName="スパルタ"
-        episodes={{ kind: "loaded", episodes: EPISODES }}
+        episodes={{
+          kind: "loaded",
+          episodes: [
+            toFixtureEpisode({
+              guid: "sparta-5",
+              title,
+              links: { spotify: SPOTIFY_EPISODE_URL },
+            }),
+          ],
+        }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
-    const row = screen.getByText("【2-1】スパルタ編1").closest("li");
+    expect(screen.getByRole("button", { name: title })).toHaveAttribute(
+      "title",
+      title,
+    );
+  });
 
-    if (row === null) {
-      throw new Error("回の行が無い");
+  it("配信リンクを持たない回の行も、全文の題号を title 属性と読み上げの文に持つ", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-6",
+          title: "【2-6】最後の王",
+          links: {},
+        }),
+      ],
+      "【2-6】最後の王",
+    );
+
+    expect(row.querySelector('[title="【2-6】最後の王"]')).not.toBeNull();
+    expect(within(row).getByText("【2-6】最後の王")).toBeInTheDocument();
+    expect(within(row).queryByRole("button")).toBeNull();
+  });
+
+  it("回の行を押すボタンは、その回の配信リンクの並びを開く先に指す", () => {
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
+    const popoverId = within(row)
+      .getByRole("button")
+      .getAttribute("popovertarget");
+
+    if (popoverId === null) {
+      throw new Error("行のボタンが popovertarget を持たない");
     }
+
+    const popover = row.ownerDocument.getElementById(popoverId);
+
+    expect(popover).toHaveAttribute("popover", "auto");
+    expect(
+      within(popover as HTMLElement)
+        .getAllByRole("link", { hidden: true })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
+  });
+
+  it("回の URL を持つ基盤は、その回の URL を開くリンクを基盤の順に出す", () => {
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
 
     expect(
       within(row)
-        .getAllByRole("link")
+        .getAllByRole("link", { hidden: true })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
+  });
+
+  it("リンクの名前は基盤名と、新しいタブで開くことを持つ", () => {
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
+
+    expect(
+      within(row)
+        .getAllByRole("link", { hidden: true })
         .map((link) => link.textContent),
     ).toEqual([
       "Spotify（新しいタブで開く）",
@@ -290,11 +378,12 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
-    for (const link of screen.getAllByRole("link")) {
+    for (const link of screen.getAllByRole("link", { hidden: true })) {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link.getAttribute("rel")?.split(" ")).toEqual(
         expect.arrayContaining(["noopener", "noreferrer"]),
@@ -302,37 +391,40 @@ describe("SeriesDetailCard", () => {
     }
   });
 
-  it("配信リンクを持たない回は、2 本とも基盤の番組ページへ向ける", () => {
-    render(
-      <SeriesDetailCard
-        series={SPARTA}
-        placeName="スパルタ"
-        episodes={{
-          kind: "loaded",
-          episodes: [
-            episodeOf({ guid: "sparta-2", title: "リンク無しの回", links: {} }),
-          ],
-        }}
-        relatedSeries={[]}
-        onSelect={vi.fn()}
-        onClose={vi.fn()}
-      />,
+  it("Apple Podcasts の URL だけを持たない回は、Apple Podcasts を出さず、Spotify だけをリンクにする", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-2",
+          title: "Spotify だけの回",
+          links: { spotify: SPOTIFY_EPISODE_URL },
+        }),
+      ],
+      "Spotify だけの回",
     );
-
-    const row = screen.getByText("リンク無しの回").closest("li");
-
-    if (row === null) {
-      throw new Error("回の行が無い");
-    }
 
     expect(
       within(row)
-        .getAllByRole("link")
+        .getAllByRole("link", { hidden: true })
         .map((link) => link.getAttribute("href")),
-    ).toEqual([
-      "https://open.spotify.com/show/3qiAapMhh8UgWVfDWTSq2f",
-      "https://podcasts.apple.com/jp/podcast/id1450522865",
-    ]);
+    ).toEqual([SPOTIFY_EPISODE_URL]);
+    expect(within(row).queryByText(/Apple Podcasts/)).toBeNull();
+  });
+
+  it("配信リンクを持たない回は、どの基盤も番組ページへ向けず、基盤の名前も出さない", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-3",
+          title: "リンク無しの回",
+          links: {},
+        }),
+      ],
+      "リンク無しの回",
+    );
+
+    expect(within(row).queryAllByRole("link", { hidden: true })).toEqual([]);
+    expect(within(row).queryByText(/Spotify|Apple Podcasts/)).toBeNull();
   });
 
   it("YouTube は回ごとでなく、公式チャンネルへのリンクを 1 本だけ出す", () => {
@@ -343,7 +435,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -366,7 +459,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -384,7 +478,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loading" }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -399,7 +494,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "error" }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -419,7 +515,8 @@ describe("SeriesDetailCard", () => {
           { series: OSMAN, sharedTags: ["帝政", "遊牧"] },
         ]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -442,7 +539,8 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[{ series: OSMAN, sharedTags: ["帝政", "遊牧"] }]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
@@ -466,7 +564,8 @@ describe("SeriesDetailCard", () => {
           { series: OSMAN, sharedTags: ["帝政", "遊牧"] },
         ]}
         onSelect={onSelect}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /オスマン帝国/ }));
@@ -482,15 +581,34 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: [] }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
       />,
     );
 
     expect(screen.queryByText("関連するシリーズ")).toBeNull();
   });
 
-  it("閉じるボタンを押すと onClose を呼ぶ", () => {
-    const onClose = vi.fn();
+  it("閉じるボタンは、右へ閉じる向きのアイコンで描く", () => {
+    render(
+      <SeriesDetailCard
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "詳細を閉じる" }),
+    ).toHaveAttribute("data-collapse-direction", "right");
+  });
+
+  it("閉じるボタンを押すと、閉じる動きが終わってから onOpenChange に false を渡して呼ぶ", () => {
+    const onOpenChange = vi.fn();
 
     render(
       <SeriesDetailCard
@@ -499,11 +617,38 @@ describe("SeriesDetailCard", () => {
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        onClose={onClose}
+        isOpen={true}
+        onOpenChange={onOpenChange}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "詳細を閉じる" }));
 
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(screen.getByRole("complementary"));
+
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("閉じている間は、詳細の代わりに「詳細を開く」のボタンだけを出し、押すと onOpenChange に true を渡して呼ぶ", () => {
+    const onOpenChange = vi.fn();
+
+    render(
+      <SeriesDetailCard
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={false}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    expect(screen.queryByRole("complementary")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "詳細を開く" }));
+
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 });

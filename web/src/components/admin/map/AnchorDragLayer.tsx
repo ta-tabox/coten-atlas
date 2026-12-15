@@ -210,7 +210,7 @@ export default function AnchorDragLayer({
             "case",
             ["==", ["get", "seriesId"], selectedSeriesId ?? ""],
             MAP_COLORS.selected,
-            MAP_COLORS.point,
+            MAP_COLORS.dot,
           ],
           "circle-stroke-width": 1.5,
           "circle-stroke-color": "#ffffff",

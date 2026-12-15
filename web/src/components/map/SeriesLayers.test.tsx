@@ -1,9 +1,9 @@
 /**
  * MapLibre 本体は jsdom で描画できないので、`react-map-gl/maplibre` の `Source` と `Layer` をモックに差し替える。
- * 検証するのは現在窓と選択から組んだレイヤの定義と source の id を `Layer` へ渡すことであって、地図の描画ではない。
+ * 検証するのはカレントウィンドウと選択から組んだレイヤの定義と source の id を `Layer` へ渡すことであって、地図の描画ではない。
  * モックの `Source` は子へ `source` を入れないので、`source` の欠けは本物と同じくこのテストでも赤になる。
  *
- * 現在窓と選択からレイヤを組む規則そのものは `@/lib/map/layers/` のレイヤごとのテストが検証する。
+ * カレントウィンドウと選択からレイヤを組む規則そのものは `@/lib/map/layers/` のレイヤごとのテストが検証する。
  */
 
 import { render } from "@testing-library/react";
@@ -12,16 +12,24 @@ import type { LayerProps } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import type { CurrentWindow } from "@/lib/era/window";
-import {
-  CONTEMPORARY_SERIES_RING_LAYER,
-  contemporarySeriesRingLayerIn,
-} from "@/lib/map/layers/contemporary-series-ring";
+import { CLUSTER_CIRCLE_LAYER } from "@/lib/map/layers/cluster";
 import {
   SELECTED_SERIES_RING_LAYER,
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
-import { seriesCircleLayerIn } from "@/lib/map/layers/series-circle";
-import { SERIES_CIRCLE_LAYER, SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
+import {
+  getLocusColors,
+  getSelectedCircleLayersAboveCluster,
+  getUnderlayLayer,
+  getUnselectedCircleLayer,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+  seriesCircleLayerIn,
+} from "@/lib/map/layers/series-circle";
+import {
+  SERIES_CIRCLE_LAYER,
+  SERIES_SOURCE_ID,
+  SERIES_UNDERLAY_LAYER,
+} from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import type { Series } from "@/lib/schema/series";
 
@@ -66,17 +74,17 @@ const SPARTA: Series = {
   tags: ["古代ギリシア"],
 };
 
-/** スパルタの年に収まる現在窓。 */
+/** スパルタの年に収まるカレントウィンドウ。 */
 const WINDOW_INSIDE: CurrentWindow = { start: -500, end: -300 };
 
-/** スパルタの終わりの年を跨ぐ現在窓。 */
+/** スパルタの終わりの年を跨ぐカレントウィンドウ。 */
 const WINDOW_ACROSS_END: CurrentWindow = { start: -250, end: -150 };
 
 /**
  * 直近のレンダリングで、id が `id` の Layer が受け取った props を返す。
  * 一度も受け取っていなければ throw する。
  */
-function lastLayerPropsOf(id: string): LayerProps {
+function getLastLayerProps(id: string): LayerProps {
   const calls = layer.mock.calls.filter(([props]) => props.id === id);
 
   if (calls.length === 0) {
@@ -93,31 +101,67 @@ describe("SeriesLayers", () => {
     layer.mockClear();
   });
 
-  it("現在窓から組んだ円のレイヤを Layer へ渡す", () => {
+  it("下から、単独の点・クラスター・選択中の点の重ね描き・選択中の輪の順にレイヤを描く", () => {
+    render(
+      <SeriesLayers
+        loci={LOCI}
+        currentWindow={WINDOW_INSIDE}
+        selectedSeries={SPARTA}
+        clusters={[]}
+        locusColors={[]}
+      />,
+    );
+    const order = layer.mock.calls.map(([props]) => props.id);
+    const indices = [
+      SERIES_CIRCLE_LAYER.id,
+      CLUSTER_CIRCLE_LAYER.id,
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
+      SELECTED_SERIES_RING_LAYER.id,
+    ].map((id) => order.indexOf(id));
+
+    expect(indices).not.toContain(-1);
+    expect(indices).toEqual([...indices].sort((x, y) => x - y));
+  });
+
+  it("カレントウィンドウから組んだ円のレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
+        locusColors={getLocusColors({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
       />,
     );
 
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
       ...seriesCircleLayerIn(WINDOW_INSIDE, LOCI),
       source: SERIES_SOURCE_ID,
     });
   });
 
-  it("現在窓が動くと、Layer へ渡す circle-opacity が変わる", () => {
+  it("カレントウィンドウが動くと、Layer へ渡す circle-color が変わる", () => {
     const { rerender } = render(
       <SeriesLayers
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
+        clusters={[]}
+        locusColors={getLocusColors({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
       />,
     );
     const before = seriesCircleLayerIn(WINDOW_INSIDE, LOCI).paint?.[
-      "circle-opacity"
+      "circle-color"
     ];
 
     rerender(
@@ -125,16 +169,23 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_ACROSS_END}
         selectedSeries={null}
+        clusters={[]}
+        locusColors={getLocusColors({
+          currentWindow: WINDOW_ACROSS_END,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
       />,
     );
 
     const after = seriesCircleLayerIn(WINDOW_ACROSS_END, LOCI).paint?.[
-      "circle-opacity"
+      "circle-color"
     ];
 
     expect(after).not.toEqual(before);
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toMatchObject({
-      paint: { "circle-opacity": after },
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toMatchObject({
+      paint: { "circle-color": after },
     });
   });
 
@@ -144,10 +195,17 @@ describe("SeriesLayers", () => {
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        clusters={[]}
+        locusColors={getLocusColors({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: SPARTA,
+          contemporarySeries: [],
+        })}
       />,
     );
 
-    expect(lastLayerPropsOf(SELECTED_SERIES_RING_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SELECTED_SERIES_RING_LAYER.id)).toEqual({
       ...selectedSeriesRingLayerIn({
         currentWindow: WINDOW_INSIDE,
         loci: LOCI,
@@ -157,22 +215,69 @@ describe("SeriesLayers", () => {
     });
   });
 
-  it("選択中のシリーズから組んだ同時代の輪のレイヤを Layer へ渡す", () => {
+  it("シリーズを選んでいる間は、選択中のシリーズを除く円のレイヤと、選択中のシリーズだけの重ね描きのレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
         loci={LOCI}
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
+        clusters={[]}
+        locusColors={getLocusColors({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: SPARTA,
+          contemporarySeries: [],
+        })}
       />,
     );
 
-    expect(lastLayerPropsOf(CONTEMPORARY_SERIES_RING_LAYER.id)).toEqual({
-      ...contemporarySeriesRingLayerIn({
-        currentWindow: WINDOW_INSIDE,
-        loci: LOCI,
-        selectedSeries: SPARTA,
+    const locusColors = getLocusColors({
+      currentWindow: WINDOW_INSIDE,
+      loci: LOCI,
+      selectedSeries: SPARTA,
+      contemporarySeries: [],
+    });
+
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
+      ...getUnselectedCircleLayer({
+        locusColors,
+        selectedSeriesId: SPARTA.id,
       }),
       source: SERIES_SOURCE_ID,
     });
+    expect(getLastLayerProps(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
+      ...getSelectedCircleLayersAboveCluster({
+        locusColors,
+        selectedSeriesId: SPARTA.id,
+      }).core,
+      source: SERIES_SOURCE_ID,
+    });
+  });
+
+  it("芯から写した淡い円のレイヤを、芯より先に Layer へ渡す", () => {
+    render(
+      <SeriesLayers
+        loci={LOCI}
+        currentWindow={WINDOW_INSIDE}
+        selectedSeries={null}
+        clusters={[]}
+        locusColors={getLocusColors({
+          currentWindow: WINDOW_INSIDE,
+          loci: LOCI,
+          selectedSeries: null,
+          contemporarySeries: [],
+        })}
+      />,
+    );
+
+    const ids = layer.mock.calls.map(([props]) => props.id);
+
+    expect(getLastLayerProps(SERIES_UNDERLAY_LAYER.id)).toEqual({
+      ...getUnderlayLayer(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
+      source: SERIES_SOURCE_ID,
+    });
+    expect(ids.indexOf(SERIES_UNDERLAY_LAYER.id)).toBeLessThan(
+      ids.indexOf(SERIES_CIRCLE_LAYER.id),
+    );
   });
 });

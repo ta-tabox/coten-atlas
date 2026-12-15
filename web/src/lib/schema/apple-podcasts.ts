@@ -10,6 +10,7 @@
  */
 
 import * as z from "zod";
+import { httpsUrlSchema } from "@/lib/schema/link";
 
 /** `results` の要素を、回かどうかと番組の識別だけで読む zod スキーマ。 */
 const appleResponseSchema = z.object({
@@ -25,7 +26,7 @@ const appleResponseSchema = z.object({
 const appleEpisodeSchema = z
   .looseObject({
     episodeGuid: z.string().trim().min(1),
-    trackViewUrl: z.url(),
+    trackViewUrl: httpsUrlSchema,
   })
   .transform(({ episodeGuid, trackViewUrl }) => ({
     guid: episodeGuid,
@@ -42,7 +43,7 @@ export type AppleEpisode = z.infer<typeof appleEpisodeSchema>;
  * API の応答（`input`）から、番組（`collectionId`）の回を取り出す。
  * 番組自身の行や他の番組の回は読み飛ばす。
  *
- * 応答の外形が違うか、対象の番組の回に `episodeGuid` か `trackViewUrl` が無ければ throw する。
+ * 応答の外形が違うか、対象の番組の回に `episodeGuid` か https の `trackViewUrl` が無ければ throw する。
  */
 export function parseAppleResponse(
   input: unknown,

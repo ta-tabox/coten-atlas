@@ -1,5 +1,5 @@
 /**
- * `catalog/` のスキーマが持つ値を、画面に表示する文字列へ変換する。
+ * `catalog/` のスキーマが持つ値を、画面に表示する文字列か、題号を分けた値（題号の本文と回の番号）へ変換する。
  * 受け取るのは値だけで、取得も絞り込みもしない。
  */
 
@@ -64,4 +64,31 @@ export function formatCoordinates([longitude, latitude]: readonly [
   number,
 ]): string {
   return `経度 ${longitude}・緯度 ${latitude}`;
+}
+
+/** エピソードの題号の先頭の、シーズンと回の番号を囲んだ括弧（`【68-4】`）。 */
+const EPISODE_NUMBER_PREFIX = /^【\d+-(\d+)】/;
+
+/** エピソードの題号の末尾の、番組名とシリーズ名と回の番号を囲んだ括弧（`【COTEN RADIOショート フランス革命と陰謀論編4】`）。 */
+const EPISODE_SERIES_SUFFIX = /【COTEN RADIO[^】]*】$/;
+
+/**
+ * エピソードの題号（`title`）から先頭の `【NN-M】` と末尾の `【COTEN RADIO …】` を外した文字列と、先頭の括弧の回の番号 `M` を返す。
+ * 先頭の括弧が無い題号の `episodeNumber` は null で、括弧の無い側はそのまま残す。
+ *
+ * 外した括弧のシリーズ名と回の番号は、詳細カードの見出しと各行の左の回の番号が示すので、題号の本文の幅を空けるために表示から外す。
+ */
+export function getEpisodeTitleParts(title: string): {
+  episodeNumber: number | null;
+  titleWithoutBrackets: string;
+} {
+  const numberMatch = EPISODE_NUMBER_PREFIX.exec(title);
+  const titleWithoutBrackets = title
+    .replace(EPISODE_NUMBER_PREFIX, "")
+    .replace(EPISODE_SERIES_SUFFIX, "");
+
+  return {
+    episodeNumber: numberMatch === null ? null : Number(numberMatch[1]),
+    titleWithoutBrackets,
+  };
 }

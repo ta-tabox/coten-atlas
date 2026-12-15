@@ -4,7 +4,7 @@
  * ベースマップのスタイルの取得は、グローバルの `fetch` を差し替えて応答を決める。
  *
  * モックは children を描画しないので、子コンポーネントの有無は MapLibreMap が受け取った `children` とその子孫の要素で判定する。
- * モックは受け取った `ref` に `panTo` と `easeTo` を持つ地図を入れるので、カメラの移動は `panTo`、視野のずらしは `easeTo` の呼び出しで判定する。
+ * モックは受け取った `ref` に `easeTo` を持つ地図を入れるので、カメラの移動と視野のずらしは `easeTo` の呼び出しで判定する。
  */
 
 import { act, render } from "@testing-library/react";
@@ -25,18 +25,26 @@ import type {
 } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
-import EraSlider from "@/components/era-slider/EraSlider";
+import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
+import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
-import { PANEL_RIGHT_EDGE_PX } from "@/components/map/panel-layout";
+import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/use-hover-tooltip";
+import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
+import {
+  DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+  HEADER_HEIGHT_PX,
+  PANEL_RIGHT_EDGE_PX,
+} from "@/components/screen/panel-layout";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
+import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
@@ -48,23 +56,30 @@ import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
 } from "@/lib/map/config";
-import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
+import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
+import {
+  getLocusColors,
+  SELECTED_ABOVE_CLUSTER_LAYER_IDS,
+} from "@/lib/map/layers/series-circle";
+import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { seriesPanelSectionsOf } from "@/lib/map/series-panel";
-import { panelTagsOf } from "@/lib/map/tag-filter";
+import {
+  getSelectionPanelSections,
+  getSeriesPanelSections,
+} from "@/lib/map/series-panel";
+import { getPanelTags } from "@/lib/map/tag-filter";
+import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   type SeriesList,
+  type SeriesTimeRange,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
 
 /** MapLibreMap のモックが受け取る props。 */
 type MockMapProps = MapProps & { ref?: Ref<MapRef> };
-
-/** MapLibreMap のモックが `ref` に入れる地図の `panTo`。 */
-const panTo = vi.hoisted(() => vi.fn());
 
 /** MapLibreMap のモックが `ref` に入れる地図の `easeTo`。 */
 const easeTo = vi.hoisted(() => vi.fn());
@@ -85,16 +100,19 @@ const project = vi.hoisted(() =>
 
 /**
  * `react-map-gl/maplibre` の既定の export と差し替えるモック関数。
- * 受け取った props を記録し、`ref` がオブジェクトなら `panTo`・`easeTo`・`project`・`queryRenderedFeatures` を持つ地図を入れて、null を返す。
+ * 受け取った props を記録し、`ref` がオブジェクトなら `easeTo`・`project`・`queryRenderedFeatures` と、レイヤも source も持たない MapLibre の地図を返す `getMap` を持つ地図を入れて、null を返す。
  */
 const map = vi.hoisted(() =>
   vi.fn<(props: MockMapProps) => null>((props) => {
     if (typeof props.ref === "object" && props.ref !== null) {
       props.ref.current = {
-        panTo,
         easeTo,
         project,
         queryRenderedFeatures,
+        getMap: () => ({
+          getLayer: () => undefined,
+          getSource: () => undefined,
+        }),
       } as unknown as MapRef;
     }
 
@@ -111,6 +129,12 @@ vi.mock("@/lib/episodes", async (importOriginal) => ({
   fetchEpisodes: () => new Promise(() => {}),
   episodesForSeries: () => [],
 }));
+
+// MapCanvas は選択と era の位置を URL のクエリ文字列へ書き、jsdom の URL はテストをまたいで残る。
+// 前のテストの選択を次のテストが URL から読まないように、テストごとにクエリ文字列を消す。
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+});
 
 /** スパルタの代表点の座標。 */
 const SPARTA_COORDINATES: [number, number] = [22.43, 37.08];
@@ -144,8 +168,8 @@ const SPARTA: Series = {
   tags: ["集団"],
 };
 
-/** `SPARTA` の年代の終わりの年。 */
-const SPARTA_END = -200;
+/** `SPARTA` の年代。 */
+const SPARTA_TIME_RANGE: SeriesTimeRange = { start: -900, end: -200 };
 
 /** 位置なしで時期を持たないシリーズ。 */
 const OKANE: Series = {
@@ -284,7 +308,7 @@ function childOfType(type: unknown): ReactElement | undefined {
  * 地図の children にある `type` の要素の props を返す。
  * `type` の要素が無ければ throw する。
  */
-function childPropsOf<P extends object>(type: JSXElementConstructor<P>): P {
+function getChildProps<P extends object>(type: JSXElementConstructor<P>): P {
   const child = childOfType(type);
 
   if (!isValidElement<P>(child)) {
@@ -307,32 +331,47 @@ function mapErrorEvent(style: unknown): MapErrorEvent {
 }
 
 /** 地図の children にある EraSlider の props を返す。 */
-function eraSliderProps(): ComponentProps<typeof EraSlider> {
-  return childPropsOf(EraSlider);
+function eraSliderProps(): ComponentProps<typeof DesktopEraSlider> {
+  return getChildProps(DesktopEraSlider);
 }
 
 /** 地図の children にある SeriesPanel の props を返す。 */
 function seriesPanelProps(): ComponentProps<typeof SeriesPanel> {
-  return childPropsOf(SeriesPanel);
+  return getChildProps(SeriesPanel);
 }
 
 /** 地図の children にある SeriesLayers の props を返す。 */
 function seriesLayersProps(): ComponentProps<typeof SeriesLayers> {
-  return childPropsOf(SeriesLayers);
+  return getChildProps(SeriesLayers);
 }
 
 /**
- * `seriesIds` の代表点を同じ座標に持つ、地図のクリックのイベントを作る。
- * MapCanvas が読むのは feature の `seriesId` と座標だけなので、他の欄は埋めない。
+ * 押した位置 (0, 0) にある `feature` 1 件だけを持つ、地図のマウスイベントを作る。
+ * クリックにもホバーにも使う。
+ * 地図のモックの `project` は座標をそのまま画面の位置にするので、`feature` の座標も (0, 0) にして、押した位置との距離を 0 にする。
  */
-function mouseEventOn(...seriesIds: string[]): MapLayerMouseEvent {
+function mouseEventOver(
+  properties: Record<string, string>,
+): MapLayerMouseEvent {
+  const feature = {
+    properties,
+    geometry: { type: "Point", coordinates: [0, 0] },
+  };
+
   return {
     point: { x: 0, y: 0 },
-    features: seriesIds.map((seriesId) => ({
-      properties: { seriesId },
-      geometry: { type: "Point", coordinates: [0, 0] },
-    })),
+    features: [feature],
   } as unknown as MapLayerMouseEvent;
+}
+
+/** 単独の代表点 `seriesId` の上のマウスイベントを作る。 */
+function mouseEventOnPoint(seriesId: string): MapLayerMouseEvent {
+  return mouseEventOver({ seriesId });
+}
+
+/** `seriesIds` のシリーズをまとめた 1 つのクラスターの上のマウスイベントを作る。 */
+function mouseEventOnCluster(...seriesIds: string[]): MapLayerMouseEvent {
+  return mouseEventOver({ seriesIds: JSON.stringify(seriesIds) });
 }
 
 /** `Locus` が無い地点のマウスイベントを作る。 */
@@ -346,7 +385,6 @@ function mouseEventOnBlank(): MapLayerMouseEvent {
 describe("MapCanvas", () => {
   beforeEach(() => {
     map.mockClear();
-    panTo.mockClear();
     easeTo.mockClear();
     stubDesktop(true);
     stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });
@@ -402,13 +440,13 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("デスクトップの幅でなければ、初期の視野の左の padding を 0 にする", async () => {
+  it("デスクトップの幅でなければ、初期の視野の左の padding を 0 に、上の padding をヘッダーの高さにする", async () => {
     stubDesktop(false);
     await renderMapCanvas();
 
     expect(lastProps().initialViewState).toEqual({
       ...INITIAL_VIEW_STATE,
-      padding: { top: 0, bottom: 0, right: 0, left: 0 },
+      padding: { top: HEADER_HEIGHT_PX, bottom: 0, right: 0, left: 0 },
     });
   });
 
@@ -495,10 +533,14 @@ describe("MapCanvas", () => {
     expect(lastProps().attributionControl).toEqual({ compact: false });
   });
 
-  it("クリックを拾う相手を代表点のレイヤに限る", async () => {
+  it("クリックを拾う相手を、代表点・選択中の代表点・クラスターの淡い円のレイヤに限る", async () => {
     await renderMapCanvas();
 
-    expect(lastProps().interactiveLayerIds).toEqual([SERIES_CIRCLE_LAYER.id]);
+    expect(lastProps().interactiveLayerIds).toEqual([
+      SERIES_UNDERLAY_LAYER.id,
+      SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
+      CLUSTER_UNDERLAY_LAYER.id,
+    ]);
   });
 
   it("Locus に入ったときだけ cursor を pointer にする", async () => {
@@ -506,7 +548,7 @@ describe("MapCanvas", () => {
 
     expect(lastProps().cursor).not.toBe("pointer");
 
-    act(() => lastProps().onMouseEnter?.(mouseEventOn("sparta")));
+    act(() => lastProps().onMouseEnter?.(mouseEventOnPoint("sparta")));
 
     expect(lastProps().cursor).toBe("pointer");
 
@@ -524,20 +566,21 @@ describe("MapCanvas", () => {
   it("事物のクリックで、その seriesId のシリーズを詳細カードへ渡す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: SPARTA },
     });
   });
 
-  it("事物の無い所のクリックで選択を外す", async () => {
+  it("選択中に事物の無い所をクリックしても、選択を外さず詳細カードを開いたままにする", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(getChildProps(SeriesDetailCard).series).toBe(SPARTA);
+    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
   it("era スライダーは 19 世紀の区間の中央から始まる", async () => {
@@ -550,7 +593,7 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("スライダーの位置から求めた現在窓を、シリーズのレイヤへ渡す", async () => {
+  it("スライダーの位置から求めたカレントウィンドウを、シリーズのレイヤへ渡す", async () => {
     await renderMapCanvas();
 
     expect(childOfType(SeriesLayers)).toMatchObject({
@@ -564,7 +607,7 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("スライダーが動くと、シリーズのレイヤへ渡す現在窓が変わる", async () => {
+  it("スライダーが動くと、シリーズのレイヤへ渡すカレントウィンドウが変わる", async () => {
     await renderMapCanvas();
 
     act(() => eraSliderProps().onPositionChange(0.9));
@@ -588,13 +631,13 @@ describe("MapCanvas", () => {
     await expect(renderMapCanvas(ERAS.slice(0, 3))).rejects.toThrow("modern19");
   });
 
-  it("スライダーの現在窓で分けた区画を、一覧パネルへ渡す", async () => {
+  it("スライダーのカレントウィンドウで分けた区画を、一覧パネルへ渡す", async () => {
     await renderMapCanvas();
 
     act(() => eraSliderProps().onPositionChange(0.9));
 
     expect(seriesPanelProps().sections).toEqual(
-      seriesPanelSectionsOf({
+      getSeriesPanelSections({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: currentWindow({
@@ -616,7 +659,7 @@ describe("MapCanvas", () => {
   it("事物のクリックで選んだシリーズの id を、一覧パネルとシリーズのレイヤへ渡す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
     expect(seriesLayersProps().selectedSeries?.id).toBe("sparta");
@@ -625,7 +668,7 @@ describe("MapCanvas", () => {
   it("一覧パネルで選んだシリーズを、詳細カードへ渡し、シリーズのレイヤと一覧パネルへ同じ id で渡す", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    selectFromPanel("sparta");
 
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: SPARTA },
@@ -634,36 +677,60 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
   });
 
-  it("一覧パネルで選んだ後に事物の無い所をクリックすると、一覧パネルの選択も外れる", async () => {
+  it("詳細カードを閉じると、カードを閉じた形にし、一覧パネルとシリーズのレイヤの選択は残る", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("sparta"));
-    act(() => lastProps().onClick?.(mouseEventOnBlank()));
-
-    expect(seriesPanelProps().selectedSeriesId).toBeNull();
-  });
-
-  it("詳細カードを閉じると、一覧パネルとシリーズのレイヤの選択も外れる", async () => {
-    await renderMapCanvas();
-
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() =>
-      childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
+      getChildProps<ComponentProps<typeof SeriesDetailCard>>(
         SeriesDetailCard,
-      ).onClose(),
+      ).onOpenChange(false),
     );
 
-    expect(seriesPanelProps().selectedSeriesId).toBeNull();
-    expect(seriesLayersProps().selectedSeries).toBeNull();
+    expect(getChildProps(SeriesDetailCard).isOpen).toBe(false);
+    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
+    expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
+  });
+
+  it("詳細カードを閉じた後に同じシリーズを一覧パネルで選ぶと、詳細カードを開き直す", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+    act(() => getChildProps(SeriesDetailCard).onOpenChange(false));
+    selectFromPanel("sparta");
+
+    expect(getChildProps(SeriesDetailCard)).toMatchObject({
+      series: SPARTA,
+      isOpen: true,
+    });
+  });
+
+  it("閉じた詳細カードの「詳細を開く」でカードを開き直し、右の padding をカードの幅へ戻す", async () => {
+    await renderMapCanvas();
+    selectFromPanel("sparta");
+    act(() => getChildProps(SeriesDetailCard).onOpenChange(false));
+    easeTo.mockClear();
+
+    act(() => getChildProps(SeriesDetailCard).onOpenChange(true));
+
+    expect(getChildProps(SeriesDetailCard).isOpen).toBe(true);
+    expect(easeTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        padding: expect.objectContaining({
+          right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+        }),
+      }),
+    );
   });
 
   it("選んだシリーズと狭いタグを共有しないシリーズは、関連するシリーズとして詳細カードへ渡さない", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(
-      childPropsOf<ComponentProps<typeof SeriesDetailCard>>(SeriesDetailCard)
+      getChildProps<ComponentProps<typeof SeriesDetailCard>>(SeriesDetailCard)
         .relatedSeries,
     ).toEqual([]);
   });
@@ -671,9 +738,9 @@ describe("MapCanvas", () => {
   it("詳細カードで関連するシリーズを押すと、そのシリーズへ選択が移り、一覧パネルとシリーズのレイヤも同じ id になる", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() =>
-      childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
+      getChildProps<ComponentProps<typeof SeriesDetailCard>>(
         SeriesDetailCard,
       ).onSelect("okane-no-rekishi"),
     );
@@ -685,71 +752,206 @@ describe("MapCanvas", () => {
     expect(seriesLayersProps().selectedSeries?.id).toBe("okane-no-rekishi");
   });
 
-  it("詳細カードで、年が現在窓の外のシリーズを押すと、era スライダーがそのシリーズの年を窓に入れる位置へ動く", async () => {
+  it("シリーズを選ぶと、シリーズのレイヤへ渡すカレントウィンドウを、そのシリーズの timeRange にする", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("okane-no-rekishi"));
-    act(() =>
-      childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
-        SeriesDetailCard,
-      ).onSelect("sparta"),
-    );
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
-    expect(eraSliderProps().position).not.toBe(INITIAL_POSITION);
-    expect(seriesLayersProps().currentWindow.start).toBeLessThanOrEqual(
-      SPARTA_END,
+    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
+  });
+
+  it("シリーズを選ぶと、選択中のシリーズを先頭にした区画を、そのシリーズの timeRange の窓で一覧パネルへ渡す", async () => {
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    selectFromPanel("sparta");
+
+    expect(seriesPanelProps().sections).toEqual(
+      getSelectionPanelSections({
+        seriesList: OVERLAPPING_SERIES,
+        loci: LOCI,
+        currentWindow: SPARTA_TIME_RANGE,
+        selectedSeries: SPARTA,
+        contemporarySeries: [ATHENS],
+      }),
     );
   });
 
-  it("詳細カードで、時期を持たないシリーズを押しても、era スライダーは動かない", async () => {
+  it("シリーズを選ぶと、era スライダーにそのシリーズの timeRange を固定して描かせ、選択を外すと固定を解く", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
-    act(() =>
-      childPropsOf<ComponentProps<typeof SeriesDetailCard>>(
-        SeriesDetailCard,
-      ).onSelect("okane-no-rekishi"),
-    );
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(eraSliderProps().lockedWindow).toEqual(SPARTA_TIME_RANGE);
+
+    deselectFromEraSlider();
+
+    expect(eraSliderProps().lockedWindow).toBeNull();
+  });
+
+  it("シリーズを選ぶと era スライダーへ選択中のシリーズを渡し、「選択を解除」で選択が外れる", async () => {
+    await renderMapCanvas();
+
+    expect(eraSliderProps().selectedSeries).toBeNull();
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(eraSliderProps().selectedSeries).toBe(SPARTA);
+
+    deselectFromEraSlider();
+
+    expect(seriesPanelProps().selectedSeriesId).toBeNull();
+    expect(seriesLayersProps().selectedSeries).toBeNull();
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(eraSliderProps().selectedSeries).toBeNull();
+  });
+
+  it("シリーズを選んでいる間は、era スライダーを動かしても位置とカレントウィンドウを変えない", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+    act(() => eraSliderProps().onPositionChange(0.9));
 
     expect(eraSliderProps().position).toBe(INITIAL_POSITION);
+    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
   });
 
-  it("一覧パネルで代表点を持つシリーズを選ぶと、その代表点へ panTo する", async () => {
+  it("選択を外すと、選択の前のスライダーの位置から求めたカレントウィンドウへ戻す", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("sparta"));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+    deselectFromEraSlider();
 
-    expect(panTo).toHaveBeenCalledExactlyOnceWith(
-      SPARTA_COORDINATES,
-      expect.anything(),
+    expect(seriesLayersProps().currentWindow).toEqual(
+      currentWindow({
+        position: INITIAL_POSITION,
+        eras: ERAS,
+        presentEnd: PRESENT_END,
+      }),
     );
   });
 
-  it("一覧パネルで位置なしのシリーズを選んでも panTo しない", async () => {
+  it("シリーズを選ぶと、そのシリーズと年が重なるシリーズの事物と色を、シリーズのレイヤへ渡す", async () => {
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    selectFromPanel("sparta");
+
+    const { currentWindow, loci } = seriesLayersProps();
+
+    expect(seriesLayersProps().locusColors).toEqual(
+      getLocusColors({
+        currentWindow,
+        loci,
+        selectedSeries: SPARTA,
+        contemporarySeries: [ATHENS],
+      }),
+    );
+  });
+
+  it("選択が無いうちは、カレントウィンドウと重なるすべての事物と色を、シリーズのレイヤへ渡す", async () => {
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    const { currentWindow, loci } = seriesLayersProps();
+
+    expect(seriesLayersProps().locusColors).toEqual(
+      getLocusColors({
+        currentWindow,
+        loci,
+        selectedSeries: null,
+        contemporarySeries: [],
+      }),
+    );
+  });
+
+  it("一覧パネルで代表点を持つシリーズを選ぶと、代表点を一覧パネルと詳細カードの間の領域の中央へ移す", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelect("okane-no-rekishi"));
+    selectFromPanel("sparta");
+
+    expect(easeTo).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        center: SPARTA_COORDINATES,
+        padding: {
+          top: 0,
+          bottom: 0,
+          left: PANEL_RIGHT_EDGE_PX,
+          right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+        },
+      }),
+    );
+  });
+
+  it("一覧パネルを閉じてシリーズを選ぶと、代表点を詳細カードより左の領域の中央へ移す", async () => {
+    await renderMapCanvas();
+    act(() => seriesPanelProps().onOpenChange(false));
+    easeTo.mockClear();
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(easeTo).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        center: SPARTA_COORDINATES,
+        padding: expect.objectContaining({
+          left: 0,
+          right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+        }),
+      }),
+    );
+  });
+
+  it("詳細カードを閉じると、右の padding を 0 へ戻す", async () => {
+    await renderMapCanvas();
+    selectFromPanel("sparta");
+
+    act(() => getChildProps(SeriesDetailCard).onOpenChange(false));
+
+    expect(easeTo).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        padding: expect.objectContaining({ right: 0 }),
+      }),
+    );
+  });
+
+  it("選んだ点の芯の動きの時間だけ待ってから、代表点へ地図を移し始める", async () => {
+    await renderMapCanvas();
+
+    selectFromPanel("sparta");
+
+    const [options] = easeTo.mock.calls[0];
+    const delayPart = MOTION_TOKENS["duration-tap"] / options.duration;
+
+    expect(options.easing(delayPart)).toBe(0);
+    expect(options.easing(1)).toBeCloseTo(1);
+  });
+
+  it("一覧パネルで位置なしのシリーズを選んでも、地図の中心を移さない", async () => {
+    await renderMapCanvas();
+
+    selectFromPanel("okane-no-rekishi");
 
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: OKANE },
     });
-    expect(panTo).not.toHaveBeenCalled();
+    expect(easeTo).not.toHaveBeenCalledWith(
+      expect.objectContaining({ center: expect.anything() }),
+    );
   });
 
-  it("事物のクリックで選んでも panTo しない", async () => {
+  it("事物のクリックで選んでも、一覧パネルで選んだときと同じくその代表点へ地図の中心を移す", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
-    expect(panTo).not.toHaveBeenCalled();
+    expect(easeTo).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ center: SPARTA_COORDINATES }),
+    );
   });
 
   it("絞り込んでいなければ、区画のシリーズから数えたタグを一覧パネルへ渡す", async () => {
     await renderMapCanvas();
 
     expect(seriesPanelProps().tags).toEqual(
-      panelTagsOf(
-        seriesPanelSectionsOf({
+      getPanelTags(
+        getSeriesPanelSections({
           seriesList: SERIES,
           loci: LOCI,
           currentWindow: currentWindow({
@@ -805,7 +1007,7 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().selectedTags).toEqual([]);
     expect(seriesLayersProps().loci).toEqual(LOCI);
     expect(seriesPanelProps().sections).toEqual(
-      seriesPanelSectionsOf({
+      getSeriesPanelSections({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: currentWindow({
@@ -820,7 +1022,7 @@ describe("MapCanvas", () => {
   it("選択中のシリーズが絞り込みで一覧パネルと地図から消えても、選択は外れず詳細カードを開いたままにする", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
 
     expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
@@ -834,7 +1036,7 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
 
     act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
-    act(() => seriesPanelProps().onSelect("okane-no-rekishi"));
+    selectFromPanel("okane-no-rekishi");
 
     expect(seriesPanelProps().selectedTags).toEqual(["経済"]);
   });
@@ -842,7 +1044,7 @@ describe("MapCanvas", () => {
 
 /** 地図の children にある BottomSheet の props を返す。 */
 function bottomSheetProps(): ComponentProps<typeof BottomSheet> {
-  return childPropsOf(BottomSheet);
+  return getChildProps(BottomSheet);
 }
 
 describe("MapCanvas（スマホの幅）", () => {
@@ -887,7 +1089,7 @@ describe("MapCanvas（スマホの幅）", () => {
   it("地図の点を押すと、シートを list の段にして詳細カードの中身を置く", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(bottomSheetProps().stage).toBe("list");
     expect(
@@ -898,27 +1100,164 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeUndefined();
   });
 
-  it("詳細カードを閉じると、シートの段は変えず一覧の中身へ戻る", async () => {
+  it("詳細の操作の行の閉じるボタンで閉じると、選択は外さず、シートを era の段へ下げる", async () => {
     await renderMapCanvas();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
-    act(() => childPropsOf(SeriesDetailBody).onClose());
+    act(() => detailNavigationProps().onCollapse());
 
-    expect(bottomSheetProps().stage).toBe("list");
+    expect(bottomSheetProps().stage).toBe("era");
+    expect(
+      findElementOfType(bottomSheetProps().children, SeriesDetailBody),
+    ).toBeDefined();
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
+  });
+
+  it("一覧でシリーズを押すと、押した行の波が見える間は、シートの段を変えない", async () => {
+    await renderMapCanvas();
+    const stage = bottomSheetProps().stage;
+
+    vi.useFakeTimers();
+    act(() => getChildProps(SeriesPanelBody).onSelect("sparta"));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
+    vi.useRealTimers();
+
+    expect(bottomSheetProps().stage).toBe(stage);
+  });
+
+  it("シートの era スライダーへ、選択中かを渡す", async () => {
+    await renderMapCanvas();
+
+    expect(
+      propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
+    ).toBe(false);
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(
+      propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
+    ).toBe(true);
+  });
+
+  it("選択中は取っ手の下の「時代を変える」を出さず、詳細の操作の行へ era スライダーを出しているかと出し直す操作を渡す", async () => {
+    await renderMapCanvas();
+
+    expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(true);
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
+    expect(detailNavigationProps().isEraSliderShown).toBe(true);
+
+    act(() => bottomSheetProps().onEraSliderShownChange(false));
+
+    expect(detailNavigationProps().isEraSliderShown).toBe(false);
+
+    act(() => detailNavigationProps().onShowEraSlider());
+
+    expect(bottomSheetProps().isEraSliderShown).toBe(true);
+  });
+
+  it("詳細の「一覧へ」を押すと、選択が外れて一覧の中身へ戻る", async () => {
+    await renderMapCanvas();
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    vi.useFakeTimers();
+    act(() => {
+      detailNavigationProps().onBackToList();
+    });
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
+
+    expect(seriesLayersProps().selectedSeries).toBeNull();
     expect(
       findElementOfType(bottomSheetProps().children, SeriesPanelBody),
     ).toBeDefined();
   });
 
+  it("詳細の「一覧へ」を押しても、押したボタンの波が見える間は選択を外さない", async () => {
+    await renderMapCanvas();
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    vi.useFakeTimers();
+    act(() => {
+      detailNavigationProps().onBackToList();
+    });
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
+    vi.useRealTimers();
+
+    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
+  });
+
   it("一覧でシリーズを選ぶと、シートを list の段にする", async () => {
     await renderMapCanvas();
 
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(bottomSheetProps().stage).toBe("list");
   });
 });
+
+/**
+ * 部品が props で受け取った要素（`element`）が `type` の要素なら、その props を返す。
+ * `type` の要素でなければ throw する。
+ */
+function propsOfElement<P extends object>(
+  element: ReactNode,
+  type: JSXElementConstructor<P>,
+): P {
+  if (!isValidElement<P>(element) || element.type !== type) {
+    throw new Error(`受け取った要素が ${type.name} でない`);
+  }
+
+  return element.props;
+}
+
+/** スマホの幅のシートに置いた詳細の、操作の行の props を返す。 */
+function detailNavigationProps(): ComponentProps<
+  typeof SeriesDetailSheetNavigation
+> {
+  return propsOfElement(
+    getChildProps(SeriesDetailBody).navigation,
+    SeriesDetailSheetNavigation,
+  );
+}
+
+/**
+ * era スライダーの「選択を解除」を押し、選択を外すのを待たせる時間を進める。
+ * 選択の待ちは、押したボタンの波を見せるためにある。
+ */
+function deselectFromEraSlider(): void {
+  vi.useFakeTimers();
+  act(() => {
+    eraSliderProps().onDeselect();
+  });
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
+
+/**
+ * デスクトップの一覧パネルで `seriesId` のシリーズを押し、選択を待たせる時間を進める。
+ * 選択の待ちは、押した行の波を見せるためにある。
+ */
+function selectFromPanel(seriesId: string): void {
+  vi.useFakeTimers();
+  act(() => seriesPanelProps().onSelect(seriesId));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
+
+/**
+ * シートの一覧で `seriesId` のシリーズを押し、選択を待たせる時間を進める。
+ * 選択の待ちは、押した行の波を見せるためにある。
+ */
+function selectFromSheetList(seriesId: string): void {
+  vi.useFakeTimers();
+  act(() => getChildProps(SeriesPanelBody).onSelect(seriesId));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
 
 /**
  * シートが `list` の段の高さを報告したことにする。
@@ -934,7 +1273,6 @@ function reportListHeight(): void {
 describe("MapCanvas（スマホの幅の選択と段）", () => {
   beforeEach(() => {
     map.mockClear();
-    panTo.mockClear();
     easeTo.mockClear();
     stubDesktop(false);
     stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });
@@ -950,31 +1288,33 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     await renderMapCanvas();
 
     act(() => bottomSheetProps().onStageChange("full"));
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(bottomSheetProps().stage).toBe("list");
   });
 
-  it("一覧でシリーズを選ぶと、代表点を list の段のシートに隠れない領域の中央へ移す", async () => {
+  it("一覧でシリーズを選ぶと、代表点をヘッダーと list の段のシートの間の領域の中央へ移す", async () => {
     await renderMapCanvas();
     reportListHeight();
 
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(easeTo).toHaveBeenLastCalledWith(
       expect.objectContaining({
         center: SPARTA_COORDINATES,
-        padding: expect.objectContaining({ bottom: 400 }),
+        padding: expect.objectContaining({
+          top: HEADER_HEIGHT_PX,
+          bottom: 400,
+        }),
       }),
     );
-    expect(panTo).not.toHaveBeenCalled();
   });
 
   it("地図の点を押すと、代表点を list の段のシートに隠れない領域の中央へ移す", async () => {
     await renderMapCanvas();
     reportListHeight();
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(easeTo).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -988,7 +1328,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     await renderMapCanvas();
     reportListHeight();
 
-    act(() => childPropsOf(SeriesPanelBody).onSelect("sparta"));
+    selectFromSheetList("sparta");
 
     expect(easeTo).toHaveBeenCalledTimes(1);
   });
@@ -1043,10 +1383,10 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
   it("同じ座標の事物を押すと、候補の一覧に 2 シリーズが並び、選択はまだ変わらない", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
     expect(
-      childPropsOf(SeriesCandidateOverlay).candidates.map(({ id }) => id),
+      getChildProps(SeriesCandidateOverlay).candidates.map(({ id }) => id),
     ).toEqual(["sparta", "athens"]);
     expect(childOfType(SeriesDetailCard)).toBeUndefined();
     expect(seriesLayersProps().selectedSeries).toBeNull();
@@ -1056,32 +1396,33 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
     "候補の一覧で %s の行を押すと、そのシリーズを選択して詳細カードを出し、候補の一覧を閉じる",
     async (seriesId) => {
       await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
-      act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+      act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
-      act(() => childPropsOf(SeriesCandidateOverlay).onSelect(seriesId));
+      act(() => getChildProps(SeriesCandidateOverlay).onSelect(seriesId));
 
       expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
-      expect(childPropsOf(SeriesDetailCard).series.id).toBe(seriesId);
+      expect(getChildProps(SeriesDetailCard).series.id).toBe(seriesId);
     },
   );
 
   it("重ならない点を押すと、候補の一覧を出さずにそのまま選択する", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
-    expect(childPropsOf(SeriesDetailCard).series.id).toBe("sparta");
+    expect(getChildProps(SeriesDetailCard).series.id).toBe("sparta");
   });
 
-  it("候補が 0 件のクリックで、候補の一覧を閉じて選択を外す", async () => {
+  it("候補が 0 件のクリックで、候補の一覧を閉じ、選択は変えない", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("okane-no-rekishi")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
     act(() => lastProps().onClick?.(mouseEventOnBlank()));
 
     expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(getChildProps(SeriesDetailCard).series).toBe(OKANE);
   });
 });
 
@@ -1101,33 +1442,36 @@ describe("MapCanvas（スマホの幅の重なった代表点の選び分け）"
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
     const stage = bottomSheetProps().stage;
 
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
     expect(bottomSheetProps().stage).toBe(stage);
     expect(
-      childPropsOf(SeriesCandidateOverlay).candidates.map(({ id }) => id),
+      getChildProps(SeriesCandidateOverlay).candidates.map(({ id }) => id),
     ).toEqual(["sparta", "athens"]);
   });
 
   it("候補の一覧の行を押すと、そのシリーズの詳細カードの中身をシートに置く", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
-    act(() => lastProps().onClick?.(mouseEventOn("sparta", "athens")));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
-    act(() => childPropsOf(SeriesCandidateOverlay).onSelect("athens"));
+    act(() => getChildProps(SeriesCandidateOverlay).onSelect("athens"));
 
     expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
-    expect(childPropsOf(SeriesDetailBody).series.id).toBe("athens");
+    expect(getChildProps(SeriesDetailBody).series.id).toBe("athens");
   });
 });
 
 describe("MapCanvas（代表点へのホバー）", () => {
-  /** `pointerType` の入力から来た、`seriesIds` の代表点の上のマウスイベントを作る。 */
+  /**
+   * `over` の位置のマウスイベントに、`pointerType` の入力から来たことを足す。
+   * `over` を渡さなければ、feature が無い位置のイベントにする。
+   */
   function moveOn(
     pointerType: string | undefined,
-    ...seriesIds: string[]
+    over: MapLayerMouseEvent = mouseEventOnBlank(),
   ): MapLayerMouseEvent {
     return {
-      ...mouseEventOn(...seriesIds),
+      ...over,
       originalEvent: pointerType === undefined ? undefined : { pointerType },
     } as unknown as MapLayerMouseEvent;
   }
@@ -1139,9 +1483,9 @@ describe("MapCanvas（代表点へのホバー）", () => {
     });
   }
 
-  /** マウスを `seriesIds` の代表点にホバーし、ツールチップが出るまでの待ちを明けさせる。 */
-  function hoverAndWait(...seriesIds: string[]): void {
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", ...seriesIds)));
+  /** マウスを `over` の位置にホバーし、ツールチップが出るまでの待ちを明けさせる。 */
+  function hoverAndWait(over: MapLayerMouseEvent): void {
+    act(() => lastProps().onMouseMove?.(moveOn("mouse", over)));
     wait(TOOLTIP_SHOW_DELAY_MS);
   }
 
@@ -1152,7 +1496,7 @@ describe("MapCanvas（代表点へのホバー）", () => {
   function tooltipIds(): string[] | undefined {
     return childOfType(SeriesTooltipOverlay) === undefined
       ? undefined
-      : childPropsOf(SeriesTooltipOverlay).series.map(({ id }) => id);
+      : getChildProps(SeriesTooltipOverlay).series.map(({ id }) => id);
   }
 
   beforeEach(() => {
@@ -1178,7 +1522,9 @@ describe("MapCanvas（代表点へのホバー）", () => {
   it("マウスを代表点にホバーしても待ちが明けるまではツールチップを出さず、明けるとそのシリーズのツールチップを出し、選択は変えない", async () => {
     await renderWithFakeTimers();
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS - 1);
 
     expect(tooltipIds()).toBeUndefined();
@@ -1192,9 +1538,13 @@ describe("MapCanvas（代表点へのホバー）", () => {
   it("同じ代表点の上でマウスが動き続けても、待ちを延ばさずツールチップを出す", async () => {
     await renderWithFakeTimers();
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS - 100);
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(100);
 
     expect(tooltipIds()).toEqual(["sparta"]);
@@ -1202,7 +1552,9 @@ describe("MapCanvas（代表点へのホバー）", () => {
 
   it("待ちが明ける前に代表点から離れると、ツールチップを出さない", async () => {
     await renderWithFakeTimers();
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS - 1);
 
     act(() => lastProps().onMouseMove?.(moveOn("mouse")));
@@ -1213,7 +1565,7 @@ describe("MapCanvas（代表点へのホバー）", () => {
 
   it("ツールチップが出た後に離すと、すぐに消す", async () => {
     await renderWithFakeTimers();
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
 
     act(() => lastProps().onMouseLeave?.(moveOn("mouse")));
 
@@ -1222,31 +1574,41 @@ describe("MapCanvas（代表点へのホバー）", () => {
 
   it("ツールチップが出ている間に別の代表点へ移ると、待たずにそのツールチップへ替える", async () => {
     await renderWithFakeTimers(OVERLAPPING_SERIES);
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "okane-no-rekishi")));
+    act(() =>
+      lastProps().onMouseMove?.(
+        moveOn("mouse", mouseEventOnPoint("okane-no-rekishi")),
+      ),
+    );
 
     expect(tooltipIds()).toEqual(["okane-no-rekishi"]);
   });
 
   it("ツールチップが消えてから待たずに出せる時間の内に別の代表点へホバーすると、待たずに出す", async () => {
     await renderWithFakeTimers();
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
     act(() => lastProps().onMouseMove?.(moveOn("mouse")));
     wait(TOOLTIP_SKIP_WINDOW_MS - 1);
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "okane-no-rekishi")));
+    act(() =>
+      lastProps().onMouseMove?.(
+        moveOn("mouse", mouseEventOnPoint("okane-no-rekishi")),
+      ),
+    );
 
     expect(tooltipIds()).toEqual(["okane-no-rekishi"]);
   });
 
   it("ツールチップが消えてから待たずに出せる時間を過ぎると、また待ってから出す", async () => {
     await renderWithFakeTimers();
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
     act(() => lastProps().onMouseMove?.(moveOn("mouse")));
     wait(TOOLTIP_SKIP_WINDOW_MS);
 
-    act(() => lastProps().onMouseMove?.(moveOn("mouse", "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
 
     expect(tooltipIds()).toBeUndefined();
   });
@@ -1254,14 +1616,14 @@ describe("MapCanvas（代表点へのホバー）", () => {
   it("重なった代表点にホバーすると、重なったシリーズを全部ツールチップに並べる", async () => {
     await renderWithFakeTimers(OVERLAPPING_SERIES);
 
-    hoverAndWait("sparta", "athens");
+    hoverAndWait(mouseEventOnCluster("sparta", "athens"));
 
     expect(tooltipIds()).toEqual(["sparta", "athens"]);
   });
 
   it("タッチの入力ではツールチップを出さず、押した代表点のシリーズを選択する", async () => {
     await renderWithFakeTimers();
-    const touched = moveOn("touch", "sparta");
+    const touched = moveOn("touch", mouseEventOnPoint("sparta"));
 
     queryRenderedFeatures.mockReturnValueOnce(touched.features as never);
     act(() => lastProps().onMouseMove?.(touched));
@@ -1289,24 +1651,207 @@ describe("MapCanvas（代表点へのホバー）", () => {
     await renderWithFakeTimers();
     firePointer("pointerdown", "touch");
 
-    act(() => lastProps().onMouseMove?.(moveOn(undefined, "sparta")));
+    act(() =>
+      lastProps().onMouseMove?.(moveOn(undefined, mouseEventOnPoint("sparta"))),
+    );
     wait(TOOLTIP_SHOW_DELAY_MS);
 
     expect(tooltipIds()).toBeUndefined();
 
     firePointer("pointermove", "mouse");
-    hoverAndWait("sparta");
+    hoverAndWait(mouseEventOnPoint("sparta"));
 
     expect(tooltipIds()).toEqual(["sparta"]);
   });
 
   it("候補の一覧が開いている間は、ツールチップを出さない", async () => {
     await renderWithFakeTimers(OVERLAPPING_SERIES);
-    hoverAndWait("sparta", "athens");
+    hoverAndWait(mouseEventOnCluster("sparta", "athens"));
 
-    act(() => lastProps().onClick?.(moveOn("mouse", "sparta", "athens")));
+    act(() =>
+      lastProps().onClick?.(
+        moveOn("mouse", mouseEventOnCluster("sparta", "athens")),
+      ),
+    );
 
     expect(childOfType(SeriesCandidateOverlay)).toBeDefined();
     expect(tooltipIds()).toBeUndefined();
+  });
+});
+
+describe("MapCanvas（URL のクエリ文字列）", () => {
+  beforeEach(() => {
+    map.mockClear();
+    stubDesktop(true);
+    stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("URL にシリーズの id を持って開くと、そのシリーズの詳細カードが開く", async () => {
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(childOfType(SeriesDetailCard)).toMatchObject({
+      props: { series: SPARTA },
+    });
+  });
+
+  it("URL のシリーズで開くと、era の窓を選択中のシリーズの期間に固定し、URL の年を読まない", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    window.history.replaceState(null, "", "/?series=sparta&year=1825");
+    await renderMapCanvas();
+
+    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
+    expect(eraSliderProps().position).toBe(INITIAL_POSITION);
+  });
+
+  it("URL のシリーズで開くと、その代表点を一覧パネルと詳細カードの間の領域の中央に置いて地図を描き始める", async () => {
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(lastProps().initialViewState).toMatchObject({
+      longitude: SPARTA_COORDINATES[0],
+      latitude: SPARTA_COORDINATES[1],
+      padding: {
+        top: 0,
+        bottom: 0,
+        left: PANEL_RIGHT_EDGE_PX,
+        right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
+      },
+    });
+  });
+
+  it("スマホの幅で URL のシリーズで開くと、シートを list の段にする", async () => {
+    stubDesktop(false);
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(bottomSheetProps().stage).toBe("list");
+  });
+
+  it("URL のシリーズで開いても、地図を移さず、選択の動きも始めない", async () => {
+    easeTo.mockClear();
+    window.history.replaceState(null, "", "/?series=sparta");
+    await renderMapCanvas();
+
+    expect(easeTo).not.toHaveBeenCalledWith(
+      expect.objectContaining({ center: expect.anything() }),
+    );
+    expect(getChildProps(SelectionParticles).change).toBeNull();
+  });
+
+  it("URL が未知のシリーズの id を持てば、選択なしで開き、読み捨てた id を console.warn に出す", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    window.history.replaceState(null, "", "/?series=unknown");
+    await renderMapCanvas();
+
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"unknown"'));
+  });
+
+  it("URL が読める値だけを持てば、console.warn に出さない", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    window.history.replaceState(null, "", "/?year=1825");
+    await renderMapCanvas();
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("URL の年で開くと、era スライダーをその年の位置に置く", async () => {
+    window.history.replaceState(null, "", "/?year=1825");
+    await renderMapCanvas();
+
+    expect(eraSliderProps().position).toBe(0.8125);
+  });
+
+  it("シリーズを選ぶと、URL にシリーズの id を書いて履歴に積む", async () => {
+    await renderMapCanvas();
+    const lengthBefore = window.history.length;
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(window.location.search).toBe("?series=sparta");
+    expect(window.history.length).toBe(lengthBefore + 1);
+  });
+
+  it("era スライダーを動かすと、URL の年を書き換え、履歴に積まない", async () => {
+    await renderMapCanvas();
+    const lengthBefore = window.history.length;
+
+    act(() => eraSliderProps().onPositionChange(0.8125));
+
+    expect(window.location.search).toBe("?year=1825");
+    expect(window.history.length).toBe(lengthBefore);
+  });
+
+  it("ブラウザの戻るで URL が変わると、選択を URL から読み直し、履歴に積み増さない", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+    const lengthBefore = window.history.length;
+
+    act(() => {
+      window.history.replaceState(null, "", "/?year=1850");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(childOfType(SeriesDetailCard)).toBeUndefined();
+    expect(window.location.search).toBe("?year=1850");
+    expect(window.history.length).toBe(lengthBefore);
+  });
+
+  it("ブラウザの戻るで URL がシリーズを指すと、一覧から選んだときと同じくその代表点へ地図の中心を移す", async () => {
+    await renderMapCanvas();
+    easeTo.mockClear();
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(childOfType(SeriesDetailCard)).toMatchObject({
+      props: { series: SPARTA },
+    });
+    expect(easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({ center: SPARTA_COORDINATES }),
+    );
+  });
+
+  it("詳細カードを閉じて選択を外した後に、ブラウザの戻るで URL がシリーズを指すと、詳細カードを開き直す", async () => {
+    await renderMapCanvas();
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+    act(() => getChildProps(SeriesDetailCard).onOpenChange(false));
+    act(() => {
+      eraSliderProps().onDeselect();
+    });
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(getChildProps(SeriesDetailCard)).toMatchObject({
+      series: SPARTA,
+      isOpen: true,
+    });
+  });
+
+  it("スマホの幅でブラウザの戻るで URL がシリーズを指すと、シートを list の段にする", async () => {
+    stubDesktop(false);
+    await renderMapCanvas();
+
+    act(() => {
+      window.history.replaceState(null, "", "/?series=sparta");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(bottomSheetProps().stage).toBe("list");
   });
 });

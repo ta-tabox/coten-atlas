@@ -87,4 +87,20 @@ describe("SeriesPanelItem", () => {
       screen.getByRole("button", { name: /スパルタ/ }),
     ).not.toHaveAttribute("aria-current");
   });
+
+  it("選択中でなければ、押せると示す山形を出す", () => {
+    const { container } = render(
+      <SeriesPanelItem series={SPARTA} isSelected={false} onSelect={vi.fn()} />,
+    );
+
+    expect(container.querySelectorAll("[data-series-chevron]")).toHaveLength(1);
+  });
+
+  it("選択中なら、山形を出さない", () => {
+    const { container } = render(
+      <SeriesPanelItem series={SPARTA} isSelected={true} onSelect={vi.fn()} />,
+    );
+
+    expect(container.querySelector("[data-series-chevron]")).toBeNull();
+  });
 });

@@ -52,7 +52,7 @@ type BottomSheetProps = {
   label: string;
   /** `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。 */
   eraSlider: ReactNode;
-  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、現在窓の年の範囲の文字。 */
+  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
   eraWindowLabel: string;
   /**
    * `list` の段で era スライダーを出すか。
@@ -60,6 +60,11 @@ type BottomSheetProps = {
    */
   isEraSliderShown: boolean;
   onEraSliderShownChange: (isShown: boolean) => void;
+  /**
+   * `list` の段で era スライダーを隠しているときに、取っ手の下へスライダーを出し直すボタンを出すか。
+   * 中身の側が出し直すボタンを持つときは false にする。
+   */
+  hasRestoreEraSliderButton: boolean;
   /**
    * 段が変わった後にシートが取る高さ（px）を、段が変わるたびに渡して呼ぶ。
    * 高さの動きの途中の値ではなく、動き終わった後の値を渡す。
@@ -82,7 +87,7 @@ type MeasuredHeights = { closed: number; era: number };
  * `stage` の段のシートの高さ（px）を返す。
  * `list` と `full` の段は画面の高さから求める。
  */
-function targetHeightOf(stage: SheetStage, measured: MeasuredHeights): number {
+function getTargetHeight(stage: SheetStage, measured: MeasuredHeights): number {
   if (stage === SHEET_STAGE.list) {
     return listHeightPx(window.innerHeight);
   }
@@ -101,7 +106,7 @@ function targetHeightOf(stage: SheetStage, measured: MeasuredHeights): number {
  * シートの `height` に渡す値を返す。
  * `list` と `full` の段は、端末の画面の高さの変化に追従するよう `dvh` で渡す。
  */
-function heightStyleOf(stage: SheetStage, measured: MeasuredHeights): string {
+function getHeightStyle(stage: SheetStage, measured: MeasuredHeights): string {
   if (stage === SHEET_STAGE.list) {
     return `${SHEET_LIST_RATIO * 100}dvh`;
   }
@@ -110,7 +115,7 @@ function heightStyleOf(stage: SheetStage, measured: MeasuredHeights): string {
     return `calc(100dvh - ${SHEET_FULL_TOP_REM}rem)`;
   }
 
-  return `${targetHeightOf(stage, measured)}px`;
+  return `${getTargetHeight(stage, measured)}px`;
 }
 
 /**
@@ -125,6 +130,7 @@ export default function BottomSheet({
   eraWindowLabel,
   isEraSliderShown,
   onEraSliderShownChange,
+  hasRestoreEraSliderButton,
   onTargetHeightChange,
   children,
 }: BottomSheetProps) {
@@ -183,7 +189,7 @@ export default function BottomSheet({
   }, []);
 
   useLayoutEffect(() => {
-    onTargetHeightChange(targetHeightOf(stage, measured));
+    onTargetHeightChange(getTargetHeight(stage, measured));
   }, [stage, measured, onTargetHeightChange]);
 
   /** 主ボタン・指・ペンで取っ手の行を押したら、そのポインタを追い始める。 */
@@ -264,9 +270,10 @@ export default function BottomSheet({
       aria-label="一覧を閉じる"
       onPointerDown={(event) => event.stopPropagation()}
       onClick={() => onStageChange(SHEET_STAGE.era)}
-      className="flex size-8 items-center justify-center rounded-full text-ink-muted hover:bg-rule/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
+      className="group flex size-8 items-center justify-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
     >
-      <ChevronDownIcon className="size-5" />
+      {/* スマホにはホバーが無いので、押したときにも山形を下へずらす。 */}
+      <ChevronDownIcon className="size-5 transition-transform duration-200 ease-tap group-hover:translate-y-0.5 group-active:translate-y-1 motion-reduce:transition-none" />
     </button>
   );
 
@@ -276,7 +283,7 @@ export default function BottomSheet({
       aria-label={label}
       data-testid="bottom-sheet"
       data-stage={stage}
-      style={{ height: heightStyleOf(stage, measured) }}
+      style={{ height: getHeightStyle(stage, measured) }}
       className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-300 ease-out motion-reduce:transition-none" : ""}`}
     >
       {/* touch-none は、取っ手の行の上のタッチをブラウザのスクロールと拡大へ渡さず、スワイプとして受けるための指定。 */}
@@ -306,7 +313,7 @@ export default function BottomSheet({
         </button>
 
         {/* ボタンは、押しても行のスワイプとタップを始めないよう、ポインタの押下を行へ伝えない。 */}
-        {isEraSliderHidden && (
+        {isEraSliderHidden && hasRestoreEraSliderButton && (
           <div className="flex items-center px-3 pb-2">
             {restoreEraSliderButton}
           </div>
@@ -342,7 +349,7 @@ export default function BottomSheet({
         id={bodyId}
         data-sheet-region
         data-open={isListShown}
-        className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden border-t border-rule"
+        className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden"
       >
         {children}
       </div>

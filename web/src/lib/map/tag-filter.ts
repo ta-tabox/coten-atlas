@@ -2,14 +2,14 @@
  * タグで一覧パネルと地図を絞り込む純関数を置く。
  * 選んだタグの状態とタグを並べる描画は持たず、`MapCanvas` と `SeriesPanelTagFilter` が持つ。
  *
- * 例えば「戦争」を選ぶと、`taggedSeriesOf` が「戦争」を持つシリーズだけを残し、一覧パネルはそのシリーズだけを並べ、地図は `@/lib/map/loci` の `lociForSeries` がそのシリーズの点だけを残して描く。
+ * 例えば「戦争」を選ぶと、`getTaggedSeries` が「戦争」を持つシリーズだけを残し、一覧パネルはそのシリーズだけを並べ、地図は `@/lib/map/loci` の `lociForSeries` がそのシリーズの点だけを残して描く。
  * 一覧パネルと地図を同じ絞ったシリーズから作るので、パネルに並ぶシリーズと地図の点が食い違わない。
  */
 
 import type { SeriesPanelSections } from "@/lib/map/series-panel";
 import type { SeriesList } from "@/lib/schema/series";
 
-/** `panelTagsOf` が作り、`SeriesPanelTagFilter` が並べる、タグ 1 つとそのタグを持つシリーズの数。 */
+/** `getPanelTags` が作り、`SeriesPanelTagFilter` が並べる、タグ 1 つとそのタグを持つシリーズの数。 */
 export type PanelTag = {
   tag: string;
   seriesCount: number;
@@ -23,7 +23,7 @@ export type PanelTag = {
  * `sections` には `selectedTags` で絞り込んだ後の区画を渡すので、並ぶタグは選んだタグと一緒に選べるものだけになり、数はそのタグを足したときに残るシリーズの数になる。
  * 絞り込んだ区画が空になっても選んだタグを押して外せるように、選んだタグは必ず並べる。
  */
-export function panelTagsOf(
+export function getPanelTags(
   sections: SeriesPanelSections,
   selectedTags: readonly string[],
 ): PanelTag[] {
@@ -50,7 +50,7 @@ export function panelTagsOf(
  *
  * 残したシリーズの順序は `seriesList` のまま変えないので、一覧パネルの位置なしの区画は絞る前と同じ順に並ぶ。
  */
-export function taggedSeriesOf(
+export function getTaggedSeries(
   seriesList: SeriesList,
   selectedTags: readonly string[],
 ): SeriesList {
@@ -67,7 +67,7 @@ export function taggedSeriesOf(
  * `selectedTags` に `tag` があれば外し、無ければ末尾へ足した配列を返す。
  * `selectedTags` は書き換えない。
  */
-export function toggledTagsOf(
+export function getToggledTags(
   selectedTags: readonly string[],
   tag: string,
 ): string[] {

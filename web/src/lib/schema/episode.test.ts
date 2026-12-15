@@ -140,4 +140,20 @@ describe("parseEpisodes", () => {
   it("落とした理由を文脈付きで投げる", () => {
     expect(() => parseEpisodes({ episodes: [] })).toThrow(/episodes/);
   });
+
+  it("links の URL が https なら通す", () => {
+    expect(parseEpisodes(collectionOf(episode)).episodes[0].links).toEqual(
+      episode.links,
+    );
+  });
+
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,x",
+    "http://open.spotify.com/episode/0000000000000000000000",
+  ])("links に https でない URL（%s）を持つ回があれば throw する", (url) => {
+    const withUrl = { ...episode, links: { spotify: url } };
+
+    expect(() => parseEpisodes(collectionOf(withUrl))).toThrow(/links/);
+  });
 });

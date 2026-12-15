@@ -5,6 +5,7 @@ import {
   formatTimeRange,
   formatTimeRangeWithoutUnit,
   formatYearWithoutUnit,
+  getEpisodeTitleParts,
 } from "@/lib/format";
 
 describe("formatYearWithoutUnit", () => {
@@ -59,5 +60,51 @@ describe("formatTagCondition", () => {
 describe("formatCoordinates", () => {
   it("経度と緯度を名前を添えて、持っている桁のまま並べる", () => {
     expect(formatCoordinates([131.399, 34.4])).toBe("経度 131.399・緯度 34.4");
+  });
+});
+
+describe("getEpisodeTitleParts", () => {
+  it("先頭の【NN-M】と末尾の【COTEN RADIO …】を両方外し、回の番号 M を返す", () => {
+    expect(
+      getEpisodeTitleParts(
+        "【68-4】陰謀論は誰が広めた？【COTEN RADIOショート フランス革命と陰謀論編4】",
+      ),
+    ).toEqual({
+      episodeNumber: 4,
+      titleWithoutBrackets: "陰謀論は誰が広めた？",
+    });
+  });
+
+  it("先頭の括弧だけある題号は、先頭だけを外す", () => {
+    expect(getEpisodeTitleParts("【34-12】鎌倉幕府の終わり")).toEqual({
+      episodeNumber: 12,
+      titleWithoutBrackets: "鎌倉幕府の終わり",
+    });
+  });
+
+  it("末尾の括弧だけある題号は、末尾だけを外し、回の番号を null にする", () => {
+    expect(
+      getEpisodeTitleParts("鎌倉幕府の終わり【COTEN RADIO 鎌倉武士編12】"),
+    ).toEqual({
+      episodeNumber: null,
+      titleWithoutBrackets: "鎌倉幕府の終わり",
+    });
+  });
+
+  it("括弧の無い題号は、そのまま返し、回の番号を null にする", () => {
+    expect(
+      getEpisodeTitleParts("＜特別編＞あの日をたどろう！元寇防塁へ"),
+    ).toEqual({
+      episodeNumber: null,
+      titleWithoutBrackets: "＜特別編＞あの日をたどろう！元寇防塁へ",
+    });
+  });
+
+  it("題号の途中の括弧は外さない", () => {
+    expect(
+      getEpisodeTitleParts(
+        "【2-1】【特別回】スパルタ【COTEN RADIO スパルタ編1】",
+      ),
+    ).toEqual({ episodeNumber: 1, titleWithoutBrackets: "【特別回】スパルタ" });
   });
 });
