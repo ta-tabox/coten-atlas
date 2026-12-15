@@ -1,9 +1,15 @@
 name: Deploy
 
-# main の内容を GitHub Pages へ配信する。
+# main の内容を、検証環境（別リポジトリの GitHub Pages）へ配信し、到達テストが通った後に本番の GitHub Pages へ配信する。
+# 本番の配信は environment github-pages に付けた承認者の承認を待つ（承認者はリポジトリの Settings → Environments で決め、付けなければ待たない）。
 # 品質の判定は持たない（型・静的・テストは check.yml の pnpm check が見る）。
 # 配信の後にしか分からないので、配信されたページの src・href のパスへ到達できるかだけは deploy ジョブの後段の到達テスト（scripts/check-reachability.sh）が検証する。
 # ランタイムの立て方は check.yml と揃える（食い違うと、check が緑の commit で配信だけが落ちる）。
+
+# 検証環境を置く、このリポジトリと同じ所有者のリポジトリの名前。
+# 接頭辞（NEXT_PUBLIC_BASE_PATH）・push 先・URL はこの名前から組むので、置き場を変えるときはここだけを直す。
+env:
+  STAGING_REPOSITORY_NAME: coten-atlas-staging
 
 on:
   push:
@@ -19,6 +25,7 @@ permissions:
 # Pages のデプロイは同時に 1 本しか走らないので、後続の push は待たせる。
 # run の目的が判定でなく配信そのものなので、check.yml と違って途中で捨てない。
 # 捨てると、その commit の内容が配信されないまま次へ進む。
+# 本番の承認を待つ run もこのグループを持ち続けるので、検証環境は承認を待つ commit を表示したまま、後続の push に上書きされない。
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -55,13 +62,84 @@ jobs:
 
       # このステップは uses: なので defaults の working-directory が効かない。
       # 静的出力は web/out に出るので、パスはリポジトリのルートから見た形で書く。
+      # 保持期間の既定は 1 日で、本番の承認がそれより遅れると deploy ジョブが成果物を取得できないので延ばす。
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
           path: web/out
+          retention-days: 7
+
+      # 検証環境は配信先のパスがリポジトリ名の分だけ違うので、同じ commit を接頭辞だけ変えてもう一度ビルドする。
+      # 配信された版がこの commit かを deploy-staging ジョブが確かめるので、commit の SHA を成果物に書く。
+      - name: Build for staging
+        run: |
+          NEXT_PUBLIC_BASE_PATH="/$STAGING_REPOSITORY_NAME" pnpm build
+          printf '%s' "$GITHUB_SHA" > out/deployed-commit.txt
+
+      - name: Upload staging artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: staging-site
+          path: web/out
+          retention-days: 1
+
+  deploy-staging:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # 検証環境への書き込みは GITHUB_TOKEN でなくデプロイキーが持つので、このリポジトリへの権限は読み取りだけでよい。
+    # デプロイキーの秘密鍵は environment staging の secret STAGING_DEPLOY_KEY に置き、公開鍵は検証用リポジトリに書き込み可で登録する。
+    permissions:
+      contents: read
+
+    environment:
+      name: staging
+      url: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
+
+    steps:
+      - name: Download staging artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: staging-site
+          path: site
+
+      # GitHub Actions から配信する方式（deploy-pages）は自分のリポジトリにしか配信できないので、検証用リポジトリの gh-pages ブランチへ push し、そのブランチから配信させる。
+      # force_orphan で履歴を持たせないのは、検証環境が直近の 1 版だけを表示すれば足りるからで、残すとビルドの成果物でリポジトリが膨らむ。
+      # .nojekyll はこのアクションが既定で足し、無いと Jekyll が _next/ を配信から外す。
+      - name: Push to staging repository
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          deploy_key: ${{ secrets.STAGING_DEPLOY_KEY }}
+          external_repository: ${{ github.repository_owner }}/${{ env.STAGING_REPOSITORY_NAME }}
+          publish_branch: gh-pages
+          publish_dir: site
+          force_orphan: true
+
+      - name: Checkout reachability test
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          sparse-checkout: scripts
+
+      # ブランチから配信する方式は push の後に GitHub 側でビルドが走り、終わるまで前の版を返す。
+      # 前の版へ到達テストを当てると、この commit を検証しないまま本番へ進むので、成果物に書いた SHA が返るまで待ってから到達テストを回す。
+      - name: Reachability test
+        env:
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
+        run: |
+          for _ in $(seq 60); do
+            if [ "$(curl -fsS "${PAGE_URL}deployed-commit.txt" 2> /dev/null || true)" = "$GITHUB_SHA" ]; then
+              scripts/check-reachability.sh "$PAGE_URL"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::10 分待っても ${PAGE_URL} が commit $GITHUB_SHA を返さなかった。検証用リポジトリの Settings → Pages で gh-pages ブランチからの配信が有効かを確かめる"
+          exit 1
 
   deploy:
-    needs: build
+    needs: [build, deploy-staging]
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
