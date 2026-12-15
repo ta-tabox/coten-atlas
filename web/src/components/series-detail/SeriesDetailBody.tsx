@@ -72,7 +72,7 @@ type SeriesDetailBodyProps = {
   placeName: string | null;
   /** `series` に割り当てられたエピソードと、その取得の状態。 */
   episodes: EpisodesState;
-  /** `relatedSeriesOf` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
+  /** `getRelatedSeries` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
   relatedSeries: RelatedSeries[];
   onSelect: (seriesId: string) => void;
   /** 見出しの上に置く、詳細の操作の行で、無ければ null。 */

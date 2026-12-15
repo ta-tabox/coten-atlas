@@ -17,7 +17,7 @@ const GLOBALS_CSS = fileURLToPath(
 );
 
 /** `MOTION_TOKENS` の値を、`globals.css` のトークンに書く形の文字列にして返す。 */
-function cssValueOf(value: number | readonly number[]): string {
+function toCssValue(value: number | readonly number[]): string {
   if (typeof value === "number") {
     return `${value}ms`;
   }
@@ -33,7 +33,7 @@ describe("MOTION_TOKENS", () => {
     (name, value) => {
       const token = new RegExp(`--${name}:\\s*([^;]+);`).exec(css);
 
-      expect(token?.[1].trim()).toBe(cssValueOf(value));
+      expect(token?.[1].trim()).toBe(toCssValue(value));
     },
   );
 });

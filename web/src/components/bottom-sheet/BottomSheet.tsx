@@ -87,7 +87,7 @@ type MeasuredHeights = { closed: number; era: number };
  * `stage` の段のシートの高さ（px）を返す。
  * `list` と `full` の段は画面の高さから求める。
  */
-function targetHeightOf(stage: SheetStage, measured: MeasuredHeights): number {
+function getTargetHeight(stage: SheetStage, measured: MeasuredHeights): number {
   if (stage === SHEET_STAGE.list) {
     return listHeightPx(window.innerHeight);
   }
@@ -106,7 +106,7 @@ function targetHeightOf(stage: SheetStage, measured: MeasuredHeights): number {
  * シートの `height` に渡す値を返す。
  * `list` と `full` の段は、端末の画面の高さの変化に追従するよう `dvh` で渡す。
  */
-function heightStyleOf(stage: SheetStage, measured: MeasuredHeights): string {
+function getHeightStyle(stage: SheetStage, measured: MeasuredHeights): string {
   if (stage === SHEET_STAGE.list) {
     return `${SHEET_LIST_RATIO * 100}dvh`;
   }
@@ -115,7 +115,7 @@ function heightStyleOf(stage: SheetStage, measured: MeasuredHeights): string {
     return `calc(100dvh - ${SHEET_FULL_TOP_REM}rem)`;
   }
 
-  return `${targetHeightOf(stage, measured)}px`;
+  return `${getTargetHeight(stage, measured)}px`;
 }
 
 /**
@@ -189,7 +189,7 @@ export default function BottomSheet({
   }, []);
 
   useLayoutEffect(() => {
-    onTargetHeightChange(targetHeightOf(stage, measured));
+    onTargetHeightChange(getTargetHeight(stage, measured));
   }, [stage, measured, onTargetHeightChange]);
 
   /** 主ボタン・指・ペンで取っ手の行を押したら、そのポインタを追い始める。 */
@@ -283,7 +283,7 @@ export default function BottomSheet({
       aria-label={label}
       data-testid="bottom-sheet"
       data-stage={stage}
-      style={{ height: heightStyleOf(stage, measured) }}
+      style={{ height: getHeightStyle(stage, measured) }}
       className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-300 ease-out motion-reduce:transition-none" : ""}`}
     >
       {/* touch-none は、取っ手の行の上のタッチをブラウザのスクロールと拡大へ渡さず、スワイプとして受けるための指定。 */}

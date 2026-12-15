@@ -20,12 +20,12 @@ const fakeMap = { getSource, setFeatureState, removeFeatureState };
 const mapRef = { current: { getMap: () => fakeMap } as unknown as MapRef };
 
 /** `id` のクラスターを 1 つ作る。 */
-function clusterOf(id: string): LocusCluster {
+function getCluster(id: string): LocusCluster {
   return { id, coordinates: [0, 0], locusIds: id.split("|"), seriesIds: [] };
 }
 
-const AB = clusterOf("a|b");
-const CD = clusterOf("c|d");
+const AB = getCluster("a|b");
+const CD = getCluster("c|d");
 
 /** `requestAnimationFrame` に渡され、まだ呼んでいないフレームの関数。 */
 let pendingFrames: FrameRequestCallback[] = [];
@@ -43,7 +43,7 @@ function runFramesAt(now: number): void {
 }
 
 /** `setFeatureState` へ、クラスター `id` に最後に渡した倍率を返す。 */
-function lastScaleOf(id: string): number | undefined {
+function getLastScale(id: string): number | undefined {
   return setFeatureState.mock.calls
     .filter(([target]) => target.id === id)
     .at(-1)?.[1][PRESENCE_STATE.scale];
@@ -96,11 +96,11 @@ describe("useClusterPresence", () => {
 
     rerender({ clusters: [AB, CD] });
 
-    expect(lastScaleOf(CD.id)).toBe(0);
+    expect(getLastScale(CD.id)).toBe(0);
 
     runFramesAt(MOTION_TOKENS["duration-tap"]);
 
-    expect(lastScaleOf(CD.id)).toBe(1);
+    expect(getLastScale(CD.id)).toBe(1);
     expect(removeFeatureState).toHaveBeenCalledWith({
       source: CLUSTER_SOURCE_ID,
       id: CD.id,
@@ -116,7 +116,7 @@ describe("useClusterPresence", () => {
 
     runFramesAt(100);
 
-    expect(lastScaleOf(CD.id)).toBeLessThan(1);
+    expect(getLastScale(CD.id)).toBeLessThan(1);
 
     runFramesAt(MOTION_TOKENS["duration-tap"]);
 

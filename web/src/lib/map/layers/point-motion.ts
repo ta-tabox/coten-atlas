@@ -6,7 +6,7 @@
  * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `MOTION_TOKENS` が持つ。
  */
 
-import { cubicBezierOf } from "@/lib/map/cubic-bezier";
+import { getCubicBezier } from "@/lib/map/cubic-bezier";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import {
   SERIES_CIRCLE_LAYER,
@@ -45,7 +45,7 @@ function clampUnit(value: number): number {
  * 進み具合（`progress`、0 以上 1 以下）を、`MOTION_TOKENS["ease-tap"]` の 3 次ベジェ曲線で写した値を返す。
  * CSS の `cubic-bezier()` と同じ曲線なので、CSS のトークン `--ease-tap` と同じ進み方になる。
  */
-export const easeTap = cubicBezierOf(MOTION_TOKENS["ease-tap"]);
+export const easeTap = getCubicBezier(MOTION_TOKENS["ease-tap"]);
 
 /**
  * 選んだ点の芯が、きゅっと縮んでから選択中の大きさまで膨らむ動きの、経過時間（`elapsedMs`）での半径の倍率を返す。
@@ -97,7 +97,7 @@ export function pulseRingAt(elapsedMs: number): {
  * `selectedSeriesId` のシリーズの芯を `selectedScale` 倍、`previousSeriesId` のシリーズの芯を `previousScale` 倍、ほかの芯を 1 倍の半径で描く `circle-radius` の式を返す。
  * id が null のシリーズは式に入れず、両方とも null か同じ id なら選択中の倍率だけを使う。
  */
-export function coreRadiusOf({
+export function getCoreRadius({
   selectedSeriesId,
   selectedScale,
   previousSeriesId = null,

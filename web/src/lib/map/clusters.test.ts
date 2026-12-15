@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  clusterCollectionOf,
-  clusterLociOf,
+  getClusterLoci,
   parseClusterSeriesIds,
+  toClusterCollection,
 } from "@/lib/map/clusters";
-import { locusColorsOf } from "@/lib/map/layers/series-circle";
+import { getLocusColors } from "@/lib/map/layers/series-circle";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
 /**
@@ -50,9 +50,9 @@ const LOCI: MapLocusCollection = {
 
 const ALL = new Set(["a", "b", "c"]);
 
-describe("clusterLociOf", () => {
+describe("getClusterLoci", () => {
   it("12px 以内の 2 点を 1 つのクラスターにまとめ、遠い点はまとめない", () => {
-    const clusters = clusterLociOf({
+    const clusters = getClusterLoci({
       loci: LOCI,
       shownLocusIds: ALL,
       unclusteredSeriesId: null,
@@ -67,7 +67,7 @@ describe("clusterLociOf", () => {
 
   it("ズームを上げて 12px を超えて離れた点は、まとめない", () => {
     expect(
-      clusterLociOf({
+      getClusterLoci({
         loci: LOCI,
         shownLocusIds: ALL,
         unclusteredSeriesId: null,
@@ -78,7 +78,7 @@ describe("clusterLociOf", () => {
 
   it("選択中のシリーズの点は、重なっていてもまとめない", () => {
     expect(
-      clusterLociOf({
+      getClusterLoci({
         loci: LOCI,
         shownLocusIds: ALL,
         unclusteredSeriesId: "sa",
@@ -112,7 +112,7 @@ describe("clusterLociOf", () => {
       ],
     };
     const shownLocusIds = new Set(
-      locusColorsOf({
+      getLocusColors({
         currentWindow: { start: 1909, end: 1931 },
         loci,
         selectedSeries: null,
@@ -120,7 +120,7 @@ describe("clusterLociOf", () => {
       }).map(({ id }) => id),
     );
 
-    const [cluster] = clusterLociOf({
+    const [cluster] = getClusterLoci({
       loci,
       shownLocusIds,
       unclusteredSeriesId: null,
@@ -131,10 +131,10 @@ describe("clusterLociOf", () => {
   });
 });
 
-describe("clusterCollectionOf", () => {
+describe("toClusterCollection", () => {
   it("クラスターの件数とシリーズの id を feature の properties に持たせ、読み戻せる", () => {
-    const [feature] = clusterCollectionOf(
-      clusterLociOf({
+    const [feature] = toClusterCollection(
+      getClusterLoci({
         loci: LOCI,
         shownLocusIds: ALL,
         unclusteredSeriesId: null,

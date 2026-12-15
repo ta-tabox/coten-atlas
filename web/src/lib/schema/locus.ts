@@ -15,7 +15,7 @@
  */
 
 import * as z from "zod";
-import { duplicatesOf } from "@/lib/schema/duplicates";
+import { getDuplicates } from "@/lib/schema/duplicates";
 import { pointSchema } from "@/lib/schema/geojson";
 import { ANCHOR_UNLOCATED, seriesTimeRangeSchema } from "@/lib/schema/series";
 import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
@@ -90,7 +90,7 @@ export const locusCollectionSchema = z
   .superRefine((collection, ctx) => {
     const ids = collection.features.map((feature) => feature.properties.id);
 
-    for (const id of duplicatesOf(ids)) {
+    for (const id of getDuplicates(ids)) {
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
   });

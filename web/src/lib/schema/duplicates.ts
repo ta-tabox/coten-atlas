@@ -11,7 +11,7 @@
  * 出現の数だけ返すと検査の報告が同じ指摘で埋まるので、同じ値は 1 回しか返さない。
  * 重複が無ければ空。
  */
-export function duplicatesOf<T>(values: readonly T[]): T[] {
+export function getDuplicates<T>(values: readonly T[]): T[] {
   const seen = new Set<T>();
   const duplicates = new Set<T>();
 

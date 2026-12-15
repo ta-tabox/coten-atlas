@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type HitTarget, nearestTargetOf } from "@/lib/map/overlap-candidates";
+import { getNearestTarget, type HitTarget } from "@/lib/map/overlap-candidates";
 
 const PRESSED = { x: 100, y: 100 };
 
@@ -8,16 +8,16 @@ function targetAt(x: number, seriesIds: string[]): HitTarget {
   return { x, y: 100, seriesIds, coordinates: [0, 0] };
 }
 
-describe("nearestTargetOf", () => {
+describe("getNearestTarget", () => {
   it("当たった feature が無ければ undefined を返す", () => {
-    expect(nearestTargetOf(PRESSED, [])).toBeNull();
+    expect(getNearestTarget(PRESSED, [])).toBeNull();
   });
 
   it("押した位置に最も近い 1 件を返し、近くにある別の feature のシリーズは混ぜない", () => {
     const cluster = targetAt(104, ["a", "b"]);
     const single = targetAt(110, ["c"]);
 
-    expect(nearestTargetOf(PRESSED, [single, cluster])).toBe(cluster);
+    expect(getNearestTarget(PRESSED, [single, cluster])).toBe(cluster);
   });
 
   it("クラスターの縁を押しても、近い単独の点が混ざらず、クラスターのシリーズだけを持つ", () => {
@@ -25,7 +25,7 @@ describe("nearestTargetOf", () => {
     const single = targetAt(95, ["c"]);
 
     expect(
-      nearestTargetOf({ x: 78, y: 100 }, [cluster, single])?.seriesIds,
+      getNearestTarget({ x: 78, y: 100 }, [cluster, single])?.seriesIds,
     ).toEqual(["a", "b"]);
   });
 
@@ -33,6 +33,6 @@ describe("nearestTargetOf", () => {
     const upper = targetAt(100, ["upper"]);
     const lower = targetAt(100, ["lower"]);
 
-    expect(nearestTargetOf(PRESSED, [upper, lower])).toBe(upper);
+    expect(getNearestTarget(PRESSED, [upper, lower])).toBe(upper);
   });
 });

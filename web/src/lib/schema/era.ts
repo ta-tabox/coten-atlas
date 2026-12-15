@@ -12,11 +12,11 @@
  * 手書きの書き間違いは黙って捨てられるとどこにも映らないので、スキーマに無いキーは拒否する。
  *
  * 入口は parseEras。
- * 終わっていない era の右端の年を埋める入口は `endYearOf`。
+ * 終わっていない era の右端の年を埋める入口は `getEndYear`。
  */
 
 import * as z from "zod";
-import { duplicatesOf } from "@/lib/schema/duplicates";
+import { getDuplicates } from "@/lib/schema/duplicates";
 import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
 
 /**
@@ -69,7 +69,7 @@ export const eraListSchema = z
   // 空の列を許すと、スライダーが動く空間そのものが無くなる。
   .min(1)
   .superRefine((eras, ctx) => {
-    for (const id of duplicatesOf(eras.map((era) => era.id))) {
+    for (const id of getDuplicates(eras.map((era) => era.id))) {
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
 
@@ -104,7 +104,7 @@ export type EraList = z.infer<typeof eraListSchema>;
  * `presentEnd` が `era.start` 以下だと区間の幅が無くなるので、throw する。
  * `presentEnd` は `eraListSchema` の検証を通らないので、この関数が検査する。
  */
-export function endYearOf(era: Era, presentEnd: number): number {
+export function getEndYear(era: Era, presentEnd: number): number {
   if (era.end !== ERA_END_PRESENT) {
     return era.end;
   }

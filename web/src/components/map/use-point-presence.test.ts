@@ -67,7 +67,7 @@ function setReducedMotion(reduced: boolean): void {
 }
 
 /** `setFeatureState` へ、事物 `id` に最後に渡した状態を返す。 */
-function lastStateOf(id: string): Record<string, number> | undefined {
+function getLastState(id: string): Record<string, number> | undefined {
   return setFeatureState.mock.calls
     .filter(([target]) => target.id === id)
     .at(-1)?.[1];
@@ -117,15 +117,15 @@ describe("usePointPresence", () => {
 
     rerender({ locusColors: [SPARTA, ATHENS], selectedSeriesId: null });
 
-    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeCloseTo(0);
+    expect(getLastState(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeCloseTo(0);
 
     runFramesAt(100);
 
-    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeGreaterThan(0);
+    expect(getLastState(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeGreaterThan(0);
     expect(
-      lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity],
+      getLastState(ATHENS.id)?.[PRESENCE_STATE.ringOpacity],
     ).toBeGreaterThan(0);
-    expect(lastStateOf(SPARTA.id)).toBeUndefined();
+    expect(getLastState(SPARTA.id)).toBeUndefined();
   });
 
   it("選択が変わって現れた事物は、広げるだけで輪を出さない", () => {
@@ -137,7 +137,7 @@ describe("usePointPresence", () => {
     rerender({ locusColors: [SPARTA, ATHENS], selectedSeriesId: "sparta" });
     runFramesAt(100);
 
-    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
+    expect(getLastState(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
   });
 
   it("選択中のシリーズがあるとき、消えていく事物を足した filter からも、選択中のシリーズの事物を除く", () => {
@@ -163,12 +163,12 @@ describe("usePointPresence", () => {
 
     rerender({ locusColors: [ATHENS], selectedSeriesId: "sparta" });
 
-    const idsOf = (layerId: string): unknown =>
+    const getIds = (layerId: string): unknown =>
       setFilter.mock.calls
         .filter(([id]) => id === layerId)
         .at(-1)?.[1][1][2][1];
 
-    expect(idsOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual([
+    expect(getIds(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual([
       ATHENS.id,
       SPARTA.id,
     ]);
@@ -186,7 +186,7 @@ describe("usePointPresence", () => {
 
     runFramesAt(100);
 
-    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeLessThan(1);
+    expect(getLastState(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeLessThan(1);
 
     runFramesAt(MOTION_TOKENS["duration-tap"]);
 
@@ -205,7 +205,7 @@ describe("usePointPresence", () => {
     rerender({ locusColors: [SPARTA], selectedSeriesId: null });
     runFramesAt(MOTION_TOKENS["duration-tap"]);
 
-    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeCloseTo(0);
+    expect(getLastState(ATHENS.id)?.[PRESENCE_STATE.scale]).toBeCloseTo(0);
     expect(removeFeatureState).not.toHaveBeenCalled();
 
     vi.runAllTimers();
@@ -242,13 +242,13 @@ describe("usePointPresence", () => {
     runFramesAt(100);
 
     expect(
-      lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity],
+      getLastState(ATHENS.id)?.[PRESENCE_STATE.ringOpacity],
     ).toBeGreaterThan(0);
 
     rerender({ locusColors: [SPARTA], selectedSeriesId: null });
     runFramesAt(150);
 
-    expect(lastStateOf(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
+    expect(getLastState(ATHENS.id)?.[PRESENCE_STATE.ringOpacity]).toBe(0);
   });
 
   it("地図を外すと、消え終えた事物の大きさ 0 を外すのを取り消す", () => {

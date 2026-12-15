@@ -17,7 +17,7 @@ import {
 type EpisodeFixture = Pick<Episode, "guid" | "title" | "links">;
 
 /** `fixture` の残りの欄を埋めて、スキーマを通る `Episode` を返す。 */
-function episodeOf(fixture: EpisodeFixture): Episode {
+function toFixtureEpisode(fixture: EpisodeFixture): Episode {
   return {
     pubDate: "2026-08-19T21:00:00.000Z",
     season: 2,
@@ -65,7 +65,7 @@ const APPLE_EPISODE_URL =
   "https://podcasts.apple.com/jp/podcast/id1450522865?i=1000000000000";
 
 const EPISODES: Episode[] = [
-  episodeOf({
+  toFixtureEpisode({
     guid: "sparta-1",
     title: "【2-1】スパルタ編1",
     links: {
@@ -267,7 +267,7 @@ describe("SeriesDetailCard", () => {
   it("回の行は、題号から先頭と末尾の括弧を外して出し、回の番号を題の左に出す", () => {
     const row = renderEpisodeRow(
       [
-        episodeOf({
+        toFixtureEpisode({
           guid: "sparta-5",
           title: "【2-5】最強の兵士【COTEN RADIO スパルタ編5】",
           links: { spotify: SPOTIFY_EPISODE_URL },
@@ -290,7 +290,7 @@ describe("SeriesDetailCard", () => {
         episodes={{
           kind: "loaded",
           episodes: [
-            episodeOf({
+            toFixtureEpisode({
               guid: "sparta-5",
               title,
               links: { spotify: SPOTIFY_EPISODE_URL },
@@ -312,7 +312,13 @@ describe("SeriesDetailCard", () => {
 
   it("配信リンクを持たない回の行も、全文の題号を title 属性と読み上げの文に持つ", () => {
     const row = renderEpisodeRow(
-      [episodeOf({ guid: "sparta-6", title: "【2-6】最後の王", links: {} })],
+      [
+        toFixtureEpisode({
+          guid: "sparta-6",
+          title: "【2-6】最後の王",
+          links: {},
+        }),
+      ],
       "【2-6】最後の王",
     );
 
@@ -388,7 +394,7 @@ describe("SeriesDetailCard", () => {
   it("Apple Podcasts の URL だけを持たない回は、Apple Podcasts を出さず、Spotify だけをリンクにする", () => {
     const row = renderEpisodeRow(
       [
-        episodeOf({
+        toFixtureEpisode({
           guid: "sparta-2",
           title: "Spotify だけの回",
           links: { spotify: SPOTIFY_EPISODE_URL },
@@ -407,7 +413,13 @@ describe("SeriesDetailCard", () => {
 
   it("配信リンクを持たない回は、どの基盤も番組ページへ向けず、基盤の名前も出さない", () => {
     const row = renderEpisodeRow(
-      [episodeOf({ guid: "sparta-3", title: "リンク無しの回", links: {} })],
+      [
+        toFixtureEpisode({
+          guid: "sparta-3",
+          title: "リンク無しの回",
+          links: {},
+        }),
+      ],
       "リンク無しの回",
     );
 

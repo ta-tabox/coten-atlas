@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { reorderMovesOf } from "@/components/motion/use-reorder-motion";
+import { getReorderMoves } from "@/components/motion/use-reorder-motion";
 
-describe("reorderMovesOf", () => {
+describe("getReorderMoves", () => {
   it("位置が変わった要素を、前の位置からの差で返し、変わらない要素を含めない", () => {
     const previous = new Map([
       ["sparta", { x: 0, y: 0 }],
@@ -14,7 +14,7 @@ describe("reorderMovesOf", () => {
       ["rome", { x: 0, y: 80 }],
     ]);
 
-    expect(reorderMovesOf(previous, current)).toEqual([
+    expect(getReorderMoves(previous, current)).toEqual([
       { key: "athens", kind: "move", dx: 0, dy: 40 },
       { key: "sparta", kind: "move", dx: 0, dy: -40 },
     ]);
@@ -27,7 +27,7 @@ describe("reorderMovesOf", () => {
       ["athens", { x: 60, y: 0 }],
     ]);
 
-    expect(reorderMovesOf(previous, current)).toEqual([
+    expect(getReorderMoves(previous, current)).toEqual([
       { key: "athens", kind: "appear" },
     ]);
   });
@@ -42,7 +42,7 @@ describe("reorderMovesOf", () => {
       ["sparta", { x: 0, y: 40 }],
     ]);
 
-    expect(reorderMovesOf(previous, current, "athens")).toEqual([
+    expect(getReorderMoves(previous, current, "athens")).toEqual([
       { key: "athens", kind: "move", dx: 0, dy: 40 },
       { key: "sparta", kind: "appear" },
     ]);

@@ -23,7 +23,7 @@ export type HitTarget = ScreenPoint & {
  * `queryRenderedFeatures` は上のレイヤの feature を先に返すので、同じ位置に重なった選択中の点とクラスターは、見えている上の円が選ばれる。
  * 候補を選んだ 1 件が持つシリーズに限るのは、範囲に入ったクラスターの近くの単独の点が混ざらないようにするためである。
  */
-export function nearestTargetOf(
+export function getNearestTarget(
   pressed: ScreenPoint,
   targets: readonly HitTarget[],
 ): HitTarget | null {

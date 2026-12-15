@@ -1,20 +1,20 @@
 /**
  * 代表点の芯と淡い円のレイヤへ、カレントウィンドウから求めた事物ごとの濃さを 3 段の色と `filter` として設定する関数を置く。
- * 円のレイヤそのものの定義と、濃さを求める `fadesOf` は持たず、`@/lib/map/layers/shared` が持つ。
+ * 円のレイヤそのものの定義と、濃さを求める `getFades` は持たず、`@/lib/map/layers/shared` が持つ。
  *
  * シリーズを選んでいる間（選択モード）は、選択中のシリーズと年が重なるシリーズの事物だけを描き、選択中のシリーズの事物だけを別の色で塗る。
  * 選択モードでもレイヤの id を `SERIES_CIRCLE_LAYER`・`SERIES_UNDERLAY_LAYER` と同じにするので、クリックとホバーの判定は選択の有無で変わらない。
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
-import { shownSeriesOf } from "@/lib/map/contemporary-series";
+import { getShownSeries } from "@/lib/map/contemporary-series";
 import {
-  coreRadiusOf,
+  getCoreRadius,
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import {
-  fadesOf,
+  getFades,
   HALO_WIDTH,
   MAP_COLORS,
   SERIES_CIRCLE_LAYER,
@@ -42,7 +42,7 @@ const MID_DOT_MIN_FADE = 1 / 3;
  *
  * 濃さを不透明度にすると、薄い円が下の地図の色と混ざって場所ごとに違う色に見えるので、不透明な色の段に分ける。
  */
-export function dotColorOf(fade: number): string {
+export function getDotColor(fade: number): string {
   if (fade >= FULL_DOT_MIN_FADE) {
     return MAP_COLORS.dot;
   }
@@ -86,7 +86,7 @@ function colorByLocusId(colors: readonly LocusColor[]): CircleColor {
  *
  * 消えていく途中の事物を描き足すときにも、同じ形の `filter` と色を組むので、`@/components/map/use-point-presence` も呼ぶ。
  */
-export function circleLayerOf(
+export function getCircleLayer(
   colors: readonly LocusColor[],
 ): SeriesLayerSpecification {
   return {
@@ -108,10 +108,10 @@ export function circleLayerOf(
 /**
  * 地図に描く事物の id と円の色を、`currentWindow` と `loci` の各事物の年の重なりから求め、重なりの濃さが 0 の事物を除いて返す。
  *
- * `selectedSeries` が null ならどの事物も濃さを `dotColorOf` の 3 段の色にし、`selectedSeries` があれば年が重なるシリーズ（`contemporarySeries`）と選択中のシリーズの事物だけを含めて、選択中のシリーズの事物を `MAP_COLORS.selected` にする。
- * `contemporarySeries` は `@/lib/map/contemporary-series` の `contemporarySeriesOf` が返した値を渡す。
+ * `selectedSeries` が null ならどの事物も濃さを `getDotColor` の 3 段の色にし、`selectedSeries` があれば年が重なるシリーズ（`contemporarySeries`）と選択中のシリーズの事物だけを含めて、選択中のシリーズの事物を `MAP_COLORS.selected` にする。
+ * `contemporarySeries` は `@/lib/map/contemporary-series` の `getContemporarySeries` が返した値を渡す。
  */
-export function locusColorsOf({
+export function getLocusColors({
   currentWindow,
   loci,
   selectedSeries,
@@ -123,14 +123,14 @@ export function locusColorsOf({
   contemporarySeries: readonly Series[];
 }): LocusColor[] {
   if (selectedSeries === null) {
-    return fadesOf(currentWindow, loci).map(({ id, fade }) => ({
+    return getFades(currentWindow, loci).map(({ id, fade }) => ({
       id,
-      color: dotColorOf(fade),
+      color: getDotColor(fade),
     }));
   }
 
   const shownSeriesIds: ReadonlySet<string> = new Set(
-    shownSeriesOf(selectedSeries, contemporarySeries).map(({ id }) => id),
+    getShownSeries(selectedSeries, contemporarySeries).map(({ id }) => id),
   );
   const shownLoci: MapLocusCollection = {
     ...loci,
@@ -139,15 +139,15 @@ export function locusColorsOf({
     ),
   };
 
-  return fadesOf(currentWindow, shownLoci).map(({ id, seriesId, fade }) => ({
+  return getFades(currentWindow, shownLoci).map(({ id, seriesId, fade }) => ({
     id,
     color:
-      seriesId === selectedSeries.id ? MAP_COLORS.selected : dotColorOf(fade),
+      seriesId === selectedSeries.id ? MAP_COLORS.selected : getDotColor(fade),
   }));
 }
 
 /**
- * `SERIES_CIRCLE_LAYER` に、`currentWindow` と `loci` の各事物の年の重なりから求めた濃さを、`dotColorOf` の 3 段の色として設定したレイヤを返す。
+ * `SERIES_CIRCLE_LAYER` に、`currentWindow` と `loci` の各事物の年の重なりから求めた濃さを、`getDotColor` の 3 段の色として設定したレイヤを返す。
  *
  * 濃さが 0 の事物は `filter` で地図から除く。
  */
@@ -155,8 +155,8 @@ export function seriesCircleLayerIn(
   currentWindow: CurrentWindow,
   loci: MapLocusCollection,
 ): SeriesLayerSpecification {
-  return circleLayerOf(
-    locusColorsOf({
+  return getCircleLayer(
+    getLocusColors({
       currentWindow,
       loci,
       selectedSeries: null,
@@ -168,11 +168,11 @@ export function seriesCircleLayerIn(
 /**
  * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
  * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、重なったほかの事物より手前に描く。
- * 年が重なるシリーズの事物は、選択の無いときと同じ `dotColorOf` の 3 段の色で塗る。
+ * 年が重なるシリーズの事物は、選択の無いときと同じ `getDotColor` の 3 段の色で塗る。
  * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
  * `selectedSeries` が null なら、`seriesCircleLayerIn` と同じ円を返す。
  *
- * `contemporarySeries` は `@/lib/map/contemporary-series` の `contemporarySeriesOf` が返した値を渡す。
+ * `contemporarySeries` は `@/lib/map/contemporary-series` の `getContemporarySeries` が返した値を渡す。
  */
 export function selectionCircleLayerIn({
   currentWindow,
@@ -185,8 +185,8 @@ export function selectionCircleLayerIn({
   selectedSeries: Series | null;
   contemporarySeries: readonly Series[];
 }): SeriesLayerSpecification {
-  return selectionCircleLayerOf({
-    locusColors: locusColorsOf({
+  return getSelectionCircleLayer({
+    locusColors: getLocusColors({
       currentWindow,
       loci,
       selectedSeries,
@@ -197,19 +197,19 @@ export function selectionCircleLayerIn({
 }
 
 /**
- * `locusColorsOf` が返した事物と色（`locusColors`）を描く芯のレイヤを、`selectedSeriesId` のシリーズの事物を大きく手前に描く形で返す。
- * `selectedSeriesId` が null なら、`circleLayerOf` の円をそのまま返す。
+ * `getLocusColors` が返した事物と色（`locusColors`）を描く芯のレイヤを、`selectedSeriesId` のシリーズの事物を大きく手前に描く形で返す。
+ * `selectedSeriesId` が null なら、`getCircleLayer` の円をそのまま返す。
  *
  * 地図の画面は、点が現れる・消える動きにも同じ `locusColors` を渡すので、事物と色を一度だけ求めてこの関数へ渡す。
  */
-export function selectionCircleLayerOf({
+export function getSelectionCircleLayer({
   locusColors,
   selectedSeriesId,
 }: {
   locusColors: readonly LocusColor[];
   selectedSeriesId: string | null;
 }): SeriesLayerSpecification {
-  const layer = circleLayerOf(locusColors);
+  const layer = getCircleLayer(locusColors);
 
   if (selectedSeriesId === null) {
     return layer;
@@ -224,7 +224,7 @@ export function selectionCircleLayerOf({
     paint: {
       ...layer.paint,
       "circle-radius": withPresenceScale(
-        coreRadiusOf({
+        getCoreRadius({
           selectedSeriesId,
           selectedScale: SELECTED_CORE_SCALE,
         }),
@@ -245,7 +245,7 @@ export function selectionCircleLayerOf({
  *
  * 色・描く順・`filter` を芯から写すので、選択モードの絞り込みと色の切り替えと重なりの順は芯と淡い円で食い違わない。
  */
-export function underlayLayerOf(
+export function getUnderlayLayer(
   core: SeriesLayerSpecification,
 ): SeriesLayerSpecification {
   return {
@@ -275,20 +275,20 @@ export const SELECTED_ABOVE_CLUSTER_LAYER_IDS = {
 
 /**
  * 選択中のシリーズ（`selectedSeriesId`）の点だけを、クラスターの円より上に描く芯と淡い円のレイヤを返す。
- * 事物と色は `selectionCircleLayerOf` と同じで、`locusColors` を渡す。
+ * 事物と色は `getSelectionCircleLayer` と同じで、`locusColors` を渡す。
  * `selectedSeriesId` が null なら、どの点も描かない。
  *
  * `usePointPresence` と `usePointMotion` が、選択の有無によらず同じ id へ filter と paint を設定するので、同じ id を返す。
- * 選択中でない点は `unselectedCircleLayerOf` のレイヤが描く。
+ * 選択中でない点は `getUnselectedCircleLayer` のレイヤが描く。
  */
-export function selectedCircleLayersAboveClusterOf({
+export function getSelectedCircleLayersAboveCluster({
   locusColors,
   selectedSeriesId,
 }: {
   locusColors: readonly LocusColor[];
   selectedSeriesId: string | null;
 }): { underlay: SeriesLayerSpecification; core: SeriesLayerSpecification } {
-  const layer = selectionCircleLayerOf({ locusColors, selectedSeriesId });
+  const layer = getSelectionCircleLayer({ locusColors, selectedSeriesId });
   const core: SeriesLayerSpecification = {
     ...layer,
     id: SELECTED_ABOVE_CLUSTER_LAYER_IDS.core,
@@ -302,7 +302,7 @@ export function selectedCircleLayersAboveClusterOf({
   return {
     core,
     underlay: {
-      ...underlayLayerOf(core),
+      ...getUnderlayLayer(core),
       id: SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
     },
   };
@@ -332,15 +332,15 @@ export function withoutSeries(
 
 /**
  * `locusColors` の事物のうち、選択中のシリーズ（`selectedSeriesId`）の事物を除いて描く芯のレイヤを返す。
- * 選択中のシリーズの事物は、クラスターの上の `selectedCircleLayersAboveClusterOf` のレイヤが描く。
- * `selectedSeriesId` が null なら、`circleLayerOf` の円をそのまま返す。
+ * 選択中のシリーズの事物は、クラスターの上の `getSelectedCircleLayersAboveCluster` のレイヤが描く。
+ * `selectedSeriesId` が null なら、`getCircleLayer` の円をそのまま返す。
  */
-export function unselectedCircleLayerOf({
+export function getUnselectedCircleLayer({
   locusColors,
   selectedSeriesId,
 }: {
   locusColors: readonly LocusColor[];
   selectedSeriesId: string | null;
 }): SeriesLayerSpecification {
-  return withoutSeries(circleLayerOf(locusColors), selectedSeriesId);
+  return withoutSeries(getCircleLayer(locusColors), selectedSeriesId);
 }

@@ -23,7 +23,7 @@ type SeriesDetailCardProps = {
   placeName: string | null;
   /** `series` に割り当てられたエピソードと、その取得の状態。 */
   episodes: EpisodesState;
-  /** `relatedSeriesOf` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
+  /** `getRelatedSeries` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
   relatedSeries: RelatedSeries[];
   onSelect: (seriesId: string) => void;
   /**

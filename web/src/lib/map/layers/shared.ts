@@ -16,7 +16,7 @@ import type {
   CircleLayerSpecification,
   SymbolLayerSpecification,
 } from "react-map-gl/maplibre";
-import { type CurrentWindow, fadeOf, overlapRatio } from "@/lib/era/window";
+import { type CurrentWindow, getFade, overlapRatio } from "@/lib/era/window";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
 /**
@@ -74,7 +74,7 @@ export const SERIES_CIRCLE_LAYER: SeriesLayerSpecification = {
 
 /**
  * 芯の下に敷く、芯と同じ色の半透明の大きい円（以下、淡い円）のレイヤの、色と `filter` を除いた定義。
- * 色と `filter` は `@/lib/map/layers/series-circle` の `underlayLayerOf` が芯のレイヤから写す。
+ * 色と `filter` は `@/lib/map/layers/series-circle` の `getUnderlayLayer` が芯のレイヤから写す。
  *
  * 地図のクリックとホバーの判定はこのレイヤで取るので、押せる範囲は淡い円の半径になる。
  * 淡い円の不透明度は見た目を軽くするための一定の値で、事物の濃さは芯の色の段だけが示す。
@@ -102,7 +102,7 @@ export type LocusFade = {
  *
  * 円の `filter` と輪の `filter` と一覧パネルの数がこの関数から導かれるので、地図に描く事物の判定を別の式で書き直さない。
  */
-export function fadesOf(
+export function getFades(
   currentWindow: CurrentWindow,
   loci: MapLocusCollection,
 ): LocusFade[] {
@@ -110,7 +110,7 @@ export function fadesOf(
     .map((locus) => ({
       id: locus.properties.id,
       seriesId: locus.properties.seriesId,
-      fade: fadeOf(
+      fade: getFade(
         overlapRatio(currentWindow, {
           start: locus.properties.timeStart,
           end: locus.properties.timeEnd,
@@ -124,11 +124,11 @@ export function fadesOf(
  * `loci` のうち `currentWindow` と重なる事物を持つシリーズの id を返す。
  *
  * 一覧パネルが「地図に出ているシリーズ」を数えるときに呼ぶ。
- * 判定を `seriesCircleLayerIn` の `filter` と同じ `fadesOf` から導くので、パネルの一覧と地図に描かれた円が食い違わない。
+ * 判定を `seriesCircleLayerIn` の `filter` と同じ `getFades` から導くので、パネルの一覧と地図に描かれた円が食い違わない。
  */
 export function seriesIdsOnMapIn(
   currentWindow: CurrentWindow,
   loci: MapLocusCollection,
 ): Set<string> {
-  return new Set(fadesOf(currentWindow, loci).map(({ seriesId }) => seriesId));
+  return new Set(getFades(currentWindow, loci).map(({ seriesId }) => seriesId));
 }

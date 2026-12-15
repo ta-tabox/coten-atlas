@@ -8,8 +8,8 @@
 
 import { Layer } from "react-map-gl/maplibre";
 import {
+  getSelectedCircleLayersAboveCluster,
   type LocusColor,
-  selectedCircleLayersAboveClusterOf,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 
@@ -25,7 +25,7 @@ export default function SelectedSeriesCircleLayer({
   locusColors,
   selectedSeriesId,
 }: SelectedSeriesCircleLayerProps) {
-  const { underlay, core } = selectedCircleLayersAboveClusterOf({
+  const { underlay, core } = getSelectedCircleLayersAboveCluster({
     locusColors,
     selectedSeriesId,
   });

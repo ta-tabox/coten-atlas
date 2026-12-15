@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { yearToPosition } from "@/lib/era/scale";
-import { type MapUrlRead, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
+import { getUrlState, type MapUrlRead, toUrlSearch } from "@/lib/map/url-state";
 import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,
@@ -38,7 +38,7 @@ const FALLBACK = 0.25;
 
 /** `search` を `SPARTA` だけのシリーズの全件と `SCALE` で読んだ状態と理由の文を返す。 */
 function read(search: string): MapUrlRead {
-  return urlStateOf({
+  return getUrlState({
     search,
     seriesList: [SPARTA],
     scale: SCALE,
@@ -46,7 +46,7 @@ function read(search: string): MapUrlRead {
   });
 }
 
-describe("toUrlSearch と urlStateOf の往復", () => {
+describe("toUrlSearch と getUrlState の往復", () => {
   it("選択中のシリーズを書いて読むと、同じ id を読み、era の位置は既定の値になる", () => {
     const search = toUrlSearch({ seriesId: "sparta", eraPosition: 0.9 }, SCALE);
 
@@ -69,7 +69,7 @@ describe("toUrlSearch と urlStateOf の往復", () => {
   });
 });
 
-describe("urlStateOf が読めない値", () => {
+describe("getUrlState が読めない値", () => {
   it("シリーズの全件に無い id は、選択なしとして年を読み、id を読み捨てた理由を返す", () => {
     const { state, warnings } = read("?series=unknown&year=1850");
 

@@ -2,15 +2,15 @@
  * 初期表示で、地図に描かれた点が一覧パネルの下に隠れていないかを見る。
  * 地図の視野をヘッダー・一覧パネル・詳細カードの寸法だけずらす実装（`MapCanvas` の `padding`）が、それらの実際の位置と合っているかも、ここで見る。
  *
- * 地図の点の画面座標は MapLibre から取れないので、初期の視野の式（`screenPointOf`）で求める。
+ * 地図の点の画面座標は MapLibre から取れないので、初期の視野の式（`toScreenPoint`）で求める。
  * 点が描かれるシリーズは、一覧パネルの「地図に出ているシリーズ」の区画に並ぶシリーズに等しい。
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { observePanel, screenPointOf } from "@scripts/e2e";
-import { exportRoot, openExport, viewportOf } from "@scripts/smoke";
+import { observePanel, toScreenPoint } from "@scripts/e2e";
+import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
   HEADER_HEIGHT_PX,
@@ -36,7 +36,7 @@ test("初期表示で、地図に描かれたどの点も一覧パネルの外�
     fs.readFileSync(path.join(CATALOG, "loci.geojson"), "utf8"),
   );
   const observation = await observePanel(page, exportRoot());
-  const size = viewportOf(page);
+  const size = getViewport(page);
 
   test.skip(
     size.width < 768,
@@ -60,7 +60,7 @@ test("初期表示で、地図に描かれたどの点も一覧パネルの外�
   expect(panel?.right).toBeCloseTo(PANEL_RIGHT_EDGE_PX, 0);
 
   for (const [longitude, latitude] of points) {
-    const { x, y } = screenPointOf(
+    const { x, y } = toScreenPoint(
       { longitude, latitude },
       { ...INITIAL_VIEW_STATE, paddingLeft: PANEL_RIGHT_EDGE_PX },
       size,
@@ -81,7 +81,7 @@ test("初期表示で、地図に描かれたどの点も一覧パネルの外�
 test("詳細カードの左端は、地図の視野の右の余白の幅だけ画面の右端から離れている", async ({
   page,
 }) => {
-  const { width } = viewportOf(page);
+  const { width } = getViewport(page);
 
   test.skip(
     width < 768,

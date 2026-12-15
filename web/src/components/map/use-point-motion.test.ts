@@ -20,7 +20,7 @@ const fakeMap = { getLayer: () => ({}), setPaintProperty };
 const mapRef = { current: { getMap: () => fakeMap } as unknown as MapRef };
 
 /** `selectedSeriesId` を選び、直前に `previousSeriesId` を選んでいた選択の変化を、連番 `id` で作る。 */
-function changeOf(
+function getChange(
   id: number,
   selectedSeriesId: string | null,
   previousSeriesId: string | null = null,
@@ -62,7 +62,7 @@ function setReducedMotion(reduced: boolean): void {
 }
 
 /** `setPaintProperty` へ、`layerId` のレイヤの `property` として最後に渡した値を返す。 */
-function lastPaintOf(layerId: string, property: string): unknown {
+function getLastPaint(layerId: string, property: string): unknown {
   const calls = setPaintProperty.mock.calls.filter(
     ([id, name]) => id === layerId && name === property,
   );
@@ -94,14 +94,14 @@ describe("usePointMotion", () => {
 
     const { rerender } = renderMotion(null);
 
-    rerender(changeOf(1, "sparta"));
+    rerender(getChange(1, "sparta"));
     runFramesAt(1000);
     runFramesAt(1500);
 
     const ringId = SELECTED_SERIES_RING_LAYER.id;
 
-    expect(lastPaintOf(ringId, "circle-radius")).toBe(pulseRingAt(500).radius);
-    expect(lastPaintOf(ringId, "circle-stroke-opacity")).toBe(
+    expect(getLastPaint(ringId, "circle-radius")).toBe(pulseRingAt(500).radius);
+    expect(getLastPaint(ringId, "circle-stroke-opacity")).toBe(
       pulseRingAt(500).opacity,
     );
     expect(pendingFrames.length).toBeGreaterThan(0);
@@ -112,11 +112,11 @@ describe("usePointMotion", () => {
 
     const { rerender } = renderMotion(null);
 
-    rerender(changeOf(1, "sparta"));
+    rerender(getChange(1, "sparta"));
     runFramesAt(1000);
     runFramesAt(1100);
 
-    const radius = lastPaintOf(SERIES_CIRCLE_LAYER.id, "circle-radius");
+    const radius = getLastPaint(SERIES_CIRCLE_LAYER.id, "circle-radius");
     const coreRadius = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
 
     expect(radius).toEqual(
@@ -135,29 +135,31 @@ describe("usePointMotion", () => {
 
     const { rerender } = renderMotion(null);
 
-    rerender(changeOf(1, "sparta"));
+    rerender(getChange(1, "sparta"));
     runFramesAt(1000);
     runFramesAt(1100);
 
     expect(
-      lastPaintOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core, "circle-radius"),
-    ).toEqual(lastPaintOf(SERIES_CIRCLE_LAYER.id, "circle-radius"));
+      getLastPaint(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core, "circle-radius"),
+    ).toEqual(getLastPaint(SERIES_CIRCLE_LAYER.id, "circle-radius"));
   });
 
   it("選択を外した変化を受けると輪の動きを止め、輪の半径と不透明度をレイヤの定義の値へ戻す", () => {
     setReducedMotion(false);
 
-    const { rerender } = renderMotion(changeOf(1, "sparta"));
+    const { rerender } = renderMotion(getChange(1, "sparta"));
 
     runFramesAt(1000);
-    rerender(changeOf(2, null, "sparta"));
+    rerender(getChange(2, null, "sparta"));
 
     const ringId = SELECTED_SERIES_RING_LAYER.id;
     const paint = SELECTED_SERIES_RING_LAYER.paint;
 
     expect(cancelAnimationFrame).toHaveBeenCalled();
-    expect(lastPaintOf(ringId, "circle-radius")).toBe(paint?.["circle-radius"]);
-    expect(lastPaintOf(ringId, "circle-stroke-opacity")).toBe(
+    expect(getLastPaint(ringId, "circle-radius")).toBe(
+      paint?.["circle-radius"],
+    );
+    expect(getLastPaint(ringId, "circle-stroke-opacity")).toBe(
       paint?.["circle-stroke-opacity"],
     );
   });
@@ -167,7 +169,7 @@ describe("usePointMotion", () => {
 
     const { rerender } = renderMotion(null);
 
-    rerender(changeOf(1, "sparta"));
+    rerender(getChange(1, "sparta"));
 
     expect(requestAnimationFrame).not.toHaveBeenCalled();
     expect(setPaintProperty).not.toHaveBeenCalled();

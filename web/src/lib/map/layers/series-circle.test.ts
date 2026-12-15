@@ -4,22 +4,22 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { type CurrentWindow, fadeOf, overlapRatio } from "@/lib/era/window";
+import { type CurrentWindow, getFade, overlapRatio } from "@/lib/era/window";
 import {
-  coreRadiusOf,
+  getCoreRadius,
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import {
-  circleLayerOf,
-  dotColorOf,
+  getCircleLayer,
+  getDotColor,
+  getSelectedCircleLayersAboveCluster,
+  getSelectionCircleLayer,
+  getUnderlayLayer,
+  getUnselectedCircleLayer,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
-  selectedCircleLayersAboveClusterOf,
   selectionCircleLayerIn,
-  selectionCircleLayerOf,
   seriesCircleLayerIn,
-  underlayLayerOf,
-  unselectedCircleLayerOf,
   withoutSeries,
 } from "@/lib/map/layers/series-circle";
 import {
@@ -41,7 +41,7 @@ const WINDOW: CurrentWindow = { start: 100, end: 200 };
  * `id` の事物を、`timeStart` から `timeEnd` までの年で 1 件作る。
  * シリーズの id は事物の id と同じにする。
  */
-function locusOf(
+function getLocus(
   id: string,
   timeStart: number,
   timeEnd: number,
@@ -54,7 +54,7 @@ function locusOf(
 }
 
 /** `id` のシリーズを、`timeRange` の年で 1 件作る。 */
-function seriesOf(id: string, timeRange: Series["timeRange"]): Series {
+function getSeries(id: string, timeRange: Series["timeRange"]): Series {
   return {
     id,
     title: id,
@@ -72,19 +72,19 @@ function lociOf(...features: MapLocusFeature[]): MapLocusCollection {
   return { type: "FeatureCollection", features };
 }
 
-describe("dotColorOf", () => {
+describe("getDotColor", () => {
   it("濃い事物を MAP_COLORS.dot で塗る", () => {
-    expect(dotColorOf(1)).toBe(MAP_COLORS.dot);
-    expect(dotColorOf(2 / 3)).toBe(MAP_COLORS.dot);
+    expect(getDotColor(1)).toBe(MAP_COLORS.dot);
+    expect(getDotColor(2 / 3)).toBe(MAP_COLORS.dot);
   });
 
   it('中ほどの濃さの事物を MAP_COLORS["dot-mid"] で塗る', () => {
-    expect(dotColorOf(0.5)).toBe(MAP_COLORS["dot-mid"]);
-    expect(dotColorOf(1 / 3)).toBe(MAP_COLORS["dot-mid"]);
+    expect(getDotColor(0.5)).toBe(MAP_COLORS["dot-mid"]);
+    expect(getDotColor(1 / 3)).toBe(MAP_COLORS["dot-mid"]);
   });
 
   it('ごく薄い事物も消さず、MAP_COLORS["dot-faint"] で塗る', () => {
-    expect(dotColorOf(0.01)).toBe(MAP_COLORS["dot-faint"]);
+    expect(getDotColor(0.01)).toBe(MAP_COLORS["dot-faint"]);
   });
 
   it("3 段の色はどれも不透明で、互いに違う", () => {
@@ -100,9 +100,9 @@ describe("dotColorOf", () => {
 });
 
 describe("seriesCircleLayerIn", () => {
-  it("事物ごとの窓との重なりから求めた濃さを、dotColorOf の色にする", () => {
-    const inside = locusOf("inside", 120, 140);
-    const edge = locusOf("edge", 190, 300);
+  it("事物ごとの窓との重なりから求めた濃さを、getDotColor の色にする", () => {
+    const inside = getLocus("inside", 120, 140);
+    const edge = getLocus("edge", 190, 300);
 
     const layer = seriesCircleLayerIn(WINDOW, lociOf(inside, edge));
 
@@ -112,7 +112,7 @@ describe("seriesCircleLayerIn", () => {
       "inside",
       MAP_COLORS.dot,
       "edge",
-      dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 190, end: 300 }))),
+      getDotColor(getFade(overlapRatio(WINDOW, { start: 190, end: 300 }))),
       MAP_COLORS.dot,
     ]);
   });
@@ -120,15 +120,15 @@ describe("seriesCircleLayerIn", () => {
   it("円の不透明度を設定せず、どの事物も不透明な色で描く", () => {
     const layer = seriesCircleLayerIn(
       WINDOW,
-      lociOf(locusOf("edge", 190, 300)),
+      lociOf(getLocus("edge", 190, 300)),
     );
 
     expect(layer.paint?.["circle-opacity"]).toBeUndefined();
   });
 
   it("窓と重ならない事物を filter で除く", () => {
-    const inside = locusOf("inside", 120, 140);
-    const outside = locusOf("outside", 500, 600);
+    const inside = getLocus("inside", 120, 140);
+    const outside = getLocus("outside", 500, 600);
 
     const layer = seriesCircleLayerIn(WINDOW, lociOf(inside, outside));
 
@@ -140,7 +140,7 @@ describe("seriesCircleLayerIn", () => {
   });
 
   it("窓と重なる事物が 1 件も無ければ、色を MAP_COLORS.dot にし、どの事物も filter に残さない", () => {
-    const outside = locusOf("outside", 500, 600);
+    const outside = getLocus("outside", 500, 600);
 
     const layer = seriesCircleLayerIn(WINDOW, lociOf(outside));
 
@@ -149,7 +149,7 @@ describe("seriesCircleLayerIn", () => {
   });
 
   it("窓が動いて濃さの段が変わると circle-color が変わる", () => {
-    const loci = lociOf(locusOf("partial", 190, 300));
+    const loci = lociOf(getLocus("partial", 190, 300));
 
     const before = seriesCircleLayerIn(WINDOW, loci);
     const after = seriesCircleLayerIn({ start: 150, end: 250 }, loci);
@@ -179,16 +179,16 @@ describe("seriesCircleLayerIn", () => {
 });
 
 describe("selectionCircleLayerIn", () => {
-  const SELECTED = seriesOf("selected", { start: 100, end: 200 });
-  const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
+  const SELECTED = getSeries("selected", { start: 100, end: 200 });
+  const CONTEMPORARY = getSeries("contemporary", { start: 150, end: 250 });
 
   it("選択中のシリーズと、年が重なるシリーズの事物だけを filter に残し、年が重ならないシリーズの事物を外す", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(
-        locusOf("selected", 120, 140),
-        locusOf("contemporary", 150, 250),
-        locusOf("apart", 150, 200),
+        getLocus("selected", 120, 140),
+        getLocus("contemporary", 150, 250),
+        getLocus("apart", 150, 200),
       ),
       selectedSeries: SELECTED,
       contemporarySeries: [CONTEMPORARY],
@@ -204,9 +204,9 @@ describe("selectionCircleLayerIn", () => {
   it("選択中のシリーズが時期を持たなければ、どの事物も filter に残さない", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
-      loci: lociOf(locusOf("okane", 120, 140), locusOf("other", 120, 140)),
-      selectedSeries: seriesOf("okane", TIME_RANGE_UNTIMED),
-      contemporarySeries: [seriesOf("other", { start: 120, end: 140 })],
+      loci: lociOf(getLocus("okane", 120, 140), getLocus("other", 120, 140)),
+      selectedSeries: getSeries("okane", TIME_RANGE_UNTIMED),
+      contemporarySeries: [getSeries("other", { start: 120, end: 140 })],
     });
 
     expect(layer.filter).toEqual(["in", ["get", "id"], ["literal", []]]);
@@ -216,8 +216,8 @@ describe("selectionCircleLayerIn", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(
-        locusOf("selected", 120, 140),
-        locusOf("contemporary", 190, 300),
+        getLocus("selected", 120, 140),
+        getLocus("contemporary", 190, 300),
       ),
       selectedSeries: SELECTED,
       contemporarySeries: [CONTEMPORARY],
@@ -229,7 +229,7 @@ describe("selectionCircleLayerIn", () => {
       "selected",
       MAP_COLORS.selected,
       "contemporary",
-      dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 190, end: 300 }))),
+      getDotColor(getFade(overlapRatio(WINDOW, { start: 190, end: 300 }))),
       MAP_COLORS.dot,
     ]);
   });
@@ -256,7 +256,7 @@ describe("selectionCircleLayerIn", () => {
   });
 
   it("選択が無ければ、seriesCircleLayerIn の円をそのまま返す", () => {
-    const loci = lociOf(locusOf("inside", 120, 140));
+    const loci = lociOf(getLocus("inside", 120, 140));
 
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
@@ -282,14 +282,14 @@ describe("selectionCircleLayerIn", () => {
   it("選択中のシリーズの芯だけを、選択していない芯より大きく描く", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
-      loci: lociOf(locusOf("selected", 120, 140)),
+      loci: lociOf(getLocus("selected", 120, 140)),
       selectedSeries: SELECTED,
       contemporarySeries: [CONTEMPORARY],
     });
 
     expect(layer.paint?.["circle-radius"]).toEqual(
       withPresenceScale(
-        coreRadiusOf({
+        getCoreRadius({
           selectedSeriesId: "selected",
           selectedScale: SELECTED_CORE_SCALE,
         }),
@@ -299,15 +299,15 @@ describe("selectionCircleLayerIn", () => {
 });
 
 describe("selectionCircleLayerIn の描く順", () => {
-  const SELECTED = seriesOf("selected", { start: 100, end: 200 });
-  const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
+  const SELECTED = getSeries("selected", { start: 100, end: 200 });
+  const CONTEMPORARY = getSeries("contemporary", { start: 150, end: 250 });
 
   it("選択中のシリーズの事物を、重なった年が重なるシリーズの事物より後に描き、淡い円も同じ順にする", () => {
     const core = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(
-        locusOf("selected", 120, 140),
-        locusOf("contemporary", 150, 250),
+        getLocus("selected", 120, 140),
+        getLocus("contemporary", 150, 250),
       ),
       selectedSeries: SELECTED,
       contemporarySeries: [CONTEMPORARY],
@@ -320,33 +320,33 @@ describe("selectionCircleLayerIn の描く順", () => {
       1,
       0,
     ]);
-    expect(underlayLayerOf(core).layout).toEqual(core.layout);
+    expect(getUnderlayLayer(core).layout).toEqual(core.layout);
   });
 
   it("選択が無ければ、描く順を決めない", () => {
     const core = selectionCircleLayerIn({
       currentWindow: WINDOW,
-      loci: lociOf(locusOf("selected", 120, 140)),
+      loci: lociOf(getLocus("selected", 120, 140)),
       selectedSeries: null,
       contemporarySeries: [],
     });
 
     expect(core.layout).toBeUndefined();
-    expect(underlayLayerOf(core)).not.toHaveProperty("layout");
+    expect(getUnderlayLayer(core)).not.toHaveProperty("layout");
   });
 });
 
-describe("underlayLayerOf", () => {
-  const SELECTED = seriesOf("selected", { start: 100, end: 200 });
-  const CONTEMPORARY = seriesOf("contemporary", { start: 150, end: 250 });
+describe("getUnderlayLayer", () => {
+  const SELECTED = getSeries("selected", { start: 100, end: 200 });
+  const CONTEMPORARY = getSeries("contemporary", { start: 150, end: 250 });
 
   it("芯と同じ filter と色で、芯より大きい半透明の円を描く", () => {
     const core = seriesCircleLayerIn(
       WINDOW,
-      lociOf(locusOf("inside", 120, 140), locusOf("edge", 190, 300)),
+      lociOf(getLocus("inside", 120, 140), getLocus("edge", 190, 300)),
     );
 
-    const underlay = underlayLayerOf(core);
+    const underlay = getUnderlayLayer(core);
 
     expect(underlay.id).toBe(SERIES_UNDERLAY_LAYER.id);
     expect(underlay.filter).toEqual(core.filter);
@@ -364,8 +364,8 @@ describe("underlayLayerOf", () => {
   });
 
   it("芯の濃さの段によらず、淡い円の不透明度を同じ値にする", () => {
-    const underlay = underlayLayerOf(
-      seriesCircleLayerIn(WINDOW, lociOf(locusOf("edge", 190, 300))),
+    const underlay = getUnderlayLayer(
+      seriesCircleLayerIn(WINDOW, lociOf(getLocus("edge", 190, 300))),
     );
 
     expect(underlay.paint?.["circle-opacity"]).toBe(
@@ -377,15 +377,15 @@ describe("underlayLayerOf", () => {
     const core = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(
-        locusOf("selected", 120, 140),
-        locusOf("contemporary", 150, 250),
-        locusOf("apart", 150, 200),
+        getLocus("selected", 120, 140),
+        getLocus("contemporary", 150, 250),
+        getLocus("apart", 150, 200),
       ),
       selectedSeries: SELECTED,
       contemporarySeries: [CONTEMPORARY],
     });
 
-    const underlay = underlayLayerOf(core);
+    const underlay = getUnderlayLayer(core);
 
     expect(underlay.filter).toEqual(core.filter);
     expect(underlay.paint?.["circle-color"]).toEqual([
@@ -394,20 +394,20 @@ describe("underlayLayerOf", () => {
       "selected",
       MAP_COLORS.selected,
       "contemporary",
-      dotColorOf(fadeOf(overlapRatio(WINDOW, { start: 150, end: 250 }))),
+      getDotColor(getFade(overlapRatio(WINDOW, { start: 150, end: 250 }))),
       MAP_COLORS.dot,
     ]);
   });
 });
 
-describe("selectedCircleLayersAboveClusterOf", () => {
+describe("getSelectedCircleLayersAboveCluster", () => {
   const locusColors = [
     { id: "a", color: MAP_COLORS.selected },
     { id: "b", color: MAP_COLORS.dot },
   ];
 
   it("選択中のシリーズの事物だけを描く filter を、芯と淡い円の両方に設定する", () => {
-    const { core, underlay } = selectedCircleLayersAboveClusterOf({
+    const { core, underlay } = getSelectedCircleLayersAboveCluster({
       locusColors,
       selectedSeriesId: "a",
     });
@@ -422,11 +422,11 @@ describe("selectedCircleLayersAboveClusterOf", () => {
   });
 
   it("元の芯と淡い円とは別の id で返し、選択が無いときも同じ id で返す", () => {
-    const withSelection = selectedCircleLayersAboveClusterOf({
+    const withSelection = getSelectedCircleLayersAboveCluster({
       locusColors,
       selectedSeriesId: "a",
     });
-    const withoutSelection = selectedCircleLayersAboveClusterOf({
+    const withoutSelection = getSelectedCircleLayersAboveCluster({
       locusColors,
       selectedSeriesId: null,
     });
@@ -446,13 +446,13 @@ describe("selectedCircleLayersAboveClusterOf", () => {
   });
 
   it("芯は選択中の事物を大きく描く半径を持つ", () => {
-    const { core } = selectedCircleLayersAboveClusterOf({
+    const { core } = getSelectedCircleLayersAboveCluster({
       locusColors,
       selectedSeriesId: "a",
     });
 
     expect(core.paint?.["circle-radius"]).toEqual(
-      selectionCircleLayerOf({ locusColors, selectedSeriesId: "a" }).paint?.[
+      getSelectionCircleLayer({ locusColors, selectedSeriesId: "a" }).paint?.[
         "circle-radius"
       ],
     );
@@ -460,7 +460,7 @@ describe("selectedCircleLayersAboveClusterOf", () => {
 });
 
 describe("withoutSeries", () => {
-  const layer = circleLayerOf([{ id: "a", color: MAP_COLORS.dot }]);
+  const layer = getCircleLayer([{ id: "a", color: MAP_COLORS.dot }]);
 
   it("シリーズを指定すると、そのシリーズの事物を除く filter を足す", () => {
     expect(withoutSeries(layer, "s1").filter).toEqual([
@@ -475,14 +475,14 @@ describe("withoutSeries", () => {
   });
 });
 
-describe("unselectedCircleLayerOf", () => {
+describe("getUnselectedCircleLayer", () => {
   const locusColors = [
     { id: "a", color: MAP_COLORS.selected },
     { id: "b", color: MAP_COLORS.dot },
   ];
 
   it("選択中のシリーズの事物を除き、選択中の見た目（大きい芯・太い縁）は持たない", () => {
-    const layer = unselectedCircleLayerOf({
+    const layer = getUnselectedCircleLayer({
       locusColors,
       selectedSeriesId: "a",
     });
@@ -494,13 +494,13 @@ describe("unselectedCircleLayerOf", () => {
     ]);
     expect(layer.layout).toBeUndefined();
     expect(layer.paint?.["circle-radius"]).toEqual(
-      circleLayerOf(locusColors).paint?.["circle-radius"],
+      getCircleLayer(locusColors).paint?.["circle-radius"],
     );
   });
 
-  it("選択が無いときは、circleLayerOf の円をそのまま返す", () => {
+  it("選択が無いときは、getCircleLayer の円をそのまま返す", () => {
     expect(
-      unselectedCircleLayerOf({ locusColors, selectedSeriesId: null }),
-    ).toEqual(circleLayerOf(locusColors));
+      getUnselectedCircleLayer({ locusColors, selectedSeriesId: null }),
+    ).toEqual(getCircleLayer(locusColors));
   });
 });

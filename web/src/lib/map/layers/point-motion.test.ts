@@ -5,8 +5,8 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  coreRadiusOf,
   easeTap,
+  getCoreRadius,
   pulseRingAt,
   releaseScaleAt,
   SELECTED_CORE_SCALE,
@@ -78,16 +78,16 @@ describe("pulseRingAt", () => {
   });
 });
 
-describe("coreRadiusOf", () => {
+describe("getCoreRadius", () => {
   it("選択も外したシリーズも無ければ、一定の半径を返す", () => {
-    expect(coreRadiusOf({ selectedSeriesId: null, selectedScale: 1 })).toBe(
+    expect(getCoreRadius({ selectedSeriesId: null, selectedScale: 1 })).toBe(
       CORE_RADIUS,
     );
   });
 
   it("選択中のシリーズの芯だけを倍率どおりに大きくする", () => {
     expect(
-      coreRadiusOf({ selectedSeriesId: "sparta", selectedScale: 1.3 }),
+      getCoreRadius({ selectedSeriesId: "sparta", selectedScale: 1.3 }),
     ).toEqual([
       "match",
       ["get", "seriesId"],
@@ -99,7 +99,7 @@ describe("coreRadiusOf", () => {
 
   it("外したシリーズの芯を、選択中のシリーズと別の倍率で描く", () => {
     expect(
-      coreRadiusOf({
+      getCoreRadius({
         selectedSeriesId: "sparta",
         selectedScale: 0.8,
         previousSeriesId: "athens",
@@ -118,7 +118,7 @@ describe("coreRadiusOf", () => {
 
   it("外したシリーズが選択中のシリーズと同じなら、選択中の倍率だけを使う", () => {
     expect(
-      coreRadiusOf({
+      getCoreRadius({
         selectedSeriesId: "sparta",
         selectedScale: 1.3,
         previousSeriesId: "sparta",

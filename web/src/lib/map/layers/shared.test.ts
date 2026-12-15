@@ -13,7 +13,7 @@ const WINDOW: CurrentWindow = { start: 100, end: 200 };
  * `id` の事物を、`timeStart` から `timeEnd` までの年で 1 件作る。
  * シリーズの id は事物の id と同じにする。
  */
-function locusOf(
+function getLocus(
   id: string,
   timeStart: number,
   timeEnd: number,
@@ -40,8 +40,8 @@ function lociOf(...features: MapLocusFeature[]): MapLocusCollection {
 
 describe("seriesIdsOnMapIn", () => {
   it("窓と重なる事物を持つシリーズの id だけを返す", () => {
-    const inside = locusOf("inside", 120, 140);
-    const outside = locusOf("outside", 500, 600);
+    const inside = getLocus("inside", 120, 140);
+    const outside = getLocus("outside", 500, 600);
 
     expect(seriesIdsOnMapIn(WINDOW, lociOf(inside, outside))).toEqual(
       new Set(["inside"]),
@@ -49,8 +49,8 @@ describe("seriesIdsOnMapIn", () => {
   });
 
   it("窓と重なる事物を 2 件持つシリーズの id を 1 つにまとめる", () => {
-    const first = withSeriesId(locusOf("first", 120, 140), "sparta");
-    const second = withSeriesId(locusOf("second", 150, 160), "sparta");
+    const first = withSeriesId(getLocus("first", 120, 140), "sparta");
+    const second = withSeriesId(getLocus("second", 150, 160), "sparta");
 
     expect(seriesIdsOnMapIn(WINDOW, lociOf(first, second))).toEqual(
       new Set(["sparta"]),

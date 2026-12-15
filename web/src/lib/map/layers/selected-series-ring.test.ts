@@ -17,7 +17,7 @@ const WINDOW: CurrentWindow = { start: 100, end: 200 };
  * `id` の事物を、`timeStart` から `timeEnd` までの年で 1 件作る。
  * シリーズの id は事物の id と同じにする。
  */
-function locusOf(
+function getLocus(
   id: string,
   timeStart: number,
   timeEnd: number,
@@ -44,9 +44,9 @@ function lociOf(...features: MapLocusFeature[]): MapLocusCollection {
 
 describe("selectedSeriesRingLayerIn", () => {
   it("選択中のシリーズの事物のうち、窓と重なるものだけを filter に残す", () => {
-    const selectedInside = withSeriesId(locusOf("in", 120, 140), "sparta");
-    const selectedOutside = withSeriesId(locusOf("out", 500, 600), "sparta");
-    const other = locusOf("other", 120, 140);
+    const selectedInside = withSeriesId(getLocus("in", 120, 140), "sparta");
+    const selectedOutside = withSeriesId(getLocus("out", 500, 600), "sparta");
+    const other = getLocus("other", 120, 140);
 
     const layer = selectedSeriesRingLayerIn({
       currentWindow: WINDOW,
@@ -60,7 +60,7 @@ describe("selectedSeriesRingLayerIn", () => {
   it("選択が無ければ、どの事物も filter に残さない", () => {
     const layer = selectedSeriesRingLayerIn({
       currentWindow: WINDOW,
-      loci: lociOf(locusOf("inside", 120, 140)),
+      loci: lociOf(getLocus("inside", 120, 140)),
       selectedSeriesId: null,
     });
 

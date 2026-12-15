@@ -9,7 +9,7 @@
  * シリーズとカレントウィンドウは `window.ts` に置き、描画（React・MapLibre）はどちらのモジュールにも置かない。
  */
 
-import { type Era, type EraList, endYearOf } from "@/lib/schema/era";
+import { type Era, type EraList, getEndYear } from "@/lib/schema/era";
 
 /**
  * `positionToYear` と `currentWindow` が受け取る、era 空間の位置と変換に要る値の組。
@@ -39,16 +39,16 @@ export const STEPS_PER_ERA = 100;
  * `end` が `ERA_END_PRESENT` の era の右端に当たる年で、`positionToYear` と `currentWindow` へ渡す。
  * 日付を引数で受け取るのは、同じ引数へ常に同じ年を返すため。
  */
-export function presentEndOf(presentDate: Date): number {
+export function getPresentEnd(presentDate: Date): number {
   return presentDate.getFullYear();
 }
 
 /**
  * `era` の区間を、終わっていない era の右端を `presentEnd` で埋めて、両端とも年で持つ形にして返す。
- * `presentEnd` の検査は `endYearOf` が持つ。
+ * `presentEnd` の検査は `getEndYear` が持つ。
  */
-function yearsOf(era: Era, presentEnd: number): EraYears {
-  return { start: era.start, end: endYearOf(era, presentEnd) };
+function getYears(era: Era, presentEnd: number): EraYears {
+  return { start: era.start, end: getEndYear(era, presentEnd) };
 }
 
 /**
@@ -78,7 +78,7 @@ export function positionToYear({
   const clamped = Math.min(Math.max(position, 0), 1);
   const index = eraIndexAt(clamped, eras);
   const withinEra = clamped * eras.length - index;
-  const { start, end } = yearsOf(eras[index], presentEnd);
+  const { start, end } = getYears(eras[index], presentEnd);
 
   return Math.round(start + (end - start) * withinEra);
 }
@@ -94,13 +94,13 @@ export function yearToPosition({
   eras,
   presentEnd,
 }: Omit<EraSpacePosition, "position"> & { year: number }): number {
-  const index = eras.findIndex((era) => year < yearsOf(era, presentEnd).end);
+  const index = eras.findIndex((era) => year < getYears(era, presentEnd).end);
 
   if (index === -1) {
     return 1;
   }
 
-  const { start, end } = yearsOf(eras[index], presentEnd);
+  const { start, end } = getYears(eras[index], presentEnd);
   const withinEra = Math.max(year - start, 0) / (end - start);
 
   return (index + withinEra) / eras.length;
@@ -117,8 +117,8 @@ export function isYearInEraSpace({
   eras,
   presentEnd,
 }: Omit<EraSpacePosition, "position"> & { year: number }): boolean {
-  const first = yearsOf(eras[0], presentEnd);
-  const last = yearsOf(eras[eras.length - 1], presentEnd);
+  const first = getYears(eras[0], presentEnd);
+  const last = getYears(eras[eras.length - 1], presentEnd);
 
   return first.start <= year && year <= last.end;
 }

@@ -7,7 +7,7 @@
 import SeriesCandidateCard from "@/components/series-candidates/SeriesCandidateCard";
 import {
   CANDIDATE_CARD_WIDTH_PX,
-  candidateCardLeftOf,
+  getCandidateCardLeft,
 } from "@/lib/map/candidate-card";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series } from "@/lib/schema/series";
@@ -33,7 +33,7 @@ export default function SeriesCandidateOverlay({
   onSelect,
   onClose,
 }: SeriesCandidateOverlayProps) {
-  const left = candidateCardLeftOf(anchor.x, window.innerWidth);
+  const left = getCandidateCardLeft(anchor.x, window.innerWidth);
 
   return (
     <div
