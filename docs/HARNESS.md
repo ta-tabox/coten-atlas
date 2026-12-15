@@ -76,7 +76,6 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 **到達テストは、`deploy.yml` の deploy-staging ジョブ（検証環境）と deploy ジョブ（本番）が配信の直後にページを一度取得し、HTML の `src`・`href` 属性に書かれたパスへ到達できるかを検証する。**
 ブラウザは立てない。
 判定は `scripts/check-reachability.sh` が持ち、両方のジョブが呼ぶ。
-検証環境で失敗したら、本番へは配信しない。
 検証の範囲と L4 との分担を決めた理由は [ADR-20261215-post-deploy-reachability（配信の直後の到達テスト）](adr/20261215-post-deploy-reachability.md) が持つ。
 
 **到達テストは、close してよいかの判定に使わない。**

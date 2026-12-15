@@ -10,7 +10,7 @@
 アプリがビルド時に埋める接頭辞と、スモークが配信する接頭辞は同じ定数 `BASE_PATH` から来るので、二つは食い違わない。
 そのため、`BASE_PATH` そのものが配信先の URL と合っていない形は L4 を通過する。
 
-`deploy.yml` は本番の前に検証環境（[20261215-staging-pages-repository](20261215-staging-pages-repository.md)）へも配信するので、配信された実物を取得する検査を両方の配信に置く。
+`deploy.yml` は本番のほかに検証環境（[20261215-staging-pages-repository](20261215-staging-pages-repository.md)）へも配信するので、配信された実物を取得する検査を両方の配信に置く。
 
 ## 決定
 
@@ -51,7 +51,6 @@
 ## 帰結
 
 - 配信の run が失敗する条件が増える。失敗は「配信したが `src`・`href` のパスへ到達できない」を意味する
-- 検証環境で失敗したときは、本番へ配信しない
 - GitHub Pages の可用性と伝播の遅れで失敗しうる。ページの取得は再試行するが、CDN が古い版を返し続ける状態までは待たない
 - MapLibre の worker は実行時に URL を組み立てるので、`src`・`href` のパスに入らず、到達テストの対象外である。worker のファイルが在るかは [20260827-maplibre-worker-self-hosted](20260827-maplibre-worker-self-hosted.md) の `web/tests/map-worker-assets.test.ts`、到達できるかは L4 が検証する
 - `lint-comments.ts` は `.ts` / `.tsx` / `.mts` だけを検査するので、到達テストのシェルのコメントを機械は検査しない
