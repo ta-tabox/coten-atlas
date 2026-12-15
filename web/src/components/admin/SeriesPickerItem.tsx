@@ -19,7 +19,7 @@ type SeriesPickerItemProps = {
   isSelected: boolean;
   /**
    * `series` の代表点の、変更前と変更後の座標。
-   * 座標が変わっていなければ undefined。
+   * 座標が変わっていなければ null。
    */
   movedAnchor: MovedLocus | null;
   /** シリーズの名前のボタンが押されたときに、`series` の id を渡して呼ぶ。 */

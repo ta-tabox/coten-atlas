@@ -117,7 +117,7 @@ describe("findAppleEpisode", () => {
     });
   });
 
-  it("guid が一致する回が無ければ undefined を返す", () => {
+  it("guid が一致する回が無ければ null を返す", () => {
     expect(findAppleEpisode(found, "guid-other")).toBeNull();
   });
 });
