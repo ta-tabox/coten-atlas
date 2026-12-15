@@ -14,7 +14,6 @@ env:
 on:
   push:
     branches: [main, develop, "hotfix/**"]
-  workflow_dispatch:
 
 # ここで配るのは全ジョブに渡る分なので、checkout の読み取りに要る contents: read だけに絞る。
 # Pages の書き込みと OIDC は deploy ジョブでしか要らないので、そちらの permissions が持つ。
