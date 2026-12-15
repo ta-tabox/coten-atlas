@@ -52,9 +52,9 @@ import { readJsonFile, writeJsonFile } from "@scripts/json-file";
 import { fetchSpotifyLatest, fetchSpotifyUnlinked } from "@scripts/spotify";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
+  getSeasonKey,
+  getSeriesId,
   listUncorrectedSeasonMismatches,
-  seasonKeyOf,
-  seriesIdOf,
 } from "@/lib/feed/assign";
 import { type Assignment, toEpisode } from "@/lib/feed/episode";
 import { parseFeed } from "@/lib/feed/parse";
@@ -464,9 +464,9 @@ async function main(): Promise<void> {
 
   const syncedAt = new Date().toISOString();
   const assignments: Assignment[] = items.map((item) => {
-    const key = seasonKeyOf(item, corrections);
+    const key = getSeasonKey(item, corrections);
 
-    return { item, key, seriesId: seriesIdOf(key.season, series) };
+    return { item, key, seriesId: getSeriesId(key.season, series) };
   });
 
   warnLostAssignments(assignments, previous);

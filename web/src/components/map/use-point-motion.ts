@@ -14,7 +14,7 @@ import type { MapRef } from "react-map-gl/maplibre";
 import type { SelectionChange } from "@/components/map/use-selection-change";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import {
-  coreRadiusOf,
+  getCoreRadius,
   pulseRingAt,
   releaseScaleAt,
   tapScaleAt,
@@ -79,7 +79,7 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
             layerId,
             "circle-radius",
             withPresenceScale(
-              coreRadiusOf({
+              getCoreRadius({
                 selectedSeriesId,
                 selectedScale: tapScaleAt(elapsedMs),
                 previousSeriesId,

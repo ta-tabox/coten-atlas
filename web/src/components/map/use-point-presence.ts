@@ -20,15 +20,15 @@ import {
   appearRingAt,
   appearScaleAt,
   disappearScaleAt,
+  getPresenceChange,
   HIDDEN_STATE_CLEAR_MS,
   PRESENCE_STATE,
-  presenceChangeOf,
 } from "@/lib/map/layers/point-presence";
 import {
+  getSelectedCircleLayersAboveCluster,
+  getUnselectedCircleLayer,
   type LocusColor,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
-  selectedCircleLayersAboveClusterOf,
-  unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
@@ -111,8 +111,11 @@ function paintShownLoci(
   },
 ): void {
   const locusColors = [...currentColors, ...disappearing];
-  const unselected = unselectedCircleLayerOf({ locusColors, selectedSeriesId });
-  const selected = selectedCircleLayersAboveClusterOf({
+  const unselected = getUnselectedCircleLayer({
+    locusColors,
+    selectedSeriesId,
+  });
+  const selected = getSelectedCircleLayersAboveCluster({
     locusColors,
     selectedSeriesId,
   });
@@ -174,7 +177,7 @@ function settleFinished(
 
 type UsePointPresenceArgs = {
   mapRef: RefObject<MapRef | null>;
-  /** 今の描画で芯と淡い円が描く事物と色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
+  /** 今の描画で芯と淡い円が描く事物と色で、`@/lib/map/layers/series-circle` の `getLocusColors` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
   /** 選択が無ければ null。 */
   selectedSeriesId: string | null;
@@ -215,7 +218,7 @@ export function usePointPresence({
       return;
     }
 
-    const { appearingIds, disappearingIds } = presenceChangeOf(
+    const { appearingIds, disappearingIds } = getPresenceChange(
       [...previous.keys()],
       [...current.keys()],
     );

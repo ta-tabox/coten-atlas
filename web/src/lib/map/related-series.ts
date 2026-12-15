@@ -16,7 +16,7 @@ import {
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
 
-/** `relatedSeriesOf` が返し、関連シリーズ行が 1 件ずつ描く、関連するシリーズと、起点のシリーズと共有した狭いタグ。 */
+/** `getRelatedSeries` が返し、関連シリーズ行が 1 件ずつ描く、関連するシリーズと、起点のシリーズと共有した狭いタグ。 */
 export type RelatedSeries = {
   series: Series;
   /** 起点のシリーズの `tags` の並び順で、1 個以上。 */
@@ -35,7 +35,7 @@ const UNCOUNTED_TAGS: ReadonlySet<string> = new Set([
  * 年代（`series.timeRange`）の中点の年を返す。
  * 時期を持たないシリーズには null を返す。
  */
-function midYearOf(series: Series): number | null {
+function getMidYear(series: Series): number | null {
   if (series.timeRange === TIME_RANGE_UNTIMED) {
     return null;
   }
@@ -47,9 +47,9 @@ function midYearOf(series: Series): number | null {
  * 二つのシリーズ（`a` と `b`）の年代の中点どうしの差（年）を返す。
  * どちらかが時期を持たなければ正の無限大を返し、時期を持つシリーズより後ろへ並べる。
  */
-function yearDistanceOf(a: Series, b: Series): number {
-  const aYear = midYearOf(a);
-  const bYear = midYearOf(b);
+function getYearDistance(a: Series, b: Series): number {
+  const aYear = getMidYear(a);
+  const bYear = getMidYear(b);
 
   if (aYear === null || bYear === null) {
     return Number.POSITIVE_INFINITY;
@@ -59,7 +59,7 @@ function yearDistanceOf(a: Series, b: Series): number {
 }
 
 /** 起点のシリーズ（`origin`）と別のシリーズ（`other`）が共有する狭いタグを、`origin` の `tags` の並び順で返す。 */
-function sharedNarrowTagsOf(origin: Series, other: Series): string[] {
+function getSharedNarrowTags(origin: Series, other: Series): string[] {
   return origin.tags.filter(
     (tag) => !UNCOUNTED_TAGS.has(tag) && other.tags.includes(tag),
   );
@@ -72,7 +72,7 @@ function sharedNarrowTagsOf(origin: Series, other: Series): string[] {
  * 近さが同じシリーズは `seriesList` の並び順を保つので、同じシリーズを選び直しても関連シリーズ行の並びは入れ替わらない。
  * `origin` 自身は返さない。
  */
-export function relatedSeriesOf(
+export function getRelatedSeries(
   seriesList: SeriesList,
   origin: Series,
 ): RelatedSeries[] {
@@ -80,8 +80,8 @@ export function relatedSeriesOf(
     .filter((other) => other.id !== origin.id)
     .map((other) => ({
       series: other,
-      sharedTags: sharedNarrowTagsOf(origin, other),
-      yearDistance: yearDistanceOf(origin, other),
+      sharedTags: getSharedNarrowTags(origin, other),
+      yearDistance: getYearDistance(origin, other),
     }))
     .filter(({ sharedTags }) => sharedTags.length > 0);
 

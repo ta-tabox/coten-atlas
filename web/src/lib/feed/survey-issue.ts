@@ -7,7 +7,7 @@
  */
 
 import {
-  seasonLabelOf,
+  getSeasonLabel,
   type UncreatedSeason,
 } from "@/lib/feed/uncreated-seasons";
 
@@ -29,23 +29,23 @@ export type SurveyIssue = {
  * 未作成のシリーズ番号（`season`）から、シーズン調査の issue の題と本文を作る。
  */
 export function toSurveyIssue(season: UncreatedSeason): SurveyIssue {
-  return { title: titleOf(season), body: bodyOf(season) };
+  return { title: getTitle(season), body: getBody(season) };
 }
 
 /**
  * 未作成のシリーズ番号（`season`）の issue の題を返す。
  * シリーズ名が null なら、シリーズ名の位置に `UNKNOWN_SERIES_NAME` を置く。
  */
-function titleOf({ season, seriesName }: UncreatedSeason): string {
+function getTitle({ season, seriesName }: UncreatedSeason): string {
   const name = seriesName === null ? UNKNOWN_SERIES_NAME : `${seriesName}編`;
 
-  return `シーズン調査: ${name}${seasonLabelOf(season)}`;
+  return `シーズン調査: ${name}${getSeasonLabel(season)}`;
 }
 
 /**
  * 未作成のシリーズ番号（`season`）の issue の本文を、前提・目的・事実・対象・作るもの・触らないもの・完了条件・人間の判定の節で組む。
  */
-function bodyOf({
+function getBody({
   season,
   seriesName,
   episodeCount,

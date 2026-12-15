@@ -58,16 +58,16 @@ import {
 } from "@/lib/map/config";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import {
-  locusColorsOf,
+  getLocusColors,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
-  selectionPanelSectionsOf,
-  seriesPanelSectionsOf,
+  getSelectionPanelSections,
+  getSeriesPanelSections,
 } from "@/lib/map/series-panel";
-import { panelTagsOf } from "@/lib/map/tag-filter";
+import { getPanelTags } from "@/lib/map/tag-filter";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import {
@@ -637,7 +637,7 @@ describe("MapCanvas", () => {
     act(() => eraSliderProps().onPositionChange(0.9));
 
     expect(seriesPanelProps().sections).toEqual(
-      seriesPanelSectionsOf({
+      getSeriesPanelSections({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: currentWindow({
@@ -766,7 +766,7 @@ describe("MapCanvas", () => {
     selectFromPanel("sparta");
 
     expect(seriesPanelProps().sections).toEqual(
-      selectionPanelSectionsOf({
+      getSelectionPanelSections({
         seriesList: OVERLAPPING_SERIES,
         loci: LOCI,
         currentWindow: SPARTA_TIME_RANGE,
@@ -838,7 +838,7 @@ describe("MapCanvas", () => {
     const { currentWindow, loci } = seriesLayersProps();
 
     expect(seriesLayersProps().locusColors).toEqual(
-      locusColorsOf({
+      getLocusColors({
         currentWindow,
         loci,
         selectedSeries: SPARTA,
@@ -853,7 +853,7 @@ describe("MapCanvas", () => {
     const { currentWindow, loci } = seriesLayersProps();
 
     expect(seriesLayersProps().locusColors).toEqual(
-      locusColorsOf({
+      getLocusColors({
         currentWindow,
         loci,
         selectedSeries: null,
@@ -950,8 +950,8 @@ describe("MapCanvas", () => {
     await renderMapCanvas();
 
     expect(seriesPanelProps().tags).toEqual(
-      panelTagsOf(
-        seriesPanelSectionsOf({
+      getPanelTags(
+        getSeriesPanelSections({
           seriesList: SERIES,
           loci: LOCI,
           currentWindow: currentWindow({
@@ -1007,7 +1007,7 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().selectedTags).toEqual([]);
     expect(seriesLayersProps().loci).toEqual(LOCI);
     expect(seriesPanelProps().sections).toEqual(
-      seriesPanelSectionsOf({
+      getSeriesPanelSections({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: currentWindow({

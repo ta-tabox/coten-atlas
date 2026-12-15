@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { type MapUrlRead, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
+import { getUrlState, type MapUrlRead, toUrlSearch } from "@/lib/map/url-state";
 import type { EraList } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
 
@@ -48,7 +48,7 @@ function readLocation({
 }: UseUrlStateArgs): MapUrlRead {
   const search = typeof window === "undefined" ? "" : window.location.search;
 
-  return urlStateOf({
+  return getUrlState({
     search,
     seriesList,
     scale: { eras, presentEnd },

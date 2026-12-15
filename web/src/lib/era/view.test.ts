@@ -9,26 +9,26 @@ import {
   autoPanDirection,
   clampPositionToViewWindow,
   FULL_VIEW,
+  getPanStep,
+  getViewPercent,
+  getZoomedSpan,
   keepWindowInView,
-  panStepOf,
   panViewMinBy,
   viewMinCenteredOn,
-  viewPercentOf,
-  zoomedSpanOf,
 } from "@/lib/era/view";
 
 const ERA_COUNT = 7;
 const SPAN = 2 / ERA_COUNT;
 
-describe("zoomedSpanOf", () => {
+describe("getZoomedSpan", () => {
   it("映す era の数だけの幅になる", () => {
-    expect(zoomedSpanOf(ERA_COUNT, 2)).toBeCloseTo(SPAN);
-    expect(zoomedSpanOf(ERA_COUNT, 3)).toBeCloseTo(3 / 7);
+    expect(getZoomedSpan(ERA_COUNT, 2)).toBeCloseTo(SPAN);
+    expect(getZoomedSpan(ERA_COUNT, 3)).toBeCloseTo(3 / 7);
   });
 
   it("era が映す数以下なら、拡大しても全体と同じ幅になる", () => {
-    expect(zoomedSpanOf(2, 2)).toBe(1);
-    expect(zoomedSpanOf(1, 2)).toBe(1);
+    expect(getZoomedSpan(2, 2)).toBe(1);
+    expect(getZoomedSpan(1, 2)).toBe(1);
   });
 });
 
@@ -59,9 +59,9 @@ describe("keepWindowInView", () => {
   });
 });
 
-describe("panStepOf", () => {
+describe("getPanStep", () => {
   it("パン 1 回で、era の半区間ぶん動く", () => {
-    expect(panStepOf(ERA_COUNT)).toBeCloseTo(0.5 / 7);
+    expect(getPanStep(ERA_COUNT)).toBeCloseTo(0.5 / 7);
   });
 });
 
@@ -103,17 +103,17 @@ describe("clampPositionToViewWindow", () => {
   });
 });
 
-describe("viewPercentOf", () => {
+describe("getViewPercent", () => {
   it("全体の表示では、位置の割合がそのまま % になる", () => {
-    expect(viewPercentOf(0.25, FULL_VIEW)).toBe(25);
+    expect(getViewPercent(0.25, FULL_VIEW)).toBe(25);
   });
 
   it("拡大した表示では、範囲の左端を 0%、右端を 100% として測り、外なら 0 未満か 100 超になる", () => {
     const view = { min: 0.5, span: 0.25 };
 
-    expect(viewPercentOf(0.5, view)).toBe(0);
-    expect(viewPercentOf(0.75, view)).toBe(100);
-    expect(viewPercentOf(0.25, view)).toBeLessThan(0);
+    expect(getViewPercent(0.5, view)).toBe(0);
+    expect(getViewPercent(0.75, view)).toBe(100);
+    expect(getViewPercent(0.25, view)).toBeLessThan(0);
   });
 });
 

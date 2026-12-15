@@ -7,7 +7,7 @@
  * どの順でも season が決まらない回は未割当のまま残り、機械で拾えないものをここで推測しない。
  * 順序の理由は `docs/adr/20260915-season-assignment-precedence.md` が持つ。
  *
- * 入口は seasonKeyOf と seriesIdOf。
+ * 入口は getSeasonKey と getSeriesId。
  */
 
 import type { FeedItem } from "@/lib/feed/schema";
@@ -37,7 +37,7 @@ const TITLE_SEASON_PATTERN = /^【([1-9]\d*)-\d+】/;
 /**
  * フィードの 1 件の割当に使う season と、その season をどの情報から決めたか。
  *
- * `seasonKeyOf` が作り、同期が `seriesIdOf` へ渡す。
+ * `getSeasonKey` が作り、同期が `getSeriesId` へ渡す。
  * `source` が `"feed"` の回は題名から番号を読めなかった回なので、同期が警告に使う。
  * `"none"` は、番外編か、題名にも `itunes:season` にも番号が無い回である。
  */
@@ -52,7 +52,7 @@ export type SeasonKey =
  *
  * 番外編はどの順より先に除くので、訂正表に行を書いても season は決まらない。
  */
-export function seasonKeyOf(
+export function getSeasonKey(
   item: FeedItem,
   corrections: SeasonCorrectionList,
 ): SeasonKey {
@@ -66,7 +66,7 @@ export function seasonKeyOf(
     return { source: "correction", season: correction.season };
   }
 
-  const titleSeason = titleSeasonOf(item.title);
+  const titleSeason = getTitleSeason(item.title);
 
   if (titleSeason !== null) {
     return { source: "title", season: titleSeason };
@@ -80,10 +80,10 @@ export function seasonKeyOf(
 }
 
 /**
- * `seasonKeyOf` が決めた season（`season`）を `series` の各シリーズの `season` と照合し、一致したシリーズの id を返す。
+ * `getSeasonKey` が決めた season（`season`）を `series` の各シリーズの `season` と照合し、一致したシリーズの id を返す。
  * `season` が null か、どのシリーズも `season` を持たなければ null で、呼ぶ側が未割当として扱う。
  */
-export function seriesIdOf(
+export function getSeriesId(
   season: number | null,
   series: SeriesList,
 ): string | null {
@@ -91,7 +91,7 @@ export function seriesIdOf(
     return null;
   }
 
-  return seasonIndexOf(series).get(season) ?? null;
+  return getSeasonIndex(series).get(season) ?? null;
 }
 
 /**
@@ -105,7 +105,7 @@ export function listUncorrectedSeasonMismatches(
   corrections: SeasonCorrectionList,
 ): FeedItem[] {
   return items.filter((item) => {
-    const titleSeason = titleSeasonOf(item.title);
+    const titleSeason = getTitleSeason(item.title);
 
     return (
       titleSeason !== null &&
@@ -140,7 +140,7 @@ function findCorrection(
  * 題名 `title` の先頭の `【NN-M】` から `NN` を返す。
  * `title` が `【NN-M】` で始まらなければ null。
  */
-function titleSeasonOf(title: string): number | null {
+function getTitleSeason(title: string): number | null {
   const match = TITLE_SEASON_PATTERN.exec(title);
 
   if (match === null) {
@@ -155,6 +155,6 @@ function titleSeasonOf(title: string): number | null {
  *
  * season がシリーズ間で一意であることは `seriesListSchema` が見ているので、ここで衝突を数え直さない。
  */
-function seasonIndexOf(series: SeriesList): Map<number, string> {
+function getSeasonIndex(series: SeriesList): Map<number, string> {
   return new Map(series.map(({ season, id }) => [season, id]));
 }

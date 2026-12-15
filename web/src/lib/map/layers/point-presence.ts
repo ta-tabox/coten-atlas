@@ -57,7 +57,7 @@ function clampUnit(value: number): number {
  * 前の描画の事物の id（`previousIds`）と今の描画の事物の id（`currentIds`）から、今の描画で新しく現れた事物の id と、前の描画から消えた事物の id を返す。
  * どちらも、元の配列の並びのまま返す。
  */
-export function presenceChangeOf(
+export function getPresenceChange(
   previousIds: readonly string[],
   currentIds: readonly string[],
 ): { appearingIds: string[]; disappearingIds: string[] } {

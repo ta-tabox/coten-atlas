@@ -17,9 +17,9 @@ import { CLUSTER_SOURCE_ID } from "@/lib/map/layers/cluster";
 import {
   appearScaleAt,
   disappearScaleAt,
+  getPresenceChange,
   HIDDEN_STATE_CLEAR_MS,
   PRESENCE_STATE,
-  presenceChangeOf,
 } from "@/lib/map/layers/point-presence";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
@@ -66,7 +66,7 @@ export function useClusterPresence({
       return;
     }
 
-    const { appearingIds, disappearingIds } = presenceChangeOf(
+    const { appearingIds, disappearingIds } = getPresenceChange(
       [...previous.keys()],
       [...current.keys()],
     );

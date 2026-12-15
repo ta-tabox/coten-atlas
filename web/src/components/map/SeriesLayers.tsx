@@ -35,7 +35,7 @@ type SeriesLayersProps = {
    * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
-  /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
+  /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `getLocusColors` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
   /** 単独の点でなく二重円と件数で描く、重なった代表点のクラスター。 */
   clusters: readonly LocusCluster[];

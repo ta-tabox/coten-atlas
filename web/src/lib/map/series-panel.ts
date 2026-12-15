@@ -7,7 +7,7 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
-import { shownSeriesOf } from "@/lib/map/contemporary-series";
+import { getShownSeries } from "@/lib/map/contemporary-series";
 import { seriesIdsOnMapIn } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -17,12 +17,12 @@ import {
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
 
-/** `seriesPanelSectionsOf` が作り、`SeriesPanel` が区画ごとに描く、一覧パネルの二つの区画のシリーズ。 */
+/** `getSeriesPanelSections` が作り、`SeriesPanel` が区画ごとに描く、一覧パネルの二つの区画のシリーズ。 */
 export type SeriesPanelSections = {
   /**
    * カレントウィンドウと重なる事物を持つシリーズ。
-   * `seriesPanelSectionsOf` は `timeRange` の `start` の昇順で、同じ年は `seriesList` の並び順を保つ。
-   * `selectionPanelSectionsOf` は選択中のシリーズを先頭に、年が重なるシリーズを重なりの割合の大きい順に並べる。
+   * `getSeriesPanelSections` は `timeRange` の `start` の昇順で、同じ年は `seriesList` の並び順を保つ。
+   * `getSelectionPanelSections` は選択中のシリーズを先頭に、年が重なるシリーズを重なりの割合の大きい順に並べる。
    */
   onMap: Series[];
   /**
@@ -38,7 +38,7 @@ export type SeriesPanelSections = {
  *
  * スキーマは `TIME_RANGE_UNTIMED` を位置なしのシリーズにしか許さないので、地図に出ているシリーズで throw したらスキーマの検査を通っていない。
  */
-function startYearOf(series: Series): number {
+function getStartYear(series: Series): number {
   if (series.timeRange === TIME_RANGE_UNTIMED) {
     throw new Error(
       `シリーズ ${series.id} は地図に出ているのに時期を持たない（anchor=${series.anchor}）`,
@@ -52,7 +52,7 @@ function startYearOf(series: Series): number {
  * `seriesList` を、`currentWindow` の地図に `loci` の事物が出ているシリーズと、位置なしのシリーズの二つの区画へ分けて返す。
  * どちらにも当たらないシリーズ（代表点を持つがカレントウィンドウと重ならない）は、どちらの区画にも入れない。
  */
-export function seriesPanelSectionsOf({
+export function getSeriesPanelSections({
   seriesList,
   loci,
   currentWindow,
@@ -65,7 +65,7 @@ export function seriesPanelSectionsOf({
 
   const onMap = seriesList
     .filter((series) => idsOnMap.has(series.id))
-    .toSorted((a, b) => startYearOf(a) - startYearOf(b));
+    .toSorted((a, b) => getStartYear(a) - getStartYear(b));
   const unlocated = seriesList.filter(
     (series) => series.anchor === ANCHOR_UNLOCATED,
   );
@@ -76,12 +76,12 @@ export function seriesPanelSectionsOf({
 /**
  * シリーズを選んでいる間の一覧パネルの区画を返す。
  * 地図の区画には、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で並べ、`currentWindow` の地図に `loci` の事物が出ないシリーズは除く。
- * `selectedSeries` が時期を持たなければ地図の区画を空にし、null なら `seriesPanelSectionsOf` の区画をそのまま返す。
+ * `selectedSeries` が時期を持たなければ地図の区画を空にし、null なら `getSeriesPanelSections` の区画をそのまま返す。
  *
  * 選択中の地図は選択中のシリーズと年が重なるシリーズの点だけを描くので、地図の区画も同じシリーズに絞り、選択中のシリーズを探さずに読めるよう先頭へ置く。
- * `contemporarySeries` は `@/lib/map/contemporary-series` の `contemporarySeriesOf` が重なりの割合の大きい順に返した値を渡す。
+ * `contemporarySeries` は `@/lib/map/contemporary-series` の `getContemporarySeries` が重なりの割合の大きい順に返した値を渡す。
  */
-export function selectionPanelSectionsOf({
+export function getSelectionPanelSections({
   seriesList,
   loci,
   currentWindow,
@@ -94,13 +94,13 @@ export function selectionPanelSectionsOf({
   selectedSeries: Series | null;
   contemporarySeries: readonly Series[];
 }): SeriesPanelSections {
-  const sections = seriesPanelSectionsOf({ seriesList, loci, currentWindow });
+  const sections = getSeriesPanelSections({ seriesList, loci, currentWindow });
 
   if (selectedSeries === null) {
     return sections;
   }
 
-  const shownSeries = shownSeriesOf(selectedSeries, contemporarySeries);
+  const shownSeries = getShownSeries(selectedSeries, contemporarySeries);
   const idsOnMap = new Set(sections.onMap.map(({ id }) => id));
 
   return {

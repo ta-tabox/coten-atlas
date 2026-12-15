@@ -50,19 +50,19 @@ import {
   type EpisodesState,
   episodesForSeries,
 } from "@/lib/episodes";
-import { eraWindowOf, lockedWindowOf } from "@/lib/era/window";
+import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
-import { delayedEasingOf } from "@/lib/map/camera-easing";
+import { getDelayedEasing } from "@/lib/map/camera-easing";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
-import { contemporarySeriesOf } from "@/lib/map/contemporary-series";
+import { getContemporarySeries } from "@/lib/map/contemporary-series";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import {
-  locusColorsOf,
+  getLocusColors,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
@@ -71,10 +71,10 @@ import {
   lociForSeries,
   type MapLocusCollection,
 } from "@/lib/map/loci";
-import { relatedSeriesOf } from "@/lib/map/related-series";
-import { selectionPanelSectionsOf } from "@/lib/map/series-panel";
+import { getRelatedSeries } from "@/lib/map/related-series";
+import { getSelectionPanelSections } from "@/lib/map/series-panel";
 import { listHeightPx, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
-import { panelTagsOf, taggedSeriesOf } from "@/lib/map/tag-filter";
+import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import type { Series, SeriesList } from "@/lib/schema/series";
@@ -97,7 +97,7 @@ const PAN_DURATION_MS = 1200;
 const PAN_DELAY_MS = MOTION_TOKENS["duration-tap"];
 
 /** 地図の中心を代表点へ移す動きの、`PAN_DELAY_MS` だけ待ってから進むイージング。 */
-const PAN_EASING = delayedEasingOf(PAN_DELAY_MS, PAN_DURATION_MS);
+const PAN_EASING = getDelayedEasing(PAN_DELAY_MS, PAN_DURATION_MS);
 
 /** 一覧パネルと詳細カードの開閉に合わせて地図の視野をずらすのにかける時間（ミリ秒）。 */
 const PADDING_DURATION_MS = 300;
@@ -325,17 +325,17 @@ export default function MapCanvas({
 
   usePointMotion({ mapRef, change });
 
-  const eraWindow = eraWindowOf({
+  const eraWindow = getEraWindow({
     position: eraPosition,
     eras,
     presentEnd,
     selectedSeries,
   });
-  const contemporarySeries = contemporarySeriesOf(seriesList, selectedSeries);
+  const contemporarySeries = getContemporarySeries(seriesList, selectedSeries);
 
-  const taggedSeries = taggedSeriesOf(seriesList, selectedTags);
+  const taggedSeries = getTaggedSeries(seriesList, selectedTags);
   const taggedLoci = lociForSeries(loci, taggedSeries);
-  const taggedSections = selectionPanelSectionsOf({
+  const taggedSections = getSelectionPanelSections({
     seriesList: taggedSeries,
     loci: taggedLoci,
     currentWindow: eraWindow,
@@ -344,7 +344,7 @@ export default function MapCanvas({
   });
 
   // 芯と淡い円のレイヤと、描く事物が入れ替わるときの点が現れる・消える動きは、同じ事物と色を受け取る。
-  const locusColors = locusColorsOf({
+  const locusColors = getLocusColors({
     currentWindow: eraWindow,
     loci: taggedLoci,
     selectedSeries,
@@ -489,7 +489,7 @@ export default function MapCanvas({
           sections={taggedSections}
           selectedSeriesId={selectedSeriesId}
           onSelect={selectAfterPress}
-          tags={panelTagsOf(taggedSections, selectedTags)}
+          tags={getPanelTags(taggedSections, selectedTags)}
           selectedTags={selectedTags}
           onSelectedTagsChange={setSelectedTags}
         />
@@ -502,7 +502,7 @@ export default function MapCanvas({
           series={selectedSeries}
           placeName={placeNameOf(loci, selectedSeries)}
           episodes={episodesOf(episodes, selectedSeries.id)}
-          relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
+          relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
           navigation={
             <SeriesDetailSheetNavigation
@@ -524,7 +524,7 @@ export default function MapCanvas({
     presentEnd,
     position: eraPosition,
     onPositionChange: moveEraPosition,
-    lockedWindow: lockedWindowOf(selectedSeries, eraWindow),
+    lockedWindow: getLockedWindow(selectedSeries, eraWindow),
   };
 
   // react-map-gl は maplibre 本体を実行時に動的 import するので、プリレンダでは空のコンテナだけが出る。
@@ -594,7 +594,7 @@ export default function MapCanvas({
               sections={taggedSections}
               selectedSeriesId={selectedSeriesId}
               onSelect={selectAfterPress}
-              tags={panelTagsOf(taggedSections, selectedTags)}
+              tags={getPanelTags(taggedSections, selectedTags)}
               selectedTags={selectedTags}
               onSelectedTagsChange={setSelectedTags}
               isOpen={isPanelOpen}
@@ -616,7 +616,7 @@ export default function MapCanvas({
                 series={selectedSeries}
                 placeName={placeNameOf(loci, selectedSeries)}
                 episodes={episodesOf(episodes, selectedSeries.id)}
-                relatedSeries={relatedSeriesOf(seriesList, selectedSeries)}
+                relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
                 onSelect={selectAfterPress}
                 isOpen={isDetailCardOpen}
                 onOpenChange={setIsDetailCardOpen}

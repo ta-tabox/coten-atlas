@@ -29,24 +29,24 @@ import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
 import { eraIndexAt, positionToYear, STEPS_PER_ERA } from "@/lib/era/scale";
 import {
   FULL_VIEW,
+  getPanStep,
+  getViewPercent,
+  getZoomedSpan,
   keepWindowInView,
-  panStepOf,
   panViewMinBy,
   type ViewRange,
   viewMinCenteredOn,
-  viewPercentOf,
-  zoomedSpanOf,
 } from "@/lib/era/view";
 import {
   type CurrentWindow,
   type CurrentWindowPositions,
   currentWindow,
   currentWindowPositions,
+  getWindowPositions,
   WINDOW_WIDTH_IN_ERAS,
-  windowPositionsOf,
 } from "@/lib/era/window";
 import { formatTimeRange, formatYearWithoutUnit } from "@/lib/format";
-import { type EraList, endYearOf } from "@/lib/schema/era";
+import { type EraList, getEndYear } from "@/lib/schema/era";
 
 const SLIDER_ID = "era-slider";
 
@@ -145,7 +145,7 @@ function drawnWindowOf({
   }
 
   return {
-    positions: windowPositionsOf({ window: lockedWindow, eras, presentEnd }),
+    positions: getWindowPositions({ window: lockedWindow, eras, presentEnd }),
     years: formatTimeRange(lockedWindow),
   };
 }
@@ -169,7 +169,9 @@ function emphasizedEraLabelsOf(
     },
     {
       key: "end",
-      text: formatYearWithoutUnit(endYearOf(eras[emphasizedIndex], presentEnd)),
+      text: formatYearWithoutUnit(
+        getEndYear(eras[emphasizedIndex], presentEnd),
+      ),
       leftPercent: ((emphasizedIndex + 1) / eras.length) * 100,
     },
   ];
@@ -215,7 +217,7 @@ export default function EraSlider({
 }: EraSliderProps) {
   const eraCount = eras.length;
   const maxStep = eraCount * STEPS_PER_ERA;
-  const zoomSpan = zoomedSpanOf(eraCount, zoomedEraCount);
+  const zoomSpan = getZoomedSpan(eraCount, zoomedEraCount);
   const isLocked = lockedWindow !== null;
   const { positions: windowPositions, years: windowYears } = drawnWindowOf({
     position,
@@ -257,14 +259,14 @@ export default function EraSlider({
   });
 
   const bandLeft = Math.min(
-    Math.max(viewPercentOf(windowPositions.start, view), 0),
+    Math.max(getViewPercent(windowPositions.start, view), 0),
     100,
   );
   const bandRight = Math.min(
-    Math.max(viewPercentOf(windowPositions.end, view), 0),
+    Math.max(getViewPercent(windowPositions.end, view), 0),
     100,
   );
-  const thumbPercent = viewPercentOf(position, view);
+  const thumbPercent = getViewPercent(position, view);
   const isThumbVisible = !isLocked && thumbPercent >= 0 && thumbPercent <= 100;
   // 固定している間は、トラックとつまみにポインタの操作を渡さない。
   const pointerHandlers = isLocked ? {} : trackHandlers;
@@ -336,7 +338,7 @@ export default function EraSlider({
             edge="start"
             icon={<ChevronsLeftIcon className="size-3" />}
             onClick={() =>
-              setViewMin(panViewMinBy(viewMin, -panStepOf(eraCount), zoomSpan))
+              setViewMin(panViewMinBy(viewMin, -getPanStep(eraCount), zoomSpan))
             }
           />
 
@@ -358,7 +360,7 @@ export default function EraSlider({
                       data-emphasized={isEmphasized ? "true" : undefined}
                       // 拡大の範囲に応じて位置と幅が連続に変わるので、Tailwind のユーティリティでなく style で渡す。
                       style={{
-                        left: `${viewPercentOf(index / eraCount, view)}%`,
+                        left: `${getViewPercent(index / eraCount, view)}%`,
                         width: `${100 / eraCount / view.span}%`,
                       }}
                       className="era-slider-cell"
@@ -404,7 +406,7 @@ export default function EraSlider({
             edge="end"
             icon={<ChevronsRightIcon className="size-3" />}
             onClick={() =>
-              setViewMin(panViewMinBy(viewMin, panStepOf(eraCount), zoomSpan))
+              setViewMin(panViewMinBy(viewMin, getPanStep(eraCount), zoomSpan))
             }
           />
         </div>

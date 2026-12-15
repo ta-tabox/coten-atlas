@@ -29,7 +29,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /** `parent` の位置の下にある `key` の子の位置を、`parent` が根（空文字）なら `key` のまま、それ以外は `.` で繋いで返す。 */
-function childPathOf(parent: string, key: string): string {
+function getChildPath(parent: string, key: string): string {
   return parent === "" ? key : `${parent}.${key}`;
 }
 
@@ -70,7 +70,7 @@ function toCatalogText(
 
     if (Array.isArray(current) && current.length > 0) {
       const items = current.map(
-        (item) => `${inner}${write(item, childPathOf(path, "*"), inner)}`,
+        (item) => `${inner}${write(item, getChildPath(path, "*"), inner)}`,
       );
 
       return `[\n${items.join(",\n")}\n${indent}]`;
@@ -79,7 +79,7 @@ function toCatalogText(
     if (isPlainObject(current) && Object.keys(current).length > 0) {
       const members = Object.entries(current).map(
         ([key, member]) =>
-          `${inner}${JSON.stringify(key)}: ${write(member, childPathOf(path, key), inner)}`,
+          `${inner}${JSON.stringify(key)}: ${write(member, getChildPath(path, key), inner)}`,
       );
 
       return `{\n${members.join(",\n")}\n${indent}}`;

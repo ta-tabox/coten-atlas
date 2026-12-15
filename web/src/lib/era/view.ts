@@ -30,7 +30,7 @@ export const PAN_STEP_IN_ERAS = 0.5;
  * `visibleEraCount` 個の era を映す表示範囲の幅を返す。
  * era が `visibleEraCount` 以下なら全体と同じ 1 を返し、拡大しても範囲は狭まらない。
  */
-export function zoomedSpanOf(
+export function getZoomedSpan(
   eraCount: number,
   visibleEraCount: number,
 ): number {
@@ -68,7 +68,7 @@ export function keepWindowInView(
 }
 
 /** 左右のパンのボタン 1 回で、表示範囲が動く幅を、era 空間の位置（0..1）の差で返す。 */
-export function panStepOf(eraCount: number): number {
+export function getPanStep(eraCount: number): number {
   return PAN_STEP_IN_ERAS / eraCount;
 }
 
@@ -102,7 +102,7 @@ export function panViewMinBy(min: number, delta: number, span: number): number {
 }
 
 /** `position` が表示範囲の左端から何 % の所にあるかを返し、範囲の外なら 0 未満か 100 超になる。 */
-export function viewPercentOf(position: number, view: ViewRange): number {
+export function getViewPercent(position: number, view: ViewRange): number {
   return ((position - view.min) / view.span) * 100;
 }
 

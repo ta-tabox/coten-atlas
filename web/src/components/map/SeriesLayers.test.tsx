@@ -18,12 +18,12 @@ import {
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
 import {
-  locusColorsOf,
+  getLocusColors,
+  getSelectedCircleLayersAboveCluster,
+  getUnderlayLayer,
+  getUnselectedCircleLayer,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
-  selectedCircleLayersAboveClusterOf,
   seriesCircleLayerIn,
-  underlayLayerOf,
-  unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
@@ -130,7 +130,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: null,
@@ -152,7 +152,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: null,
@@ -170,7 +170,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_ACROSS_END}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_ACROSS_END,
           loci: LOCI,
           selectedSeries: null,
@@ -196,7 +196,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: SPARTA,
@@ -222,7 +222,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: SPARTA,
@@ -231,7 +231,7 @@ describe("SeriesLayers", () => {
       />,
     );
 
-    const locusColors = locusColorsOf({
+    const locusColors = getLocusColors({
       currentWindow: WINDOW_INSIDE,
       loci: LOCI,
       selectedSeries: SPARTA,
@@ -239,14 +239,14 @@ describe("SeriesLayers", () => {
     });
 
     expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
-      ...unselectedCircleLayerOf({
+      ...getUnselectedCircleLayer({
         locusColors,
         selectedSeriesId: SPARTA.id,
       }),
       source: SERIES_SOURCE_ID,
     });
     expect(lastLayerPropsOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
-      ...selectedCircleLayersAboveClusterOf({
+      ...getSelectedCircleLayersAboveCluster({
         locusColors,
         selectedSeriesId: SPARTA.id,
       }).core,
@@ -261,7 +261,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: null,
@@ -273,7 +273,7 @@ describe("SeriesLayers", () => {
     const ids = layer.mock.calls.map(([props]) => props.id);
 
     expect(lastLayerPropsOf(SERIES_UNDERLAY_LAYER.id)).toEqual({
-      ...underlayLayerOf(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
+      ...getUnderlayLayer(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
       source: SERIES_SOURCE_ID,
     });
     expect(ids.indexOf(SERIES_UNDERLAY_LAYER.id)).toBeLessThan(

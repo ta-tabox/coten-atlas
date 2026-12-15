@@ -13,11 +13,11 @@ import {
   type MapLocusCollection,
   type MapLocusFeature,
 } from "@/lib/map/loci";
-import { seriesPanelSectionsOf } from "@/lib/map/series-panel";
+import { getSeriesPanelSections } from "@/lib/map/series-panel";
 import {
-  panelTagsOf,
-  taggedSeriesOf,
-  toggledTagsOf,
+  getPanelTags,
+  getTaggedSeries,
+  getToggledTags,
 } from "@/lib/map/tag-filter";
 import {
   ANCHOR_UNLOCATED,
@@ -32,7 +32,7 @@ type SeriesFixture = Pick<
 >;
 
 /** 残りの欄を埋めて、スキーマの通るシリーズにする。 */
-function seriesOf(fixture: SeriesFixture): Series {
+function toSeries(fixture: SeriesFixture): Series {
   return {
     title: fixture.id,
     region: "ヨーロッパ",
@@ -42,7 +42,7 @@ function seriesOf(fixture: SeriesFixture): Series {
 }
 
 /** `series` の代表点を、`series` の年を写した事物として 1 件作る。 */
-function anchorOf(series: Series): MapLocusFeature {
+function toAnchor(series: Series): MapLocusFeature {
   if (series.timeRange === TIME_RANGE_UNTIMED) {
     throw new Error(`fixture のシリーズ ${series.id} が時期を持たない`);
   }
@@ -62,13 +62,13 @@ function anchorOf(series: Series): MapLocusFeature {
 
 /** `series` の代表点を地図へ渡す形の全件にする。 */
 function lociOf(...series: Series[]): MapLocusCollection {
-  return { type: "FeatureCollection", features: series.map(anchorOf) };
+  return { type: "FeatureCollection", features: series.map(toAnchor) };
 }
 
 /** 紀元前 500 年から紀元前 300 年までのカレントウィンドウ。 */
 const WINDOW: CurrentWindow = { start: -500, end: -300 };
 
-const SPARTA = seriesOf({
+const SPARTA = toSeries({
   id: "sparta",
   anchor: "sparta-city",
   season: 2,
@@ -76,7 +76,7 @@ const SPARTA = seriesOf({
   tags: ["集団", "戦争"],
 });
 
-const ROUSHI = seriesOf({
+const ROUSHI = toSeries({
   id: "roushi",
   anchor: "chu",
   season: 30,
@@ -84,7 +84,7 @@ const ROUSHI = seriesOf({
   tags: ["人物", "思想"],
 });
 
-const ALEXANDER = seriesOf({
+const ALEXANDER = toSeries({
   id: "alexander",
   anchor: "pella",
   season: 5,
@@ -96,7 +96,7 @@ const ALEXANDER = seriesOf({
  * `戦争` のタグを持つシリーズ。
  * 年はカレントウィンドウと重ならない。
  */
-const TEISEI_ROMA = seriesOf({
+const TEISEI_ROMA = toSeries({
   id: "teisei-roma",
   anchor: "roma",
   season: 66,
@@ -104,7 +104,7 @@ const TEISEI_ROMA = seriesOf({
   tags: ["帝国", "戦争"],
 });
 
-const OKANE = seriesOf({
+const OKANE = toSeries({
   id: "okane-no-rekishi",
   anchor: ANCHOR_UNLOCATED,
   season: 12,
@@ -116,9 +116,9 @@ const SERIES = [SPARTA, ROUSHI, ALEXANDER, TEISEI_ROMA, OKANE];
 
 const LOCI = lociOf(SPARTA, ROUSHI, ALEXANDER, TEISEI_ROMA);
 
-describe("panelTagsOf", () => {
+describe("getPanelTags", () => {
   it("タグを持つシリーズの数の降順に並べ、数が同じタグは先に現れた方を前に置く", () => {
-    const tags = panelTagsOf(
+    const tags = getPanelTags(
       {
         onMap: [SPARTA, ROUSHI, ALEXANDER],
         unlocated: [],
@@ -135,7 +135,7 @@ describe("panelTagsOf", () => {
   });
 
   it("位置なしの区画のシリーズのタグも、地図の区画のシリーズのタグの後に並べる", () => {
-    const tags = panelTagsOf({ onMap: [SPARTA], unlocated: [OKANE] }, []);
+    const tags = getPanelTags({ onMap: [SPARTA], unlocated: [OKANE] }, []);
 
     expect(tags.map(({ tag }) => tag)).toEqual([
       "集団",
@@ -148,17 +148,17 @@ describe("panelTagsOf", () => {
   it("同じタグを 2 回持つシリーズを、そのタグを持つシリーズ 1 件と数える", () => {
     const doubled = { ...SPARTA, tags: ["戦争", "戦争"] };
 
-    expect(panelTagsOf({ onMap: [doubled], unlocated: [] }, [])).toEqual([
+    expect(getPanelTags({ onMap: [doubled], unlocated: [] }, [])).toEqual([
       { tag: "戦争", seriesCount: 1 },
     ]);
   });
 
   it("区画がどちらも空なら空配列を返す", () => {
-    expect(panelTagsOf({ onMap: [], unlocated: [] }, [])).toEqual([]);
+    expect(getPanelTags({ onMap: [], unlocated: [] }, [])).toEqual([]);
   });
 
   it("選んだタグをどのシリーズも持たなければ、そのタグを数 0 で末尾に並べる", () => {
-    expect(panelTagsOf({ onMap: [SPARTA], unlocated: [] }, ["経済"])).toEqual([
+    expect(getPanelTags({ onMap: [SPARTA], unlocated: [] }, ["経済"])).toEqual([
       { tag: "集団", seriesCount: 1 },
       { tag: "戦争", seriesCount: 1 },
       { tag: "経済", seriesCount: 0 },
@@ -166,9 +166,9 @@ describe("panelTagsOf", () => {
   });
 });
 
-describe("taggedSeriesOf", () => {
+describe("getTaggedSeries", () => {
   it("選んだタグを tags に持つシリーズだけを、series の並び順で返す", () => {
-    expect(taggedSeriesOf(SERIES, ["戦争"])).toEqual([
+    expect(getTaggedSeries(SERIES, ["戦争"])).toEqual([
       SPARTA,
       ALEXANDER,
       TEISEI_ROMA,
@@ -176,30 +176,30 @@ describe("taggedSeriesOf", () => {
   });
 
   it("タグを 2 つ選ぶと、両方を tags に持つシリーズだけを返す", () => {
-    expect(taggedSeriesOf(SERIES, ["人物", "戦争"])).toEqual([ALEXANDER]);
+    expect(getTaggedSeries(SERIES, ["人物", "戦争"])).toEqual([ALEXANDER]);
   });
 
   it("選んだタグが空なら series をそのまま返す", () => {
-    expect(taggedSeriesOf(SERIES, [])).toBe(SERIES);
+    expect(getTaggedSeries(SERIES, [])).toBe(SERIES);
   });
 });
 
-describe("toggledTagsOf", () => {
+describe("getToggledTags", () => {
   it("選んでいないタグを、選んだタグの末尾へ足す", () => {
-    expect(toggledTagsOf(["人物"], "戦争")).toEqual(["人物", "戦争"]);
+    expect(getToggledTags(["人物"], "戦争")).toEqual(["人物", "戦争"]);
   });
 
   it("選んでいるタグを、選んだタグから外す", () => {
-    expect(toggledTagsOf(["人物", "戦争"], "人物")).toEqual(["戦争"]);
+    expect(getToggledTags(["人物", "戦争"], "人物")).toEqual(["戦争"]);
   });
 });
 
 describe("タグで絞ったシリーズから組んだ一覧パネルの区画と地図の事物", () => {
   it("タグを選ぶと、一覧パネルの地図の区画と地図に出る事物のシリーズが、そのタグを持つ同じ集合に絞られる", () => {
-    const tagged = taggedSeriesOf(SERIES, ["戦争"]);
+    const tagged = getTaggedSeries(SERIES, ["戦争"]);
     const taggedLoci = lociForSeries(LOCI, tagged);
 
-    const { onMap } = seriesPanelSectionsOf({
+    const { onMap } = getSeriesPanelSections({
       seriesList: tagged,
       loci: taggedLoci,
       currentWindow: WINDOW,
@@ -212,9 +212,9 @@ describe("タグで絞ったシリーズから組んだ一覧パネルの区画�
   });
 
   it("タグを選ぶと、位置なしの区画もそのタグを持つシリーズに絞られる", () => {
-    const tagged = taggedSeriesOf(SERIES, ["戦争"]);
+    const tagged = getTaggedSeries(SERIES, ["戦争"]);
 
-    const { unlocated } = seriesPanelSectionsOf({
+    const { unlocated } = getSeriesPanelSections({
       seriesList: tagged,
       loci: lociForSeries(LOCI, tagged),
       currentWindow: WINDOW,
@@ -224,14 +224,14 @@ describe("タグで絞ったシリーズから組んだ一覧パネルの区画�
   });
 
   it("タグを選ぶと、絞った区画から数えたタグは、選んだタグと一緒に持たれているタグだけになる", () => {
-    const tagged = taggedSeriesOf(SERIES, ["人物"]);
-    const sections = seriesPanelSectionsOf({
+    const tagged = getTaggedSeries(SERIES, ["人物"]);
+    const sections = getSeriesPanelSections({
       seriesList: tagged,
       loci: lociForSeries(LOCI, tagged),
       currentWindow: WINDOW,
     });
 
-    expect(panelTagsOf(sections, ["人物"])).toEqual([
+    expect(getPanelTags(sections, ["人物"])).toEqual([
       { tag: "人物", seriesCount: 2 },
       { tag: "思想", seriesCount: 1 },
       { tag: "戦争", seriesCount: 1 },
@@ -239,18 +239,18 @@ describe("タグで絞ったシリーズから組んだ一覧パネルの区画�
   });
 
   it("タグを解除すると、一覧パネルの区画と地図の事物が絞る前に戻る", () => {
-    const released = taggedSeriesOf(SERIES, []);
+    const released = getTaggedSeries(SERIES, []);
     const releasedLoci = lociForSeries(LOCI, released);
 
     expect(releasedLoci).toEqual(LOCI);
     expect(
-      seriesPanelSectionsOf({
+      getSeriesPanelSections({
         seriesList: released,
         loci: releasedLoci,
         currentWindow: WINDOW,
       }),
     ).toEqual(
-      seriesPanelSectionsOf({
+      getSeriesPanelSections({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: WINDOW,

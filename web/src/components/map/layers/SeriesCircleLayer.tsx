@@ -15,14 +15,14 @@
 
 import { Layer } from "react-map-gl/maplibre";
 import {
+  getUnderlayLayer,
+  getUnselectedCircleLayer,
   type LocusColor,
-  underlayLayerOf,
-  unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 
 type SeriesCircleLayerProps = {
-  /** 描く事物と色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
+  /** 描く事物と色で、`@/lib/map/layers/series-circle` の `getLocusColors` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
   /** 選択が無ければ null。 */
   selectedSeriesId: string | null;
@@ -33,12 +33,12 @@ export default function SeriesCircleLayer({
   locusColors,
   selectedSeriesId,
 }: SeriesCircleLayerProps) {
-  const layer = unselectedCircleLayerOf({ locusColors, selectedSeriesId });
+  const layer = getUnselectedCircleLayer({ locusColors, selectedSeriesId });
 
   // 淡い円を先に置き、芯をその上に描く。
   return (
     <>
-      <Layer {...underlayLayerOf(layer)} source={SERIES_SOURCE_ID} />
+      <Layer {...getUnderlayLayer(layer)} source={SERIES_SOURCE_ID} />
       <Layer {...layer} source={SERIES_SOURCE_ID} />
     </>
   );
