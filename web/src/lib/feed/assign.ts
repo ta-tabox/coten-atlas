@@ -7,7 +7,7 @@
  * どの順でも season が決まらない回は未割当のまま残り、機械で拾えないものをここで推測しない。
  * 順序の理由は `docs/adr/20260915-season-assignment-precedence.md` が持つ。
  *
- * 入口は getSeasonKey と getSeriesId。
+ * 入口は `getSeasonKey` と `getSeriesId`。
  */
 
 import type { FeedItem } from "@/lib/feed/schema";

@@ -16,7 +16,7 @@
  * ここが持つのは機構だけで、判定を回すのは `tests/smoke/` の spec である。
  * 配信物を開く `openExport` と `getViewport` は、操作と配置を見る E2E（`scripts/e2e.ts` と `tests/e2e/`）も使う。
  * ブラウザの寿命も viewport も Playwright の project が持つので、この層は渡された page を使うだけにする。
- * 入口は observe（配信物を開いて観測を集める）・openExport（配信物を開いて、操作は spec へ任せる）と getViolations（観測から違反を出す純関数）と listAdminPaths（管理画面の混入を探す）。
+ * 入口は `observe`（配信物を開いて観測を集める）・`openExport`（配信物を開いて、操作は spec へ任せる）と `getViolations`（観測から違反を出す純関数）と `listAdminPaths`（管理画面の混入を探す）。
  */
 
 import fs from "node:fs";
