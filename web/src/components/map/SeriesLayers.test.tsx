@@ -18,12 +18,12 @@ import {
   selectedSeriesRingLayerIn,
 } from "@/lib/map/layers/selected-series-ring";
 import {
-  locusColorsOf,
+  getLocusColors,
+  getSelectedCircleLayersAboveCluster,
+  getUnderlayLayer,
+  getUnselectedCircleLayer,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
-  selectedCircleLayersAboveClusterOf,
   seriesCircleLayerIn,
-  underlayLayerOf,
-  unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
@@ -84,7 +84,7 @@ const WINDOW_ACROSS_END: CurrentWindow = { start: -250, end: -150 };
  * 直近のレンダリングで、id が `id` の Layer が受け取った props を返す。
  * 一度も受け取っていなければ throw する。
  */
-function lastLayerPropsOf(id: string): LayerProps {
+function getLastLayerProps(id: string): LayerProps {
   const calls = layer.mock.calls.filter(([props]) => props.id === id);
 
   if (calls.length === 0) {
@@ -130,7 +130,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: null,
@@ -139,7 +139,7 @@ describe("SeriesLayers", () => {
       />,
     );
 
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
       ...seriesCircleLayerIn(WINDOW_INSIDE, LOCI),
       source: SERIES_SOURCE_ID,
     });
@@ -152,7 +152,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: null,
@@ -170,7 +170,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_ACROSS_END}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_ACROSS_END,
           loci: LOCI,
           selectedSeries: null,
@@ -184,7 +184,7 @@ describe("SeriesLayers", () => {
     ];
 
     expect(after).not.toEqual(before);
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toMatchObject({
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toMatchObject({
       paint: { "circle-color": after },
     });
   });
@@ -196,7 +196,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: SPARTA,
@@ -205,7 +205,7 @@ describe("SeriesLayers", () => {
       />,
     );
 
-    expect(lastLayerPropsOf(SELECTED_SERIES_RING_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SELECTED_SERIES_RING_LAYER.id)).toEqual({
       ...selectedSeriesRingLayerIn({
         currentWindow: WINDOW_INSIDE,
         loci: LOCI,
@@ -222,7 +222,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={SPARTA}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: SPARTA,
@@ -231,22 +231,22 @@ describe("SeriesLayers", () => {
       />,
     );
 
-    const locusColors = locusColorsOf({
+    const locusColors = getLocusColors({
       currentWindow: WINDOW_INSIDE,
       loci: LOCI,
       selectedSeries: SPARTA,
       contemporarySeries: [],
     });
 
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
-      ...unselectedCircleLayerOf({
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
+      ...getUnselectedCircleLayer({
         locusColors,
         selectedSeriesId: SPARTA.id,
       }),
       source: SERIES_SOURCE_ID,
     });
-    expect(lastLayerPropsOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
-      ...selectedCircleLayersAboveClusterOf({
+    expect(getLastLayerProps(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
+      ...getSelectedCircleLayersAboveCluster({
         locusColors,
         selectedSeriesId: SPARTA.id,
       }).core,
@@ -261,7 +261,7 @@ describe("SeriesLayers", () => {
         currentWindow={WINDOW_INSIDE}
         selectedSeries={null}
         clusters={[]}
-        locusColors={locusColorsOf({
+        locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
           selectedSeries: null,
@@ -272,8 +272,8 @@ describe("SeriesLayers", () => {
 
     const ids = layer.mock.calls.map(([props]) => props.id);
 
-    expect(lastLayerPropsOf(SERIES_UNDERLAY_LAYER.id)).toEqual({
-      ...underlayLayerOf(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
+    expect(getLastLayerProps(SERIES_UNDERLAY_LAYER.id)).toEqual({
+      ...getUnderlayLayer(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
       source: SERIES_SOURCE_ID,
     });
     expect(ids.indexOf(SERIES_UNDERLAY_LAYER.id)).toBeLessThan(

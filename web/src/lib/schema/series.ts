@@ -13,7 +13,7 @@
  */
 
 import * as z from "zod";
-import { duplicatesOf } from "@/lib/schema/duplicates";
+import { getDuplicates } from "@/lib/schema/duplicates";
 import { linksSchema } from "@/lib/schema/link";
 import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
 
@@ -310,11 +310,11 @@ export const seriesSchema = z
 export const seriesListSchema = z
   .array(seriesSchema)
   .superRefine((list, ctx) => {
-    for (const id of duplicatesOf(list.map((series) => series.id))) {
+    for (const id of getDuplicates(list.map((series) => series.id))) {
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
 
-    for (const season of duplicatesOf(list.map((series) => series.season))) {
+    for (const season of getDuplicates(list.map((series) => series.season))) {
       ctx.addIssue({
         code: "custom",
         message: `season が複数のシリーズに割り当てられている: ${season}`,

@@ -11,7 +11,7 @@ export const TOOLTIP_MARGIN_PX = 8;
  *
  * 幅が画面に収まらないときは、左の余白の位置を返す。
  */
-export function tooltipLeftOf(
+export function getTooltipLeft(
   pointX: number,
   tooltipWidth: number,
   viewportWidth: number,
@@ -38,7 +38,7 @@ type TooltipTopArgs = {
  * ツールチップの上端の位置（px）を求めて返す。
  * 代表点の上に置き、上端が使えない高さ（`topClearance`）に食い込むときだけ、代表点の下へ置く。
  */
-export function tooltipTopOf({
+export function getTooltipTop({
   pointY,
   tooltipHeight,
   gap,

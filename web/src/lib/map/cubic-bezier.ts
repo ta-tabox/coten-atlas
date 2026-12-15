@@ -14,7 +14,7 @@ export const EASE: CubicBezierPoints = [0.25, 0.1, 0.25, 1];
  * 制御点（`points`）の 3 次ベジェ曲線で、進み具合（0 以上 1 以下）を写す関数を返す。
  * CSS の `cubic-bezier()` と同じく、曲線の x が進み具合になる点の y を返す。
  */
-export function cubicBezierOf([x1, y1, x2, y2]: CubicBezierPoints): (
+export function getCubicBezier([x1, y1, x2, y2]: CubicBezierPoints): (
   progress: number,
 ) => number {
   const bezier = (t: number, p1: number, p2: number) =>

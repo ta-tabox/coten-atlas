@@ -6,7 +6,7 @@
  * `next.config.ts` が trailingSlash を有効にして、export はページを `about/index.html` で出すので、この層の配信がディレクトリの `index.html` を返す規則だけで開ける。
  * 書き出されていなければ、その 404 が `failedRequests` に出る。
  *
- * canvas は見ないので `violationsOf` は通さない。
+ * canvas は見ないので `getViolations` は通さない。
  * 地図を持たないページなので、寸法の判定が「立たなかった」を返す。
  */
 

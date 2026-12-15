@@ -76,7 +76,7 @@ export type ScreenPoint = { x: number; y: number };
  *
  * 中心は `padding` を除いた領域の中央に描かれる。
  */
-export function screenPointOf(
+export function toScreenPoint(
   point: { longitude: number; latitude: number },
   view: {
     longitude: number;

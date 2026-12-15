@@ -4,29 +4,31 @@ import {
   appearRingAt,
   appearScaleAt,
   disappearScaleAt,
+  getPresenceChange,
   PRESENCE_STATE,
-  presenceChangeOf,
   withPresenceScale,
 } from "@/lib/map/layers/point-presence";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
-describe("presenceChangeOf", () => {
+describe("getPresenceChange", () => {
   it("前の描画に無かった事物の id を現れる対象に、前の描画にあって今の描画に無い事物の id を消える対象に返す", () => {
-    expect(presenceChangeOf(["sparta", "athens"], ["athens", "rome"])).toEqual({
-      appearingIds: ["rome"],
-      disappearingIds: ["sparta"],
-    });
+    expect(getPresenceChange(["sparta", "athens"], ["athens", "rome"])).toEqual(
+      {
+        appearingIds: ["rome"],
+        disappearingIds: ["sparta"],
+      },
+    );
   });
 
   it("前の描画と今の描画が同じ事物なら、どちらの対象も空にする", () => {
-    expect(presenceChangeOf(["sparta"], ["sparta"])).toEqual({
+    expect(getPresenceChange(["sparta"], ["sparta"])).toEqual({
       appearingIds: [],
       disappearingIds: [],
     });
   });
 
   it("前の描画が空なら、今の描画の事物をすべて現れる対象にする", () => {
-    expect(presenceChangeOf([], ["sparta", "athens"])).toEqual({
+    expect(getPresenceChange([], ["sparta", "athens"])).toEqual({
       appearingIds: ["sparta", "athens"],
       disappearingIds: [],
     });

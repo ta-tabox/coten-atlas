@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  getSeasonKey,
+  getSeriesId,
   listUncorrectedSeasonMismatches,
-  seasonKeyOf,
-  seriesIdOf,
 } from "@/lib/feed/assign";
 import type { FeedItem } from "@/lib/feed/schema";
 import type { SeasonCorrectionList } from "@/lib/schema/season-correction";
@@ -81,7 +81,7 @@ const SERIES = [
 /** 空の訂正表。 */
 const NO_CORRECTIONS: SeasonCorrectionList = [];
 
-describe("seasonKeyOf", () => {
+describe("getSeasonKey", () => {
   it("訂正表に guid が在る回は、題名と itunes:season より訂正表の season を使う", () => {
     const corrections: SeasonCorrectionList = [
       {
@@ -91,7 +91,7 @@ describe("seasonKeyOf", () => {
       },
     ];
 
-    expect(seasonKeyOf(MISLABELED_ITEMS.saladinBirth, corrections)).toEqual({
+    expect(getSeasonKey(MISLABELED_ITEMS.saladinBirth, corrections)).toEqual({
       source: "correction",
       season: 62,
     });
@@ -106,30 +106,34 @@ describe("seasonKeyOf", () => {
       },
     ];
 
-    expect(seasonKeyOf(MISLABELED_ITEMS.saladinBirth, corrections)).toEqual({
+    expect(getSeasonKey(MISLABELED_ITEMS.saladinBirth, corrections)).toEqual({
       source: "correction",
       season: null,
     });
   });
 
   it("題名が【NN-M】で始まる回は、itunes:season が別の番号でも NN を使う", () => {
-    expect(seasonKeyOf(MISLABELED_ITEMS.saladinBirth, NO_CORRECTIONS)).toEqual({
-      source: "title",
-      season: 40,
-    });
+    expect(getSeasonKey(MISLABELED_ITEMS.saladinBirth, NO_CORRECTIONS)).toEqual(
+      {
+        source: "title",
+        season: 40,
+      },
+    );
   });
 
   it("題名が【NN-M】で始まる回は、itunes:season が無くても NN を使う", () => {
-    expect(seasonKeyOf(MISLABELED_ITEMS.lincolnFaith, NO_CORRECTIONS)).toEqual({
-      source: "title",
-      season: 62,
-    });
+    expect(getSeasonKey(MISLABELED_ITEMS.lincolnFaith, NO_CORRECTIONS)).toEqual(
+      {
+        source: "title",
+        season: 62,
+      },
+    );
   });
 
   it("題名が【NN-M】で始まらない回は itunes:season を使う", () => {
     const untitled = item({ title: "COTEN RADIO 帝政ローマ編10", season: 66 });
 
-    expect(seasonKeyOf(untitled, NO_CORRECTIONS)).toEqual({
+    expect(getSeasonKey(untitled, NO_CORRECTIONS)).toEqual({
       source: "feed",
       season: 66,
     });
@@ -148,7 +152,7 @@ describe("seasonKeyOf", () => {
       },
     ];
 
-    expect(seasonKeyOf(bonus, corrections)).toEqual({
+    expect(getSeasonKey(bonus, corrections)).toEqual({
       source: "none",
       season: null,
     });
@@ -157,14 +161,14 @@ describe("seasonKeyOf", () => {
   it("題名にも itunes:season にも番号が無い回は season を決めない", () => {
     const special = item({ title: "【特別編】年末のごあいさつ", season: null });
 
-    expect(seasonKeyOf(special, NO_CORRECTIONS)).toEqual({
+    expect(getSeasonKey(special, NO_CORRECTIONS)).toEqual({
       source: "none",
       season: null,
     });
   });
 });
 
-describe("seriesIdOf", () => {
+describe("getSeriesId", () => {
   it.each([
     {
       label: "【40-6】",
@@ -189,22 +193,22 @@ describe("seriesIdOf", () => {
   ])(
     "訂正表が空でも、$label を $seriesId へ割り当てる",
     ({ mislabeled, seriesId }) => {
-      const { season } = seasonKeyOf(mislabeled, NO_CORRECTIONS);
+      const { season } = getSeasonKey(mislabeled, NO_CORRECTIONS);
 
-      expect(seriesIdOf(season, SERIES)).toBe(seriesId);
+      expect(getSeriesId(season, SERIES)).toBe(seriesId);
     },
   );
 
   it("season を持つシリーズが無ければ null を返す", () => {
-    expect(seriesIdOf(65, SERIES)).toBeNull();
+    expect(getSeriesId(65, SERIES)).toBeNull();
   });
 
   it("season が null なら、シリーズが在っても null を返す", () => {
-    expect(seriesIdOf(null, SERIES)).toBeNull();
+    expect(getSeriesId(null, SERIES)).toBeNull();
   });
 
   it("シリーズが 1 件も無ければ null を返す", () => {
-    expect(seriesIdOf(66, [])).toBeNull();
+    expect(getSeriesId(66, [])).toBeNull();
   });
 });
 

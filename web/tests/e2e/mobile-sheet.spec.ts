@@ -7,7 +7,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { exportRoot, openExport, viewportOf } from "@scripts/smoke";
+import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
 const TOP_TOLERANCE_PX = 16;
@@ -17,7 +17,7 @@ const TOP_TOLERANCE_PX = 16;
  * シートは段が変わると高さが動くので、動いている途中の矩形では位置を比べられない。
  * 要素が画面に無いか、動きが止まらなければ throw する。
  */
-async function rectOf(locator: Locator) {
+async function getRect(locator: Locator) {
   let previous = await locator.boundingBox();
 
   for (let attempt = 0; attempt < 30; attempt += 1) {
@@ -56,7 +56,7 @@ async function withSheetPage(
     listItem: Locator;
   }) => Promise<void>,
 ): Promise<void> {
-  const size = viewportOf(page);
+  const size = getViewport(page);
 
   test.skip(size.width >= 768, "シートはスマホの幅だけに置く");
 
@@ -85,7 +85,7 @@ async function tapHandle(page: Page) {
  * 動かす距離は、段を移すしきい値より少しだけ大きくする。
  */
 async function swipeHandle(page: Page, distance: number) {
-  const heading = await rectOf(page.getByTestId("bottom-sheet-handle"));
+  const heading = await getRect(page.getByTestId("bottom-sheet-handle"));
   const x = heading.x + heading.width / 2;
   const y = heading.y + heading.height / 2;
 
@@ -108,8 +108,8 @@ test("初期表示で、シートに見出しと era スライダーだけが出
 
 test("era の段で、era スライダーはシートの中にある", async ({ page }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    const sheetRect = await rectOf(sheet);
-    const slider = await rectOf(page.getByTestId("era-slider"));
+    const sheetRect = await getRect(sheet);
+    const slider = await getRect(page.getByTestId("era-slider"));
 
     expect(slider.y).toBeGreaterThanOrEqual(sheetRect.y);
     expect(slider.y + slider.height).toBeLessThanOrEqual(
@@ -126,7 +126,7 @@ test("取っ手を押すと一覧の項目が出て、シートの上端が画�
     await expect(sheet).toHaveAttribute("data-stage", "list");
     await expect(listItem).toBeVisible();
 
-    const listSheet = await rectOf(sheet);
+    const listSheet = await getRect(sheet);
 
     expect(
       Math.abs(listSheet.y - size.height / 2),
@@ -140,13 +140,13 @@ test("どの段でも、出典表記はヘッダーの下にあり、シート�
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
     const attribution = page.locator(".maplibregl-ctrl-attrib");
-    const header = await rectOf(page.locator("[data-site-header]"));
+    const header = await getRect(page.locator("[data-site-header]"));
 
     for (const stage of ["era", "list", "full"]) {
       await expect(sheet).toHaveAttribute("data-stage", stage);
 
-      const attributionRect = await rectOf(attribution);
-      const sheetRect = await rectOf(sheet);
+      const attributionRect = await getRect(attribution);
+      const sheetRect = await getRect(sheet);
 
       expect(
         attributionRect.y,
@@ -208,7 +208,7 @@ test("取っ手をもう一度押すと全面の段になり、シートの上�
     await tapHandle(page);
     await expect(sheet).toHaveAttribute("data-stage", "full");
 
-    const fullSheet = await rectOf(sheet);
+    const fullSheet = await getRect(sheet);
 
     expect(
       Math.abs(fullSheet.y - 5.5 * 16),
@@ -310,7 +310,7 @@ test("出典表記は、ボタンに隠さず全文を一行で出し、背景�
       attribution.locator(".maplibregl-ctrl-attrib-button"),
     ).toBeHidden();
 
-    const rect = await rectOf(attribution);
+    const rect = await getRect(attribution);
     const background = await attribution.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     );

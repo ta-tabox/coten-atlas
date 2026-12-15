@@ -78,7 +78,7 @@ const EPISODE_SERIES_SUFFIX = /【COTEN RADIO[^】]*】$/;
  *
  * 外した括弧のシリーズ名と回の番号は、詳細カードの見出しと各行の左の回の番号が示すので、題号の本文の幅を空けるために表示から外す。
  */
-export function episodeTitlePartsOf(title: string): {
+export function getEpisodeTitleParts(title: string): {
   episodeNumber: number | null;
   titleWithoutBrackets: string;
 } {

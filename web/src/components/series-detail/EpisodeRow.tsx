@@ -10,7 +10,7 @@ import LinkIcon from "@/components/icons/LinkIcon";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 import ListenLinksPopover from "@/components/series-detail/ListenLinksPopover";
-import { episodeTitlePartsOf } from "@/lib/format";
+import { getEpisodeTitleParts } from "@/lib/format";
 import type { Episode } from "@/lib/schema/episode";
 import { PLATFORMS } from "@/lib/schema/link";
 
@@ -29,7 +29,7 @@ export default function EpisodeRow({
   const rowRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const { ripple, startRipple, clearRipple } = usePressRipple();
-  const { episodeNumber, titleWithoutBrackets } = episodeTitlePartsOf(
+  const { episodeNumber, titleWithoutBrackets } = getEpisodeTitleParts(
     episode.title,
   );
   const hasLinks = PLATFORMS.some(

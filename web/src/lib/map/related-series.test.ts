@@ -6,8 +6,8 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  getRelatedSeries,
   RELATED_SERIES_LIMIT,
-  relatedSeriesOf,
 } from "@/lib/map/related-series";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 
@@ -15,7 +15,7 @@ import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 type SeriesFixture = Pick<Series, "id" | "region" | "timeRange" | "tags">;
 
 /** 残りの欄を埋めて、スキーマの通るシリーズにする。 */
-function seriesOf(fixture: SeriesFixture): Series {
+function toSeries(fixture: SeriesFixture): Series {
   return {
     title: fixture.id,
     anchor: `${fixture.id}-anchor`,
@@ -26,41 +26,41 @@ function seriesOf(fixture: SeriesFixture): Series {
 }
 
 /** `seriesList` から `origin` に関連するシリーズの id を、並んだ順に返す。 */
-function relatedIdsOf(seriesList: Series[], origin: Series): string[] {
-  return relatedSeriesOf(seriesList, origin).map(({ series }) => series.id);
+function getRelatedIds(seriesList: Series[], origin: Series): string[] {
+  return getRelatedSeries(seriesList, origin).map(({ series }) => series.id);
 }
 
-const YOSHIDA = seriesOf({
+const YOSHIDA = toSeries({
   id: "yoshida-shoin",
   region: "日本",
   timeRange: { start: 1830, end: 1859 },
   tags: ["人物", "幕末", "思想", "教育"],
 });
 
-const TAKASUGI = seriesOf({
+const TAKASUGI = toSeries({
   id: "takasugi-shinsaku",
   region: "日本",
   timeRange: { start: 1839, end: 1867 },
   tags: ["人物", "幕末", "戦争"],
 });
 
-const ITO_NOE = seriesOf({
+const ITO_NOE = toSeries({
   id: "ito-noe",
   region: "日本",
   timeRange: { start: 1895, end: 1923 },
   tags: ["人物", "性", "思想", "メディア"],
 });
 
-const HELEN_KELLER = seriesOf({
+const HELEN_KELLER = toSeries({
   id: "helen-keller",
   region: "北アメリカ",
   timeRange: { start: 1880, end: 1968 },
   tags: ["人物", "障害", "教育", "福祉"],
 });
 
-describe("relatedSeriesOf", () => {
+describe("getRelatedSeries", () => {
   it("狭いタグを共有するシリーズを、共有する数が多い順に並べる", () => {
-    const shoukasonjuku = seriesOf({
+    const shoukasonjuku = toSeries({
       id: "shoukasonjuku",
       region: "日本",
       timeRange: { start: 1842, end: 1858 },
@@ -68,38 +68,38 @@ describe("relatedSeriesOf", () => {
     });
 
     expect(
-      relatedIdsOf([TAKASUGI, shoukasonjuku, HELEN_KELLER], YOSHIDA),
+      getRelatedIds([TAKASUGI, shoukasonjuku, HELEN_KELLER], YOSHIDA),
     ).toEqual(["shoukasonjuku", "takasugi-shinsaku", "helen-keller"]);
   });
 
   it("関連するシリーズごとに、共有した狭いタグを起点のシリーズの tags の順で返し、種別のタグと広いタグは含めない", () => {
-    const shoukasonjuku = seriesOf({
+    const shoukasonjuku = toSeries({
       id: "shoukasonjuku",
       region: "日本",
       timeRange: { start: 1842, end: 1858 },
       tags: ["人物", "教育", "思想", "幕末"],
     });
 
-    expect(relatedSeriesOf([shoukasonjuku], YOSHIDA)).toEqual([
+    expect(getRelatedSeries([shoukasonjuku], YOSHIDA)).toEqual([
       { series: shoukasonjuku, sharedTags: ["幕末", "教育"] },
     ]);
   });
 
   it("共有する狭いタグの数が同じなら、年代の中点が近いシリーズを前に置き、時期を持たないシリーズを最後に置く", () => {
-    const kyoiku = seriesOf({
+    const kyoiku = toSeries({
       id: "kyoiku-no-rekishi",
       region: "地域なし",
       timeRange: TIME_RANGE_UNTIMED,
       tags: ["概念史", "教育"],
     });
-    const terakoya = seriesOf({
+    const terakoya = toSeries({
       id: "terakoya",
       region: "日本",
       timeRange: { start: 1800, end: 1870 },
       tags: ["集団", "教育"],
     });
 
-    expect(relatedIdsOf([kyoiku, HELEN_KELLER, terakoya], YOSHIDA)).toEqual([
+    expect(getRelatedIds([kyoiku, HELEN_KELLER, terakoya], YOSHIDA)).toEqual([
       "terakoya",
       "helen-keller",
       "kyoiku-no-rekishi",
@@ -107,27 +107,27 @@ describe("relatedSeriesOf", () => {
   });
 
   it("region が同じでも、狭いタグを共有しないシリーズは並べない", () => {
-    const saicho = seriesOf({
+    const saicho = toSeries({
       id: "saicho-to-kukai",
       region: "日本",
       timeRange: { start: 767, end: 835 },
       tags: ["人物", "宗教"],
     });
 
-    expect(relatedIdsOf([saicho, TAKASUGI], YOSHIDA)).toEqual([
+    expect(getRelatedIds([saicho, TAKASUGI], YOSHIDA)).toEqual([
       "takasugi-shinsaku",
     ]);
   });
 
   it("種別のタグと広いタグだけを共有するシリーズは並べない", () => {
-    expect(relatedIdsOf([ITO_NOE, TAKASUGI], YOSHIDA)).toEqual([
+    expect(getRelatedIds([ITO_NOE, TAKASUGI], YOSHIDA)).toEqual([
       "takasugi-shinsaku",
     ]);
   });
 
   it(`関連するシリーズが ${RELATED_SERIES_LIMIT} 件を超えても ${RELATED_SERIES_LIMIT} 件までしか返さない`, () => {
     const bakumatsu = ["a", "b", "c", "d", "e"].map((id) =>
-      seriesOf({
+      toSeries({
         id,
         region: "日本",
         timeRange: { start: 1850, end: 1870 },
@@ -135,25 +135,25 @@ describe("relatedSeriesOf", () => {
       }),
     );
 
-    expect(relatedSeriesOf([YOSHIDA, ...bakumatsu], YOSHIDA)).toHaveLength(
+    expect(getRelatedSeries([YOSHIDA, ...bakumatsu], YOSHIDA)).toHaveLength(
       RELATED_SERIES_LIMIT,
     );
   });
 
   it("狭いタグを他のシリーズと共有しないシリーズには空配列を返す", () => {
-    const hitler = seriesOf({
+    const hitler = toSeries({
       id: "hitler",
       region: "ヨーロッパ",
       timeRange: { start: 1889, end: 1945 },
       tags: ["人物", "戦争"],
     });
-    const friedrich = seriesOf({
+    const friedrich = toSeries({
       id: "friedrich-daio",
       region: "ヨーロッパ",
       timeRange: { start: 1712, end: 1786 },
       tags: ["人物", "戦争", "思想", "政治"],
     });
 
-    expect(relatedSeriesOf([hitler, friedrich, YOSHIDA], hitler)).toEqual([]);
+    expect(getRelatedSeries([hitler, friedrich, YOSHIDA], hitler)).toEqual([]);
   });
 });

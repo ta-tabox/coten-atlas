@@ -7,7 +7,7 @@
  * 割合は並べるためだけに使い、呼び出し側へ返さない。
  */
 
-import { overlapYearsOf } from "@/lib/era/window";
+import { getOverlapYears } from "@/lib/era/window";
 import {
   type Series,
   type SeriesList,
@@ -19,8 +19,8 @@ import {
  * 二つの年の範囲（`a` と `b`）が重なる年数を、二つを合わせた期間の年数で割った値を、0..1 で返す。
  * 重なる年が 1 年も無ければ 0 を返す。
  */
-function overlapShareOf(a: SeriesTimeRange, b: SeriesTimeRange): number {
-  const overlapYears = overlapYearsOf(a, b);
+function getOverlapShare(a: SeriesTimeRange, b: SeriesTimeRange): number {
+  const overlapYears = getOverlapYears(a, b);
 
   if (overlapYears === 0) {
     return 0;
@@ -38,7 +38,7 @@ function overlapShareOf(a: SeriesTimeRange, b: SeriesTimeRange): number {
  * 割合が同じシリーズは `seriesList` の並び順を保つので、同じシリーズを選び直しても並びは入れ替わらない。
  * `origin` 自身と、時期を持たないシリーズは返さない。
  */
-export function contemporarySeriesOf(
+export function getContemporarySeries(
   seriesList: SeriesList,
   origin: Series | null,
 ): Series[] {
@@ -56,7 +56,7 @@ export function contemporarySeriesOf(
         : [
             {
               series: other,
-              share: overlapShareOf(originRange, other.timeRange),
+              share: getOverlapShare(originRange, other.timeRange),
             },
           ],
     )
@@ -71,7 +71,7 @@ export function contemporarySeriesOf(
  *
  * 地図の点と一覧パネルの地図の区画が同じシリーズを出すよう、どちらもこの関数で出すシリーズを決める。
  */
-export function shownSeriesOf(
+export function getShownSeries(
   selectedSeries: Series,
   contemporarySeries: readonly Series[],
 ): Series[] {

@@ -2,7 +2,7 @@
 
 /**
  * 詳細カードの、関連するシリーズを見出しと押せる行の並びで描く区画の部品を置く。
- * どのシリーズを並べるかは決めず、`@/lib/map/related-series` の `relatedSeriesOf` が選んだ結果を受け取る。
+ * どのシリーズを並べるかは決めず、`@/lib/map/related-series` の `getRelatedSeries` が選んだ結果を受け取る。
  */
 
 import RelatedSeriesItem from "@/components/series-detail/RelatedSeriesItem";

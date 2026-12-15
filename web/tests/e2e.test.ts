@@ -1,19 +1,19 @@
 /**
- * 見るのは `scripts/e2e.ts` のうちブラウザを立てずに済む、地図の点の画面座標を求める `screenPointOf` で、Vitest で回す。
+ * 見るのは `scripts/e2e.ts` のうちブラウザを立てずに済む、地図の点の画面座標を求める `toScreenPoint` で、Vitest で回す。
  * ブラウザが要る側は `tests/e2e/` の spec が持つ。
  */
 
 import { describe, expect, it } from "vitest";
-import { screenPointOf } from "@scripts/e2e.ts";
+import { toScreenPoint } from "@scripts/e2e.ts";
 
 /** デスクトップの幅の地図の大きさ。 */
 const VIEWPORT = { width: 1440, height: 900 };
 
-describe("screenPointOf", () => {
+describe("toScreenPoint", () => {
   const VIEW = { longitude: 20, latitude: 30, zoom: 1.6 };
 
   it("視野の中心の点を、padding を除いた領域の中央に描く", () => {
-    const point = screenPointOf(
+    const point = toScreenPoint(
       { longitude: 20, latitude: 30 },
       { ...VIEW, paddingLeft: 306 },
       VIEWPORT,
@@ -24,12 +24,12 @@ describe("screenPointOf", () => {
   });
 
   it("経度が東の点を右に、緯度が北の点を上に描く", () => {
-    const center = screenPointOf(
+    const center = toScreenPoint(
       { longitude: 20, latitude: 30 },
       { ...VIEW, paddingLeft: 0 },
       VIEWPORT,
     );
-    const northEast = screenPointOf(
+    const northEast = toScreenPoint(
       { longitude: 30, latitude: 40 },
       { ...VIEW, paddingLeft: 0 },
       VIEWPORT,

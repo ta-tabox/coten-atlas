@@ -14,7 +14,7 @@ export const CANDIDATE_CARD_MARGIN_PX = 8;
  *
  * 枠の矢印が、ずらした後も代表点を指せるように、矢印の位置は `pointX` から枠の左端を引いた値にする。
  */
-export function candidateCardLeftOf(
+export function getCandidateCardLeft(
   pointX: number,
   viewportWidth: number,
 ): number {

@@ -20,7 +20,7 @@
  */
 
 import type { EpisodeCollection } from "@/lib/schema/episode";
-import { ERA_END_PRESENT, type EraList, endYearOf } from "@/lib/schema/era";
+import { ERA_END_PRESENT, type EraList, getEndYear } from "@/lib/schema/era";
 import { type LocusCollection, TIME_RANGE_OF_SERIES } from "@/lib/schema/locus";
 import {
   ANCHOR_UNLOCATED,
@@ -199,7 +199,7 @@ export function seriesOutsideEraSpace({
 }): string[] {
   const spaceStart = eras[0].start;
   const lastEra = eras[eras.length - 1];
-  const spaceEnd = endYearOf(lastEra, presentEnd);
+  const spaceEnd = getEndYear(lastEra, presentEnd);
   const spaceEndSource =
     lastEra.end === ERA_END_PRESENT
       ? `最後の era の end が ${ERA_END_PRESENT} なので presentEnd`

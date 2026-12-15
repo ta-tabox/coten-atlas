@@ -5,7 +5,7 @@
 
 import type { CurrentWindow } from "@/lib/era/window";
 import {
-  fadesOf,
+  getFades,
   MAP_COLORS,
   SERIES_UNDERLAY_LAYER,
   type SeriesLayerSpecification,
@@ -50,7 +50,7 @@ export function selectedSeriesRingLayerIn({
   loci: MapLocusCollection;
   selectedSeriesId: string | null;
 }): SeriesLayerSpecification {
-  const ringLocusIds = fadesOf(currentWindow, loci)
+  const ringLocusIds = getFades(currentWindow, loci)
     .filter(({ seriesId }) => seriesId === selectedSeriesId)
     .map(({ id }) => id);
 

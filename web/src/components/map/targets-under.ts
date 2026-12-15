@@ -14,7 +14,7 @@ import { parseClusterSeriesIds } from "@/lib/map/clusters";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
-import { type HitTarget, nearestTargetOf } from "@/lib/map/overlap-candidates";
+import { getNearestTarget, type HitTarget } from "@/lib/map/overlap-candidates";
 
 /**
  * タッチの入力で、押した位置の周りの判定の範囲の一辺の半分（px）。
@@ -100,7 +100,7 @@ function findTargetUnderTouch(
     },
   );
 
-  return nearestTargetOf(event.point, toTargets(map, features));
+  return getNearestTarget(event.point, toTargets(map, features));
 }
 
 /**

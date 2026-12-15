@@ -11,7 +11,7 @@
 import { type RefObject, useState } from "react";
 import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { useClusterPresence } from "@/components/map/use-cluster-presence";
-import { clusterLociOf } from "@/lib/map/clusters";
+import { getClusterLoci } from "@/lib/map/clusters";
 import { INITIAL_VIEW_STATE } from "@/lib/map/config";
 import type { LocusColor } from "@/lib/map/layers/series-circle";
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -20,7 +20,7 @@ type UseClustersArgs = {
   mapRef: RefObject<MapRef | null>;
   /** クラスターの元になる事物。 */
   loci: MapLocusCollection;
-  /** 地図に描く事物と色で、`locusColorsOf` が返した値を渡す。 */
+  /** 地図に描く事物と色で、`getLocusColors` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
   /** 選択が無ければ null。 */
   selectedSeriesId: string | null;
@@ -40,7 +40,7 @@ export function useClusters({
 }: UseClustersArgs) {
   const [zoom, setZoom] = useState<number>(INITIAL_VIEW_STATE.zoom);
 
-  const currentClusters = clusterLociOf({
+  const currentClusters = getClusterLoci({
     loci,
     shownLocusIds: new Set(locusColors.map(({ id }) => id)),
     unclusteredSeriesId: selectedSeriesId,

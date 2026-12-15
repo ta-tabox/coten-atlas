@@ -36,7 +36,7 @@ const SHEET_SETTLE_MS = 500;
  * 要素の矩形を返す。
  * 要素が描かれていなければ throw する。
  */
-async function rectOf(target: ReturnType<Page["locator"]>) {
+async function getRect(target: ReturnType<Page["locator"]>) {
   const box = await target.boundingBox();
 
   if (box === null) {
@@ -90,7 +90,7 @@ for (const viewport of VIEWPORTS) {
 
       expect(intrusion).toBeLessThanOrEqual(0);
 
-      const headerRect = await rectOf(header);
+      const headerRect = await getRect(header);
       const headerBottom = headerRect.y + headerRect.height;
 
       // スマホの幅では、一覧と詳細カードが 1 枚のシートに入るので、どの段でもシートの上端をヘッダーと比べる。
@@ -102,7 +102,7 @@ for (const viewport of VIEWPORTS) {
           await page.waitForTimeout(SHEET_SETTLE_MS);
 
           expect(
-            (await rectOf(sheet)).y,
+            (await getRect(sheet)).y,
             `${stage} の段`,
           ).toBeGreaterThanOrEqual(headerBottom);
 
@@ -119,10 +119,12 @@ for (const viewport of VIEWPORTS) {
         .click();
       await expect(detailCard).toBeVisible();
 
-      expect((await rectOf(seriesPanel)).y).toBeGreaterThanOrEqual(
+      expect((await getRect(seriesPanel)).y).toBeGreaterThanOrEqual(
         headerBottom,
       );
-      expect((await rectOf(detailCard)).y).toBeGreaterThanOrEqual(headerBottom);
+      expect((await getRect(detailCard)).y).toBeGreaterThanOrEqual(
+        headerBottom,
+      );
     });
   });
 }

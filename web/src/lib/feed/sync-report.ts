@@ -62,27 +62,27 @@ export function formatSyncReport(input: SyncReportInput): string {
       "新しい回",
       ["配信日（JST）", "題", "シリーズ"],
       added.map((assignment) => [
-        dateOf(assignment.item.pubDate),
-        codeOf(assignment.item.title),
-        seriesLabelOf(assignment, titleById),
+        formatJstDate(assignment.item.pubDate),
+        formatCode(assignment.item.title),
+        formatSeriesLabel(assignment, titleById),
       ]),
     ),
     table(
       "割当が変わった回",
       ["題", "前のシリーズ", "今のシリーズ"],
       reassigned.map(({ assignment, previousSeriesId }) => [
-        codeOf(assignment.item.title),
-        previousSeriesLabelOf(previousSeriesId, titleById),
-        seriesLabelOf(assignment, titleById),
+        formatCode(assignment.item.title),
+        formatPreviousSeriesLabel(previousSeriesId, titleById),
+        formatSeriesLabel(assignment, titleById),
       ]),
     ),
     table(
       "フィードから消えた回",
       ["配信日（JST）", "題", "前のシリーズ"],
       disappeared.map((episode) => [
-        dateOf(episode.pubDate),
-        codeOf(episode.title),
-        previousSeriesLabelOf(episode.seriesId, titleById),
+        formatJstDate(episode.pubDate),
+        formatCode(episode.title),
+        formatPreviousSeriesLabel(episode.seriesId, titleById),
       ]),
     ),
   ].filter((section) => section !== null);
@@ -165,7 +165,7 @@ function table(
  *
  * シリーズ番号は決まったのにシリーズが無い回は、シーズン調査の issue の題と照合できるようシリーズ番号を添えて返す。
  */
-function seriesLabelOf(
+function formatSeriesLabel(
   { key, seriesId }: Assignment,
   titleById: ReadonlyMap<string, string>,
 ): string {
@@ -184,7 +184,7 @@ function seriesLabelOf(
  * 前回の `episodes.json` の `seriesId`（`seriesId`）を、シリーズ名（`titleById` から取得）で返す。
  * null なら「未割当」。
  */
-function previousSeriesLabelOf(
+function formatPreviousSeriesLabel(
   seriesId: string | null,
   titleById: ReadonlyMap<string, string>,
 ): string {
@@ -198,7 +198,7 @@ function previousSeriesLabelOf(
 /**
  * ISO 8601 の日時（`pubDate`）を、日本時間の日付（`YYYY-MM-DD`）で返す。
  */
-function dateOf(pubDate: string): string {
+function formatJstDate(pubDate: string): string {
   return new Date(Date.parse(pubDate) + JST_OFFSET_MS)
     .toISOString()
     .slice(0, 10);
@@ -209,6 +209,6 @@ function dateOf(pubDate: string): string {
  *
  * `|` は表の列の区切りと読まれるので、コードの書式の中でも `\|` に置き換える。
  */
-function codeOf(text: string): string {
+function formatCode(text: string): string {
   return `\`${text.replaceAll("|", "\\|").replaceAll("`", "'")}\``;
 }

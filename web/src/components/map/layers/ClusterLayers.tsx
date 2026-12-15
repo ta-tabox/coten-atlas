@@ -6,7 +6,7 @@
  */
 
 import { Layer, Source } from "react-map-gl/maplibre";
-import { clusterCollectionOf, type LocusCluster } from "@/lib/map/clusters";
+import { type LocusCluster, toClusterCollection } from "@/lib/map/clusters";
 import {
   CLUSTER_CIRCLE_LAYER,
   CLUSTER_COUNT_LAYER,
@@ -25,7 +25,7 @@ export default function ClusterLayers({ clusters }: ClusterLayersProps) {
     <Source
       id={CLUSTER_SOURCE_ID}
       type="geojson"
-      data={clusterCollectionOf(clusters)}
+      data={toClusterCollection(clusters)}
       promoteId={CLUSTER_ID_PROPERTY}
     >
       <Layer {...CLUSTER_UNDERLAY_LAYER} source={CLUSTER_SOURCE_ID} />

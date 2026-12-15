@@ -20,15 +20,15 @@ import {
   appearRingAt,
   appearScaleAt,
   disappearScaleAt,
+  getPresenceChange,
   HIDDEN_STATE_CLEAR_MS,
   PRESENCE_STATE,
-  presenceChangeOf,
 } from "@/lib/map/layers/point-presence";
 import {
+  getSelectedCircleLayersAboveCluster,
+  getUnselectedCircleLayer,
   type LocusColor,
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
-  selectedCircleLayersAboveClusterOf,
-  unselectedCircleLayerOf,
 } from "@/lib/map/layers/series-circle";
 import {
   SERIES_CIRCLE_LAYER,
@@ -85,7 +85,7 @@ function paintMotion(
 }
 
 /** 動いている事物（`motions`）のうち、消えていく途中の事物の id と色を返す。 */
-function disappearingColorsOf(
+function getDisappearingColors(
   motions: ReadonlyMap<string, PresenceMotion>,
 ): LocusColor[] {
   return [...motions].flatMap(([id, motion]) =>
@@ -111,8 +111,11 @@ function paintShownLoci(
   },
 ): void {
   const locusColors = [...currentColors, ...disappearing];
-  const unselected = unselectedCircleLayerOf({ locusColors, selectedSeriesId });
-  const selected = selectedCircleLayersAboveClusterOf({
+  const unselected = getUnselectedCircleLayer({
+    locusColors,
+    selectedSeriesId,
+  });
+  const selected = getSelectedCircleLayersAboveCluster({
     locusColors,
     selectedSeriesId,
   });
@@ -174,7 +177,7 @@ function settleFinished(
 
 type UsePointPresenceArgs = {
   mapRef: RefObject<MapRef | null>;
-  /** 今の描画で芯と淡い円が描く事物と色で、`@/lib/map/layers/series-circle` の `locusColorsOf` が返した値を渡す。 */
+  /** 今の描画で芯と淡い円が描く事物と色で、`@/lib/map/layers/series-circle` の `getLocusColors` が返した値を渡す。 */
   locusColors: readonly LocusColor[];
   /** 選択が無ければ null。 */
   selectedSeriesId: string | null;
@@ -215,7 +218,7 @@ export function usePointPresence({
       return;
     }
 
-    const { appearingIds, disappearingIds } = presenceChangeOf(
+    const { appearingIds, disappearingIds } = getPresenceChange(
       [...previous.keys()],
       [...current.keys()],
     );
@@ -242,7 +245,7 @@ export function usePointPresence({
       });
     }
 
-    const disappearing = disappearingColorsOf(motions.current);
+    const disappearing = getDisappearingColors(motions.current);
 
     // レイヤの部品は描くたびに filter と色を定義どおりに戻すので、消えていく点があれば描くたびに足し直す。
     if (disappearing.length > 0) {
@@ -282,7 +285,7 @@ export function usePointPresence({
             id,
             color,
           })),
-          disappearing: disappearingColorsOf(motions.current),
+          disappearing: getDisappearingColors(motions.current),
           selectedSeriesId,
         });
       }

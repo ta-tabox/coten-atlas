@@ -11,7 +11,7 @@ import type { Episode } from "@/lib/schema/episode";
 type EpisodeFixture = Pick<Episode, "guid" | "pubDate" | "seriesId">;
 
 /** `fixture` の残りの欄を埋めて、スキーマを通る `Episode` を返す。 */
-function episodeOf(fixture: EpisodeFixture): Episode {
+function toFixtureEpisode(fixture: EpisodeFixture): Episode {
   return {
     title: fixture.guid,
     season: fixture.seriesId === null ? null : 1,
@@ -22,24 +22,24 @@ function episodeOf(fixture: EpisodeFixture): Episode {
 
 /** 2 つのシリーズの回と、どこにも割り当たっていない回を混ぜたもの。 */
 const EPISODES: Episode[] = [
-  episodeOf({
+  toFixtureEpisode({
     guid: "sparta-2",
     pubDate: "2026-08-19T21:00:00.000Z",
     seriesId: "sparta",
   }),
-  episodeOf({
+  toFixtureEpisode({
     guid: "roma-1",
     pubDate: "2026-08-12T21:00:00.000Z",
     seriesId: "teisei-roma",
   }),
-  episodeOf({
+  toFixtureEpisode({
     // 秒の小数部を書かない形。
     // 文字列のまま比べると sparta-2 より後ろへ回る。
     guid: "sparta-1",
     pubDate: "2026-08-05T21:00:00Z",
     seriesId: "sparta",
   }),
-  episodeOf({
+  toFixtureEpisode({
     guid: "bangai",
     pubDate: "2026-08-26T21:00:00.000Z",
     seriesId: null,

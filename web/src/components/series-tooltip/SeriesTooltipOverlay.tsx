@@ -8,7 +8,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import SeriesTooltip from "@/components/series-tooltip/SeriesTooltip";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
-import { tooltipLeftOf, tooltipTopOf } from "@/lib/map/tooltip-position";
+import { getTooltipLeft, getTooltipTop } from "@/lib/map/tooltip-position";
 import type { Series } from "@/lib/schema/series";
 
 /**
@@ -54,8 +54,8 @@ export default function SeriesTooltipOverlay({
       ref={ref}
       className="pointer-events-none absolute z-20 w-max"
       style={{
-        left: tooltipLeftOf(anchor.x, size.width, window.innerWidth),
-        top: tooltipTopOf({
+        left: getTooltipLeft(anchor.x, size.width, window.innerWidth),
+        top: getTooltipTop({
           pointY: anchor.y,
           tooltipHeight: size.height,
           gap: TOOLTIP_GAP_PX,
