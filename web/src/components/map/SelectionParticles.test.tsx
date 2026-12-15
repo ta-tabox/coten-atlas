@@ -26,7 +26,7 @@ vi.mock("react-map-gl/maplibre", () => ({
 }));
 
 /** `selectedSeriesId` を選び、代表点が `selectedAnchorCoordinates` にある選択の変化を、連番 `id` で作る。 */
-function changeOf(
+function getChange(
   id: number,
   selectedSeriesId: string | null,
   selectedAnchorCoordinates: [number, number] | null,
@@ -56,7 +56,7 @@ afterEach(() => {
 describe("SelectionParticles", () => {
   it("選んだシリーズの代表点の画面上の位置に、15 個の粒を置く", () => {
     const { container } = render(
-      <SelectionParticles change={changeOf(1, "sparta", [120, 80])} />,
+      <SelectionParticles change={getChange(1, "sparta", [120, 80])} />,
     );
 
     const root = particlesRoot(container);
@@ -73,18 +73,18 @@ describe("SelectionParticles", () => {
 
     expect(particlesRoot(container)).toBeNull();
 
-    rerender(<SelectionParticles change={changeOf(1, null, null)} />);
+    rerender(<SelectionParticles change={getChange(1, null, null)} />);
 
     expect(particlesRoot(container)).toBeNull();
 
-    rerender(<SelectionParticles change={changeOf(2, "unlocated", null)} />);
+    rerender(<SelectionParticles change={getChange(2, "unlocated", null)} />);
 
     expect(particlesRoot(container)).toBeNull();
   });
 
   it("地図が動くと、粒を代表点の新しい画面上の位置へ置き直す", () => {
     const { container } = render(
-      <SelectionParticles change={changeOf(1, "sparta", [120, 80])} />,
+      <SelectionParticles change={getChange(1, "sparta", [120, 80])} />,
     );
 
     offset = 10;
@@ -104,7 +104,7 @@ describe("SelectionParticles", () => {
     vi.useFakeTimers();
 
     const { container } = render(
-      <SelectionParticles change={changeOf(1, "sparta", [0, 0])} />,
+      <SelectionParticles change={getChange(1, "sparta", [0, 0])} />,
     );
 
     act(() => {

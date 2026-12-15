@@ -36,7 +36,7 @@ export type ReorderMove =
  * 位置が変わらない要素は含めない。
  * `focusKey` を渡すと、位置が変わった要素のうち `focusKey` の要素だけを `move` にし、ほかは `appear` にする。
  */
-export function reorderMovesOf(
+export function getReorderMoves(
   previous: ReadonlyMap<string, Offset>,
   current: ReadonlyMap<string, Offset>,
   focusKey: string | null = null,
@@ -64,7 +64,7 @@ export function reorderMovesOf(
 }
 
 /** 並び（`list`）の直下の `data-reorder-key` を持つ要素を、鍵から要素と位置への表にして返す。 */
-function itemsOf(
+function getItems(
   list: HTMLElement,
 ): Map<string, { element: HTMLElement; offset: Offset }> {
   const items = [...list.children].filter(
@@ -134,7 +134,7 @@ export function useReorderMotion<T extends HTMLElement>(
       return;
     }
 
-    const items = itemsOf(list);
+    const items = getItems(list);
     const current = new Map(
       [...items].map(([key, { offset }]) => [key, offset]),
     );
@@ -146,7 +146,7 @@ export function useReorderMotion<T extends HTMLElement>(
       return;
     }
 
-    for (const move of reorderMovesOf(previous, current, focusKey)) {
+    for (const move of getReorderMoves(previous, current, focusKey)) {
       const element = items.get(move.key)?.element;
 
       // jsdom の要素は `animate` を持たない。

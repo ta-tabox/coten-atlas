@@ -84,7 +84,7 @@ const WINDOW_ACROSS_END: CurrentWindow = { start: -250, end: -150 };
  * 直近のレンダリングで、id が `id` の Layer が受け取った props を返す。
  * 一度も受け取っていなければ throw する。
  */
-function lastLayerPropsOf(id: string): LayerProps {
+function getLastLayerProps(id: string): LayerProps {
   const calls = layer.mock.calls.filter(([props]) => props.id === id);
 
   if (calls.length === 0) {
@@ -139,7 +139,7 @@ describe("SeriesLayers", () => {
       />,
     );
 
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
       ...seriesCircleLayerIn(WINDOW_INSIDE, LOCI),
       source: SERIES_SOURCE_ID,
     });
@@ -184,7 +184,7 @@ describe("SeriesLayers", () => {
     ];
 
     expect(after).not.toEqual(before);
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toMatchObject({
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toMatchObject({
       paint: { "circle-color": after },
     });
   });
@@ -205,7 +205,7 @@ describe("SeriesLayers", () => {
       />,
     );
 
-    expect(lastLayerPropsOf(SELECTED_SERIES_RING_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SELECTED_SERIES_RING_LAYER.id)).toEqual({
       ...selectedSeriesRingLayerIn({
         currentWindow: WINDOW_INSIDE,
         loci: LOCI,
@@ -238,14 +238,14 @@ describe("SeriesLayers", () => {
       contemporarySeries: [],
     });
 
-    expect(lastLayerPropsOf(SERIES_CIRCLE_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
       ...getUnselectedCircleLayer({
         locusColors,
         selectedSeriesId: SPARTA.id,
       }),
       source: SERIES_SOURCE_ID,
     });
-    expect(lastLayerPropsOf(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
+    expect(getLastLayerProps(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
       ...getSelectedCircleLayersAboveCluster({
         locusColors,
         selectedSeriesId: SPARTA.id,
@@ -272,7 +272,7 @@ describe("SeriesLayers", () => {
 
     const ids = layer.mock.calls.map(([props]) => props.id);
 
-    expect(lastLayerPropsOf(SERIES_UNDERLAY_LAYER.id)).toEqual({
+    expect(getLastLayerProps(SERIES_UNDERLAY_LAYER.id)).toEqual({
       ...getUnderlayLayer(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
       source: SERIES_SOURCE_ID,
     });

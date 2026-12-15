@@ -118,7 +118,7 @@ type MapCanvasProps = {
  * `series` の代表点の事物の地名を返す。
  * 位置なしのシリーズには null を返す。
  */
-function placeNameOf(loci: MapLocusCollection, series: Series): string | null {
+function getPlaceName(loci: MapLocusCollection, series: Series): string | null {
   return findAnchorLocus(loci, series)?.properties.name ?? null;
 }
 
@@ -128,7 +128,7 @@ function placeNameOf(loci: MapLocusCollection, series: Series): string | null {
  *
  * URL からシリーズを選んで開いたとき、一覧から選んだときと同じくその代表点を地図の中心に置くために使う。
  */
-function initialCenterOf(
+function getInitialCenter(
   loci: MapLocusCollection,
   series: Series | null,
 ): { longitude?: number; latitude?: number } {
@@ -149,7 +149,7 @@ function initialCenterOf(
  *
  * 絞り込めるのは `loaded` になった後だけである。
  */
-function episodesOf(state: EpisodesState, seriesId: string): EpisodesState {
+function getEpisodes(state: EpisodesState, seriesId: string): EpisodesState {
   if (state.kind !== EPISODES_KIND.loaded) {
     return state;
   }
@@ -166,7 +166,7 @@ function episodesOf(state: EpisodesState, seriesId: string): EpisodesState {
  *
  * era 空間は `eras` の各区間を等幅に並べるので（`@/lib/era/scale` が正）、`index` 番目の区間の中央は `(index + 0.5) / eras.length` である。
  */
-function initialEraPositionOf(eras: EraList): number {
+function getInitialEraPosition(eras: EraList): number {
   const index = eras.findIndex((era) => era.id === INITIAL_ERA_ID);
 
   if (index === -1) {
@@ -180,12 +180,12 @@ function initialEraPositionOf(eras: EraList): number {
  * 最初に描くシートの段を返す。
  * URL から選択を読んで開いたとき（`selectedSeriesId` が null でない）は、一覧から選んだときと同じく詳細カードが見える `list` の段を返し、選択が無ければ `era` の段を返す。
  */
-function initialSheetStageOf(selectedSeriesId: string | null): SheetStage {
+function getInitialSheetStage(selectedSeriesId: string | null): SheetStage {
   return selectedSeriesId === null ? SHEET_STAGE.era : SHEET_STAGE.list;
 }
 
 /** スマホの幅のシートが `list` の段にいるときだけ、era スライダーを閉じる操作（`close`）を返し、それ以外は null を返す。 */
-function eraSliderCloseOf({
+function getEraSliderClose({
   isDesktop,
   sheetStage,
   close,
@@ -204,7 +204,7 @@ type ViewPadding = { top: number; left: number; right: number; bottom: number };
  * 地図の視野から、一覧パネルに隠れる左の幅・詳細カードに隠れる右の幅・ヘッダーに隠れる上の高さ・シートに隠れる下の高さを除く余白（px）を返す。
  * デスクトップの幅では左と右だけを、スマホの幅では上と下だけを 0 でなくする。
  */
-function viewPaddingOf({
+function getViewPadding({
   isDesktop,
   isPanelOpen,
   isDetailCardOpen,
@@ -246,7 +246,7 @@ export default function MapCanvas({
       seriesList,
       eras,
       presentEnd,
-      fallbackEraPosition: initialEraPositionOf(eras),
+      fallbackEraPosition: getInitialEraPosition(eras),
       onHistorySelect: select,
     });
 
@@ -261,7 +261,7 @@ export default function MapCanvas({
   // シリーズを選ぶたびに開き直す。
   const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
   const [sheetStage, setSheetStage] = useState(() =>
-    initialSheetStageOf(selectedSeriesId),
+    getInitialSheetStage(selectedSeriesId),
   );
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
   const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
@@ -278,7 +278,7 @@ export default function MapCanvas({
 
   const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
 
-  const viewPadding = viewPaddingOf({
+  const viewPadding = getViewPadding({
     isDesktop,
     isPanelOpen,
     isDetailCardOpen: isDetailCardShown,
@@ -387,7 +387,7 @@ export default function MapCanvas({
     }
 
     // 詳細カードとスマホの幅の `list` の段のシートは選択の後の描画で開くので、開いた後の余白を移動と同時に渡す。
-    const padding = viewPaddingOf({
+    const padding = getViewPadding({
       isDesktop,
       isPanelOpen,
       isDetailCardOpen: true,
@@ -500,8 +500,8 @@ export default function MapCanvas({
       <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
         <SeriesDetailBody
           series={selectedSeries}
-          placeName={placeNameOf(loci, selectedSeries)}
-          episodes={episodesOf(episodes, selectedSeries.id)}
+          placeName={getPlaceName(loci, selectedSeries)}
+          episodes={getEpisodes(episodes, selectedSeries.id)}
           relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
           navigation={
@@ -539,7 +539,7 @@ export default function MapCanvas({
       mapStyle={mapStyle}
       initialViewState={{
         ...INITIAL_VIEW_STATE,
-        ...initialCenterOf(loci, selectedSeries),
+        ...getInitialCenter(loci, selectedSeries),
         padding: viewPadding,
       }}
       maxZoom={PUBLIC_MAP_MAX_ZOOM}
@@ -614,8 +614,8 @@ export default function MapCanvas({
             <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">
               <SeriesDetailCard
                 series={selectedSeries}
-                placeName={placeNameOf(loci, selectedSeries)}
-                episodes={episodesOf(episodes, selectedSeries.id)}
+                placeName={getPlaceName(loci, selectedSeries)}
+                episodes={getEpisodes(episodes, selectedSeries.id)}
                 relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
                 onSelect={selectAfterPress}
                 isOpen={isDetailCardOpen}
@@ -635,7 +635,7 @@ export default function MapCanvas({
               <SheetEraSlider
                 {...eraSliderBaseProps}
                 isSelected={selectedSeries !== null}
-                onClose={eraSliderCloseOf({
+                onClose={getEraSliderClose({
                   isDesktop,
                   sheetStage,
                   close: () => setIsEraSliderShown(false),

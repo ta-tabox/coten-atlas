@@ -99,7 +99,7 @@ const MIN_SPLIT_BAND_PERCENT = 12;
  * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
  * まとめるときの区切りは全角の「〜」でなく en dash にし、小さな文字で区切りの両側が空いて年が離れて見えないようにする。
  */
-function lockedEdgeLabelsOf(
+function getLockedEdgeLabels(
   lockedWindow: CurrentWindow,
   bandLeft: number,
   bandRight: number,
@@ -126,7 +126,7 @@ function lockedEdgeLabelsOf(
  * スライダーが描く窓を返す。
  * `lockedWindow` があればその年の範囲を、無ければ `position` の周りの窓を描く。
  */
-function drawnWindowOf({
+function getDrawnWindow({
   position,
   eras,
   presentEnd,
@@ -151,12 +151,12 @@ function drawnWindowOf({
 }
 
 /** `eras` の `index` 番目の始まりの年を返す。 */
-function startYearOf(eras: EraList, index: number): number {
+function getStartYear(eras: EraList, index: number): number {
   return eras[index].start;
 }
 
 /** 全体を映しているとき、強調した era の始まりと終わりの年を、そのセルの両端の縦線を中心に置く境目の年として返す。 */
-function emphasizedEraLabelsOf(
+function getEmphasizedEraLabels(
   eras: EraList,
   emphasizedIndex: number,
   presentEnd: number,
@@ -164,7 +164,7 @@ function emphasizedEraLabelsOf(
   return [
     {
       key: "start",
-      text: formatYearWithoutUnit(startYearOf(eras, emphasizedIndex)),
+      text: formatYearWithoutUnit(getStartYear(eras, emphasizedIndex)),
       leftPercent: (emphasizedIndex / eras.length) * 100,
     },
     {
@@ -178,7 +178,7 @@ function emphasizedEraLabelsOf(
 }
 
 /** 拡大しているとき、表示範囲の左端と右端の年を、トラックの両端の縦線を中心に置く境目の年として返す。 */
-function viewEdgeLabelsOf(
+function getViewEdgeLabels(
   view: ViewRange,
   eras: EraList,
   presentEnd: number,
@@ -219,7 +219,7 @@ export default function EraSlider({
   const maxStep = eraCount * STEPS_PER_ERA;
   const zoomSpan = getZoomedSpan(eraCount, zoomedEraCount);
   const isLocked = lockedWindow !== null;
-  const { positions: windowPositions, years: windowYears } = drawnWindowOf({
+  const { positions: windowPositions, years: windowYears } = getDrawnWindow({
     position,
     eras,
     presentEnd,
@@ -271,12 +271,12 @@ export default function EraSlider({
   // 固定している間は、トラックとつまみにポインタの操作を渡さない。
   const pointerHandlers = isLocked ? {} : trackHandlers;
   const unlockedLabels = isZoomed
-    ? viewEdgeLabelsOf(view, eras, presentEnd)
-    : emphasizedEraLabelsOf(eras, emphasizedIndex, presentEnd);
+    ? getViewEdgeLabels(view, eras, presentEnd)
+    : getEmphasizedEraLabels(eras, emphasizedIndex, presentEnd);
   const boundaryLabels =
     lockedWindow === null
       ? unlockedLabels
-      : lockedEdgeLabelsOf(lockedWindow, bandLeft, bandRight);
+      : getLockedEdgeLabels(lockedWindow, bandLeft, bandRight);
 
   function toggleZoom() {
     if (!isZoomed) {

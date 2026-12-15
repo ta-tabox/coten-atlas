@@ -40,7 +40,7 @@ type SaveStatus =
   | { kind: "failed"; id: string; problems: string[] };
 
 /** 保存の状態（`status`）を、画面に出す文にする。 */
-function messageOf(status: SaveStatus): string {
+function getMessage(status: SaveStatus): string {
   switch (status.kind) {
     case "idle":
       return "シリーズを選び、地図の代表点をドラッグすると座標を保存する。";
@@ -126,7 +126,7 @@ export default function AnchorEditor({
         data-save-status={status.kind}
         className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-4 py-2 font-body text-[0.85rem] whitespace-pre-line text-ink shadow-sm"
       >
-        {messageOf(status)}
+        {getMessage(status)}
       </p>
     </main>
   );

@@ -85,7 +85,7 @@ function paintMotion(
 }
 
 /** 動いている事物（`motions`）のうち、消えていく途中の事物の id と色を返す。 */
-function disappearingColorsOf(
+function getDisappearingColors(
   motions: ReadonlyMap<string, PresenceMotion>,
 ): LocusColor[] {
   return [...motions].flatMap(([id, motion]) =>
@@ -245,7 +245,7 @@ export function usePointPresence({
       });
     }
 
-    const disappearing = disappearingColorsOf(motions.current);
+    const disappearing = getDisappearingColors(motions.current);
 
     // レイヤの部品は描くたびに filter と色を定義どおりに戻すので、消えていく点があれば描くたびに足し直す。
     if (disappearing.length > 0) {
@@ -285,7 +285,7 @@ export function usePointPresence({
             id,
             color,
           })),
-          disappearing: disappearingColorsOf(motions.current),
+          disappearing: getDisappearingColors(motions.current),
           selectedSeriesId,
         });
       }
