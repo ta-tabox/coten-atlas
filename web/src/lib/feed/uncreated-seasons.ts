@@ -74,7 +74,7 @@ export function listUnreportedSeasons(
 ): UncreatedSeason[] {
   return seasons.filter(
     ({ season }) =>
-      !issueTitles.some((title) => title.includes(getSeasonLabel(season))),
+      !issueTitles.some((title) => title.includes(formatSeasonLabel(season))),
   );
 }
 
@@ -83,7 +83,7 @@ export function listUnreportedSeasons(
  *
  * 起票する題に置く側（`survey-issue.ts`）も、起票済みかを照合する `listUnreportedSeasons` もこの関数で組むので、書式を変えても両者は食い違わない。
  */
-export function getSeasonLabel(season: number): string {
+export function formatSeasonLabel(season: number): string {
   return `（season ${season}）`;
 }
 

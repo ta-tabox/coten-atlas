@@ -85,7 +85,7 @@ function getItems(document: unknown): Record<string, unknown>[] {
 function toFeedItem(item: Record<string, unknown>, index: number): FeedItem {
   const raw = toRawFeedItem(item);
 
-  return parseFeedItem(raw, getLabel(raw, index));
+  return parseFeedItem(raw, formatLabel(raw, index));
 }
 
 /**
@@ -108,7 +108,7 @@ function toRawFeedItem(item: Record<string, unknown>): RawFeedItem {
  * 投げるときに何件目のどの回かを示す文字列。
  * `guid` より題名の方が人が見て分かるので、題名が読めればそちらを添える。
  */
-function getLabel(raw: RawFeedItem, index: number): string {
+function formatLabel(raw: RawFeedItem, index: number): string {
   const title = raw.title ?? raw.guid;
   const position = `${index + 1} 件目`;
 

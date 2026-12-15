@@ -21,4 +21,5 @@ paths:
   `Of` を後置して引数から導く意味を表す名前は JS・TS で一般的でなく、`Array.of` のような値を包むファクトリと読み違えられる
   例は `getDotColor`・`getEraWindow`
   引数の値全体を別の型へ写す関数は、表の `to` にする（`toSeries`・`toCssValue`）
+  表示や投稿に出す文字列を組む関数は、表の `format` にする（`formatSeasonLabel`・`formatMessage`）
   `Of` で終わる名前を残すのは、可変長の引数を並べて包むファクトリ（`Array.of` に当たるもの）と、外部の API の名前だけにする
