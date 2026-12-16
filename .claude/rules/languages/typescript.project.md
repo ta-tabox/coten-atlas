@@ -23,6 +23,7 @@ paths:
 
 テストのヘルパは、結果を `toBeUndefined()` で比べるだけの検索なので、`undefined` のままにする。
 写した値を自前の関数が返すときは、`?? null` で `null` に揃える。
+型を写すだけの自前の関数が戻り値の型に `undefined` を書くときは、その行の上に `// biome-ignore lint/plugin/no-undefined-return: <理由>` を置き、どの例外に当たるかを理由に書く。
 
 ## 機械が見ている分
 
@@ -33,3 +34,4 @@ paths:
 | `node:fs` を import してよいのは `src/lib/catalog-dir.*`・`scripts/**`・`tests/**` だけ | biome `style/noRestrictedImports` | error | ブラウザに届くコードへ `node:fs` が混ざらない |
 | `maplibre-gl`・`react-map-gl/maplibre` を import してよいのは `src/components/map/**`・`src/components/admin/map/**`・`src/lib/map/layers/shared.ts` だけ | 同上 | error | 地図の DOM への依存を、公開の地図と管理画面の地図の描画層と純粋な計算に閉じる |
 | `src/lib/**` から `src/app/**` を import しない | 同上 | error | 依存を `src/app` から `src/lib` への一方向に保つ |
+| `src/**`・`scripts/**` の関数の戻り値の型に `undefined` を書かない（テストと `scripts/lint-comments.ts` は除く） | biome のプラグイン `biome-plugins/no-undefined-return.grit` | error | 該当なしを `null` に揃えた後へ `undefined` が戻らない |

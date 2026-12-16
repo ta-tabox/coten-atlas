@@ -404,6 +404,7 @@ catalog/
 ├── LICENSE                # GitHub がライセンス欄に出す
 ├── CLAUDE.md              # セッションの入口（規約・git）
 ├── biome.json             # lint と整形の設定。root からリポジトリ全体を見る
+├── biome-plugins/         # `biome.json` が読む自前の lint の規則（GritQL）
 ├── catalog/               # 人間キュレーション層と時代区分。アプリの外なのでルート側
 ├── docs/                  # リポジトリ自身の文書
 │   ├── ARCHITECTURE.md    # この文書（現況）
