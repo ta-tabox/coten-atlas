@@ -41,6 +41,7 @@ import {
   HEADER_HEIGHT_PX,
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
+import { ERA_URL_DEBOUNCE_MS } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -1687,6 +1688,7 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -1780,14 +1782,63 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(window.history.length).toBe(lengthBefore + 1);
   });
 
-  it("era スライダーを動かすと、URL の年を書き換え、履歴に積まない", async () => {
+  it("era スライダーを動かすと、待ちが明けた後に URL の年を書き換え、履歴に積まない", async () => {
     await renderMapCanvas();
+    vi.useFakeTimers();
     const lengthBefore = window.history.length;
 
     act(() => eraSliderProps().onPositionChange(0.8125));
+    act(() => vi.advanceTimersByTime(ERA_URL_DEBOUNCE_MS));
 
     expect(window.location.search).toBe("?year=1825");
     expect(window.history.length).toBe(lengthBefore);
+  });
+
+  it("era の位置を短い時間に 200 回変えても、待ちが明けるまで replaceState を呼ばず、明けた後に 1 回だけ呼ぶ", async () => {
+    await renderMapCanvas();
+    vi.useFakeTimers();
+    const replaceState = vi.spyOn(window.history, "replaceState");
+
+    for (let step = 1; step <= 200; step += 1) {
+      act(() => eraSliderProps().onPositionChange(step / 200));
+      act(() => vi.advanceTimersByTime(ERA_URL_DEBOUNCE_MS - 1));
+    }
+
+    expect(replaceState).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(1));
+
+    expect(replaceState).toHaveBeenCalledOnce();
+    expect(window.location.search).toBe("?year=1900");
+  });
+
+  it("era の位置を変えた直後にシリーズを選ぶと、選択を待たずに履歴へ積み、待っていた年の書き込みは選択後の URL を書き換えない", async () => {
+    await renderMapCanvas();
+    vi.useFakeTimers();
+    const lengthBefore = window.history.length;
+
+    act(() => eraSliderProps().onPositionChange(0.8125));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(window.location.search).toBe("?series=sparta");
+    expect(window.history.length).toBe(lengthBefore + 1);
+
+    act(() => vi.advanceTimersByTime(ERA_URL_DEBOUNCE_MS));
+
+    expect(window.location.search).toBe("?series=sparta");
+  });
+
+  it("era の位置を変えても、絞り込みのタグが変わらなければ、シリーズのレイヤへ渡す事物の参照は変わらない", async () => {
+    await renderMapCanvas();
+    const lociBefore = seriesLayersProps().loci;
+
+    act(() => eraSliderProps().onPositionChange(0.8125));
+
+    expect(seriesLayersProps().loci).toBe(lociBefore);
+
+    act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
+
+    expect(seriesLayersProps().loci).not.toBe(lociBefore);
   });
 
   it("ブラウザの戻るで URL が変わると、選択を URL から読み直し、履歴に積み増さない", async () => {
