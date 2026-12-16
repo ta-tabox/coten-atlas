@@ -673,6 +673,8 @@ export default function MapCanvas({
         <SeriesCandidateOverlay
           candidates={overlap.view.candidates}
           anchor={overlap.view.anchor}
+          topClearance={HEADER_HEIGHT_PX}
+          bottomClearance={viewPadding.bottom}
           onSelect={selectFromCandidates}
           onClose={overlap.close}
         />

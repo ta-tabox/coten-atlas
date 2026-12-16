@@ -7,7 +7,7 @@ export const CANDIDATE_CARD_WIDTH_PX = 288;
 
 /**
  * 候補の一覧の高さの上限（px）。
- * 行がおよそ 3 つ入る分で、超える候補は一覧の中でスクロールする。
+ * 超える候補は一覧の中でスクロールする。
  */
 export const CANDIDATE_LIST_MAX_HEIGHT_PX = 192;
 
@@ -34,7 +34,10 @@ export function getCandidateCardLeft(
 type CandidateCardPlacementArgs = {
   /** 代表点の垂直位置（px）。 */
   pointY: number;
-  /** 一覧の高さの上限（`CANDIDATE_LIST_MAX_HEIGHT_PX`）で切る前の、吹き出しの高さ（px）。 */
+  /**
+   * 吹き出しの内容の高さ（px）。
+   * `CANDIDATE_LIST_MAX_HEIGHT_PX` を超える値は渡さない。
+   */
   cardHeight: number;
   /** 代表点と吹き出しの間隔（px）。 */
   gap: number;
@@ -50,7 +53,7 @@ type CandidateCardPlacement = {
   /** 代表点の上に置くときは吹き出しの下辺、下に置くときは上辺の、垂直位置（px）。 */
   top: number;
   /** 一覧の高さの上限（px）。 */
-  maxHeight: number;
+  maxHeightPx: number;
 };
 
 /**
@@ -79,6 +82,6 @@ export function getCandidateCardPlacement({
   return {
     side,
     top: side === "above" ? pointY - gap : pointY + gap,
-    maxHeight: Math.min(CANDIDATE_LIST_MAX_HEIGHT_PX, space),
+    maxHeightPx: Math.min(CANDIDATE_LIST_MAX_HEIGHT_PX, space),
   };
 }

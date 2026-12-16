@@ -1393,6 +1393,27 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
     expect(seriesLayersProps().selectedSeries).toBeNull();
   });
 
+  it("デスクトップの幅で候補の一覧を出すとき、上をヘッダーの高さだけ、下を 0 だけ空ける", async () => {
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
+
+    const props = getChildProps(SeriesCandidateOverlay);
+
+    expect(props.topClearance).toBe(HEADER_HEIGHT_PX);
+    expect(props.bottomClearance).toBe(0);
+  });
+
+  it("スマホの幅で候補の一覧を出すとき、下をシートの目標の高さだけ空ける", async () => {
+    stubDesktop(false);
+    await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
+
+    act(() => getChildProps(BottomSheet).onTargetHeightChange(300));
+    act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
+
+    expect(getChildProps(SeriesCandidateOverlay).bottomClearance).toBe(300);
+  });
+
   it.each(["sparta", "athens"])(
     "候補の一覧で %s の行を押すと、そのシリーズを選択して詳細カードを出し、候補の一覧を閉じる",
     async (seriesId) => {

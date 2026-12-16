@@ -17,13 +17,21 @@ const ROMA: Series = {
 const TEISEI: Series = { ...ROMA, id: "teisei-roma", title: "帝政ローマ" };
 
 /** 枠の外に置く段落と一緒に、2 件の候補を持つ枠を描く。 */
-function renderCard(onSelect = () => {}, onClose = () => {}) {
+function renderCard(
+  onSelect = () => {},
+  onClose = () => {},
+  placement: { side: "above" | "below"; maxHeightPx: number } = {
+    side: "above",
+    maxHeightPx: 192,
+  },
+) {
   render(
     <>
       <p>外</p>
       <SeriesCandidateCard
         candidates={[ROMA, TEISEI]}
         arrowLeftPx={100}
+        {...placement}
         onSelect={onSelect}
         onClose={onClose}
       />
@@ -53,6 +61,17 @@ describe("SeriesCandidateCard", () => {
     const arrow = document.querySelector<HTMLElement>("[data-candidate-arrow]");
 
     expect(arrow?.style.left).toBe("94px");
+  });
+
+  it("side が below のとき、矢印を上辺から出し、maxHeightPx を一覧の高さの上限にする", () => {
+    renderCard(undefined, undefined, { side: "below", maxHeightPx: 80 });
+
+    const arrow = document.querySelector<HTMLElement>("[data-candidate-arrow]");
+    const list = document.querySelector<HTMLElement>("[data-candidate-list]");
+
+    expect(arrow?.className).toContain("-top-1.5");
+    expect(arrow?.className).not.toContain("-bottom-1.5");
+    expect(list?.style.maxHeight).toBe("80px");
   });
 
   it("行を押すと、動きが見える間待ってから、そのシリーズの id で onSelect を呼ぶ", () => {
@@ -136,6 +155,8 @@ describe("SeriesCandidateCard", () => {
       <SeriesCandidateCard
         candidates={[ROMA, TEISEI]}
         arrowLeftPx={100}
+        side="above"
+        maxHeightPx={192}
         onSelect={onSelect}
         onClose={() => {}}
       />,

@@ -38,16 +38,16 @@ describe("getCandidateCardPlacement", () => {
     expect(getCandidateCardPlacement({ ...base, pointY: 400 })).toEqual({
       side: "above",
       top: 378,
-      maxHeight: CANDIDATE_LIST_MAX_HEIGHT_PX,
+      maxHeightPx: CANDIDATE_LIST_MAX_HEIGHT_PX,
     });
   });
 
-  it("代表点の上にヘッダーの高さと吹き出しの高さが無いとき、代表点の下に置く", () => {
+  it("上の空きが吹き出しの高さより狭いとき、代表点の下に置く", () => {
     // 上に使える高さは 100 - 22 - 56 = 22px で、吹き出しの 150px が入らない。
     expect(getCandidateCardPlacement({ ...base, pointY: 100 })).toEqual({
       side: "below",
       top: 122,
-      maxHeight: CANDIDATE_LIST_MAX_HEIGHT_PX,
+      maxHeightPx: CANDIDATE_LIST_MAX_HEIGHT_PX,
     });
   });
 
@@ -67,7 +67,7 @@ describe("getCandidateCardPlacement", () => {
         bottomClearance: 100,
         viewportHeight: 300,
       }),
-    ).toEqual({ side: "below", top: 142, maxHeight: 58 });
+    ).toEqual({ side: "below", top: 142, maxHeightPx: 58 });
   });
 
   it("上の方が広いのにどちらにも収まらないとき、上に置き、上の広さまで縮める", () => {
@@ -79,7 +79,7 @@ describe("getCandidateCardPlacement", () => {
         bottomClearance: 100,
         viewportHeight: 300,
       }),
-    ).toEqual({ side: "above", top: 178, maxHeight: 122 });
+    ).toEqual({ side: "above", top: 178, maxHeightPx: 122 });
   });
 
   it("使える高さが無いとき、一覧の上限を 0 にする", () => {
@@ -88,7 +88,7 @@ describe("getCandidateCardPlacement", () => {
         ...base,
         pointY: 60,
         bottomClearance: 800,
-      }).maxHeight,
+      }).maxHeightPx,
     ).toBe(0);
   });
 
@@ -101,6 +101,6 @@ describe("getCandidateCardPlacement", () => {
         bottomClearance: 300,
         viewportHeight: 600,
       }),
-    ).toMatchObject({ side: "below", maxHeight: 188 });
+    ).toMatchObject({ side: "below", maxHeightPx: 188 });
   });
 });
