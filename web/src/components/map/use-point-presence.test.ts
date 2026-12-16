@@ -174,6 +174,23 @@ describe("usePointPresence", () => {
     ]);
   });
 
+  it("事物が縮む途中でシリーズを選択すると、縮み終えた後の filter も、選択したシリーズの事物を除く", () => {
+    const { rerender } = renderPresence({
+      locusColors: [SPARTA, ATHENS],
+      selectedSeriesId: null,
+    });
+
+    rerender({ locusColors: [SPARTA], selectedSeriesId: null });
+    rerender({ locusColors: [SPARTA], selectedSeriesId: "sparta" });
+    runFramesAt(MOTION_TOKENS["duration-tap"]);
+
+    const filter = setFilter.mock.calls
+      .filter(([layerId]) => layerId === SERIES_CIRCLE_LAYER.id)
+      .at(-1)?.[1];
+
+    expect(filter?.at(-1)).toEqual(["!=", ["get", "seriesId"], "sparta"]);
+  });
+
   it("消えた事物を、縮み終えるまで filter に残し、縮み終えたら filter から外す", () => {
     const { rerender } = renderPresence({
       locusColors: [SPARTA, ATHENS],
