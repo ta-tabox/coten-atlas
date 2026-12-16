@@ -50,9 +50,7 @@ export function useSelectionChange({
     }
 
     const anchor =
-      selectedSeries === null
-        ? undefined
-        : findAnchorLocus(loci, selectedSeries);
+      selectedSeries === null ? null : findAnchorLocus(loci, selectedSeries);
 
     setChange((current) => ({
       id: (current?.id ?? 0) + 1,

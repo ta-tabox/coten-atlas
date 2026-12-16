@@ -89,15 +89,17 @@ function toMapLocus(
 
 /**
  * `loci` から、`id` が `series` の `anchor` と一致する代表点の事物を探して返す。
- * `series` が位置なしなら undefined を返す。
+ * `series` が位置なしなら null を返す。
  *
  * 事物の `id` に `ANCHOR_UNLOCATED` は使えないので、位置なしのシリーズの `anchor` に一致する事物は無い。
  */
 export function findAnchorLocus(
   loci: MapLocusCollection,
   series: Series,
-): MapLocusFeature | undefined {
-  return loci.features.find((locus) => locus.properties.id === series.anchor);
+): MapLocusFeature | null {
+  return (
+    loci.features.find((locus) => locus.properties.id === series.anchor) ?? null
+  );
 }
 
 /**
