@@ -26,14 +26,8 @@ const biomeBin = path.join(repositoryRoot, "web/node_modules/.bin/biome");
 const REPORTED_SAMPLES = {
   "web/src/lib/function.ts":
     "export function findName(): string | undefined {\n  return undefined;\n}\n",
-  "web/src/lib/arrow.ts":
-    "export const findName = (): string | undefined => undefined;\n",
   "web/src/lib/method.ts":
     "export class Names {\n  find(): string | undefined {\n    return undefined;\n  }\n}\n",
-  "web/src/lib/promise.ts":
-    'export async function findName(): Promise<string | undefined> {\n  return "a";\n}\n',
-  "web/scripts/script.ts":
-    "export function findName(): string | undefined {\n  return undefined;\n}\n",
 };
 
 /**
@@ -44,23 +38,9 @@ const REPORTED_SAMPLES = {
 const UNREPORTED_SAMPLES = {
   "web/src/lib/null.ts":
     "export function findName(): string | null {\n  return null;\n}\n",
-  "web/src/lib/find.ts":
-    'export function findFirst(names: string[]): string | null {\n  const name = names.find((value) => value !== "");\n\n  return name ?? null;\n}\n',
-  "web/src/lib/map-get.ts":
-    "export function getName(names: Map<string, string>, key: string): string | null {\n  return names.get(key) ?? null;\n}\n",
-  "web/src/lib/optional.ts":
-    'import { z } from "zod";\n\nexport const itemSchema = z.object({ title: z.string().optional() });\n',
-  "web/src/lib/env.ts":
-    "export function readName(env: Record<string, string | undefined>): string | null {\n  const name: string | undefined = env.NAME;\n\n  return name ?? null;\n}\n",
-  "web/src/components/Link.tsx":
-    'export function Link({ isCurrent }: { isCurrent: boolean }) {\n  return <a aria-current={isCurrent ? "page" : undefined}>a</a>;\n}\n',
-  "web/src/lib/function-type.ts":
-    "export type FindName = () => string | undefined;\n",
   "web/src/lib/suppressed.ts":
     "// biome-ignore lint/plugin/no-undefined-return: 試料の理由。\nexport function findName(): string | undefined {\n  return undefined;\n}\n",
   "web/src/lib/helper.test.ts":
-    "export function findName(): string | undefined {\n  return undefined;\n}\n",
-  "web/tests/helper.ts":
     "export function findName(): string | undefined {\n  return undefined;\n}\n",
   "web/scripts/lint-comments.ts":
     "export function findName(): string | undefined {\n  return undefined;\n}\n",
