@@ -19,11 +19,11 @@ const repositoryRoot = spawnSync("git", ["rev-parse", "--show-toplevel"], {
 const biomeBin = path.join(repositoryRoot, "web/node_modules/.bin/biome");
 
 /**
- * プラグインが止める試料。
+ * プラグインが報告する試料。
  *
  * キーはリポジトリのルートからの相対パス。
  */
-const REJECTED_SAMPLES = {
+const REPORTED_SAMPLES = {
   "web/src/lib/function.ts":
     "export function findName(): string | undefined {\n  return undefined;\n}\n",
   "web/src/lib/arrow.ts":
@@ -37,11 +37,11 @@ const REJECTED_SAMPLES = {
 };
 
 /**
- * プラグインが通す試料。
+ * プラグインが報告しない試料。
  *
  * キーはリポジトリのルートからの相対パス。
  */
-const ACCEPTED_SAMPLES = {
+const UNREPORTED_SAMPLES = {
   "web/src/lib/null.ts":
     "export function findName(): string | null {\n  return null;\n}\n",
   "web/src/lib/find.ts":
@@ -73,11 +73,9 @@ afterAll(() => {
 });
 
 /**
- * 一時ディレクトリ（`sandbox`）へ設定と試料（`samples`）を書き、Biome のプラグインが報告したファイルのパスを返す。
- *
- * Biome の出力が JSON として読めなければ throw する。
+ * 一時ディレクトリ（`sandbox`）へ、本物の `biome.json` とプラグインの写しと、試料（`samples`）を書く。
  */
-function listReportedPaths(samples: Record<string, string>): string[] {
+function writeSandbox(samples: Record<string, string>): void {
   cpSync(
     path.join(repositoryRoot, "biome.json"),
     path.join(sandbox, "biome.json"),
@@ -94,7 +92,14 @@ function listReportedPaths(samples: Record<string, string>): string[] {
     mkdirSync(path.dirname(samplePath), { recursive: true });
     writeFileSync(samplePath, content);
   }
+}
 
+/**
+ * 一時ディレクトリ（`sandbox`）で Biome の lint を走らせ、プラグインが報告したファイルのパスを返す。
+ *
+ * Biome の出力が JSON として読めなければ throw する。
+ */
+function listReportedPaths(): string[] {
   // 一時ディレクトリは git の作業ツリーでないので、`.gitignore` を読む設定を切る。
   const result = spawnSync(
     biomeBin,
@@ -110,21 +115,20 @@ function listReportedPaths(samples: Record<string, string>): string[] {
     .map((diagnostic) => diagnostic.location.path);
 }
 
-const reportedPaths = listReportedPaths({
-  ...REJECTED_SAMPLES,
-  ...ACCEPTED_SAMPLES,
-});
+writeSandbox({ ...REPORTED_SAMPLES, ...UNREPORTED_SAMPLES });
+
+const reportedPaths = listReportedPaths();
 
 describe("no-undefined-return のプラグイン", () => {
-  it.each(Object.keys(REJECTED_SAMPLES))(
-    "%s の関数が戻り値の型に undefined を書くと、報告が出る",
+  it.each(Object.keys(REPORTED_SAMPLES))(
+    "%s の関数が戻り値の型に undefined を書くと、プラグインが報告する",
     (relativePath) => {
       expect(reportedPaths).toContain(relativePath);
     },
   );
 
-  it.each(Object.keys(ACCEPTED_SAMPLES))(
-    "%s は例外か対象の外なので、報告が出ない",
+  it.each(Object.keys(UNREPORTED_SAMPLES))(
+    "%s は例外か対象の外なので、プラグインが報告しない",
     (relativePath) => {
       expect(reportedPaths).not.toContain(relativePath);
     },
