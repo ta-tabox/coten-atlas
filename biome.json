@@ -109,6 +109,15 @@
   },
   "overrides": [
     {
+      "includes": [
+        "web/src/**",
+        "web/scripts/**",
+        "!web/scripts/lint-comments.ts",
+        "!**/*.test.*"
+      ],
+      "plugins": ["./biome-plugins/no-undefined-return.grit"]
+    },
+    {
       "includes": ["**/CLAUDE.md", "**/.claude/**", "**/.github/**/*.md"],
       "markdown": {
         "formatter": {

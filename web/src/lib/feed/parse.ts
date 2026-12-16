@@ -121,6 +121,7 @@ function formatLabel(raw: RawFeedItem, index: number): string {
  * 属性を持つ要素の中身はパーサが `#text` へ入れるので、素の文字列と両方を受ける。
  * 前後の空白は `feedItemSchema` が trim するので、ここでは取り除かない。
  */
+// biome-ignore lint/plugin/no-undefined-return: `getText` の戻り値は zod の `.optional()` が導く `RawFeedItem` の省略できる欄へそのまま入る。
 function getText(node: unknown): string | undefined {
   const raw = typeof node === "string" ? node : toRecord(node)?.["#text"];
 
