@@ -20,7 +20,7 @@ function roundCoordinate(value: number): number {
 
 /**
  * 事物の全件（`loci`）のうち `id` が `patch.id` の事物を、`patch` の欄で書き換えた新しい全件を返す。
- * 該当する事物が無ければ undefined を返す。
+ * 該当する事物が無ければ null を返す。
  *
  * 書き換えるのは該当する事物の `patch` が持つ欄だけで、並び順と他の欄は `loci` のまま保つ。
  * 保存の差分を書き換えた欄の行に限るための保証である。
@@ -28,9 +28,9 @@ function roundCoordinate(value: number): number {
 export function updateLocus(
   loci: LocusCollection,
   patch: LocusPatch,
-): LocusCollection | undefined {
+): LocusCollection | null {
   if (!loci.features.some((feature) => feature.properties.id === patch.id)) {
-    return undefined;
+    return null;
   }
 
   const [longitude, latitude] = patch.coordinates;

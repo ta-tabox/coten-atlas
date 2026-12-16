@@ -144,7 +144,7 @@ export async function fetchAppleUnlinked(
     const found = await fetchAppleSearch(target.title);
     const matched = findAppleEpisode(found, target.guid);
 
-    if (matched !== undefined) {
+    if (matched !== null) {
       matchedEpisodes.push(matched);
     }
   }

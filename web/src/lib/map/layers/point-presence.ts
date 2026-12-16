@@ -1,6 +1,6 @@
 /**
  * 地図の点が現れるときに中心から広がり、消えるときに中心へ縮む動きの、対象の事物と経過時間ごとの値を求める関数を置く。
- * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-presence` が持つ。
+ * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-presence-frames` が持つ。
  *
  * 事物ごとの大きさの倍率は MapLibre の feature-state（`PRESENCE_STATE`）に持たせ、芯と淡い円の半径の式は `withPresenceScale` でその倍率を乗じる。
  * 選んだ点の芯の動き（`@/lib/map/layers/point-motion`）も `circle-radius` を毎フレーム設定し直すので、倍率を式の外の feature-state に置くと、二つの動きが同じ paint を取り合わない。
