@@ -91,12 +91,12 @@ export function useEraTrackGesture({
     };
   }, []);
 
-  /** `clientX` がトラックの上で指す位置を、`atView` の範囲で求め、トラックが無ければ undefined を返す。 */
-  function positionAt(clientX: number, atView: ViewRange): number | undefined {
+  /** `clientX` がトラックの上で指す位置を、`atView` の範囲で求め、トラックが無ければ null を返す。 */
+  function positionAt(clientX: number, atView: ViewRange): number | null {
     const rect = trackRef.current?.getBoundingClientRect();
 
     if (rect === undefined) {
-      return undefined;
+      return null;
     }
 
     const position = clientXToPosition({
@@ -116,7 +116,7 @@ export function useEraTrackGesture({
   function updateFromClientX(clientX: number) {
     const position = positionAt(clientX, latest.current.view);
 
-    if (position !== undefined) {
+    if (position !== null) {
       onPositionChange(position);
     }
   }
@@ -182,7 +182,7 @@ export function useEraTrackGesture({
     latest.current.view = nextView;
     onViewMinChange(nextView.min);
 
-    if (position !== undefined) {
+    if (position !== null) {
       onPositionChange(position);
     }
 

@@ -51,10 +51,10 @@ describe("updateLocus", () => {
     expect(updated?.features[0].geometry.coordinates).toEqual([131.4, 34.408]);
   });
 
-  it("id が一致する事物が無ければ undefined を返す", () => {
+  it("id が一致する事物が無ければ null を返す", () => {
     expect(
       updateLocus(loci, { id: "nowhere", coordinates: [0, 0] }),
-    ).toBeUndefined();
+    ).toBeNull();
   });
 
   it("渡した全件は書き換わらない", () => {

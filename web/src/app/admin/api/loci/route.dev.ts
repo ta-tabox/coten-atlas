@@ -39,7 +39,7 @@ export async function PATCH(request: Request): Promise<Response> {
 
   const updated = updateLocus(loadLoci(), patch);
 
-  if (updated === undefined) {
+  if (updated === null) {
     return resultResponse([`事物 ${patch.id} が loci.geojson に無い`], 404);
   }
 

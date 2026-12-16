@@ -132,9 +132,9 @@ function getInitialCenter(
   loci: MapLocusCollection,
   series: Series | null,
 ): { longitude?: number; latitude?: number } {
-  const anchor = series === null ? undefined : findAnchorLocus(loci, series);
+  const anchor = series === null ? null : findAnchorLocus(loci, series);
 
-  if (anchor === undefined) {
+  if (anchor === null) {
     return {};
   }
 
@@ -380,9 +380,9 @@ export default function MapCanvas({
 
     const clicked = seriesList.find((series) => series.id === seriesId);
     const anchor =
-      clicked === undefined ? undefined : findAnchorLocus(loci, clicked);
+      clicked === undefined ? null : findAnchorLocus(loci, clicked);
 
-    if (anchor === undefined) {
+    if (anchor === null) {
       return;
     }
 
