@@ -26,7 +26,10 @@ import { MOTION_TOKENS } from "@/lib/motion/tokens";
 type MapInstance = ReturnType<MapRef["getMap"]>;
 
 /** 動いているクラスター 1 つの、動きの種類と始めた時刻（`performance.now()` のミリ秒）。 */
-type ClusterMotion = { kind: "appear" | "disappear"; startedAt: number };
+type ClusterMotion = {
+  kind: "appear" | "disappear";
+  startedAt: number;
+};
 
 type UseClusterPresenceArgs = {
   mapRef: RefObject<MapRef | null>;

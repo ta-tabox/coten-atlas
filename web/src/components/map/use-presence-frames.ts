@@ -16,7 +16,10 @@ import type { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 type MapInstance = ReturnType<MapRef["getMap"]>;
 
 /** 動いている事物 1 件の、動きの種類と始めた時刻（`performance.now()` のミリ秒）。 */
-type PresenceMotionBase = { kind: "appear" | "disappear"; startedAt: number };
+type PresenceMotionBase = {
+  kind: "appear" | "disappear";
+  startedAt: number;
+};
 
 type UsePresenceFramesArgs<M extends PresenceMotionBase> = {
   sourceId: typeof SERIES_SOURCE_ID | typeof CLUSTER_SOURCE_ID;
