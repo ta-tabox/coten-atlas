@@ -1,0 +1,9 @@
+// 関数の戻り値の型注釈に `undefined` を書いた箇所を error にする。
+// 対象のパスと除くパスは `biome.json` の overrides が持つ。
+// 型を写すだけの例外は、行の上の `biome-ignore lint/plugin/no-undefined-return` で抑止する。
+language js(typescript)
+
+TsReturnTypeAnnotation() as $returnType where {
+  $returnType <: contains `undefined`,
+  register_diagnostic(span=$returnType, message="自前の関数の戻り値で該当なしを表す値は null にする（.claude/rules/languages/typescript.project.md「無い」の表し方）")
+}
