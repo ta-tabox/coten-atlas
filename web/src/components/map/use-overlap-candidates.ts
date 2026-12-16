@@ -2,8 +2,6 @@
 
 /**
  * 地図のクリックで当たった代表点かクラスターが持つシリーズを候補に決め、候補の一覧が指す位置の状態を持つフックを置く。
- *
- * 候補の一覧がクラスターの上に出ても、ヘッダーに隠れず、スマホの幅のシートにも重ならない高さを空けるため、2 シリーズ以上を持つクラスターを押すと、そのクラスターを地図の中央より少し下へ動かす。
  */
 
 import { type RefObject, useCallback, useEffect, useState } from "react";
@@ -16,15 +14,6 @@ import { withProjectedAnchor } from "@/components/map/project-anchor";
 import { findTargetUnder } from "@/components/map/targets-under";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
-
-/**
- * 重なった代表点を地図の中央から下へずらして置く距離（px）。
- * 代表点の上に出る候補の一覧が収まる高さを空ける。
- */
-const OVERLAP_POINT_OFFSET_PX = 100;
-
-/** 重なった代表点へ地図の中心を移すのにかける時間（ミリ秒）。 */
-const OVERLAP_PAN_DURATION_MS = 400;
 
 /**
  * 候補の一覧が指す重なった代表点。
@@ -74,7 +63,7 @@ export function useOverlapCandidates({
 
   /**
    * クリックが当たった feature（単独の代表点かクラスター）の 1 件が持つシリーズ id を返す。
-   * 2 件以上（クラスター）なら、候補の一覧を開いてクラスターを中央より少し下へ動かす。
+   * 2 件以上（クラスター）なら、地図を動かさずに候補の一覧を開く。
    * 1 件以下なら、開いている候補の一覧を閉じる。
    */
   function openCandidatesAt(event: MapLayerMouseEvent): string[] {
@@ -92,11 +81,6 @@ export function useOverlapCandidates({
       seriesIds,
       coordinates: target.coordinates,
       anchor: { x: target.x, y: target.y },
-    });
-    map.easeTo({
-      center: target.coordinates,
-      offset: [0, OVERLAP_POINT_OFFSET_PX],
-      duration: OVERLAP_PAN_DURATION_MS,
     });
 
     return seriesIds;
