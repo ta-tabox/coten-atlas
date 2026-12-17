@@ -7,7 +7,7 @@
  * 画面の複数の部品が読む状態はこのコンポーネントが持ち、子へは props で渡す。
  */
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import type {
   ErrorEvent as MapErrorEvent,
   MapLayerMouseEvent,
@@ -28,12 +28,9 @@ import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
 import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
+import { useViewPadding } from "@/components/map/use-view-padding";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
-import {
-  DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
-  HEADER_HEIGHT_PX,
-  PANEL_RIGHT_EDGE_PX,
-} from "@/components/screen/panel-layout";
+import { HEADER_HEIGHT_PX } from "@/components/screen/panel-layout";
 import { useEpisodes } from "@/components/screen/use-episodes";
 import { useIsDesktop } from "@/components/screen/use-is-desktop";
 import { useUrlState } from "@/components/screen/use-url-state";
@@ -49,7 +46,6 @@ import { getSeriesEpisodesState } from "@/lib/episodes";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
-import { getDelayedEasing } from "@/lib/map/camera-easing";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
@@ -75,27 +71,10 @@ import {
 } from "@/lib/map/loci";
 import { getRelatedSeries } from "@/lib/map/related-series";
 import { getSelectionPanelSections } from "@/lib/map/series-panel";
-import { listHeightPx, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
-import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import type { Series, SeriesList } from "@/lib/schema/series";
-
-/** 選んだシリーズの代表点へ、地図の中心を移すのにかける時間（ミリ秒）。 */
-const PAN_DURATION_MS = 1200;
-
-/**
- * 選んだシリーズの代表点へ地図を移し始めるまでの待ち時間（ミリ秒）。
- *
- * 選んだ点のアニメーションを止まった地図の上で見せてから移すので、そのアニメーションの時間と同じにする。
- */
-const PAN_DELAY_MS = MOTION_TOKENS["duration-tap"];
-
-/** 地図の中心を代表点へ移す動きの、`PAN_DELAY_MS` だけ待ってから進むイージング。 */
-const PAN_EASING = getDelayedEasing(PAN_DELAY_MS, PAN_DURATION_MS);
-
-/** 一覧パネルと詳細カードの開閉に合わせて地図の視野をずらすのにかける時間（ミリ秒）。 */
-const PADDING_DURATION_MS = 300;
 
 type MapCanvasProps = {
   loci: MapLocusCollection;
@@ -120,41 +99,6 @@ function getEraSliderClose({
   close: () => void;
 }): (() => void) | null {
   return !isDesktop && sheetStage === SHEET_STAGE.list ? close : null;
-}
-
-/** 地図の視野の上・左・右・下の余白（px）。 */
-type ViewPadding = { top: number; left: number; right: number; bottom: number };
-
-/**
- * 地図の視野から、一覧パネルに隠れる左の幅・詳細カードに隠れる右の幅・ヘッダーに隠れる上の高さ・シートに隠れる下の高さを除く余白（px）を返す。
- * デスクトップの幅では左と右だけを、スマホの幅では上と下だけを 0 でなくする。
- */
-function getViewPadding({
-  isDesktop,
-  isPanelOpen,
-  isDetailCardOpen,
-  sheetTargetHeight,
-}: {
-  isDesktop: boolean;
-  isPanelOpen: boolean;
-  isDetailCardOpen: boolean;
-  sheetTargetHeight: number;
-}): ViewPadding {
-  if (!isDesktop) {
-    return {
-      top: HEADER_HEIGHT_PX,
-      left: 0,
-      right: 0,
-      bottom: sheetTargetHeight,
-    };
-  }
-
-  return {
-    top: 0,
-    left: isPanelOpen ? PANEL_RIGHT_EDGE_PX : 0,
-    right: isDetailCardOpen ? DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX : 0,
-    bottom: 0,
-  };
 }
 
 /** ベースマップの上に、上端のヘッダー・`loci` の代表点・`seriesList` の一覧・`eras` の era スライダー・選択したシリーズの詳細カードを重ねて描く。 */
@@ -203,45 +147,13 @@ export default function MapCanvas({
 
   const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
 
-  const viewPadding = getViewPadding({
+  const { viewPadding, syncPadding, panToSelection } = useViewPadding({
+    mapRef,
     isDesktop,
     isPanelOpen,
     isDetailCardOpen: isDetailCardShown,
     sheetTargetHeight,
   });
-
-  // 視野へ最後に渡した余白。
-  // 選択の移動が余白を渡した後に、同じ余白だけの移動が重なって選択の移動を打ち切るのを避ける。
-  const appliedPadding = useRef(viewPadding);
-
-  /** 現在の幅・段・選択に合う余白が、最後に視野へ渡した余白と違えば、`duration` ミリ秒かけて視野へ渡す。 */
-  function syncPadding(duration: number): void {
-    if (
-      viewPadding.top === appliedPadding.current.top &&
-      viewPadding.left === appliedPadding.current.left &&
-      viewPadding.right === appliedPadding.current.right &&
-      viewPadding.bottom === appliedPadding.current.bottom
-    ) {
-      return;
-    }
-
-    appliedPadding.current = viewPadding;
-    mapRef.current?.easeTo({
-      padding: viewPadding,
-      duration,
-    });
-  }
-
-  // initialViewState は最初の描画にしか効かないので、一覧パネルと詳細カードの開閉・シートの段・幅の変化は easeTo で視野へ渡す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: syncPadding は毎回作り直す関数で、余白を決める値を依存に並べる。
-  useEffect(() => {
-    syncPadding(PADDING_DURATION_MS);
-  }, [
-    viewPadding.top,
-    viewPadding.left,
-    viewPadding.right,
-    viewPadding.bottom,
-  ]);
 
   // 選択時のアニメーションは、この選択の変化（`change`）を受ける二か所で描く。
   // 点の芯と輪は地図のレイヤの paint を書き換える `usePointMotion`、飛び散る粒は地図に重ねた要素の `SelectionParticles`（下の JSX）が描く。
@@ -318,21 +230,7 @@ export default function MapCanvas({
       return;
     }
 
-    // 詳細カードとスマホの幅の `list` の段のシートは選択の後の描画で開くので、開いた後の余白を移動と同時に渡す。
-    const padding = getViewPadding({
-      isDesktop,
-      isPanelOpen,
-      isDetailCardOpen: true,
-      sheetTargetHeight: listHeightPx(window.innerHeight),
-    });
-
-    appliedPadding.current = padding;
-    mapRef.current?.easeTo({
-      center: anchor.geometry.coordinates,
-      padding,
-      duration: PAN_DELAY_MS + PAN_DURATION_MS,
-      easing: PAN_EASING,
-    });
+    panToSelection(anchor.geometry.coordinates);
   }
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
@@ -488,7 +386,7 @@ export default function MapCanvas({
       onMoveStart={closeOverlaysOnUserMove}
       onMove={updateOverlayAnchors}
       onMouseMove={hover.showTooltipAt}
-      onLoad={() => syncPadding(0)}
+      onLoad={syncPadding}
       onError={reportMapError}
       // onMouseEnter と onMouseLeave は、interactiveLayerIds のレイヤの Locus に入った時と出た時にだけ呼ばれる。
       // cursor を undefined にすると、react-map-gl は canvas の style.cursor を空にし、MapLibre の既定の grab に戻す。
