@@ -19,7 +19,7 @@
 | 初期位置         | 地図に出るシリーズが最も多く重なる era の区間の中央。その区間が無ければ描画時に throw する |
 | 目盛り           | 1 区間を 100 目盛りに割る。キーボードの操作はブラウザ既定の挙動に任せる                    |
 
-決定時点の初期位置は古代（id `ancient`）の区間の中央で、現況の区間は `web/src/components/map/MapCanvas.tsx` の `INITIAL_ERA_ID` が持つ。
+決定時点の初期位置は古代（id `ancient`）の区間の中央で、現況の区間は `web/src/lib/map/initial-view.ts` の `INITIAL_ERA_ID` が持つ。
 
 ## 理由
 
