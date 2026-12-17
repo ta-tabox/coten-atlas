@@ -15,6 +15,7 @@ import {
   useDelayedPress,
 } from "@/components/motion/use-delayed-press";
 import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRow";
+import type { AnchorSide } from "@/lib/map/anchor-side";
 import type { Series } from "@/lib/schema/series";
 
 type SeriesCandidateCardProps = {
@@ -26,7 +27,7 @@ type SeriesCandidateCardProps = {
    * 矢印を出す辺。
    * `above` なら下辺から、`below` なら上辺から出す。
    */
-  side: "above" | "below";
+  side: AnchorSide;
   /** 一覧の高さの上限（px）。 */
   maxHeightPx: number;
   onSelect: (seriesId: string) => void;

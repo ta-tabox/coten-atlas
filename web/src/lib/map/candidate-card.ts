@@ -2,6 +2,8 @@
  * 重なった代表点の候補の一覧の吹き出しが、代表点の上か下に出る位置を決める関数と、吹き出しの幅と高さの上限を置く。
  */
 
+import { type AnchorSide, getAnchorSide } from "@/lib/map/anchor-side";
+
 /** 候補の一覧の吹き出しの幅（px）。 */
 export const CANDIDATE_CARD_WIDTH_PX = 288;
 
@@ -49,7 +51,7 @@ type CandidateCardPlacementArgs = {
 };
 
 type CandidateCardPlacement = {
-  side: "above" | "below";
+  side: AnchorSide;
   /** 代表点の上に置くときは吹き出しの下辺、下に置くときは上辺の、垂直位置（px）。 */
   top: number;
   /** 一覧の高さの上限（px）。 */
@@ -58,9 +60,7 @@ type CandidateCardPlacement = {
 
 /**
  * 吹き出しを代表点の上下どちらに置くかと、一覧の高さの上限を求めて返す。
- * 上に収まるなら上、上に収まらず下に収まるなら下に置く。
- * どちらにも収まらないなら、広い方へ置き、一覧の上限をその広さまで縮める。
- * 使える範囲は、上端が `topClearance`、下端が画面の下端から `bottomClearance` を除いた位置である。
+ * 上下の選び方は `getAnchorSide` に従い、どちらにも収まらず広い方へ置いたときは、一覧の上限をその広さまで縮める。
  */
 export function getCandidateCardPlacement({
   pointY,
@@ -70,14 +70,14 @@ export function getCandidateCardPlacement({
   bottomClearance,
   viewportHeight,
 }: CandidateCardPlacementArgs): CandidateCardPlacement {
-  const spaceAbove = Math.max(0, pointY - gap - topClearance);
-  const spaceBelow = Math.max(
-    0,
-    viewportHeight - bottomClearance - (pointY + gap),
-  );
-  const side =
-    cardHeight <= spaceAbove || spaceAbove >= spaceBelow ? "above" : "below";
-  const space = side === "above" ? spaceAbove : spaceBelow;
+  const { side, space } = getAnchorSide({
+    pointY,
+    height: cardHeight,
+    gap,
+    topClearance,
+    bottomClearance,
+    viewportHeight,
+  });
 
   return {
     side,

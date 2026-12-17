@@ -1557,6 +1557,19 @@ describe("MapCanvas（代表点へのホバー）", () => {
     expect(seriesLayersProps().selectedSeries).toBeNull();
   });
 
+  it("ツールチップを出すとき、上をヘッダーの高さだけ空ける", async () => {
+    await renderWithFakeTimers();
+
+    act(() =>
+      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
+    );
+    wait(TOOLTIP_SHOW_DELAY_MS);
+
+    expect(getChildProps(SeriesTooltipOverlay).topClearance).toBe(
+      HEADER_HEIGHT_PX,
+    );
+  });
+
   it("同じ代表点の上でマウスが動き続けても、待ちを延ばさずツールチップを出す", async () => {
     await renderWithFakeTimers();
 
