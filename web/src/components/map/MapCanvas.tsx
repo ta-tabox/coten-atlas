@@ -430,7 +430,7 @@ export default function MapCanvas({
         </div>
       )}
 
-      {/* 地図を暗くする層は、一覧・詳細・シートより先に置き、同じ重なりの順位の中でそれらの下に来るようにする。 */}
+      {/* 地図を暗くする層は、一覧パネル・詳細カード・シートより先に置き、同じ重なりの順位の中で一覧パネル・詳細カード・シートの下に来るようにする。 */}
       {isCrossThemeOpen && (
         <div className="absolute inset-0 z-10">
           <CrossThemeBackdrop onClose={closeCrossTheme} />
