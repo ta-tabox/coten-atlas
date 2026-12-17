@@ -8,7 +8,7 @@
 
 import type http from "node:http";
 import { expect, type Page, test } from "@playwright/test";
-import { findCirclePoint } from "@scripts/e2e";
+import { findCirclePoint, type ScreenPoint } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import { HEADER_HEIGHT_PX } from "@/components/screen/panel-layout";
 
@@ -20,8 +20,6 @@ const CLUSTER_CORE_OFFSET_PX = 8;
 
 /** クラスターをヘッダーの下のこの高さまで寄せて押す（px）。 */
 const CLUSTER_TARGET_Y_PX = 140;
-
-type Point = { x: number; y: number };
 
 let server: http.Server | undefined;
 
@@ -37,12 +35,16 @@ test.afterEach(() => {
 });
 
 /** `SEARCH_TOP_PX` より下で、地図の canvas が最前面にある円のうち最も上のものの位置を返す。 */
-function findTopmostCircle(page: Page): Promise<Point | null> {
+function findTopmostCircle(page: Page): Promise<ScreenPoint | null> {
   return findCirclePoint(page, { searchTop: SEARCH_TOP_PX, order: "topmost" });
 }
 
 /** 地図の空いた位置を `from` から `to` へドラッグして、地図を動かす。 */
-async function dragMap(page: Page, from: Point, to: Point): Promise<void> {
+async function dragMap(
+  page: Page,
+  from: ScreenPoint,
+  to: ScreenPoint,
+): Promise<void> {
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 10 });
@@ -59,7 +61,7 @@ test("ヘッダーのすぐ下のクラスターを押すと、吹き出しが�
   await expect.poll(() => findTopmostCircle(page)).not.toBeNull();
 
   // 地図の動きが落ち着くのを待ってから撮り直すので、寄せ切れなかったときは測り直して、届くまで繰り返す。
-  let cluster: Point | null = null;
+  let cluster: ScreenPoint | null = null;
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
     await page.waitForTimeout(800);
