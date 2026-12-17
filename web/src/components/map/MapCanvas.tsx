@@ -45,11 +45,7 @@ import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import SiteHeader from "@/components/site-header/SiteHeader";
-import {
-  EPISODES_KIND,
-  type EpisodesState,
-  episodesForSeries,
-} from "@/lib/episodes";
+import { getSeriesEpisodesState } from "@/lib/episodes";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
@@ -73,6 +69,7 @@ import {
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
+  getPlaceName,
   lociForSeries,
   type MapLocusCollection,
 } from "@/lib/map/loci";
@@ -111,31 +108,6 @@ type MapCanvasProps = {
   /** `end` が `ERA_END_PRESENT` の era の右端に置く年。 */
   presentEnd: number;
 };
-
-/**
- * `series` の代表点の事物の地名を返す。
- * 位置なしのシリーズには null を返す。
- */
-function getPlaceName(loci: MapLocusCollection, series: Series): string | null {
-  return findAnchorLocus(loci, series)?.properties.name ?? null;
-}
-
-/**
- * `state` を `seriesId` に割り当てられたエピソードだけに絞り込んで返す。
- * `loading` と `error` はそのまま返す。
- *
- * 絞り込めるのは `loaded` になった後だけである。
- */
-function getEpisodes(state: EpisodesState, seriesId: string): EpisodesState {
-  if (state.kind !== EPISODES_KIND.loaded) {
-    return state;
-  }
-
-  return {
-    kind: EPISODES_KIND.loaded,
-    episodes: episodesForSeries(state.episodes, seriesId),
-  };
-}
 
 /** スマホの幅のシートが `list` の段にいるときだけ、era スライダーを閉じる操作（`close`）を返し、それ以外は null を返す。 */
 function getEraSliderClose({
@@ -461,7 +433,7 @@ export default function MapCanvas({
         <SeriesDetailBody
           series={selectedSeries}
           placeName={getPlaceName(loci, selectedSeries)}
-          episodes={getEpisodes(episodes, selectedSeries.id)}
+          episodes={getSeriesEpisodesState(episodes, selectedSeries.id)}
           relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
           onSelect={selectAfterPress}
           navigation={
@@ -575,7 +547,7 @@ export default function MapCanvas({
               <SeriesDetailCard
                 series={selectedSeries}
                 placeName={getPlaceName(loci, selectedSeries)}
-                episodes={getEpisodes(episodes, selectedSeries.id)}
+                episodes={getSeriesEpisodesState(episodes, selectedSeries.id)}
                 relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
                 onSelect={selectAfterPress}
                 isOpen={isDetailCardOpen}

@@ -103,6 +103,17 @@ export function findAnchorLocus(
 }
 
 /**
+ * `series` の代表点の事物の地名を返す。
+ * 位置なしのシリーズには null を返す。
+ */
+export function getPlaceName(
+  loci: MapLocusCollection,
+  series: Series,
+): string | null {
+  return findAnchorLocus(loci, series)?.properties.name ?? null;
+}
+
+/**
  * `loci` から、`seriesId` が `seriesList` のどれかの `id` と一致する事物だけを、`loci` の並び順のまま残して返す。
  *
  * タグで絞り込んだシリーズの点だけを地図に描くために、絞った後のシリーズを `seriesList` に渡して呼ぶ。

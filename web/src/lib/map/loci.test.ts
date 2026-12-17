@@ -6,7 +6,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { findAnchorLocus, lociForSeries, toMapLoci } from "@/lib/map/loci";
+import {
+  findAnchorLocus,
+  getPlaceName,
+  lociForSeries,
+  toMapLoci,
+} from "@/lib/map/loci";
 import {
   type Locus,
   type LocusCollection,
@@ -176,6 +181,15 @@ describe("findAnchorLocus", () => {
     const loci = toMapLoci(lociOf(MECCA, SPARTA_CITY), SERIES);
 
     expect(findAnchorLocus(loci, SERIES[2])).toBeNull();
+  });
+});
+
+describe("getPlaceName", () => {
+  it("シリーズの代表点の地名を返し、位置なしのシリーズには null を返す", () => {
+    const loci = toMapLoci(lociOf(MECCA, SPARTA_CITY), SERIES);
+
+    expect(getPlaceName(loci, SERIES[0])).toBe("スパルタ");
+    expect(getPlaceName(loci, SERIES[2])).toBeNull();
   });
 });
 
