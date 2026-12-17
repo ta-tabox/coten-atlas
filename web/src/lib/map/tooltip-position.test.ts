@@ -31,6 +31,7 @@ describe("getTooltipTop", () => {
         tooltipHeight: 40,
         gap: 12,
         topClearance: 56,
+        viewportHeight: 800,
       }),
     ).toBe(248);
   });
@@ -42,6 +43,7 @@ describe("getTooltipTop", () => {
         tooltipHeight: 40,
         gap: 12,
         topClearance: 56,
+        viewportHeight: 800,
       }),
     ).toBe(92);
   });
@@ -53,7 +55,21 @@ describe("getTooltipTop", () => {
         tooltipHeight: 40,
         gap: 12,
         topClearance: 56,
+        viewportHeight: 800,
       }),
     ).toBe(56);
+  });
+
+  it("上にも下にも収まらないとき、広い方の上へ置く", () => {
+    // 上に使える高さは 120 - 12 - 56 = 52px、下は 150 - (120 + 12) = 18px で、どちらにも 60px が入らない。
+    expect(
+      getTooltipTop({
+        pointY: 120,
+        tooltipHeight: 60,
+        gap: 12,
+        topClearance: 56,
+        viewportHeight: 150,
+      }),
+    ).toBe(48);
   });
 });

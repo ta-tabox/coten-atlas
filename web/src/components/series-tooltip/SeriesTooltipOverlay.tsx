@@ -62,6 +62,7 @@ export default function SeriesTooltipOverlay({
           topClearance:
             document.querySelector("header")?.getBoundingClientRect().bottom ??
             0,
+          viewportHeight: window.innerHeight,
         }),
       }}
     >
