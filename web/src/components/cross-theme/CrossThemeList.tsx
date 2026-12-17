@@ -50,7 +50,6 @@ export default function CrossThemeList({
         </p>
       </div>
 
-      {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。 */}
       <ul className="mx-2 flex min-h-0 flex-col divide-y divide-rule overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pt-1">
         {seriesList.map((series) => (
           <li key={series.id}>
