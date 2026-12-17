@@ -8,7 +8,7 @@
  * どのシリーズをどちらの区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import CollapseButton from "@/components/shared/CollapseButton";
@@ -31,6 +31,11 @@ type SeriesPanelProps = {
   /** タグが押されたときに押したタグを足し引きした配列を、絞り込みが解除されたときに空配列を渡して呼ぶ。 */
   onSelectedTagsChange: (tags: string[]) => void;
   /**
+   * タグの絞り込みの帯の下に置く、横断テーマのモードに入るボタン。
+   * null なら置かない。
+   */
+  crossThemeEntry: ReactNode;
+  /**
    * 一覧を開いているか。
    * 地図の視野を一覧の幅だけずらす親が読むので、親が持つ。
    */
@@ -50,6 +55,7 @@ export default function SeriesPanel({
   tags,
   selectedTags,
   onSelectedTagsChange,
+  crossThemeEntry,
   isOpen,
   onOpenChange,
 }: SeriesPanelProps) {
@@ -96,6 +102,7 @@ export default function SeriesPanel({
           tags={tags}
           selectedTags={selectedTags}
           onSelectedTagsChange={onSelectedTagsChange}
+          crossThemeEntry={crossThemeEntry}
         />
       </aside>
       {!isOpen && (

@@ -2,13 +2,16 @@
 
 /**
  * スマホの幅のシートに、era スライダーと、選択が無ければシリーズの一覧を、選択があればそのシリーズの詳細を入れる部品である。
+ * 横断テーマのモードの間は、シリーズの一覧の代わりに横断テーマの一覧を入れ、era スライダーを入れない。
  * シートの段と era スライダーを出すかの状態は持たず、`MapCanvas` が持つ。
  */
 
 import type { ReactNode } from "react";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
+import CrossThemeList from "@/components/cross-theme/CrossThemeList";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import type {
+  CrossThemeValues,
   EraSliderValues,
   SeriesDetailValues,
   SeriesListValues,
@@ -28,6 +31,7 @@ type MobileMapSheetProps = {
   /** シートの見出しに出す、era スライダーが指す年の範囲。 */
   eraWindowLabel: string;
   list: SeriesListValues;
+  crossTheme: CrossThemeValues;
   /** 選択が無ければ null で、シートに一覧を入れる。 */
   detail: SeriesDetailValues | null;
   onSelect: (seriesId: string) => void;
@@ -35,7 +39,19 @@ type MobileMapSheetProps = {
   onDeselect: () => boolean;
 };
 
-/** シートを描き、選択の有無に合わせて一覧か詳細を中に描く。 */
+/** シートの名前として読み上げに使う文字を、詳細を出しているか（`isDetailShown`）と横断テーマのモードか（`isCrossThemeOpen`）から返す。 */
+function getSheetLabel(
+  isDetailShown: boolean,
+  isCrossThemeOpen: boolean,
+): string {
+  if (isDetailShown) {
+    return "シリーズの詳細";
+  }
+
+  return isCrossThemeOpen ? "横断テーマ" : "シリーズ一覧";
+}
+
+/** シートを描き、選択の有無とモードに合わせて、シリーズの一覧か横断テーマの一覧か詳細を中に描く。 */
 export default function MobileMapSheet({
   stage,
   onStageChange,
@@ -45,16 +61,28 @@ export default function MobileMapSheet({
   eraSliderValues,
   eraWindowLabel,
   list,
+  crossTheme,
   detail,
   onSelect,
   onDeselect,
 }: MobileMapSheetProps) {
   let content: ReactNode;
 
-  if (detail === null) {
+  if (detail === null && crossTheme.isOpen) {
     content = (
       <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
-        <SeriesPanelBody {...list} onSelect={onSelect} />
+        <CrossThemeList
+          seriesList={crossTheme.seriesList}
+          selectedSeriesId={list.selectedSeriesId}
+          onSelect={onSelect}
+          onClose={crossTheme.onClose}
+        />
+      </div>
+    );
+  } else if (detail === null) {
+    content = (
+      <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
+        <SeriesPanelBody {...list} crossThemeEntry={null} onSelect={onSelect} />
       </div>
     );
   } else {
@@ -66,7 +94,8 @@ export default function MobileMapSheet({
           navigation={
             <SeriesDetailSheetNavigation
               onBackToList={onDeselect}
-              isEraSliderShown={isEraSliderShown}
+              // 横断テーマのモードの間はシートに era スライダーを入れないので、出し直すボタンも出させない。
+              isEraSliderShown={isEraSliderShown || crossTheme.isOpen}
               onShowEraSlider={() => onEraSliderShownChange(true)}
               onCollapse={() => onStageChange(SHEET_STAGE.era)}
             />
@@ -81,21 +110,23 @@ export default function MobileMapSheet({
     <BottomSheet
       stage={stage}
       onStageChange={onStageChange}
-      label={detail === null ? "シリーズ一覧" : "シリーズの詳細"}
+      label={getSheetLabel(detail !== null, crossTheme.isOpen)}
       eraSlider={
-        <SheetEraSlider
-          {...eraSliderValues}
-          isSelected={detail !== null}
-          onClose={
-            stage === SHEET_STAGE.list
-              ? () => onEraSliderShownChange(false)
-              : null
-          }
-        />
+        !crossTheme.isOpen && (
+          <SheetEraSlider
+            {...eraSliderValues}
+            isSelected={detail !== null}
+            onClose={
+              stage === SHEET_STAGE.list
+                ? () => onEraSliderShownChange(false)
+                : null
+            }
+          />
+        )
       }
       eraWindowLabel={eraWindowLabel}
       isEraSliderShown={isEraSliderShown}
-      hasRestoreEraSliderButton={detail === null}
+      hasRestoreEraSliderButton={detail === null && !crossTheme.isOpen}
       onEraSliderShownChange={onEraSliderShownChange}
       onTargetHeightChange={onTargetHeightChange}
     >

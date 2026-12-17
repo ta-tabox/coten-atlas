@@ -15,8 +15,20 @@ import type { Series, SeriesList } from "@/lib/schema/series";
 /** 一覧パネルとシートの一覧に並べる区画とタグの絞り込み。 */
 export type SeriesListValues = Omit<
   ComponentProps<typeof SeriesPanelBody>,
-  "onSelect"
+  "onSelect" | "crossThemeEntry"
 >;
+
+/**
+ * 横断テーマのモードに入っているかと、モードで並べるシリーズと、モードへの出入りの操作。
+ * `MapCanvas` が持ち、モードの間は一覧の代わりに横断テーマの一覧を出させ、era スライダーを出させない。
+ */
+export type CrossThemeValues = {
+  isOpen: boolean;
+  /** `listCrossThemeSeries` が返した、位置なしのシリーズ。 */
+  seriesList: Series[];
+  onOpen: () => void;
+  onClose: () => void;
+};
 
 /** 詳細カードとシートの詳細に出す、選択中のシリーズとその地名・エピソード・関連するシリーズ。 */
 export type SeriesDetailValues = Pick<

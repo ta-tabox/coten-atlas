@@ -4,7 +4,7 @@
  */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
@@ -63,13 +63,27 @@ function unlocatedSection(): HTMLElement {
   return screen.getByRole("region", { name: /場所や時代をまたぐシリーズ/ });
 }
 
-/** 開閉を親の代わりに持って `SeriesPanel` を描く。 */
-function OpenableSeriesPanel(
-  props: Omit<ComponentProps<typeof SeriesPanel>, "isOpen" | "onOpenChange">,
-) {
+/**
+ * 開閉を親の代わりに持って `SeriesPanel` を描く。
+ * `crossThemeEntry` を渡さなければ、横断テーマのモードに入るボタンを置かない。
+ */
+function OpenableSeriesPanel({
+  crossThemeEntry = null,
+  ...props
+}: Omit<
+  ComponentProps<typeof SeriesPanel>,
+  "isOpen" | "onOpenChange" | "crossThemeEntry"
+> & { crossThemeEntry?: ReactNode }) {
   const [isOpen, setIsOpen] = useState(true);
 
-  return <SeriesPanel {...props} isOpen={isOpen} onOpenChange={setIsOpen} />;
+  return (
+    <SeriesPanel
+      {...props}
+      crossThemeEntry={crossThemeEntry}
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+    />
+  );
 }
 
 /** 名前が `name` のボタンを押し、押した結果を反映するまで待つ時間を進める。 */
@@ -109,6 +123,22 @@ describe("SeriesPanel", () => {
       within(unlocatedSection()).getByRole("button", { name: /お金の歴史/ }),
     ).toBeVisible();
     expect(within(onMapSection()).queryByText("お金の歴史")).toBeNull();
+  });
+
+  it("渡された横断テーマのモードに入るボタンを、一覧パネルの中に置く", () => {
+    render(
+      <OpenableSeriesPanel
+        sections={SECTIONS}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        crossThemeEntry={<button type="button">横断テーマ</button>}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(
+      within(panelFrame()).getByRole("button", { name: "横断テーマ" }),
+    ).toBeVisible();
   });
 
   it("パネルの見出しで、並べているのがコテンラジオのシリーズだと言う", () => {

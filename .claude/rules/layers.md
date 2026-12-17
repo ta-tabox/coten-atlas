@@ -72,13 +72,14 @@ paths:
 
 | 状態 | 持つ部品 | 書く部品 | 読む部品 |
 |---|---|---|---|
-| 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard`・`SeriesDetailSheetNavigation`・`EraSliderDeselectButton` | `SeriesLayers`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailCard` |
+| 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`CrossThemeList`・`SeriesDetailBody`・`SeriesDetailCard`・`SeriesDetailSheetNavigation`・`EraSliderDeselectButton` | `SeriesLayers`・`SeriesPanelBody`・`CrossThemeList`・`SeriesDetailBody`・`SeriesDetailCard` |
 | era スライダーの位置（`eraPosition`） | `src/components/screen/use-url-state.ts` | `EraSlider`・`MapCanvas` | `EraSlider`・`SeriesLayers`・`SeriesPanelBody` |
 | タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelBody` | `SeriesLayers`・`SeriesPanelBody` |
 | エピソードの取得の状態（`EpisodesState`） | `src/components/screen/use-episodes.ts` | `useEpisodes` | `SeriesDetailBody` |
 | 重なった代表点の候補（`overlap`） | `src/components/map/pointer/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/layers/use-clusters.ts` | `MapCanvas` | `useClusters` |
 | 選択の変化（`change`） | `src/components/map/motion/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
+| 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`CrossThemeOpenButton`・`CrossThemeList`・`CrossThemeBackdrop` | `DesktopMapOverlays`・`MobileMapSheet` |
 | シートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートで era スライダーを出すか（`isEraSliderShown`） | `src/components/map/MapCanvas.tsx` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートの目標の高さ（`sheetTargetHeightPx`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |

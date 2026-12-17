@@ -8,7 +8,7 @@
  * 区画ごとの開閉だけをここで持ち、外枠が隠れても残すかは外枠が決める。
  */
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import SeriesPanelSection from "@/components/series-panel/SeriesPanelSection";
 import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
 import { formatTagCondition } from "@/lib/format";
@@ -30,6 +30,11 @@ type SeriesPanelBodyProps = {
   selectedTags: string[];
   /** タグが押されたときに押したタグを足し引きした配列を、絞り込みが解除されたときに空配列を渡して呼ぶ。 */
   onSelectedTagsChange: (tags: string[]) => void;
+  /**
+   * タグの絞り込みの帯の下に置く、横断テーマのモードに入るボタン。
+   * null なら置かない。
+   */
+  crossThemeEntry: ReactNode;
 };
 
 /** タグの絞り込みの帯の下に、2 つの区画を縦に並べる。 */
@@ -40,6 +45,7 @@ export default function SeriesPanelBody({
   tags,
   selectedTags,
   onSelectedTagsChange,
+  crossThemeEntry,
 }: SeriesPanelBodyProps) {
   const [isOnMapExpanded, setIsOnMapExpanded] = useState(true);
   const [isUnlocatedExpanded, setIsUnlocatedExpanded] = useState(true);
@@ -61,6 +67,12 @@ export default function SeriesPanelBody({
           onSelectedTagsChange={onSelectedTagsChange}
         />
       </div>
+
+      {crossThemeEntry !== null && (
+        <div className="shrink-0 border-b border-rule px-4 py-2">
+          {crossThemeEntry}
+        </div>
+      )}
 
       {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。 */}
       <div className="flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar px-2 pt-2 pb-1">
