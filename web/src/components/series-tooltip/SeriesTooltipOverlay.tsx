@@ -21,6 +21,8 @@ type SeriesTooltipOverlayProps = {
   series: Series[];
   /** ツールチップが指す代表点の、地図の左上からの位置。 */
   anchor: ScreenPoint;
+  /** 画面の上端から、ヘッダーに隠れて使えない高さ（px）。 */
+  topClearance: number;
 };
 
 /**
@@ -31,6 +33,7 @@ type SeriesTooltipOverlayProps = {
 export default function SeriesTooltipOverlay({
   series,
   anchor,
+  topClearance,
 }: SeriesTooltipOverlayProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -59,9 +62,7 @@ export default function SeriesTooltipOverlay({
           pointY: anchor.y,
           tooltipHeight: size.height,
           gap: TOOLTIP_GAP_PX,
-          topClearance:
-            document.querySelector("header")?.getBoundingClientRect().bottom ??
-            0,
+          topClearance,
           viewportHeight: window.innerHeight,
         }),
       }}
