@@ -18,7 +18,7 @@ jobs:
     # step でなく job に置く。
     # step だけを止めると job は成功で終わり、中身が空の成功と実際にレビューが走った成功を check 一覧で区別できなくなる。
     # 他のラベルを付けるたびにレビューが走ると同じ指摘が積むので、labeled はラベル claude-review のときだけ通す。
-    # 同期のボットが開く PR（ブランチ sync/episodes）は除く。
+    # 調整: 同期のボットが開く PR（ブランチ sync/episodes）は除く。
     # 差分は生成した catalog/episodes.json だけで、claude-code-action はボットが起動した run を拒否して赤い ✗ を残す。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -72,11 +72,11 @@ jobs:
           # 言語・文体の指定は prompt でなく system prompt へ置く。prompt の中身はスラッシュコマンドの引数として解釈されうるので、指示が届く保証が無い。
           # 非対話モードでは allowedTools に無いツールが拒否されるので、差分を読むための git を名指しで開ける（履歴を書き換えるサブコマンドは渡さない）。
           # checkout が fetch-depth: 1 で origin/main を持たないため、origin/main...HEAD の差分には fetch が要る。
-          # 連鎖したコマンドは && で分割して一つずつ照合されるので、fetch を落とすと diff の側が許可されていても前半で止まる。
+          # 連鎖したコマンドは && で分割して一つずつ照合されるので、fetch を許可リストから外すと diff の側が許可されていても前半で止まる。
           # /code-review はプラグインのスラッシュコマンドで、起動そのものが Skill ツールを通る。
           # Skill を開けないとコマンドの本体が一行も走らず、エージェントが即興でレビューを書く経路へ落ちる（2026-08-30 に実測）。
           # コマンド定義は手順 1〜5 をすべてサブエージェントへ分けるので、その起動（Agent）も要る。
-          # 綴りは 2026-08-30 の実走で確かめた（Agent が 7 回・Task は 0 回）。
+          # 正しいツール名は Agent であることを 2026-08-30 の実走で確かめた（Agent が 7 回・Task は 0 回）。
           # コマンド定義が frontmatter で宣言している gh の読み取りも開ける。
           # 本文が「GitHub とのやり取りは gh CLI で行い web fetch は使わない」と指定しており、PR の状態と差分の取得がここに乗っている。
           # 書き込み（gh pr comment）は開けない。
@@ -91,7 +91,7 @@ jobs:
       # 拒否が残り続けるとき allowlist の穴なのか別の要因なのかを分けられないので、ここで artifact へ出す。
       # 拒否を読みたいのは落ちた回でもあるので if: always()。
       # 中身にはレビュー本文と読んだ差分に加えて、途中の思考とツール呼び出しの引数が入る。
-      # public な器では artifact も同じ範囲へ公開されるため、保持期間を既定の 90 日から 2 日へ切る
+      # public なリポジトリでは artifact も同じ範囲へ公開されるため、保持期間を既定の 90 日から 2 日へ切る
       # （拒否を調べるのはレビューの直後なので、2 日で足りる）。
       - name: Upload Claude execution output
         uses: actions/upload-artifact@v7
@@ -108,6 +108,7 @@ jobs:
   # 観点を足すときは、perspectives/ に md を一つ置いて matrix に名前を一つ足す。
   claude-perspective-review:
     # 絞りは上の job と同じ（理由は上の job のコメント）。
+    # 調整: 同期のボットが開く PR（ブランチ sync/episodes）も上の job と同じく除く。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&
