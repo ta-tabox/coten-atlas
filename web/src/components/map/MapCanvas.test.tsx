@@ -1176,7 +1176,7 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBe(true);
   });
 
-  it("選択中は取っ手の下の「時代を変える」を出さず、詳細の操作の行へ era スライダーを出しているかと出し直す操作を渡す", async () => {
+  it("選択中は取っ手の下の「時代を変える」を出さず、era スライダーを隠したときだけ、詳細の操作の行へ「年表で見る」を出させて出し直す操作を渡す", async () => {
     await renderMapCanvas();
 
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(true);
@@ -1184,11 +1184,11 @@ describe("MapCanvas（スマホの幅）", () => {
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
-    expect(detailNavigationProps().isEraSliderShown).toBe(true);
+    expect(detailNavigationProps().hasShowEraSliderButton).toBe(false);
 
     act(() => bottomSheetProps().onEraSliderShownChange(false));
 
-    expect(detailNavigationProps().isEraSliderShown).toBe(false);
+    expect(detailNavigationProps().hasShowEraSliderButton).toBe(true);
 
     act(() => detailNavigationProps().onShowEraSlider());
 
