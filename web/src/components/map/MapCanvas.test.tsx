@@ -287,7 +287,7 @@ const LAYOUT_COMPONENTS: ReadonlySet<unknown> = new Set([
  * `element` の子の要素を返す。
  * `element` が `LAYOUT_COMPONENTS` の部品なら、その部品を関数として呼んで返した要素を返す。
  */
-function childrenOf(
+function getChildren(
   element: ReactElement<{ children?: ReactNode }>,
 ): ReactNode {
   if (LAYOUT_COMPONENTS.has(element.type)) {
@@ -316,7 +316,7 @@ function findElementOfType(
       return child;
     }
 
-    const nested = findElementOfType(childrenOf(child), type);
+    const nested = findElementOfType(getChildren(child), type);
 
     if (nested !== undefined) {
       return nested;
