@@ -79,8 +79,8 @@ paths:
 | 重なった代表点の候補（`overlap`） | `src/components/map/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/use-clusters.ts` | `MapCanvas` | `useClusters` |
 | 選択の変化（`change`） | `src/components/map/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
-| シートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`BottomSheet` | `BottomSheet` |
-| シートで era スライダーを出すか（`isEraSliderShown`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`BottomSheet` | `BottomSheet` |
+| シートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
+| シートで era スライダーを出すか（`isEraSliderShown`） | `src/components/map/MapCanvas.tsx` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートの目標の高さ（`sheetTargetHeight`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |
 
 ## プロジェクト固有（育てる欄）

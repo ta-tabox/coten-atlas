@@ -31,6 +31,7 @@ import BasemapErrorCover from "@/components/map/BasemapErrorCover";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
 import MapCanvas from "@/components/map/MapCanvas";
+import MobileMapSheet from "@/components/map/MobileMapSheet";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import {
@@ -279,6 +280,7 @@ function lastProps(): MockMapProps {
 const LAYOUT_COMPONENTS: ReadonlySet<unknown> = new Set([
   BasemapErrorCover,
   DesktopMapOverlays,
+  MobileMapSheet,
 ]);
 
 /**

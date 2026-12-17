@@ -7,17 +7,16 @@
  * 画面の複数の部品が読む状態はこのコンポーネントが持ち、子へは props で渡す。
  */
 
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type {
   MapLayerMouseEvent,
   MapRef,
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import MapLibreMap from "react-map-gl/maplibre";
-import BottomSheet from "@/components/bottom-sheet/BottomSheet";
-import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorCover from "@/components/map/BasemapErrorCover";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
+import MobileMapSheet from "@/components/map/MobileMapSheet";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -40,9 +39,6 @@ import { useEpisodes } from "@/components/screen/use-episodes";
 import { useIsDesktop } from "@/components/screen/use-is-desktop";
 import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
-import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
-import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
-import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import { getSeriesEpisodesState } from "@/lib/episodes";
@@ -73,7 +69,7 @@ import {
 } from "@/lib/map/loci";
 import { getRelatedSeries } from "@/lib/map/related-series";
 import { getSelectionPanelSections } from "@/lib/map/series-panel";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { SHEET_STAGE } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
 import type { Series, SeriesList } from "@/lib/schema/series";
@@ -89,19 +85,6 @@ type MapCanvasProps = {
   /** `end` が `ERA_END_PRESENT` の era の右端に置く年。 */
   presentEnd: number;
 };
-
-/** スマホの幅のシートが `list` の段にいるときだけ、era スライダーを閉じる操作（`close`）を返し、それ以外は null を返す。 */
-function getEraSliderClose({
-  isDesktop,
-  sheetStage,
-  close,
-}: {
-  isDesktop: boolean;
-  sheetStage: SheetStage;
-  close: () => void;
-}): (() => void) | null {
-  return !isDesktop && sheetStage === SHEET_STAGE.list ? close : null;
-}
 
 /** ベースマップの上に、上端のヘッダー・`loci` の代表点・`seriesList` の一覧・`eras` の era スライダー・選択したシリーズの詳細カードを重ねて描く。 */
 export default function MapCanvas({
@@ -314,34 +297,6 @@ export default function MapCanvas({
           relatedSeries: getRelatedSeries(seriesList, selectedSeries),
         };
 
-  let sheetContent: ReactNode;
-
-  if (detail === null) {
-    sheetContent = (
-      <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
-        <SeriesPanelBody {...list} onSelect={selectAfterPress} />
-      </div>
-    );
-  } else {
-    sheetContent = (
-      <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
-        <SeriesDetailBody
-          {...detail}
-          onSelect={selectAfterPress}
-          navigation={
-            <SeriesDetailSheetNavigation
-              onBackToList={() => deselectAfterPress()}
-              isEraSliderShown={isEraSliderShown}
-              onShowEraSlider={() => setIsEraSliderShown(true)}
-              onCollapse={() => setSheetStage(SHEET_STAGE.era)}
-            />
-          }
-          closeButton={null}
-        />
-      </div>
-    );
-  }
-
   // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。
   const eraSlider: EraSliderValues = {
     eras,
@@ -418,32 +373,19 @@ export default function MapCanvas({
           onDeselect={() => deselectAfterPress()}
         />
       ) : (
-        // era スライダーはシートの中に置く。
-        <div className="absolute inset-x-0 bottom-0 z-10">
-          <BottomSheet
-            stage={sheetStage}
-            onStageChange={setSheetStage}
-            label={selectedSeries === null ? "シリーズ一覧" : "シリーズの詳細"}
-            eraSlider={
-              <SheetEraSlider
-                {...eraSlider}
-                isSelected={selectedSeries !== null}
-                onClose={getEraSliderClose({
-                  isDesktop,
-                  sheetStage,
-                  close: () => setIsEraSliderShown(false),
-                })}
-              />
-            }
-            eraWindowLabel={formatTimeRange(eraWindow)}
-            isEraSliderShown={isEraSliderShown}
-            hasRestoreEraSliderButton={selectedSeries === null}
-            onEraSliderShownChange={setIsEraSliderShown}
-            onTargetHeightChange={setSheetTargetHeight}
-          >
-            {sheetContent}
-          </BottomSheet>
-        </div>
+        <MobileMapSheet
+          stage={sheetStage}
+          onStageChange={setSheetStage}
+          isEraSliderShown={isEraSliderShown}
+          onEraSliderShownChange={setIsEraSliderShown}
+          onTargetHeightChange={setSheetTargetHeight}
+          eraSlider={eraSlider}
+          eraWindowLabel={formatTimeRange(eraWindow)}
+          list={list}
+          detail={detail}
+          onSelect={selectAfterPress}
+          onDeselect={() => deselectAfterPress()}
+        />
       )}
       {/* 選択時のアニメーションのうち、飛び散る粒を描く。点の芯と輪は `usePointMotion` が動かす。 */}
       <SelectionParticles change={change} />

@@ -1,5 +1,5 @@
 /**
- * `MapCanvas` が求め、デスクトップの幅の `DesktopMapOverlays` とスマホの幅のシートの両方へ渡す、一覧・詳細・era スライダーの値の型を置く。
+ * `MapCanvas` が求め、デスクトップの幅の `DesktopMapOverlays` とスマホの幅の `MobileMapSheet` の両方へ渡す、一覧・詳細・era スライダーの値の型を置く。
  */
 
 import type { ComponentProps } from "react";
