@@ -24,7 +24,7 @@ type MobileMapSheetProps = {
   isEraSliderShown: boolean;
   onEraSliderShownChange: (isShown: boolean) => void;
   onTargetHeightChange: (height: number) => void;
-  eraSlider: EraSliderValues;
+  eraSliderValues: EraSliderValues;
   /** シートの見出しに出す、era スライダーが指す年の範囲。 */
   eraWindowLabel: string;
   list: SeriesListValues;
@@ -42,7 +42,7 @@ export default function MobileMapSheet({
   isEraSliderShown,
   onEraSliderShownChange,
   onTargetHeightChange,
-  eraSlider,
+  eraSliderValues,
   eraWindowLabel,
   list,
   detail,
@@ -84,7 +84,7 @@ export default function MobileMapSheet({
       label={detail === null ? "シリーズ一覧" : "シリーズの詳細"}
       eraSlider={
         <SheetEraSlider
-          {...eraSlider}
+          {...eraSliderValues}
           isSelected={detail !== null}
           onClose={
             stage === SHEET_STAGE.list

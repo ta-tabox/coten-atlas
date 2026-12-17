@@ -298,7 +298,7 @@ export default function MapCanvas({
         };
 
   // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。
-  const eraSlider: EraSliderValues = {
+  const eraSliderValues: EraSliderValues = {
     eras,
     presentEnd,
     position: eraPosition,
@@ -365,7 +365,7 @@ export default function MapCanvas({
           list={list}
           isPanelOpen={isPanelOpen}
           onPanelOpenChange={setIsPanelOpen}
-          eraSlider={eraSlider}
+          eraSliderValues={eraSliderValues}
           detail={detail}
           isDetailCardOpen={isDetailCardOpen}
           onDetailCardOpenChange={setIsDetailCardOpen}
@@ -380,7 +380,7 @@ export default function MapCanvas({
             isEraSliderShown={isEraSliderShown}
             onEraSliderShownChange={setIsEraSliderShown}
             onTargetHeightChange={setSheetTargetHeight}
-            eraSlider={eraSlider}
+            eraSliderValues={eraSliderValues}
             eraWindowLabel={formatTimeRange(eraWindow)}
             list={list}
             detail={detail}

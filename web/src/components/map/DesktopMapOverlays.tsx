@@ -18,7 +18,7 @@ type DesktopMapOverlaysProps = {
   list: SeriesListValues;
   isPanelOpen: boolean;
   onPanelOpenChange: (isOpen: boolean) => void;
-  eraSlider: EraSliderValues;
+  eraSliderValues: EraSliderValues;
   /** 選択が無ければ null で、詳細カードを置かない。 */
   detail: SeriesDetailValues | null;
   isDetailCardOpen: boolean;
@@ -33,7 +33,7 @@ export default function DesktopMapOverlays({
   list,
   isPanelOpen,
   onPanelOpenChange,
-  eraSlider,
+  eraSliderValues,
   detail,
   isDetailCardOpen,
   onDetailCardOpenChange,
@@ -54,7 +54,7 @@ export default function DesktopMapOverlays({
       {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
       <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
         <DesktopEraSlider
-          {...eraSlider}
+          {...eraSliderValues}
           selectedSeries={detail?.series ?? null}
           onDeselect={onDeselect}
         />
