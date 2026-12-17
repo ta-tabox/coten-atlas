@@ -46,7 +46,8 @@ export function getPanelTags(
  * `seriesList` のうち、選択中のタグ（`selectedTags`）をすべて持つシリーズを返す。
  * 選択中のタグが無ければ `seriesList` をそのまま返す。
  *
- * 残したシリーズの順序は `seriesList` のまま変えないので、一覧パネルで同じ年に始まるシリーズは絞る前と同じ順に並ぶ。
+ * 残したシリーズの順序は `seriesList` のまま変えない。
+ * `listPanelSeries` は開始の年で並べ替え、同じ年のシリーズは渡された順を保つので、一覧パネルで同じ年に始まるシリーズは絞る前と同じ順に並ぶ。
  */
 export function getTaggedSeries(
   seriesList: SeriesList,
