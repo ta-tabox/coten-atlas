@@ -60,6 +60,11 @@ import {
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
 import { getContemporarySeries } from "@/lib/map/contemporary-series";
+import {
+  getInitialCenter,
+  getInitialEraPosition,
+  getInitialSheetStage,
+} from "@/lib/map/initial-view";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import {
   getLocusColors,
@@ -78,13 +83,6 @@ import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
 import type { Series, SeriesList } from "@/lib/schema/series";
-
-/**
- * 地図を開いたときに、era スライダーが指す era の id。
- * 地図に出るシリーズが最も多く重なる区間を選ぶ。
- * 基準の理由は docs/adr/20260911-era-slider-state-and-display.md が持つ。
- */
-const INITIAL_ERA_ID = "modern19";
 
 /** 選んだシリーズの代表点へ、地図の中心を移すのにかける時間（ミリ秒）。 */
 const PAN_DURATION_MS = 1200;
@@ -123,27 +121,6 @@ function getPlaceName(loci: MapLocusCollection, series: Series): string | null {
 }
 
 /**
- * 最初に描く地図の中心を、`series` の代表点の経度と緯度で返す。
- * `series` が null か代表点を持たなければ空のオブジェクトを返し、`INITIAL_VIEW_STATE` の中心を使わせる。
- *
- * URL からシリーズを選んで開いたとき、一覧から選んだときと同じくその代表点を地図の中心に置くために使う。
- */
-function getInitialCenter(
-  loci: MapLocusCollection,
-  series: Series | null,
-): { longitude?: number; latitude?: number } {
-  const anchor = series === null ? null : findAnchorLocus(loci, series);
-
-  if (anchor === null) {
-    return {};
-  }
-
-  const [longitude, latitude] = anchor.geometry.coordinates;
-
-  return { longitude, latitude };
-}
-
-/**
  * `state` を `seriesId` に割り当てられたエピソードだけに絞り込んで返す。
  * `loading` と `error` はそのまま返す。
  *
@@ -158,30 +135,6 @@ function getEpisodes(state: EpisodesState, seriesId: string): EpisodesState {
     kind: EPISODES_KIND.loaded,
     episodes: episodesForSeries(state.episodes, seriesId),
   };
-}
-
-/**
- * `eras` のうち id が `INITIAL_ERA_ID` の区間の、中央を指す era 空間の位置を返す。
- * `INITIAL_ERA_ID` の区間が `eras` に無ければ throw する。
- *
- * era 空間は `eras` の各区間を等幅に並べるので（`@/lib/era/scale` が正）、`index` 番目の区間の中央は `(index + 0.5) / eras.length` である。
- */
-function getInitialEraPosition(eras: EraList): number {
-  const index = eras.findIndex((era) => era.id === INITIAL_ERA_ID);
-
-  if (index === -1) {
-    throw new Error(`eras に id が ${INITIAL_ERA_ID} の区間が無い`);
-  }
-
-  return (index + 0.5) / eras.length;
-}
-
-/**
- * 最初に描くシートの段を返す。
- * URL から選択を読んで開いたとき（`selectedSeriesId` が null でない）は、一覧から選んだときと同じく詳細カードが見える `list` の段を返し、選択が無ければ `era` の段を返す。
- */
-function getInitialSheetStage(selectedSeriesId: string | null): SheetStage {
-  return selectedSeriesId === null ? SHEET_STAGE.era : SHEET_STAGE.list;
 }
 
 /** スマホの幅のシートが `list` の段にいるときだけ、era スライダーを閉じる操作（`close`）を返し、それ以外は null を返す。 */
