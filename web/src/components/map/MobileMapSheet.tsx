@@ -95,7 +95,7 @@ export default function MobileMapSheet({
             <SeriesDetailSheetNavigation
               onBackToList={onDeselect}
               // 横断テーマのモードの間はシートに era スライダーを入れないので、出し直すボタンも出させない。
-              hasShowEraSliderButton={!isEraSliderShown && !crossTheme.isOpen}
+              hasRestoreEraSliderButton={!isEraSliderShown && !crossTheme.isOpen}
               onShowEraSlider={() => onEraSliderShownChange(true)}
               onCollapse={() => onStageChange(SHEET_STAGE.era)}
             />

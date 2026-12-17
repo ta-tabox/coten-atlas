@@ -1184,11 +1184,11 @@ describe("MapCanvas（スマホの幅）", () => {
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
-    expect(detailNavigationProps().hasShowEraSliderButton).toBe(false);
+    expect(detailNavigationProps().hasRestoreEraSliderButton).toBe(false);
 
     act(() => bottomSheetProps().onEraSliderShownChange(false));
 
-    expect(detailNavigationProps().hasShowEraSliderButton).toBe(true);
+    expect(detailNavigationProps().hasRestoreEraSliderButton).toBe(true);
 
     act(() => detailNavigationProps().onShowEraSlider());
 

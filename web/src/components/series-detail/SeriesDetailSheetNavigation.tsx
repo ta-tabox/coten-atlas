@@ -20,18 +20,18 @@ type SeriesDetailSheetNavigationProps = {
    */
   onBackToList: () => boolean;
   /** 「年表で見る」のボタンを出すか。 */
-  hasShowEraSliderButton: boolean;
+  hasRestoreEraSliderButton: boolean;
   onShowEraSlider: () => void;
   onCollapse: () => void;
 };
 
 /**
- * 左に「← 一覧へ」、右に「年表で見る」（`hasShowEraSliderButton` が true のときだけ）と下向きの閉じるボタンを並べる。
+ * 左に「← 一覧へ」、右に「年表で見る」（`hasRestoreEraSliderButton` が true のときだけ）と下向きの閉じるボタンを並べる。
  * 「← 一覧へ」は `onBackToList` が押下を受けたときだけ、押した位置から波を出す。
  */
 export default function SeriesDetailSheetNavigation({
   onBackToList,
-  hasShowEraSliderButton,
+  hasRestoreEraSliderButton,
   onShowEraSlider,
   onCollapse,
 }: SeriesDetailSheetNavigationProps) {
@@ -59,7 +59,7 @@ export default function SeriesDetailSheetNavigation({
       </button>
 
       <div className="flex items-center gap-2">
-        {hasShowEraSliderButton && (
+        {hasRestoreEraSliderButton && (
           <button
             type="button"
             onClick={onShowEraSlider}

@@ -17,7 +17,7 @@ describe("SeriesDetailSheetNavigation", () => {
     const { container } = render(
       <SeriesDetailSheetNavigation
         onBackToList={onBackToList}
-        hasShowEraSliderButton={false}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={vi.fn()}
       />,
@@ -33,7 +33,7 @@ describe("SeriesDetailSheetNavigation", () => {
     const { container } = render(
       <SeriesDetailSheetNavigation
         onBackToList={() => false}
-        hasShowEraSliderButton={false}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={vi.fn()}
       />,
@@ -49,7 +49,7 @@ describe("SeriesDetailSheetNavigation", () => {
     const { rerender } = render(
       <SeriesDetailSheetNavigation
         onBackToList={() => true}
-        hasShowEraSliderButton={false}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={vi.fn()}
       />,
@@ -60,7 +60,7 @@ describe("SeriesDetailSheetNavigation", () => {
     rerender(
       <SeriesDetailSheetNavigation
         onBackToList={() => true}
-        hasShowEraSliderButton={true}
+        hasRestoreEraSliderButton={true}
         onShowEraSlider={onShowEraSlider}
         onCollapse={vi.fn()}
       />,
@@ -75,7 +75,7 @@ describe("SeriesDetailSheetNavigation", () => {
     render(
       <SeriesDetailSheetNavigation
         onBackToList={() => true}
-        hasShowEraSliderButton={false}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={onCollapse}
       />,
