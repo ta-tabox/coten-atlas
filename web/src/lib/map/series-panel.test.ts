@@ -11,6 +11,7 @@ import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
 import {
   getSelectionPanelSections,
   getSeriesPanelSections,
+  listCrossThemeSeries,
 } from "@/lib/map/series-panel";
 import {
   ANCHOR_UNLOCATED,
@@ -191,5 +192,18 @@ describe("getSelectionPanelSections", () => {
         contemporarySeries: [],
       }),
     ).toEqual(getSeriesPanelSections(input));
+  });
+});
+
+describe("listCrossThemeSeries", () => {
+  it("位置なしのシリーズだけを、時期の有無によらず渡された順で返す", () => {
+    expect(listCrossThemeSeries([SEPPUKU, SPARTA, OKANE])).toEqual([
+      SEPPUKU,
+      OKANE,
+    ]);
+  });
+
+  it("位置なしのシリーズが無ければ空配列を返す", () => {
+    expect(listCrossThemeSeries([SPARTA, ROUSHI])).toEqual([]);
   });
 });

@@ -74,6 +74,16 @@ export function getSeriesPanelSections({
 }
 
 /**
+ * `seriesList` のうち、横断テーマのモードで一覧に並べる位置なしのシリーズを、`seriesList` の並び順のまま返す。
+ * 該当が無ければ空配列を返す。
+ *
+ * 位置なしのシリーズは地図にも era スライダーにも関わらないので、カレントウィンドウとタグの絞り込みでは絞らない。
+ */
+export function listCrossThemeSeries(seriesList: SeriesList): Series[] {
+  return seriesList.filter((series) => series.anchor === ANCHOR_UNLOCATED);
+}
+
+/**
  * シリーズを選んでいる間の一覧パネルの区画を返す。
  * 地図の区画には、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で並べ、`currentWindow` の地図に `loci` の事物が出ないシリーズは除く。
  * `selectedSeries` が時期を持たなければ地図の区画を空にし、null なら `getSeriesPanelSections` の区画をそのまま返す。
