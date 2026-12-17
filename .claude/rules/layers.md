@@ -81,7 +81,7 @@ paths:
 | 選択の変化（`change`） | `src/components/map/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
 | シートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートで era スライダーを出すか（`isEraSliderShown`） | `src/components/map/MapCanvas.tsx` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
-| シートの目標の高さ（`sheetTargetHeight`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |
+| シートの目標の高さ（`sheetTargetHeightPx`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |
 
 ## プロジェクト固有（育てる欄）
 - 画面の要素に属さない動きの補助（動きを減らす設定の読み取り・押した後の待ち・閉じる動き・並び替えの動き）は `src/components/motion/` に置く

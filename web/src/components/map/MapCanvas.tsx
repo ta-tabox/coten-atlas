@@ -115,7 +115,7 @@ export default function MapCanvas({
     getInitialSheetStage(selectedSeriesId),
   );
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
-  const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
+  const [sheetTargetHeightPx, setSheetTargetHeightPx] = useState(0);
 
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
 
@@ -134,7 +134,7 @@ export default function MapCanvas({
     isDesktop,
     isPanelOpen,
     isDetailCardOpen: isDetailCardShown,
-    sheetTargetHeight,
+    sheetTargetHeightPx,
   });
 
   // 選択時のアニメーションは、この選択の変化（`change`）を受ける二か所で描く。
@@ -378,7 +378,7 @@ export default function MapCanvas({
             onStageChange={setSheetStage}
             isEraSliderShown={isEraSliderShown}
             onEraSliderShownChange={setIsEraSliderShown}
-            onTargetHeightChange={setSheetTargetHeight}
+            onTargetHeightChange={setSheetTargetHeightPx}
             eraSliderValues={eraSliderValues}
             eraWindowLabel={formatTimeRange(eraWindow)}
             list={list}

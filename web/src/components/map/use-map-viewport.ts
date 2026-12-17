@@ -47,8 +47,7 @@ type ViewPaddingInputs = {
   isDesktop: boolean;
   isPanelOpen: boolean;
   isDetailCardOpen: boolean;
-  /** スマホの幅のシートが目指す高さ（px）。 */
-  sheetTargetHeight: number;
+  sheetTargetHeightPx: number;
 };
 
 type UseMapViewportArgs = ViewPaddingInputs & {
@@ -63,14 +62,14 @@ export function getViewPadding({
   isDesktop,
   isPanelOpen,
   isDetailCardOpen,
-  sheetTargetHeight,
+  sheetTargetHeightPx,
 }: ViewPaddingInputs): ViewPadding {
   if (!isDesktop) {
     return {
       top: HEADER_HEIGHT_PX,
       left: 0,
       right: 0,
-      bottom: sheetTargetHeight,
+      bottom: sheetTargetHeightPx,
     };
   }
 
@@ -104,7 +103,7 @@ export function useMapViewport({
   isDesktop,
   isPanelOpen,
   isDetailCardOpen,
-  sheetTargetHeight,
+  sheetTargetHeightPx,
 }: UseMapViewportArgs): {
   viewPadding: ViewPadding;
   syncPadding: () => void;
@@ -114,7 +113,7 @@ export function useMapViewport({
     isDesktop,
     isPanelOpen,
     isDetailCardOpen,
-    sheetTargetHeight,
+    sheetTargetHeightPx,
   });
   const appliedPadding = useRef(viewPadding);
 
@@ -148,7 +147,7 @@ export function useMapViewport({
       isDesktop,
       isPanelOpen,
       isDetailCardOpen: true,
-      sheetTargetHeight: listHeightPx(window.innerHeight),
+      sheetTargetHeightPx: listHeightPx(window.innerHeight),
     });
 
     appliedPadding.current = padding;

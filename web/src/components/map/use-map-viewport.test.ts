@@ -18,7 +18,7 @@ describe("getViewPadding", () => {
         isDesktop: true,
         isPanelOpen: true,
         isDetailCardOpen: false,
-        sheetTargetHeight: 400,
+        sheetTargetHeightPx: 400,
       }),
     ).toEqual({ top: 0, left: PANEL_RIGHT_EDGE_PX, right: 0, bottom: 0 });
     expect(
@@ -26,7 +26,7 @@ describe("getViewPadding", () => {
         isDesktop: true,
         isPanelOpen: false,
         isDetailCardOpen: true,
-        sheetTargetHeight: 400,
+        sheetTargetHeightPx: 400,
       }),
     ).toEqual({
       top: 0,
@@ -42,7 +42,7 @@ describe("getViewPadding", () => {
         isDesktop: false,
         isPanelOpen: true,
         isDetailCardOpen: true,
-        sheetTargetHeight: 400,
+        sheetTargetHeightPx: 400,
       }),
     ).toEqual({ top: HEADER_HEIGHT_PX, left: 0, right: 0, bottom: 400 });
   });
