@@ -16,10 +16,10 @@ import type {
 import MapLibreMap from "react-map-gl/maplibre";
 import BasemapErrorCover from "@/components/map/BasemapErrorCover";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
-import type {
-  EraSliderValues,
-  SeriesDetailValues,
-  SeriesListValues,
+import {
+  type EraSliderValues,
+  getSeriesDetailValues,
+  type SeriesListValues,
 } from "@/components/map/layout-values";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
 import SelectionParticles from "@/components/map/SelectionParticles";
@@ -41,7 +41,6 @@ import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import SiteHeader from "@/components/site-header/SiteHeader";
-import { getSeriesEpisodesState } from "@/lib/episodes";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import {
@@ -63,11 +62,9 @@ import {
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import {
   findAnchorLocus,
-  getPlaceName,
   lociForSeries,
   type MapLocusCollection,
 } from "@/lib/map/loci";
-import { getRelatedSeries } from "@/lib/map/related-series";
 import { getSelectionPanelSections } from "@/lib/map/series-panel";
 import { SHEET_STAGE } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
@@ -289,15 +286,12 @@ export default function MapCanvas({
     onSelectedTagsChange: setSelectedTags,
   };
 
-  const detail: SeriesDetailValues | null =
-    selectedSeries === null
-      ? null
-      : {
-          series: selectedSeries,
-          placeName: getPlaceName(loci, selectedSeries),
-          episodes: getSeriesEpisodesState(episodes, selectedSeries.id),
-          relatedSeries: getRelatedSeries(seriesList, selectedSeries),
-        };
+  const detail = getSeriesDetailValues({
+    loci,
+    seriesList,
+    episodes,
+    selectedSeries,
+  });
 
   // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。
   const eraSliderValues: EraSliderValues = {
