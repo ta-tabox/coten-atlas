@@ -83,3 +83,21 @@ export function episodesForSeries(
     .filter((episode) => episode.seriesId === seriesId)
     .sort((a, b) => Date.parse(a.pubDate) - Date.parse(b.pubDate));
 }
+
+/**
+ * エピソードの取得の状態（`state`）を、`seriesId` に割り当てられたエピソードだけに絞り込んで返す。
+ * `loading` と `error` はそのまま返す。
+ */
+export function getSeriesEpisodesState(
+  state: EpisodesState,
+  seriesId: string,
+): EpisodesState {
+  if (state.kind !== EPISODES_KIND.loaded) {
+    return state;
+  }
+
+  return {
+    kind: EPISODES_KIND.loaded,
+    episodes: episodesForSeries(state.episodes, seriesId),
+  };
+}

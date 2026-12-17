@@ -2,7 +2,7 @@
 
 /**
  * シリーズを選んだ瞬間に、選んだ点から粒を飛び散らせる部品を置く。
- * いつ選択が変わったかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて飛ばす。
+ * いつ選択が変わったかは持たず、`@/components/map/motion/use-selection-change` が返す選択の変化を受けて飛ばす。
  *
  * 粒は地図のデータでなく一度きりの飾りなので、MapLibre のレイヤでなく地図に重ねた要素で描き、地図が動くたびに代表点の画面上の位置へ置き直す。
  * 粒の位置はほかの部品が読まないので、位置の状態も地図の移動の購読もこの部品の中に閉じる。
@@ -11,7 +11,7 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import { useMap } from "react-map-gl/maplibre";
-import type { SelectionChange } from "@/components/map/use-selection-change";
+import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 
 /** 飛ばす粒の数。 */

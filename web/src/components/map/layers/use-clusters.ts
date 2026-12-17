@@ -3,14 +3,14 @@
 /**
  * 描く事物を重なった代表点のクラスターにまとめ、単独の円で描く事物の色を返すフックを置く。
  * ズームが止まるたびにクラスターを組み直す。
- * クラスターを求める計算は `@/lib/map/clusters` が持ち、クラスターの描画は `ClusterLayers`、現れる・消える動きは `@/components/map/use-cluster-presence` が持つ。
+ * クラスターを求める計算は `@/lib/map/clusters` が持ち、クラスターの描画は `ClusterLayers`、現れる・消える動きは `@/components/map/motion/use-cluster-presence` が持つ。
  *
  * ズームの途中で画面を描き直さないよう、ズームの値は `onZoomEnd` で受け取る。
  */
 
 import { type RefObject, useState } from "react";
 import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
-import { useClusterPresence } from "@/components/map/use-cluster-presence";
+import { useClusterPresence } from "@/components/map/motion/use-cluster-presence";
 import { getClusterLoci } from "@/lib/map/clusters";
 import { INITIAL_VIEW_STATE } from "@/lib/map/config";
 import type { LocusColor } from "@/lib/map/layers/series-circle";

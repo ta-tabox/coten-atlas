@@ -1,0 +1,96 @@
+/**
+ * `getSeriesDetailValues` が、選択中のシリーズの地名・エピソード・関連するシリーズを一つの値にまとめるかを検証する。
+ * 地名・エピソードの絞り込み・関連するシリーズの選び方そのものは、`loci.test.ts`・`episodes.test.ts`・`related-series.test.ts` が検証する。
+ */
+
+import { describe, expect, it } from "vitest";
+import { getSeriesDetailValues } from "@/components/map/layout-values";
+import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
+import { toMapLoci } from "@/lib/map/loci";
+import type { Episode } from "@/lib/schema/episode";
+import { TIME_RANGE_OF_SERIES } from "@/lib/schema/locus";
+import type { Series, SeriesList } from "@/lib/schema/series";
+
+/** `id` と `tags` だけを変え、残りの欄をスキーマの通る値で埋めたシリーズを返す。 */
+function toSeries(id: string, tags: string[]): Series {
+  return {
+    id,
+    title: id,
+    anchor: `${id}-city`,
+    season: 1,
+    timeRange: { start: -500, end: -400 },
+    region: "ヨーロッパ",
+    links: {},
+    tags,
+  };
+}
+
+/** `seriesId` のシリーズに割り当てた回を返す。 */
+function toEpisode(guid: string, seriesId: string): Episode {
+  return {
+    guid,
+    title: guid,
+    pubDate: "2020-01-01T00:00:00.000Z",
+    season: 1,
+    seriesId,
+    links: {},
+  };
+}
+
+const SPARTA = toSeries("sparta", ["集団", "ペロポネソス"]);
+const ATHENS = toSeries("athens", ["集団", "ペロポネソス"]);
+const SERIES: SeriesList = [SPARTA, ATHENS];
+
+const LOCI = toMapLoci(
+  {
+    type: "FeatureCollection",
+    features: SERIES.map((series) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [0, 0] },
+      properties: {
+        id: series.anchor,
+        seriesId: series.id,
+        timeRange: TIME_RANGE_OF_SERIES,
+        name: `${series.id}の都`,
+      },
+    })),
+  },
+  SERIES,
+);
+
+const EPISODES: EpisodesState = {
+  kind: EPISODES_KIND.loaded,
+  episodes: [toEpisode("sparta-1", "sparta"), toEpisode("athens-1", "athens")],
+};
+
+describe("getSeriesDetailValues", () => {
+  it("選択中のシリーズに、その代表点の地名・そのシリーズの回・関連するシリーズを添えて返す", () => {
+    const detail = getSeriesDetailValues({
+      loci: LOCI,
+      seriesList: SERIES,
+      episodes: EPISODES,
+      selectedSeries: SPARTA,
+    });
+
+    expect(detail).toEqual({
+      series: SPARTA,
+      placeName: "spartaの都",
+      episodes: {
+        kind: EPISODES_KIND.loaded,
+        episodes: [toEpisode("sparta-1", "sparta")],
+      },
+      relatedSeries: [{ series: ATHENS, sharedTags: ["ペロポネソス"] }],
+    });
+  });
+
+  it("選択が無ければ null を返す", () => {
+    const detail = getSeriesDetailValues({
+      loci: LOCI,
+      seriesList: SERIES,
+      episodes: EPISODES,
+      selectedSeries: null,
+    });
+
+    expect(detail).toBeNull();
+  });
+});

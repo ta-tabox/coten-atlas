@@ -21,8 +21,11 @@ import type {
   MapRef,
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
-import { withProjectedAnchor } from "@/components/map/project-anchor";
-import { findTargetUnder, isTouchEvent } from "@/components/map/targets-under";
+import { withProjectedAnchor } from "@/components/map/pointer/project-anchor";
+import {
+  findTargetUnder,
+  isTouchEvent,
+} from "@/components/map/pointer/targets-under";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
 

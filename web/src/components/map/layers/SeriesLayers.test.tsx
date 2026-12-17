@@ -10,7 +10,7 @@ import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type { LayerProps } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import SeriesLayers from "@/components/map/SeriesLayers";
+import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import type { CurrentWindow } from "@/lib/era/window";
 import { CLUSTER_CIRCLE_LAYER } from "@/lib/map/layers/cluster";
 import {

@@ -1,7 +1,7 @@
 /**
  * 地図の点のアニメーションの値を、経過時間から求める関数を置く。
  * 点の動きを変えるときは、このファイルの関数と定数を直す。
- * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-motion` が持つ。
+ * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/motion/use-point-motion` が持つ。
  *
  * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `MOTION_TOKENS` が持つ。
  */

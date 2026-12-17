@@ -1,6 +1,6 @@
 import type { MapRef } from "react-map-gl/maplibre";
 import { describe, expect, it, vi } from "vitest";
-import { withProjectedAnchor } from "@/components/map/project-anchor";
+import { withProjectedAnchor } from "@/components/map/pointer/project-anchor";
 
 describe("withProjectedAnchor", () => {
   it("経度と緯度を画面上の位置にし、ほかの値を保ったまま anchor だけを差し替える", () => {

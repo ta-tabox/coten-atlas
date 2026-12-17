@@ -3,7 +3,7 @@
 /**
  * 選択に応じた点のアニメーションを、`requestAnimationFrame` で地図の paint へ毎フレーム設定するフックを置く。
  * どう動くかは持たず、経過時間から値を求める `@/lib/map/layers/point-motion` が持つ。
- * いつ動きを始めるかは持たず、`@/components/map/use-selection-change` が返す選択の変化を受けて始める。
+ * いつ動きを始めるかは持たず、`@/components/map/motion/use-selection-change` が返す選択の変化を受けて始める。
  *
  * 動きの終わりの値（選択中の芯の大きさ・静止した輪）はレイヤの定義が持ち、このフックは動いている間だけ paint を上書きする。
  * `prefers-reduced-motion` が有効な端末では動きを始めず、レイヤの定義どおりの静止した芯と輪だけが描かれる。
@@ -11,7 +11,7 @@
 
 import { type RefObject, useEffect } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import type { SelectionChange } from "@/components/map/use-selection-change";
+import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import {
   getCoreRadius,

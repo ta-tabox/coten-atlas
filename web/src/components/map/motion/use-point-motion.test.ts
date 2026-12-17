@@ -6,8 +6,8 @@
 import { renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { usePointMotion } from "@/components/map/use-point-motion";
-import type { SelectionChange } from "@/components/map/use-selection-change";
+import { usePointMotion } from "@/components/map/motion/use-point-motion";
+import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 import { pulseRingAt, tapScaleAt } from "@/lib/map/layers/point-motion";
 import { withPresenceScale } from "@/lib/map/layers/point-presence";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";

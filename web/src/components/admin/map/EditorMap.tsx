@@ -10,7 +10,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import MapLibreMap from "react-map-gl/maplibre";
-import { useBasemapStyle } from "@/components/map/use-basemap-style";
+import { useBasemapStyle } from "@/components/map/basemap/use-basemap-style";
 import { INITIAL_VIEW_STATE, MAP_WORKER_URL } from "@/lib/map/config";
 
 /** 地図の中心を移すのにかける時間（ミリ秒）。 */

@@ -100,15 +100,15 @@ README の本文は公開画面の仕上げと並行でき、README と OGP の�
 
 同じファイルを取り合う issue は次のとおり。
 
-| ファイル                                        | issue                              |
-| ----------------------------------------------- | ---------------------------------- |
-| `MapCanvas.tsx`                                 | #468・#469・#454・#460・#390・#452 |
-| `BottomSheet.tsx`                               | #390・#452                         |
-| `web/src/components/map/use-*-presence.ts`      | #456                               |
-| `.claude/rules/layers.md`                       | #454・#405・#408                   |
-| `.claude/rules/languages/typescript.project.md` | #460                               |
-| `web/scripts/`                                  | #405・#127                         |
-| `README.md`                                     | #282・#334・#256                   |
+| ファイル                                          | issue                              |
+| ------------------------------------------------- | ---------------------------------- |
+| `MapCanvas.tsx`                                   | #468・#469・#454・#460・#390・#452 |
+| `BottomSheet.tsx`                                 | #390・#452                         |
+| `web/src/components/map/motion/use-*-presence.ts` | #456                               |
+| `.claude/rules/layers.md`                         | #454・#405・#408                   |
+| `.claude/rules/languages/typescript.project.md`   | #460                               |
+| `web/scripts/`                                    | #405・#127                         |
+| `README.md`                                       | #282・#334・#256                   |
 
 ### 検証環境を挟む配信への切り替え
 

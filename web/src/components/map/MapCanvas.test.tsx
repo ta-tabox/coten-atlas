@@ -27,14 +27,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
-import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
+import BasemapErrorCover from "@/components/map/basemap/BasemapErrorCover";
+import BasemapErrorNotice from "@/components/map/basemap/BasemapErrorNotice";
+import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
+import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import MapCanvas from "@/components/map/MapCanvas";
-import SelectionParticles from "@/components/map/SelectionParticles";
-import SeriesLayers from "@/components/map/SeriesLayers";
+import MobileMapSheet from "@/components/map/MobileMapSheet";
+import SelectionParticles from "@/components/map/motion/SelectionParticles";
 import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
-} from "@/components/map/use-hover-tooltip";
+} from "@/components/map/pointer/use-hover-tooltip";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -271,6 +274,32 @@ function lastProps(): MockMapProps {
 }
 
 /**
+ * `MapCanvas` が地図の children に置く、フックを持たず子の部品を並べるだけの部品。
+ * モックは children を描画しないので、`findElementOfType` はこの部品を関数として呼んで返した要素を辿る。
+ */
+const LAYOUT_COMPONENTS: ReadonlySet<unknown> = new Set([
+  BasemapErrorCover,
+  DesktopMapOverlays,
+  MobileMapSheet,
+]);
+
+/**
+ * `element` の子の要素を返す。
+ * `element` が `LAYOUT_COMPONENTS` の部品なら、その部品を関数として呼んで返した要素を返す。
+ */
+function getChildren(
+  element: ReactElement<{ children?: ReactNode }>,
+): ReactNode {
+  if (LAYOUT_COMPONENTS.has(element.type)) {
+    const render = element.type as (props: object) => ReactNode;
+
+    return render(element.props);
+  }
+
+  return element.props.children;
+}
+
+/**
  * `children` とその子孫の要素から、`type` の要素を先に見つかった 1 つだけ返す。
  * 無ければ undefined を返す。
  */
@@ -287,7 +316,7 @@ function findElementOfType(
       return child;
     }
 
-    const nested = findElementOfType(child.props.children, type);
+    const nested = findElementOfType(getChildren(child), type);
 
     if (nested !== undefined) {
       return nested;
