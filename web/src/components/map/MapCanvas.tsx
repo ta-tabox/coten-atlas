@@ -352,16 +352,19 @@ export default function MapCanvas({
         locusColors={singleLocusColors}
         clusters={clusters}
       />
+
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}
       <div className="absolute inset-x-0 top-0 z-20">
         <SiteHeader />
       </div>
+
       {isBasemapFailed && (
         <div className="absolute inset-0 z-10">
           <BasemapErrorCover />
         </div>
       )}
+
       {isDesktop ? (
         <DesktopMapOverlays
           list={list}
@@ -391,8 +394,10 @@ export default function MapCanvas({
           />
         </div>
       )}
+
       {/* 選択時のアニメーションのうち、飛び散る粒を描く。点の芯と輪は `usePointMotion` が動かす。 */}
       <SelectionParticles change={change} />
+
       {/* ツールチップは代表点の上に置き、候補の一覧が開いている間は出さない。 */}
       {hover.view !== null && overlap.view === null && (
         <SeriesTooltipOverlay
@@ -401,6 +406,7 @@ export default function MapCanvas({
           topClearance={HEADER_HEIGHT_PX}
         />
       )}
+
       {/* 候補の一覧は、重なった代表点の上に、どの幅でもシートの上へ重ねる。 */}
       {overlap.view !== null && (
         <SeriesCandidateOverlay
