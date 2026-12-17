@@ -58,11 +58,12 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
 
 test("地図の円を押すと、詳細カードが開く", async ({ page }) => {
   // 円は地図の load の後に描かれるので、見つかるまで撮り直す。
-  const find = () => findCirclePoint(page, { searchTop: 0, order: "closest" });
+  const findClosestCircle = () =>
+    findCirclePoint(page, { searchTop: 0, order: "closest" });
 
-  await expect.poll(find).not.toBeNull();
+  await expect.poll(findClosestCircle).not.toBeNull();
 
-  const point = await find();
+  const point = await findClosestCircle();
 
   if (point === null) {
     throw new Error("地図の円が見つからなかった");

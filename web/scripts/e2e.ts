@@ -111,7 +111,7 @@ export function toScreenPoint(
 /**
  * 円の色とみなす画素の、`MAP_COLORS.dot` からの RGB の差の和の上限。
  *
- * 円は窓との重なりで薄く描かれて地の色と混ざるので、ちょうど同じ色の画素だけを探すと見つからないことがある。
+ * 円は era スライダーのカレントウィンドウとの重なりで薄く描かれて地の色と混ざるので、ちょうど同じ色の画素だけを探すと見つからないことがある。
  */
 const DOT_COLOR_TOLERANCE = 60;
 
@@ -167,7 +167,8 @@ export async function findCirclePoint(
         Number.parseInt(dotColor.slice(start, start + 2), 16),
       );
 
-      // 地名の文字のような濃い画素を押さないよう、背景から遠い画素でなく、円の色に近い画素を探す。
+      // 円の色に近い画素だけを候補にする。
+      // 地名の文字のような濃い画素を押さないよう、背景から遠い画素は候補にしない。
       const candidates = Array.from(
         { length: data.length / 4 },
         (_, pixel) => ({
@@ -184,6 +185,7 @@ export async function findCirclePoint(
           Math.floor(candidate.pixel / width) / scale >= searchTop,
       );
 
+      // `closest` は色の近い画素から順に、`topmost` は走査順（上から下、同じ高さでは左から右）のまま試す。
       if (order === "closest") {
         candidates.sort((a, b) => a.distance - b.distance);
       }
