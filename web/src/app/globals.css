@@ -54,6 +54,9 @@
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
   --animate-panel-in: panel-in 200ms var(--ease-tap) both;
   --animate-panel-out: panel-out 160ms ease-in forwards;
+  /* 候補の一覧の吹き出しを、矢印の先から広げて出し、同じ点へ縮めて消す。一覧パネルや詳細カードより大きく、ゆっくり動かす。 */
+  --animate-candidate-in: candidate-in 320ms var(--ease-out-expo) both;
+  --animate-candidate-out: candidate-out 200ms ease-in forwards;
   /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
   --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
   --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
@@ -81,6 +84,20 @@
     to {
       opacity: 0;
       transform: translateY(-0.25rem) scale(0.98);
+    }
+  }
+
+  @keyframes candidate-in {
+    from {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+  }
+
+  @keyframes candidate-out {
+    to {
+      opacity: 0;
+      transform: scale(0.9);
     }
   }
 

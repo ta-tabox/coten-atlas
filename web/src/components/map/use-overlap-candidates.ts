@@ -4,7 +4,13 @@
  * 地図のクリックで当たった代表点かクラスターが持つシリーズを候補に決め、候補の一覧が指す位置の状態を持つフックを置く。
  */
 
-import { type RefObject, useCallback, useEffect, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type {
   MapLayerMouseEvent,
   MapRef,
@@ -20,6 +26,7 @@ import type { Series, SeriesList } from "@/lib/schema/series";
  * `anchor` は代表点の画面上の位置で、地図が動くたびに更新する。
  */
 type OverlapState = {
+  id: number;
   seriesIds: string[];
   coordinates: [number, number];
   anchor: ScreenPoint;
@@ -27,6 +34,11 @@ type OverlapState = {
 
 /** 候補の一覧を描くのに要る値。 */
 export type OverlapView = {
+  /**
+   * 候補の一覧を開くたびに変わる番号。
+   * 同じクラスターを開き直したときも変わる。
+   */
+  id: number;
   /** 当たったクラスターが持つシリーズ。 */
   candidates: Series[];
   /** 候補の一覧が指す代表点の、画面上の位置。 */
@@ -47,6 +59,7 @@ export function useOverlapCandidates({
   seriesList,
 }: UseOverlapCandidatesArgs) {
   const [overlap, setOverlap] = useState<OverlapState | null>(null);
+  const openedCount = useRef(0);
   const close = useCallback(() => setOverlap(null), []);
   const isOpen = overlap !== null;
 
@@ -77,7 +90,9 @@ export function useOverlapCandidates({
       return seriesIds;
     }
 
+    openedCount.current += 1;
     setOverlap({
+      id: openedCount.current,
       seriesIds,
       coordinates: target.coordinates,
       anchor: { x: target.x, y: target.y },
@@ -117,6 +132,7 @@ export function useOverlapCandidates({
     overlap === null
       ? null
       : {
+          id: overlap.id,
           candidates: overlap.seriesIds.flatMap((seriesId) => {
             const found = seriesList.find((series) => series.id === seriesId);
 

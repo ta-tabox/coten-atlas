@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef } from "react";
+import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import {
   PRESS_WAIT_MS,
   useDelayedPress,
@@ -37,9 +38,12 @@ type SeriesCandidateCardProps = {
  * 高さは `maxHeightPx` までで、それを超える候補は吹き出しの中でスクロールする。
  * 行を押すと、動きが見えるよう `PRESS_WAIT_MS` 待ってから `onSelect` を呼び、待つ間に吹き出しを縮めて消す。
  * 動きを減らす設定（`prefers-reduced-motion`）の端末では待たずに呼ぶ。
- * 吹き出しの外を押すか Escape キーを押すと `onClose` を呼び、待っている `onSelect` は呼ばない。
+ * 吹き出しの外を押すか Escape キーを押すと、吹き出しを縮めて消す動きが終わってから `onClose` を呼ぶ。
+ * 行を押して待っている間にこれらを受けたときは、動きを待たずに `onClose` を呼び、待っている `onSelect` は呼ばない。
  *
- * 吹き出しの外の押下は地図のクリックより先に届くので、地図の上を押したときも選択を変えずに閉じてから、地図のクリックが新しい候補を決める。
+ * 吹き出しは矢印の先から広がって現れ、同じ点へ縮んで消える。
+ * 地図の上を押したときは、消える動きの途中で、地図のクリックが新しい候補を決める。
+ * 呼び出し側は、新しい候補を決めるたびに `key` を変えて、この部品を作り直す。
  */
 export default function SeriesCandidateCard({
   candidates,
@@ -53,18 +57,29 @@ export default function SeriesCandidateCard({
 
   // 待っている間に押した別の行を受けないので、行は波を出さない。
   // 待っている間は、選択が移る時点で消え終わるよう吹き出しを消す動きを付ける。
-  const { isWaiting: isLeaving, press: pressRow } = useDelayedPress(onSelect);
+  const { isWaiting, press: pressRow } = useDelayedPress(onSelect);
+  const { isClosing, close, finishClosing } = useClosingMotion(onClose);
+  const isLeaving = isWaiting || isClosing;
 
   useEffect(() => {
+    // 行を押して待っている間は、選択を取り消すので動きを待たずに閉じる。
+    function dismiss(): void {
+      if (isWaiting) {
+        onClose();
+      } else {
+        close();
+      }
+    }
+
     function closeOnOutsidePress(event: PointerEvent): void {
       if (!cardRef.current?.contains(event.target as Node)) {
-        onClose();
+        dismiss();
       }
     }
 
     function closeOnEscape(event: KeyboardEvent): void {
       if (event.key === "Escape") {
-        onClose();
+        dismiss();
       }
     }
 
@@ -75,18 +90,21 @@ export default function SeriesCandidateCard({
       document.removeEventListener("pointerdown", closeOnOutsidePress);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [onClose]);
+  }, [isWaiting, close, onClose]);
 
   return (
     <aside
       ref={cardRef}
       aria-label="重なっているシリーズ"
       data-leaving={isLeaving}
-      // 消える動きは選択を待つ時間いっぱいに引き延ばし、選択が移る時点で消え終える。
-      style={
-        isLeaving ? { animationDuration: `${PRESS_WAIT_MS}ms` } : undefined
-      }
-      className={`relative ${side === "above" ? "origin-bottom" : "origin-top"} font-body text-ink motion-reduce:animate-none ${isLeaving ? "animate-panel-out" : "animate-panel-in"}`}
+      onAnimationEnd={finishClosing}
+      // 動きは矢印の先から広がり、同じ点へ縮む。
+      // 行を押して消えるときは、選択を待つ時間いっぱいに引き延ばし、選択が移る時点で消え終える。
+      style={{
+        transformOrigin: `${arrowLeftPx}px ${side === "above" ? "100%" : "0%"}`,
+        ...(isWaiting && { animationDuration: `${PRESS_WAIT_MS}ms` }),
+      }}
+      className={`relative font-body text-ink motion-reduce:animate-none ${isLeaving ? "animate-candidate-out" : "animate-candidate-in"}`}
     >
       <ul
         data-candidate-list

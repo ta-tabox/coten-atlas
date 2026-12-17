@@ -25,7 +25,7 @@ function renderCard(
     maxHeightPx: 192,
   },
 ) {
-  render(
+  return render(
     <>
       <p>外</p>
       <SeriesCandidateCard
@@ -191,25 +191,84 @@ describe("SeriesCandidateCard", () => {
     expect(document.querySelectorAll("[data-series-chevron]")).toHaveLength(2);
   });
 
-  it("枠の外を押すと onClose を呼び、枠の中を押しても呼ばない", () => {
+  it("枠の外を押すと、消える動きを始め、動きが終わってから onClose を呼ぶ。枠の中を押しても始めない", () => {
     const onClose = vi.fn();
     renderCard(() => {}, onClose);
 
+    const card = screen.getByRole("complementary", {
+      name: "重なっているシリーズ",
+    });
+
     fireEvent.pointerDown(screen.getByRole("button", { name: /カエサル/ }));
 
+    expect(card).toHaveAttribute("data-leaving", "false");
+
+    fireEvent.pointerDown(screen.getByText("外"));
+
+    expect(card).toHaveAttribute("data-leaving", "true");
     expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(card);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Escape キーを押すと、消える動きが終わってから onClose を呼ぶ", () => {
+    const onClose = vi.fn();
+    renderCard(() => {}, onClose);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(
+      screen.getByRole("complementary", { name: "重なっているシリーズ" }),
+    );
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("動きを減らす設定では、枠の外を押すと動きを待たずに onClose を呼ぶ", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true })),
+    );
+
+    const onClose = vi.fn();
+    renderCard(() => {}, onClose);
 
     fireEvent.pointerDown(screen.getByText("外"));
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("Escape キーを押すと onClose を呼ぶ", () => {
-    const onClose = vi.fn();
-    renderCard(() => {}, onClose);
+  it("行を押して待っている間に枠の外を押すと、動きを待たずに onClose を呼び、onSelect を呼ばない", () => {
+    vi.useFakeTimers();
 
-    fireEvent.keyDown(document, { key: "Escape" });
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    const { unmount } = renderCard(onSelect, onClose);
+
+    fireEvent.click(screen.getByRole("button", { name: /帝政ローマ/ }));
+    fireEvent.pointerDown(screen.getByText("外"));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+
+    unmount();
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("吹き出しは矢印の先を原点に広がる", () => {
+    renderCard(undefined, undefined, { side: "below", maxHeightPx: 192 });
+
+    expect(
+      screen.getByRole("complementary", { name: "重なっているシリーズ" }).style
+        .transformOrigin,
+    ).toBe("100px 0%");
   });
 });

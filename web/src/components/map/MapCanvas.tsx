@@ -671,6 +671,7 @@ export default function MapCanvas({
       {/* 候補の一覧は、重なった代表点の上に、どの幅でもシートの上へ重ねる。 */}
       {overlap.view !== null && (
         <SeriesCandidateOverlay
+          key={overlap.view.id}
           candidates={overlap.view.candidates}
           anchor={overlap.view.anchor}
           topClearance={HEADER_HEIGHT_PX}
