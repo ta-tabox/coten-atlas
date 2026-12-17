@@ -29,6 +29,7 @@ import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorCover from "@/components/map/BasemapErrorCover";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
+import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
 import MapCanvas from "@/components/map/MapCanvas";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
@@ -275,7 +276,10 @@ function lastProps(): MockMapProps {
  * `MapCanvas` が地図の children に置く、フックを持たず子の部品を並べるだけの部品。
  * モックは children を描画しないので、`findElementOfType` はこの部品を関数として呼んで返した要素を辿る。
  */
-const LAYOUT_COMPONENTS: ReadonlySet<unknown> = new Set([BasemapErrorCover]);
+const LAYOUT_COMPONENTS: ReadonlySet<unknown> = new Set([
+  BasemapErrorCover,
+  DesktopMapOverlays,
+]);
 
 /**
  * `element` の子の要素を返す。

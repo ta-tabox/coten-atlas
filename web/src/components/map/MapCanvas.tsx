@@ -15,9 +15,14 @@ import type {
 } from "react-map-gl/maplibre";
 import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
-import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorCover from "@/components/map/BasemapErrorCover";
+import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
+import type {
+  EraSliderValues,
+  SeriesDetailValues,
+  SeriesListValues,
+} from "@/components/map/overlay-values";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import { useBasemapFailure } from "@/components/map/use-basemap-failure";
@@ -36,9 +41,7 @@ import { useIsDesktop } from "@/components/screen/use-is-desktop";
 import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
-import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
-import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import SiteHeader from "@/components/site-header/SiteHeader";
@@ -294,29 +297,36 @@ export default function MapCanvas({
     return null;
   }
 
+  const list: SeriesListValues = {
+    sections: taggedSections,
+    selectedSeriesId,
+    tags: getPanelTags(taggedSections, selectedTags),
+    selectedTags,
+    onSelectedTagsChange: setSelectedTags,
+  };
+  const detail: SeriesDetailValues | null =
+    selectedSeries === null
+      ? null
+      : {
+          series: selectedSeries,
+          placeName: getPlaceName(loci, selectedSeries),
+          episodes: getSeriesEpisodesState(episodes, selectedSeries.id),
+          relatedSeries: getRelatedSeries(seriesList, selectedSeries),
+        };
+
   let sheetContent: ReactNode;
 
-  if (selectedSeries === null) {
+  if (detail === null) {
     sheetContent = (
       <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
-        <SeriesPanelBody
-          sections={taggedSections}
-          selectedSeriesId={selectedSeriesId}
-          onSelect={selectAfterPress}
-          tags={getPanelTags(taggedSections, selectedTags)}
-          selectedTags={selectedTags}
-          onSelectedTagsChange={setSelectedTags}
-        />
+        <SeriesPanelBody {...list} onSelect={selectAfterPress} />
       </div>
     );
   } else {
     sheetContent = (
       <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
         <SeriesDetailBody
-          series={selectedSeries}
-          placeName={getPlaceName(loci, selectedSeries)}
-          episodes={getSeriesEpisodesState(episodes, selectedSeries.id)}
-          relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
+          {...detail}
           onSelect={selectAfterPress}
           navigation={
             <SeriesDetailSheetNavigation
@@ -333,7 +343,7 @@ export default function MapCanvas({
   }
 
   // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。
-  const eraSliderBaseProps = {
+  const eraSlider: EraSliderValues = {
     eras,
     presentEnd,
     position: eraPosition,
@@ -396,43 +406,17 @@ export default function MapCanvas({
         </div>
       )}
       {isDesktop ? (
-        <>
-          {/* 一覧パネルはヘッダーの下の左に置き、高さを画面の下に重なる era スライダーの上端までに収める。 */}
-          <div className="absolute top-header left-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col">
-            <SeriesPanel
-              sections={taggedSections}
-              selectedSeriesId={selectedSeriesId}
-              onSelect={selectAfterPress}
-              tags={getPanelTags(taggedSections, selectedTags)}
-              selectedTags={selectedTags}
-              onSelectedTagsChange={setSelectedTags}
-              isOpen={isPanelOpen}
-              onOpenChange={setIsPanelOpen}
-            />
-          </div>
-          {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
-          <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
-            <DesktopEraSlider
-              {...eraSliderBaseProps}
-              selectedSeries={selectedSeries}
-              onDeselect={() => deselectAfterPress()}
-            />
-          </div>
-          {selectedSeries !== null && (
-            // 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。
-            <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">
-              <SeriesDetailCard
-                series={selectedSeries}
-                placeName={getPlaceName(loci, selectedSeries)}
-                episodes={getSeriesEpisodesState(episodes, selectedSeries.id)}
-                relatedSeries={getRelatedSeries(seriesList, selectedSeries)}
-                onSelect={selectAfterPress}
-                isOpen={isDetailCardOpen}
-                onOpenChange={setIsDetailCardOpen}
-              />
-            </div>
-          )}
-        </>
+        <DesktopMapOverlays
+          list={list}
+          isPanelOpen={isPanelOpen}
+          onPanelOpenChange={setIsPanelOpen}
+          eraSlider={eraSlider}
+          detail={detail}
+          isDetailCardOpen={isDetailCardOpen}
+          onDetailCardOpenChange={setIsDetailCardOpen}
+          onSelect={selectAfterPress}
+          onDeselect={() => deselectAfterPress()}
+        />
       ) : (
         // era スライダーはシートの中に置く。
         <div className="absolute inset-x-0 bottom-0 z-10">
@@ -442,7 +426,7 @@ export default function MapCanvas({
             label={selectedSeries === null ? "シリーズ一覧" : "シリーズの詳細"}
             eraSlider={
               <SheetEraSlider
-                {...eraSliderBaseProps}
+                {...eraSlider}
                 isSelected={selectedSeries !== null}
                 onClose={getEraSliderClose({
                   isDesktop,
