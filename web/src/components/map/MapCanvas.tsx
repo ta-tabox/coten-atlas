@@ -373,19 +373,22 @@ export default function MapCanvas({
           onDeselect={() => deselectAfterPress()}
         />
       ) : (
-        <MobileMapSheet
-          stage={sheetStage}
-          onStageChange={setSheetStage}
-          isEraSliderShown={isEraSliderShown}
-          onEraSliderShownChange={setIsEraSliderShown}
-          onTargetHeightChange={setSheetTargetHeight}
-          eraSlider={eraSlider}
-          eraWindowLabel={formatTimeRange(eraWindow)}
-          list={list}
-          detail={detail}
-          onSelect={selectAfterPress}
-          onDeselect={() => deselectAfterPress()}
-        />
+        // era スライダーはシートの中に置く。
+        <div className="absolute inset-x-0 bottom-0 z-10">
+          <MobileMapSheet
+            stage={sheetStage}
+            onStageChange={setSheetStage}
+            isEraSliderShown={isEraSliderShown}
+            onEraSliderShownChange={setIsEraSliderShown}
+            onTargetHeightChange={setSheetTargetHeight}
+            eraSlider={eraSlider}
+            eraWindowLabel={formatTimeRange(eraWindow)}
+            list={list}
+            detail={detail}
+            onSelect={selectAfterPress}
+            onDeselect={() => deselectAfterPress()}
+          />
+        </div>
       )}
       {/* 選択時のアニメーションのうち、飛び散る粒を描く。点の芯と輪は `usePointMotion` が動かす。 */}
       <SelectionParticles change={change} />

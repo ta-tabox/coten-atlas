@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * スマホの幅で地図の下端に置くシートに、era スライダーと、選択が無ければシリーズの一覧を、選択があればそのシリーズの詳細を入れる部品を置く。
+ * スマホの幅のシートに、era スライダーと、選択が無ければシリーズの一覧を、選択があればそのシリーズの詳細を入れる部品である。
  * シートの段と era スライダーを出すかの状態は持たず、`MapCanvas` が持つ。
  */
 
@@ -35,7 +35,7 @@ type MobileMapSheetProps = {
   onDeselect: () => boolean;
 };
 
-/** シートを地図の下端の全幅に置き、選択の有無に合わせて一覧か詳細を中に描く。 */
+/** シートを描き、選択の有無に合わせて一覧か詳細を中に描く。 */
 export default function MobileMapSheet({
   stage,
   onStageChange,
@@ -78,31 +78,28 @@ export default function MobileMapSheet({
   }
 
   return (
-    // era スライダーはシートの中に置く。
-    <div className="absolute inset-x-0 bottom-0 z-10">
-      <BottomSheet
-        stage={stage}
-        onStageChange={onStageChange}
-        label={detail === null ? "シリーズ一覧" : "シリーズの詳細"}
-        eraSlider={
-          <SheetEraSlider
-            {...eraSlider}
-            isSelected={detail !== null}
-            onClose={
-              stage === SHEET_STAGE.list
-                ? () => onEraSliderShownChange(false)
-                : null
-            }
-          />
-        }
-        eraWindowLabel={eraWindowLabel}
-        isEraSliderShown={isEraSliderShown}
-        hasRestoreEraSliderButton={detail === null}
-        onEraSliderShownChange={onEraSliderShownChange}
-        onTargetHeightChange={onTargetHeightChange}
-      >
-        {content}
-      </BottomSheet>
-    </div>
+    <BottomSheet
+      stage={stage}
+      onStageChange={onStageChange}
+      label={detail === null ? "シリーズ一覧" : "シリーズの詳細"}
+      eraSlider={
+        <SheetEraSlider
+          {...eraSlider}
+          isSelected={detail !== null}
+          onClose={
+            stage === SHEET_STAGE.list
+              ? () => onEraSliderShownChange(false)
+              : null
+          }
+        />
+      }
+      eraWindowLabel={eraWindowLabel}
+      isEraSliderShown={isEraSliderShown}
+      hasRestoreEraSliderButton={detail === null}
+      onEraSliderShownChange={onEraSliderShownChange}
+      onTargetHeightChange={onTargetHeightChange}
+    >
+      {content}
+    </BottomSheet>
   );
 }
