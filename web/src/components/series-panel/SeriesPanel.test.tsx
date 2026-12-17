@@ -1,5 +1,5 @@
 /**
- * 検証するのは、props の区画とタグがパネルのどこに並ぶかと、パネル全体と区画ごとの開閉である。
+ * 検証するのは、props のシリーズとタグがパネルのどこに並ぶかと、パネル全体の開閉である。
  * 区画 1 つの表示は `SeriesPanelSection.test.tsx`、タグの絞り込みの表示は `SeriesPanelTagFilter.test.tsx`、シリーズ 1 件の表示は `SeriesPanelItem.test.tsx`、props に何を渡すかを決める配線は `MapCanvas.test.tsx` が検証する。
  */
 
@@ -8,12 +8,7 @@ import { type ComponentProps, type ReactNode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
-import type { SeriesPanelSections } from "@/lib/map/series-panel";
-import {
-  ANCHOR_UNLOCATED,
-  type Series,
-  TIME_RANGE_UNTIMED,
-} from "@/lib/schema/series";
+import type { Series } from "@/lib/schema/series";
 
 const SPARTA: Series = {
   id: "sparta",
@@ -26,20 +21,20 @@ const SPARTA: Series = {
   tags: ["集団"],
 };
 
-const OKANE: Series = {
+const ROUSHI: Series = {
   ...SPARTA,
-  id: "okane-no-rekishi",
-  title: "お金の歴史",
-  anchor: ANCHOR_UNLOCATED,
-  timeRange: TIME_RANGE_UNTIMED,
-  region: "地域なし",
-  season: 12,
-  tags: ["経済", "概念史"],
+  id: "roushi-soushi",
+  title: "老子・荘子",
+  anchor: "chu",
+  timeRange: { start: -571, end: -286 },
+  region: "中国",
+  season: 30,
+  tags: ["思想"],
 };
 
-const SECTIONS: SeriesPanelSections = { onMap: [SPARTA], unlocated: [OKANE] };
+const SERIES_ON_MAP = [SPARTA, ROUSHI];
 
-/** 絞り込まずに、`SPARTA` と `OKANE` のタグを並べるときのタグの絞り込みの props。 */
+/** 絞り込まずに、3 つのタグを並べるときのタグの絞り込みの props。 */
 const TAG_FILTER_PROPS: Pick<
   ComponentProps<typeof SeriesPanel>,
   "tags" | "selectedTags" | "onSelectedTagsChange"
@@ -56,11 +51,6 @@ const TAG_FILTER_PROPS: Pick<
 /** 地図に出ているシリーズの区画を返す。 */
 function onMapSection(): HTMLElement {
   return screen.getByRole("region", { name: /地図に出ているシリーズ/ });
-}
-
-/** 位置なしのシリーズの区画を返す。 */
-function unlocatedSection(): HTMLElement {
-  return screen.getByRole("region", { name: /場所や時代をまたぐシリーズ/ });
 }
 
 /**
@@ -106,10 +96,10 @@ function closePanel(): void {
 }
 
 describe("SeriesPanel", () => {
-  it("地図に出ているシリーズと位置なしのシリーズを、別々の区画に並べる", () => {
+  it("地図に出ているシリーズを区画に並べ、位置なしのシリーズの区画を置かない", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -120,15 +110,14 @@ describe("SeriesPanel", () => {
       within(onMapSection()).getByRole("button", { name: /スパルタ/ }),
     ).toBeVisible();
     expect(
-      within(unlocatedSection()).getByRole("button", { name: /お金の歴史/ }),
-    ).toBeVisible();
-    expect(within(onMapSection()).queryByText("お金の歴史")).toBeNull();
+      screen.queryByRole("region", { name: /場所や時代をまたぐシリーズ/ }),
+    ).toBeNull();
   });
 
   it("渡された横断テーマのモードに入るボタンを、一覧パネルの中に置く", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         crossThemeEntry={<button type="button">横断テーマ</button>}
@@ -144,7 +133,7 @@ describe("SeriesPanel", () => {
   it("パネルの見出しで、並べているのがコテンラジオのシリーズだと言う", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -161,21 +150,21 @@ describe("SeriesPanel", () => {
 
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={onSelect}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /お金の歴史/ }));
+    fireEvent.click(screen.getByRole("button", { name: /老子・荘子/ }));
 
-    expect(onSelect).toHaveBeenCalledExactlyOnceWith("okane-no-rekishi");
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("roushi-soushi");
   });
 
   it("地図に出ているシリーズが無ければ、その区画に無いことを文で言う", () => {
     render(
       <OpenableSeriesPanel
-        sections={{ onMap: [], unlocated: [OKANE] }}
+        seriesOnMap={[]}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -192,7 +181,7 @@ describe("SeriesPanel", () => {
   it("絞り込み中に地図に出ているシリーズが無ければ、選んだタグを持つシリーズがその区画に無いことを文で言う", () => {
     render(
       <OpenableSeriesPanel
-        sections={{ onMap: [], unlocated: [OKANE] }}
+        seriesOnMap={[]}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         selectedTags={["経済"]}
@@ -212,7 +201,7 @@ describe("SeriesPanel", () => {
 
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelectedTagsChange={onSelectedTagsChange}
@@ -224,53 +213,10 @@ describe("SeriesPanel", () => {
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["経済"]);
   });
 
-  it("区画の見出しを押すとその区画のシリーズだけを隠し、もう一度押すと戻す", () => {
-    render(
-      <OpenableSeriesPanel
-        sections={SECTIONS}
-        selectedSeriesId={null}
-        {...TAG_FILTER_PROPS}
-        onSelect={vi.fn()}
-      />,
-    );
-    const onMapToggle = screen.getByRole("button", {
-      name: /地図に出ているシリーズ/,
-    });
-
-    fireEvent.click(onMapToggle);
-
-    expect(screen.queryByRole("button", { name: /スパルタ/ })).toBeNull();
-    expect(screen.getByRole("button", { name: /お金の歴史/ })).toBeVisible();
-
-    fireEvent.click(onMapToggle);
-
-    expect(screen.getByRole("button", { name: /スパルタ/ })).toBeVisible();
-  });
-
-  it("パネル全体を閉じて開き直しても、閉じた区画は閉じたまま残る", () => {
-    render(
-      <OpenableSeriesPanel
-        sections={SECTIONS}
-        selectedSeriesId={null}
-        {...TAG_FILTER_PROPS}
-        onSelect={vi.fn()}
-      />,
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /場所や時代をまたぐシリーズ/ }),
-    );
-    closePanel();
-    fireEvent.click(screen.getByRole("button", { name: "シリーズ一覧を開く" }));
-
-    expect(screen.queryByRole("button", { name: /お金の歴史/ })).toBeNull();
-    expect(screen.getByRole("button", { name: /スパルタ/ })).toBeVisible();
-  });
-
   it("初期表示で、タグのボタンを一覧の上の一行に並べる", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -288,7 +234,7 @@ describe("SeriesPanel", () => {
   it("区画の説明文を描かない", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -301,7 +247,7 @@ describe("SeriesPanel", () => {
   it("閉じるボタンで一覧を隠し、開くボタンで一覧を戻す", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -320,7 +266,7 @@ describe("SeriesPanel", () => {
   it("一覧を閉じるボタンは、左へ閉じる向きのアイコンで描く", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -335,7 +281,7 @@ describe("SeriesPanel", () => {
   it("一覧を閉じるボタンを押すと、閉じる動きが終わるまで一覧を残し、終わったら閉じる", () => {
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}
@@ -357,7 +303,7 @@ describe("SeriesPanel", () => {
     );
     render(
       <OpenableSeriesPanel
-        sections={SECTIONS}
+        seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
         onSelect={vi.fn()}

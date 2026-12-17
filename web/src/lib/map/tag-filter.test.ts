@@ -1,8 +1,8 @@
 /**
- * タグの並べ方と、タグで絞ったシリーズから組んだ一覧パネルの区画と地図の事物を見る。
+ * タグの並べ方と、タグで絞ったシリーズから組んだ一覧パネルのシリーズと地図の事物を見る。
  *
  * 相手は現物でなく手で置いた最小の組み合わせである。
- * 区画の分け方そのものは `@/lib/map/series-panel.test.ts` が持つ。
+ * 一覧パネルに並べるシリーズの選び方そのものは `@/lib/map/series-panel.test.ts` が持つ。
  */
 
 import { describe, expect, it } from "vitest";
@@ -13,7 +13,7 @@ import {
   type MapLocusCollection,
   type MapLocusFeature,
 } from "@/lib/map/loci";
-import { getSeriesPanelSections } from "@/lib/map/series-panel";
+import { listPanelSeries } from "@/lib/map/series-panel";
 import {
   getPanelTags,
   getTaggedSeries,
@@ -118,13 +118,7 @@ const LOCI = lociOf(SPARTA, ROUSHI, ALEXANDER, TEISEI_ROMA);
 
 describe("getPanelTags", () => {
   it("タグを持つシリーズの数の降順に並べ、数が同じタグは先に現れた方を前に置く", () => {
-    const tags = getPanelTags(
-      {
-        onMap: [SPARTA, ROUSHI, ALEXANDER],
-        unlocated: [],
-      },
-      [],
-    );
+    const tags = getPanelTags([SPARTA, ROUSHI, ALEXANDER], []);
 
     expect(tags).toEqual([
       { tag: "戦争", seriesCount: 2 },
@@ -134,31 +128,20 @@ describe("getPanelTags", () => {
     ]);
   });
 
-  it("位置なしの区画のシリーズのタグも、地図の区画のシリーズのタグの後に並べる", () => {
-    const tags = getPanelTags({ onMap: [SPARTA], unlocated: [OKANE] }, []);
-
-    expect(tags.map(({ tag }) => tag)).toEqual([
-      "集団",
-      "戦争",
-      "概念史",
-      "経済",
-    ]);
-  });
-
   it("同じタグを 2 回持つシリーズを、そのタグを持つシリーズ 1 件と数える", () => {
     const doubled = { ...SPARTA, tags: ["戦争", "戦争"] };
 
-    expect(getPanelTags({ onMap: [doubled], unlocated: [] }, [])).toEqual([
+    expect(getPanelTags([doubled], [])).toEqual([
       { tag: "戦争", seriesCount: 1 },
     ]);
   });
 
-  it("区画がどちらも空なら空配列を返す", () => {
-    expect(getPanelTags({ onMap: [], unlocated: [] }, [])).toEqual([]);
+  it("シリーズが無ければ空配列を返す", () => {
+    expect(getPanelTags([], [])).toEqual([]);
   });
 
   it("選んだタグをどのシリーズも持たなければ、そのタグを数 0 で末尾に並べる", () => {
-    expect(getPanelTags({ onMap: [SPARTA], unlocated: [] }, ["経済"])).toEqual([
+    expect(getPanelTags([SPARTA], ["経済"])).toEqual([
       { tag: "集団", seriesCount: 1 },
       { tag: "戦争", seriesCount: 1 },
       { tag: "経済", seriesCount: 0 },
@@ -194,12 +177,24 @@ describe("getToggledTags", () => {
   });
 });
 
-describe("タグで絞ったシリーズから組んだ一覧パネルの区画と地図の事物", () => {
-  it("タグを選ぶと、一覧パネルの地図の区画と地図に出る事物のシリーズが、そのタグを持つ同じ集合に絞られる", () => {
+describe("タグで絞ったシリーズから組んだ一覧パネルのシリーズと地図の事物", () => {
+  it("位置なしのシリーズのタグ「概念史」は、一覧パネルのタグに並ばない", () => {
+    const panelSeries = listPanelSeries({
+      seriesList: SERIES,
+      loci: LOCI,
+      currentWindow: WINDOW,
+    });
+
+    expect(getPanelTags(panelSeries, []).map(({ tag }) => tag)).not.toContain(
+      "概念史",
+    );
+  });
+
+  it("タグを選ぶと、一覧パネルのシリーズと地図に出る事物のシリーズが、そのタグを持つ同じ集合に絞られる", () => {
     const tagged = getTaggedSeries(SERIES, ["戦争"]);
     const taggedLoci = lociForSeries(LOCI, tagged);
 
-    const { onMap } = getSeriesPanelSections({
+    const onMap = listPanelSeries({
       seriesList: tagged,
       loci: taggedLoci,
       currentWindow: WINDOW,
@@ -211,46 +206,34 @@ describe("タグで絞ったシリーズから組んだ一覧パネルの区画�
     );
   });
 
-  it("タグを選ぶと、位置なしの区画もそのタグを持つシリーズに絞られる", () => {
-    const tagged = getTaggedSeries(SERIES, ["戦争"]);
-
-    const { unlocated } = getSeriesPanelSections({
-      seriesList: tagged,
-      loci: lociForSeries(LOCI, tagged),
-      currentWindow: WINDOW,
-    });
-
-    expect(unlocated).toEqual([]);
-  });
-
-  it("タグを選ぶと、絞った区画から数えたタグは、選んだタグと一緒に持たれているタグだけになる", () => {
+  it("タグを選ぶと、絞ったシリーズから数えたタグは、選んだタグと一緒に持たれているタグだけになる", () => {
     const tagged = getTaggedSeries(SERIES, ["人物"]);
-    const sections = getSeriesPanelSections({
+    const panelSeries = listPanelSeries({
       seriesList: tagged,
       loci: lociForSeries(LOCI, tagged),
       currentWindow: WINDOW,
     });
 
-    expect(getPanelTags(sections, ["人物"])).toEqual([
+    expect(getPanelTags(panelSeries, ["人物"])).toEqual([
       { tag: "人物", seriesCount: 2 },
       { tag: "思想", seriesCount: 1 },
       { tag: "戦争", seriesCount: 1 },
     ]);
   });
 
-  it("タグを解除すると、一覧パネルの区画と地図の事物が絞る前に戻る", () => {
+  it("タグを解除すると、一覧パネルのシリーズと地図の事物が絞る前に戻る", () => {
     const released = getTaggedSeries(SERIES, []);
     const releasedLoci = lociForSeries(LOCI, released);
 
     expect(releasedLoci).toEqual(LOCI);
     expect(
-      getSeriesPanelSections({
+      listPanelSeries({
         seriesList: released,
         loci: releasedLoci,
         currentWindow: WINDOW,
       }),
     ).toEqual(
-      getSeriesPanelSections({
+      listPanelSeries({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: WINDOW,

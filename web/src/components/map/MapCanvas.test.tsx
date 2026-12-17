@@ -72,8 +72,8 @@ import {
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
-  getSelectionPanelSections,
-  getSeriesPanelSections,
+  listPanelSeries,
+  listSelectionPanelSeries,
 } from "@/lib/map/series-panel";
 import { getPanelTags } from "@/lib/map/tag-filter";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
@@ -670,13 +670,13 @@ describe("MapCanvas", () => {
     await expect(renderMapCanvas(ERAS.slice(0, 3))).rejects.toThrow("modern19");
   });
 
-  it("スライダーのカレントウィンドウで分けた区画を、一覧パネルへ渡す", async () => {
+  it("スライダーのカレントウィンドウの地図に出ているシリーズを、一覧パネルへ渡す", async () => {
     await renderMapCanvas();
 
     act(() => eraSliderProps().onPositionChange(0.9));
 
-    expect(seriesPanelProps().sections).toEqual(
-      getSeriesPanelSections({
+    expect(seriesPanelProps().seriesOnMap).toEqual(
+      listPanelSeries({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: currentWindow({
@@ -799,13 +799,13 @@ describe("MapCanvas", () => {
     expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
   });
 
-  it("シリーズを選ぶと、選択中のシリーズを先頭にした区画を、そのシリーズの timeRange の窓で一覧パネルへ渡す", async () => {
+  it("シリーズを選ぶと、選択中のシリーズを先頭にしたシリーズを、そのシリーズの timeRange の窓で一覧パネルへ渡す", async () => {
     await renderMapCanvas(ERAS, OVERLAPPING_SERIES);
 
     selectFromPanel("sparta");
 
-    expect(seriesPanelProps().sections).toEqual(
-      getSelectionPanelSections({
+    expect(seriesPanelProps().seriesOnMap).toEqual(
+      listSelectionPanelSeries({
         seriesList: OVERLAPPING_SERIES,
         loci: LOCI,
         currentWindow: SPARTA_TIME_RANGE,
@@ -985,12 +985,12 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("絞り込んでいなければ、区画のシリーズから数えたタグを一覧パネルへ渡す", async () => {
+  it("絞り込んでいなければ、一覧パネルのシリーズから数えたタグを一覧パネルへ渡し、位置なしのシリーズのタグ「概念史」を並べない", async () => {
     await renderMapCanvas();
 
     expect(seriesPanelProps().tags).toEqual(
       getPanelTags(
-        getSeriesPanelSections({
+        listPanelSeries({
           seriesList: SERIES,
           loci: LOCI,
           currentWindow: currentWindow({
@@ -1002,19 +1002,19 @@ describe("MapCanvas", () => {
         [],
       ),
     );
+    expect(seriesPanelProps().tags.map(({ tag }) => tag)).not.toContain(
+      "概念史",
+    );
   });
 
-  it("一覧パネルでタグを選ぶと、シリーズのレイヤへ渡す事物と一覧パネルの区画が、そのタグを持つシリーズに絞られる", async () => {
+  it("一覧パネルでタグを選ぶと、シリーズのレイヤへ渡す事物と一覧パネルのシリーズが、そのタグを持つシリーズに絞られる", async () => {
     await renderMapCanvas();
 
     act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
 
     expect(seriesPanelProps().selectedTags).toEqual(["経済"]);
     expect(seriesLayersProps().loci.features).toEqual([]);
-    expect(seriesPanelProps().sections).toEqual({
-      onMap: [],
-      unlocated: [OKANE],
-    });
+    expect(seriesPanelProps().seriesOnMap).toEqual([]);
   });
 
   it("一覧パネルでタグを 2 つ選ぶと、両方を持つシリーズだけに絞られる", async () => {
@@ -1023,21 +1023,18 @@ describe("MapCanvas", () => {
     act(() => seriesPanelProps().onSelectedTagsChange(["経済", "集団"]));
 
     expect(seriesLayersProps().loci.features).toEqual([]);
-    expect(seriesPanelProps().sections).toEqual({ onMap: [], unlocated: [] });
+    expect(seriesPanelProps().seriesOnMap).toEqual([]);
   });
 
   it("タグを選ぶと、一覧パネルへ渡すタグが、選んだタグと一緒に持たれているタグだけになる", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
+    act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
 
-    expect(seriesPanelProps().tags.map(({ tag }) => tag)).toEqual([
-      "経済",
-      "概念史",
-    ]);
+    expect(seriesPanelProps().tags.map(({ tag }) => tag)).toEqual(["集団"]);
   });
 
-  it("絞り込みを解除すると、シリーズのレイヤへ渡す事物と一覧パネルの区画が絞る前に戻る", async () => {
+  it("絞り込みを解除すると、シリーズのレイヤへ渡す事物と一覧パネルのシリーズが絞る前に戻る", async () => {
     await renderMapCanvas();
 
     act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
@@ -1045,8 +1042,8 @@ describe("MapCanvas", () => {
 
     expect(seriesPanelProps().selectedTags).toEqual([]);
     expect(seriesLayersProps().loci).toEqual(LOCI);
-    expect(seriesPanelProps().sections).toEqual(
-      getSeriesPanelSections({
+    expect(seriesPanelProps().seriesOnMap).toEqual(
+      listPanelSeries({
         seriesList: SERIES,
         loci: LOCI,
         currentWindow: currentWindow({

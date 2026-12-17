@@ -1,23 +1,23 @@
 "use client";
 
 /**
- * シリーズの一覧パネルを、タグの絞り込みと、地図に出ているシリーズの区画と位置なしのシリーズの区画で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
+ * シリーズの一覧パネルを、タグの絞り込みと、地図に出ているシリーズの区画で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
  *
  * 選択も絞り込みも保持しない。
  * 選択中のシリーズと絞り込みに使うタグは props で受け取り、押されたシリーズの id は `onSelect`、選び直したタグは `onSelectedTagsChange` で返す。
- * どのシリーズをどちらの区画に入れるかは `@/lib/map/series-panel` が決める。
+ * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
 import { type ReactNode, useId, useState } from "react";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import CollapseButton from "@/components/shared/CollapseButton";
-import type { SeriesPanelSections } from "@/lib/map/series-panel";
 import type { PanelTag } from "@/lib/map/tag-filter";
+import type { Series } from "@/lib/schema/series";
 
 type SeriesPanelProps = {
-  /** 地図に出ている区画と、位置なしの区画に並べるシリーズ。 */
-  sections: SeriesPanelSections;
+  /** `listSelectionPanelSeries` が並べた、地図に出ているシリーズ。 */
+  seriesOnMap: Series[];
   /** 選択が無ければ null。 */
   selectedSeriesId: string | null;
   onSelect: (seriesId: string) => void;
@@ -44,12 +44,12 @@ type SeriesPanelProps = {
 };
 
 /**
- * タグの絞り込みと二つの区画を並べた一覧パネルを表示する。
+ * タグの絞り込みと地図に出ているシリーズの区画を並べた一覧パネルを表示する。
  * 閉じている間は、一覧の代わりに開くボタンだけを出す。
  * 開閉を操作した後は、一覧が左上の角から広がって現れ、閉じるときに同じ角へ縮んで消えてから閉じる。
  */
 export default function SeriesPanel({
-  sections,
+  seriesOnMap,
   selectedSeriesId,
   onSelect,
   tags,
@@ -71,7 +71,6 @@ export default function SeriesPanel({
 
   return (
     <div data-series-panel className="flex min-h-0 flex-col font-body text-ink">
-      {/* 閉じても外さず hidden にするのは、区画の開閉を開き直したときに残すため。 */}
       {/* 枠は一覧と開くボタンがそれぞれ持ち、開閉を操作した後は表示が切り替わるたびに、一覧は左上の角から広がり、開くボタンは薄い色から現れる。 */}
       <aside
         aria-labelledby={titleId}
@@ -96,7 +95,7 @@ export default function SeriesPanel({
         </header>
 
         <SeriesPanelBody
-          sections={sections}
+          seriesOnMap={seriesOnMap}
           selectedSeriesId={selectedSeriesId}
           onSelect={onSelect}
           tags={tags}

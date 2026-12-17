@@ -69,8 +69,8 @@ import {
   type MapLocusCollection,
 } from "@/lib/map/loci";
 import {
-  getSelectionPanelSections,
   listCrossThemeSeries,
+  listSelectionPanelSeries,
 } from "@/lib/map/series-panel";
 import { SHEET_STAGE } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
@@ -179,7 +179,7 @@ export default function MapCanvas({
     () => lociForSeries(loci, taggedSeries),
     [loci, taggedSeries],
   );
-  const taggedSections = getSelectionPanelSections({
+  const taggedPanelSeries = listSelectionPanelSeries({
     seriesList: taggedSeries,
     loci: taggedLoci,
     currentWindow: eraWindow,
@@ -332,9 +332,9 @@ export default function MapCanvas({
   }
 
   const list: SeriesListValues = {
-    sections: taggedSections,
+    seriesOnMap: taggedPanelSeries,
     selectedSeriesId,
-    tags: getPanelTags(taggedSections, selectedTags),
+    tags: getPanelTags(taggedPanelSeries, selectedTags),
     selectedTags,
     onSelectedTagsChange: setSelectedTags,
   };

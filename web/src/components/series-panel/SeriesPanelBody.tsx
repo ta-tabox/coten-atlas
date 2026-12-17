@@ -1,23 +1,22 @@
 "use client";
 
 /**
- * シリーズを選ぶ一覧（タグの絞り込みの帯と、地図に出ているシリーズと位置なしのシリーズの 2 つの区画）の中身だけを描く。
+ * シリーズを選ぶ一覧（タグの絞り込みの帯と、地図に出ているシリーズの区画）の中身だけを描く。
  * 外枠と、一覧全体の開閉は持たない。
  *
  * 選択も絞り込みも保持しない。
- * 区画ごとの開閉だけをここで持ち、外枠が隠れても残すかは外枠が決める。
  */
 
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import SeriesPanelSection from "@/components/series-panel/SeriesPanelSection";
 import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
 import { formatTagCondition } from "@/lib/format";
-import type { SeriesPanelSections } from "@/lib/map/series-panel";
 import type { PanelTag } from "@/lib/map/tag-filter";
+import type { Series } from "@/lib/schema/series";
 
 type SeriesPanelBodyProps = {
-  /** 地図に出ている区画と、位置なしの区画に並べるシリーズ。 */
-  sections: SeriesPanelSections;
+  /** `listSelectionPanelSeries` が並べた、地図に出ているシリーズ。 */
+  seriesOnMap: Series[];
   /** 選択が無ければ null。 */
   selectedSeriesId: string | null;
   onSelect: (seriesId: string) => void;
@@ -37,9 +36,9 @@ type SeriesPanelBodyProps = {
   crossThemeEntry: ReactNode;
 };
 
-/** タグの絞り込みの帯の下に、2 つの区画を縦に並べる。 */
+/** タグの絞り込みの帯と横断テーマのモードに入るボタンの下に、地図に出ているシリーズの区画を置く。 */
 export default function SeriesPanelBody({
-  sections,
+  seriesOnMap,
   selectedSeriesId,
   onSelect,
   tags,
@@ -47,16 +46,8 @@ export default function SeriesPanelBody({
   onSelectedTagsChange,
   crossThemeEntry,
 }: SeriesPanelBodyProps) {
-  const [isOnMapExpanded, setIsOnMapExpanded] = useState(true);
-  const [isUnlocatedExpanded, setIsUnlocatedExpanded] = useState(true);
-
   // 地図の円の芯（`SERIES_CIRCLE_LAYER` の `circle-color`）と同じ色で塗った丸で、地図に点があることを示す。
   const onMapMarker = <span className="block size-2.5 rounded-full bg-dot" />;
-
-  // 塗りの無い点線の輪で、地図に点を持たないことを示す。
-  const unlocatedMarker = (
-    <span className="block size-2.5 rounded-full border border-dashed border-ink-muted" />
-  );
 
   return (
     <>
@@ -80,7 +71,7 @@ export default function SeriesPanelBody({
           sectionKey="on-map"
           heading="地図に出ているシリーズ"
           marker={onMapMarker}
-          seriesList={sections.onMap}
+          seriesList={seriesOnMap}
           emptyNote={
             selectedTags.length === 0
               ? "この時代に地図に出ているシリーズはありません。"
@@ -88,23 +79,6 @@ export default function SeriesPanelBody({
           }
           selectedSeriesId={selectedSeriesId}
           onSelect={onSelect}
-          isExpanded={isOnMapExpanded}
-          onToggle={() => setIsOnMapExpanded(!isOnMapExpanded)}
-        />
-        <SeriesPanelSection
-          sectionKey="unlocated"
-          heading="場所や時代をまたぐシリーズ"
-          marker={unlocatedMarker}
-          seriesList={sections.unlocated}
-          emptyNote={
-            selectedTags.length === 0
-              ? "場所や時代をまたぐシリーズはありません。"
-              : `場所や時代をまたぐシリーズに、${formatTagCondition(selectedTags)}ものはありません。`
-          }
-          selectedSeriesId={selectedSeriesId}
-          onSelect={onSelect}
-          isExpanded={isUnlocatedExpanded}
-          onToggle={() => setIsUnlocatedExpanded(!isUnlocatedExpanded)}
         />
       </div>
     </>

@@ -6,8 +6,7 @@
  * 一覧パネルと地図を同じ絞ったシリーズから作るので、パネルに並ぶシリーズと地図の点が食い違わない。
  */
 
-import type { SeriesPanelSections } from "@/lib/map/series-panel";
-import type { SeriesList } from "@/lib/schema/series";
+import type { Series, SeriesList } from "@/lib/schema/series";
 
 /** `getPanelTags` が作り、`SeriesPanelTagFilter` が並べる、タグ 1 つとそのタグを持つシリーズの数。 */
 export type PanelTag = {
@@ -16,18 +15,17 @@ export type PanelTag = {
 };
 
 /**
- * `sections` の両方の区画に並ぶシリーズの `tags` を、そのタグを持つシリーズの数の降順で返す。
- * 数が同じタグは、地図の区画・位置なしの区画の順にシリーズを走査して先に現れた方を前に置く。
- * `selectedTags` のうち `sections` のどのシリーズも持たないタグは、数を 0 として末尾へ足す。
+ * 一覧パネルに並ぶシリーズ（`panelSeries`）の `tags` を、そのタグを持つシリーズの数の降順で返す。
+ * 数が同じタグは、`panelSeries` を走査して先に現れた方を前に置く。
+ * `selectedTags` のうち `panelSeries` のどのシリーズも持たないタグは、数を 0 として末尾へ足す。
  *
- * `sections` には `selectedTags` で絞り込んだ後の区画を渡すので、並ぶタグは選んだタグと一緒に選べるものだけになり、数はそのタグを足したときに残るシリーズの数になる。
+ * `panelSeries` には `selectedTags` で絞り込んだ後のシリーズを渡すので、並ぶタグは選んだタグと一緒に選べるものだけになり、数はそのタグを足したときに残るシリーズの数になる。
  * 絞り込んだ区画が空になっても選んだタグを押して外せるように、選んだタグは必ず並べる。
  */
 export function getPanelTags(
-  sections: SeriesPanelSections,
+  panelSeries: readonly Series[],
   selectedTags: readonly string[],
 ): PanelTag[] {
-  const panelSeries = [...sections.onMap, ...sections.unlocated];
   const tags = [...new Set(panelSeries.flatMap((series) => series.tags))];
 
   const counted = tags
@@ -48,7 +46,7 @@ export function getPanelTags(
  * `seriesList` のうち、選択中のタグ（`selectedTags`）をすべて持つシリーズを返す。
  * 選択中のタグが無ければ `seriesList` をそのまま返す。
  *
- * 残したシリーズの順序は `seriesList` のまま変えないので、一覧パネルの位置なしの区画は絞る前と同じ順に並ぶ。
+ * 残したシリーズの順序は `seriesList` のまま変えないので、一覧パネルで同じ年に始まるシリーズは絞る前と同じ順に並ぶ。
  */
 export function getTaggedSeries(
   seriesList: SeriesList,

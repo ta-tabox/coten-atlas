@@ -31,7 +31,7 @@ const ROUSHI: Series = {
   tags: ["人物"],
 };
 
-/** 区画を開いた状態で描くときの props。 */
+/** 区画を描くときの props。 */
 const PROPS: ComponentProps<typeof SeriesPanelSection> = {
   sectionKey: "on-map",
   heading: "地図に出ているシリーズ",
@@ -40,8 +40,6 @@ const PROPS: ComponentProps<typeof SeriesPanelSection> = {
   emptyNote: "この時代に地図に出ているシリーズはありません。",
   selectedSeriesId: null,
   onSelect: () => {},
-  isExpanded: true,
-  onToggle: () => {},
 };
 
 /** 見出しで名前の付いた区画を返す。 */
@@ -88,31 +86,11 @@ describe("SeriesPanelSection", () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith("roushi-soushi");
   });
 
-  it("開いている間は、見出しのボタンに aria-expanded=true を付ける", () => {
+  it("見出しに、並べたシリーズの件数を添える", () => {
     render(<SeriesPanelSection {...PROPS} />);
 
     expect(
-      screen.getByRole("button", { name: /地図に出ているシリーズ/ }),
-    ).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("閉じている間はシリーズの列を隠し、見出しのボタンに aria-expanded=false を付ける", () => {
-    render(<SeriesPanelSection {...PROPS} isExpanded={false} />);
-
-    expect(
-      screen.getByRole("button", { name: /地図に出ているシリーズ/ }),
-    ).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("button", { name: /スパルタ/ })).toBeNull();
-  });
-
-  it("見出しを押すと onToggle を呼ぶ", () => {
-    const onToggle = vi.fn();
-
-    render(<SeriesPanelSection {...PROPS} onToggle={onToggle} />);
-    fireEvent.click(
-      screen.getByRole("button", { name: /地図に出ているシリーズ/ }),
-    );
-
-    expect(onToggle).toHaveBeenCalledOnce();
+      screen.getByRole("heading", { name: /地図に出ているシリーズ\s*2件/ }),
+    ).toBeVisible();
   });
 });
