@@ -1,5 +1,5 @@
 /**
- * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める純関数を置く。
+ * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める関数を置く。
  * 配信物を開く機構（配信・外部への通信の遮断・ページの遷移）は持たず、`scripts/smoke.ts` の `openExport` が持つ。
  *
  * 判定を回すのは `tests/e2e/` の spec で、このモジュールは判定しない。
@@ -7,6 +7,7 @@
 
 import type { Page } from "@playwright/test";
 import { openExport, type Viewport } from "@scripts/smoke";
+import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 /** 画面上の矩形（CSS ピクセル）。 */
 export type Rect = {
@@ -105,4 +106,109 @@ export function toScreenPoint(
     x: (view.paddingLeft + size.width) / 2 + target.x - center.x,
     y: size.height / 2 + target.y - center.y,
   };
+}
+
+/**
+ * 円の色とみなす画素の、`MAP_COLORS.dot` からの RGB の差の和の上限。
+ *
+ * 円は窓との重なりで薄く描かれて地の色と混ざるので、ちょうど同じ色の画素だけを探すと見つからないことがある。
+ */
+const DOT_COLOR_TOLERANCE = 60;
+
+/**
+ * 円を返す順。
+ * `closest` は `MAP_COLORS.dot` に色が近い順、`topmost` は画面の上から下、同じ高さでは左から右の順。
+ */
+export type CircleOrder = "closest" | "topmost";
+
+/**
+ * 地図の円が描かれていて、地図の canvas が最前面にある画面上の位置を、スクリーンショットの画素から探して返す。
+ * `searchTop`（CSS ピクセル）より上は探さない。
+ * 円が描かれていないか、どの円も一覧パネルや詳細カードの下にあれば null を返す。
+ *
+ * カメラ位置や `padding` から計算した位置は、それらを変えた回に円から外れるので、位置は画素から求める。
+ */
+export async function findCirclePoint(
+  page: Page,
+  options: { searchTop: number; order: CircleOrder },
+): Promise<ScreenPoint | null> {
+  // 地図の上に重なる要素を隠して撮り、画素の色を canvas の色だけにする。
+  const screenshot = await page.screenshot({
+    style:
+      ".maplibregl-map > :not(.maplibregl-canvas-container) { visibility: hidden !important; }",
+  });
+
+  return page.evaluate(
+    async ({ base64, dotColor, tolerance, searchTop, order }) => {
+      const response = await fetch(`data:image/png;base64,${base64}`);
+      const bitmap = await createImageBitmap(await response.blob());
+      const context = new OffscreenCanvas(
+        bitmap.width,
+        bitmap.height,
+      ).getContext("2d");
+
+      if (context === null) {
+        throw new Error(
+          "スクリーンショットを読む 2d の context を作れなかった",
+        );
+      }
+
+      context.drawImage(bitmap, 0, 0);
+
+      const { data, width } = context.getImageData(
+        0,
+        0,
+        bitmap.width,
+        bitmap.height,
+      );
+      // スクリーンショットは端末の画素比で撮られるので、CSS ピクセルへ戻す比を持つ。
+      const scale = width / window.innerWidth;
+      const dot = [1, 3, 5].map((start) =>
+        Number.parseInt(dotColor.slice(start, start + 2), 16),
+      );
+
+      // 地名の文字のような濃い画素を押さないよう、背景から遠い画素でなく、円の色に近い画素を探す。
+      const candidates = Array.from(
+        { length: data.length / 4 },
+        (_, pixel) => ({
+          pixel,
+          distance: dot.reduce(
+            (sum, channel, index) =>
+              sum + Math.abs(channel - data[pixel * 4 + index]),
+            0,
+          ),
+        }),
+      ).filter(
+        (candidate) =>
+          candidate.distance < tolerance &&
+          Math.floor(candidate.pixel / width) / scale >= searchTop,
+      );
+
+      if (order === "closest") {
+        candidates.sort((a, b) => a.distance - b.distance);
+      }
+
+      // 押すときは重なる要素を隠さないので、その下の円は候補から除く。
+      const mapCanvas = document.querySelector("canvas.maplibregl-canvas");
+
+      for (const { pixel } of candidates) {
+        const point = {
+          x: (pixel % width) / scale,
+          y: Math.floor(pixel / width) / scale,
+        };
+
+        if (document.elementFromPoint(point.x, point.y) === mapCanvas) {
+          return point;
+        }
+      }
+
+      return null;
+    },
+    {
+      base64: screenshot.toString("base64"),
+      dotColor: MAP_COLORS.dot,
+      tolerance: DOT_COLOR_TOLERANCE,
+      ...options,
+    },
+  );
 }

@@ -8,12 +8,9 @@
 
 import type http from "node:http";
 import { expect, type Page, test } from "@playwright/test";
+import { findCirclePoint } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import { HEADER_HEIGHT_PX } from "@/components/screen/panel-layout";
-import { MAP_COLORS } from "@/lib/map/layers/shared";
-
-/** 円の色とみなす画素の、`MAP_COLORS.dot` からの RGB の差の和の上限。 */
-const DOT_COLOR_TOLERANCE = 60;
 
 /** 出典表記の行に重ならないよう、クラスターを探して押す範囲の上端（px）。 */
 const SEARCH_TOP_PX = 100;
@@ -39,67 +36,9 @@ test.afterEach(() => {
   server = undefined;
 });
 
-/**
- * `SEARCH_TOP_PX` より下で、地図の canvas が最前面にある、円の色の画素のうち最も上のものの位置を返す。
- * 見つからなければ null を返す。
- */
-async function findTopmostCircle(page: Page): Promise<Point | null> {
-  const screenshot = await page.screenshot({
-    style:
-      ".maplibregl-map > :not(.maplibregl-canvas-container) { visibility: hidden !important; }",
-  });
-
-  return page.evaluate(
-    async ({ base64, dotColor, tolerance, searchTop }) => {
-      const response = await fetch(`data:image/png;base64,${base64}`);
-      const bitmap = await createImageBitmap(await response.blob());
-      const context = new OffscreenCanvas(
-        bitmap.width,
-        bitmap.height,
-      ).getContext("2d");
-
-      if (context === null) {
-        throw new Error(
-          "スクリーンショットを読む 2d の context を作れなかった",
-        );
-      }
-
-      context.drawImage(bitmap, 0, 0);
-
-      const { data, width } = context.getImageData(
-        0,
-        0,
-        bitmap.width,
-        bitmap.height,
-      );
-      const scale = width / window.innerWidth;
-      const dot = [1, 3, 5].map((start) =>
-        Number.parseInt(dotColor.slice(start, start + 2), 16),
-      );
-
-      for (let pixel = 0; pixel < data.length / 4; pixel += 1) {
-        const x = (pixel % width) / scale;
-        const y = Math.floor(pixel / width) / scale;
-        const distance = dot.reduce(
-          (sum, channel, index) =>
-            sum + Math.abs(channel - data[pixel * 4 + index]),
-          0,
-        );
-
-        if (y >= searchTop && distance < tolerance) {
-          return { x, y };
-        }
-      }
-
-      return null;
-    },
-    {
-      base64: screenshot.toString("base64"),
-      dotColor: MAP_COLORS.dot,
-      tolerance: DOT_COLOR_TOLERANCE,
-      searchTop: SEARCH_TOP_PX,
-    },
-  );
+/** `SEARCH_TOP_PX` より下で、地図の canvas が最前面にある円のうち最も上のものの位置を返す。 */
+function findTopmostCircle(page: Page): Promise<Point | null> {
+  return findCirclePoint(page, { searchTop: SEARCH_TOP_PX, order: "topmost" });
 }
 
 /** 地図の空いた位置を `from` から `to` へドラッグして、地図を動かす。 */
