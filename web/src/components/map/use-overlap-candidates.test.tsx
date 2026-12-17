@@ -87,7 +87,7 @@ describe("useOverlapCandidates", () => {
     easeTo.mockClear();
   });
 
-  it("2 シリーズのクラスターを押すと、候補の一覧を開き、クラスターを地図の中央より少し下へ動かす", () => {
+  it("2 シリーズのクラスターを押すと、地図を動かさずに候補の一覧を開く", () => {
     const { result } = renderOverlapHook();
 
     act(() => {
@@ -100,9 +100,22 @@ describe("useOverlapCandidates", () => {
       "sparta",
       "athens",
     ]);
-    expect(easeTo).toHaveBeenCalledWith(
-      expect.objectContaining({ center: [30, 40], offset: [0, 100] }),
-    );
+    expect(easeTo).not.toHaveBeenCalled();
+  });
+
+  it("同じクラスターを押し直すと、開き直した候補の一覧の番号が変わる", () => {
+    const { result } = renderOverlapHook();
+    const press = () =>
+      result.current.openCandidatesAt(
+        clickAt([clusterAt(["sparta", "athens"], 30, 40)], { x: 30, y: 40 }),
+      );
+
+    act(press);
+    const firstId = result.current.view?.id;
+
+    act(press);
+
+    expect(result.current.view?.id).not.toBe(firstId);
   });
 
   it("1 シリーズだけを押したときは、候補の一覧を開かず、地図も動かさず、その id を返す", () => {
