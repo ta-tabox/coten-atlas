@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getViewPadding } from "@/components/map/use-view-padding";
+import { getViewPadding } from "@/components/map/use-map-viewport";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
   HEADER_HEIGHT_PX,

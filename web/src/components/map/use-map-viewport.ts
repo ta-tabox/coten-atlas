@@ -51,7 +51,7 @@ type ViewPaddingInputs = {
   sheetTargetHeight: number;
 };
 
-type UseViewPaddingArgs = ViewPaddingInputs & {
+type UseMapViewportArgs = ViewPaddingInputs & {
   mapRef: RefObject<MapRef | null>;
 };
 
@@ -99,13 +99,13 @@ function isSamePadding(a: ViewPadding, b: ViewPadding): boolean {
  *
  * `initialViewState` は最初の描画にしか効かないので、開閉・段・幅の変化は `easeTo` で視野へ渡す。
  */
-export function useViewPadding({
+export function useMapViewport({
   mapRef,
   isDesktop,
   isPanelOpen,
   isDetailCardOpen,
   sheetTargetHeight,
-}: UseViewPaddingArgs): {
+}: UseMapViewportArgs): {
   viewPadding: ViewPadding;
   syncPadding: () => void;
   panToSelection: (center: [number, number]) => void;

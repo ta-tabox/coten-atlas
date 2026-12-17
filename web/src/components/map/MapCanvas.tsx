@@ -28,11 +28,11 @@ import { useBasemapFailure } from "@/components/map/use-basemap-failure";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
 import { useClusters } from "@/components/map/use-clusters";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
+import { useMapViewport } from "@/components/map/use-map-viewport";
 import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
 import { usePointMotion } from "@/components/map/use-point-motion";
 import { usePointPresence } from "@/components/map/use-point-presence";
 import { useSelectionChange } from "@/components/map/use-selection-change";
-import { useViewPadding } from "@/components/map/use-view-padding";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import { HEADER_HEIGHT_PX } from "@/components/screen/panel-layout";
 import { useEpisodes } from "@/components/screen/use-episodes";
@@ -132,7 +132,7 @@ export default function MapCanvas({
 
   const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
 
-  const { viewPadding, syncPadding, panToSelection } = useViewPadding({
+  const { viewPadding, syncPadding, panToSelection } = useMapViewport({
     mapRef,
     isDesktop,
     isPanelOpen,
