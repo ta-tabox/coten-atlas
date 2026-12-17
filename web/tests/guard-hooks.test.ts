@@ -35,7 +35,7 @@ const hooks = {
  * `hook` は環境変数 `PATH` を `searchPath` にして走らせる。
  * フックが何も出さずに終われば undefined を返し、終了コードが 0 でなければ throw する。
  */
-function decisionOf(
+function getDecision(
   hook: string,
   command: string,
   searchPath = process.env.PATH,
@@ -108,7 +108,7 @@ describe("guard-force-push.sh", () => {
     ],
     ["+ 付きの main", "git push --force-with-lease origin +main"],
   ])("%s を含む push は ask になる", (_label, command) => {
-    expect(decisionOf(hooks.forcePush, command)).toBe("ask");
+    expect(getDecision(hooks.forcePush, command)).toBe("ask");
   });
 
   it.each([
@@ -144,7 +144,7 @@ describe("guard-force-push.sh", () => {
       "git push --force-with-lease origin 'stack/a'",
     ],
   ])("%s は何も出さない", (_label, command) => {
-    expect(decisionOf(hooks.forcePush, command)).toBeUndefined();
+    expect(getDecision(hooks.forcePush, command)).toBeUndefined();
   });
 });
 
@@ -175,7 +175,7 @@ describe("guard-gh-api.sh", () => {
       "gh api graphql -f query='mutation { deleteIssue(input: {issueId: \"x\"}) { clientMutationId } }'",
     ],
   ])("%s は ask になる", (_label, command) => {
-    expect(decisionOf(hooks.ghApi, command)).toBe("ask");
+    expect(getDecision(hooks.ghApi, command)).toBe("ask");
   });
 
   it.each([
@@ -213,7 +213,7 @@ describe("guard-gh-api.sh", () => {
       "cat > pr.md <<'EOF'\ngh api -X PATCH で差し替える\nEOF",
     ],
   ])("%s は何も出さない", (_label, command) => {
-    expect(decisionOf(hooks.ghApi, command)).toBeUndefined();
+    expect(getDecision(hooks.ghApi, command)).toBeUndefined();
   });
 });
 
@@ -229,6 +229,6 @@ describe("jq が無い環境", () => {
     ["guard-force-push.sh", hooks.forcePush, "git push origin main"],
     ["guard-gh-api.sh", hooks.ghApi, "gh api repos/o/r"],
   ])("%s は通る形のコマンドでも ask になる", (_name, hook, command) => {
-    expect(decisionOf(hook, command, emptyBin)).toBe("ask");
+    expect(getDecision(hook, command, emptyBin)).toBe("ask");
   });
 });
