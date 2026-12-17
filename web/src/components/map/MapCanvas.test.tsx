@@ -27,6 +27,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
+import BasemapErrorCover from "@/components/map/BasemapErrorCover";
 import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
 import MapCanvas from "@/components/map/MapCanvas";
 import SelectionParticles from "@/components/map/SelectionParticles";
@@ -271,6 +272,28 @@ function lastProps(): MockMapProps {
 }
 
 /**
+ * `MapCanvas` が地図の children に置く、フックを持たず子の部品を並べるだけの部品。
+ * モックは children を描画しないので、`findElementOfType` はこの部品を関数として呼んで返した要素を辿る。
+ */
+const LAYOUT_COMPONENTS: ReadonlySet<unknown> = new Set([BasemapErrorCover]);
+
+/**
+ * `element` の子の要素を返す。
+ * `element` が `LAYOUT_COMPONENTS` の部品なら、その部品を関数として呼んで返した要素を返す。
+ */
+function childrenOf(
+  element: ReactElement<{ children?: ReactNode }>,
+): ReactNode {
+  if (LAYOUT_COMPONENTS.has(element.type)) {
+    const render = element.type as (props: object) => ReactNode;
+
+    return render(element.props);
+  }
+
+  return element.props.children;
+}
+
+/**
  * `children` とその子孫の要素から、`type` の要素を先に見つかった 1 つだけ返す。
  * 無ければ undefined を返す。
  */
@@ -287,7 +310,7 @@ function findElementOfType(
       return child;
     }
 
-    const nested = findElementOfType(child.props.children, type);
+    const nested = findElementOfType(childrenOf(child), type);
 
     if (nested !== undefined) {
       return nested;

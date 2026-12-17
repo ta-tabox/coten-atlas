@@ -9,7 +9,6 @@
 
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import type {
-  ErrorEvent as MapErrorEvent,
   MapLayerMouseEvent,
   MapRef,
   ViewStateChangeEvent,
@@ -18,9 +17,10 @@ import MapLibreMap from "react-map-gl/maplibre";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
-import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
+import BasemapErrorCover from "@/components/map/BasemapErrorCover";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
+import { useBasemapFailure } from "@/components/map/use-basemap-failure";
 import { useBasemapStyle } from "@/components/map/use-basemap-style";
 import { useClusters } from "@/components/map/use-clusters";
 import { useHoverTooltip } from "@/components/map/use-hover-tooltip";
@@ -45,7 +45,6 @@ import SiteHeader from "@/components/site-header/SiteHeader";
 import { getSeriesEpisodesState } from "@/lib/episodes";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
-import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
@@ -136,7 +135,7 @@ export default function MapCanvas({
   const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
   const isDesktop = useIsDesktop();
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
-  const [isBasemapFailed, setIsBasemapFailed] = useState(false);
+  const { isBasemapFailed, reportMapError } = useBasemapFailure();
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
@@ -269,21 +268,6 @@ export default function MapCanvas({
     hover.updateAnchor();
   }
 
-  /**
-   * MapLibre が出した `event` の error を `console.error` に出力し、地図がスタイルを読めていなければ、ベースマップを表示できなかった知らせを出す。
-   *
-   * タイルは 1 枚ずつ失敗し、残りのタイルが描けている地図の上に知らせを出すと地図全体の失敗に読めるので、スタイルが届いた後の失敗では知らせを出さない。
-   * `onError` を渡すと react-map-gl は error を `console.error` に出力しなくなるので、`scripts/smoke.ts` が失敗を検出できるように出力する。
-   */
-  function reportMapError(event: MapErrorEvent): void {
-    console.error(event.error);
-
-    // MapLibre の getStyle は、スタイルの JSON を読み終えるまで undefined を返す。
-    if (event.target.getStyle() === undefined) {
-      setIsBasemapFailed(true);
-    }
-  }
-
   /** マウスが代表点から離れたとき、カーソルの形を戻してツールチップを消す。 */
   function leaveLocus(): void {
     setIsHoveringLocus(false);
@@ -407,13 +391,8 @@ export default function MapCanvas({
         <SiteHeader />
       </div>
       {isBasemapFailed && (
-        <div
-          className="absolute inset-0 z-10"
-          style={{ backgroundColor: BASEMAP_COLORS.water }}
-        >
-          <div className="absolute inset-x-0 top-1/3 flex justify-center px-4">
-            <BasemapErrorNotice onReload={() => window.location.reload()} />
-          </div>
+        <div className="absolute inset-0 z-10">
+          <BasemapErrorCover />
         </div>
       )}
       {isDesktop ? (
