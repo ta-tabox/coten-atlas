@@ -84,7 +84,7 @@ function colorByLocusId(colors: readonly LocusColor[]): CircleColor {
  * `SERIES_CIRCLE_LAYER` に、`colors` の事物だけを描く `filter` と、各事物をその色で塗る `circle-color` を設定したレイヤを返す。
  * 半径には、点が現れる・消える動きの倍率（`withPresenceScale`）を乗じる。
  *
- * 消えていく途中の事物を描き足すときにも、同じ形の `filter` と色を組むので、`@/components/map/use-point-presence` も呼ぶ。
+ * 消えていく途中の事物を描き足すときにも、同じ形の `filter` と色を組むので、`@/components/map/motion/use-point-presence` も呼ぶ。
  */
 export function getCircleLayer(
   colors: readonly LocusColor[],

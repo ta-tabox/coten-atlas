@@ -5,7 +5,7 @@
  * 例: era スライダーを動かして点 A がウィンドウに入り点 B が出ると、A は大きさ 0 から本来の大きさへ広がり、B は本来の大きさから 0 へ縮んでから地図から消える。
  * 大きさの値を経過時間から求めるのは持たず、`@/lib/map/layers/point-presence` が持つ。
  *
- * 点の大きさは MapLibre の feature-state に事物ごとの倍率として設定し、毎フレームの書き換えは `@/components/map/use-presence-frames` が持つ。
+ * 点の大きさは MapLibre の feature-state に事物ごとの倍率として設定し、毎フレームの書き換えは `@/components/map/motion/use-presence-frames` が持つ。
  * 描かなくなった点はレイヤの `filter` から外れるので、縮み終えるまでは `filter` と色に足して描き続ける。
  * シリーズの選択が変わって現れた点は広がるだけにし、era スライダーやタグの絞り込みで現れた点には、点から外へ薄れる輪も出す。
  * 動きを減らす設定（`prefers-reduced-motion`）の端末では動かさず、レイヤの定義どおりに描く。
@@ -13,7 +13,7 @@
 
 import { type RefObject, useEffect, useRef } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { usePresenceFrames } from "@/components/map/use-presence-frames";
+import { usePresenceFrames } from "@/components/map/motion/use-presence-frames";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import {
   APPEAR_RING_MS,

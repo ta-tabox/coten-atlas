@@ -1,6 +1,6 @@
 /**
  * 点の動きは経過時間から値を求める純関数なので、決まった時刻の値を見る。
- * 値を地図へ毎フレーム設定する配線は `@/components/map/use-point-motion` のテストが見る。
+ * 値を地図へ毎フレーム設定する配線は `@/components/map/motion/use-point-motion` のテストが見る。
  */
 
 import { describe, expect, it } from "vitest";

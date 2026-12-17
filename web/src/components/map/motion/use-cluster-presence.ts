@@ -2,7 +2,7 @@
 
 /**
  * クラスターが現れるときに中心から広げ、消えるときに中心へ縮める動きを、feature-state へ設定するフックを置く。
- * 動きの値は `@/lib/map/layers/point-presence` が求め、毎フレームの書き換えは `@/components/map/use-presence-frames` が、単独の点の動きは `@/components/map/use-point-presence` が持つ。
+ * 動きの値は `@/lib/map/layers/point-presence` が求め、毎フレームの書き換えは `@/components/map/motion/use-presence-frames` が、単独の点の動きは `@/components/map/motion/use-point-presence` が持つ。
  *
  * クラスターは入力の事物の組から作る一時の feature なので、消えたクラスターは source のデータからも消える。
  * 縮み終えるまで描くため、消えていく途中のクラスターを、描くクラスターへ足して返す。
@@ -11,7 +11,7 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { usePresenceFrames } from "@/components/map/use-presence-frames";
+import { usePresenceFrames } from "@/components/map/motion/use-presence-frames";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import type { LocusCluster } from "@/lib/map/clusters";
 import { CLUSTER_SOURCE_ID } from "@/lib/map/layers/cluster";

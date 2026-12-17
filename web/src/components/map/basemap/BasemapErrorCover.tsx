@@ -5,7 +5,7 @@
  * 失敗の判定は持たず、`useBasemapFailure` が持つ。
  */
 
-import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
+import BasemapErrorNotice from "@/components/map/basemap/BasemapErrorNotice";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 
 /** 自分の大きさいっぱいを海の色で塗り、上から 3 分の 1 の高さに知らせを置く。 */

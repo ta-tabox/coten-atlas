@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { describe, expect, it } from "vitest";
-import { useClusters } from "@/components/map/use-clusters";
+import { useClusters } from "@/components/map/layers/use-clusters";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
 /** 緯度 50 度、経度 `longitude` にある、`seriesId` のシリーズの事物 `id` を 1 件作る。 */

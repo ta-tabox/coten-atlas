@@ -4,7 +4,7 @@
 
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { useSelectionChange } from "@/components/map/use-selection-change";
+import { useSelectionChange } from "@/components/map/motion/use-selection-change";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import { ANCHOR_UNLOCATED, type Series } from "@/lib/schema/series";
 

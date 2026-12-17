@@ -2,7 +2,7 @@
 
 /**
  * 点とクラスターが現れる・消える動きを、`requestAnimationFrame` の繰り返しで feature-state へ設定し、動き終えたら feature-state を外すフックを置く。
- * どの事物をいつ動かし始めるかと、1 件の動きが設定する値は持たず、`@/components/map/use-point-presence` と `@/components/map/use-cluster-presence` が持つ。
+ * どの事物をいつ動かし始めるかと、1 件の動きが設定する値は持たず、`@/components/map/motion/use-point-presence` と `@/components/map/motion/use-cluster-presence` が持つ。
  *
  * 始めた時刻の違う動きを一つのフレームの繰り返しでまとめて書き換え、動いているものが無くなったら止まる。
  */

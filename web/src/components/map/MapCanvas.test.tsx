@@ -27,17 +27,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
-import BasemapErrorCover from "@/components/map/BasemapErrorCover";
-import BasemapErrorNotice from "@/components/map/BasemapErrorNotice";
+import BasemapErrorCover from "@/components/map/basemap/BasemapErrorCover";
+import BasemapErrorNotice from "@/components/map/basemap/BasemapErrorNotice";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
+import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import MapCanvas from "@/components/map/MapCanvas";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
-import SelectionParticles from "@/components/map/SelectionParticles";
-import SeriesLayers from "@/components/map/SeriesLayers";
+import SelectionParticles from "@/components/map/motion/SelectionParticles";
 import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
-} from "@/components/map/use-hover-tooltip";
+} from "@/components/map/pointer/use-hover-tooltip";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,

@@ -6,7 +6,7 @@
 import { renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { usePointPresence } from "@/components/map/use-point-presence";
+import { usePointPresence } from "@/components/map/motion/use-point-presence";
 import { PRESENCE_STATE } from "@/lib/map/layers/point-presence";
 import {
   type LocusColor,

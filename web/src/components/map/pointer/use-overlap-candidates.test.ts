@@ -10,7 +10,7 @@ import type {
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useOverlapCandidates } from "@/components/map/use-overlap-candidates";
+import { useOverlapCandidates } from "@/components/map/pointer/use-overlap-candidates";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";

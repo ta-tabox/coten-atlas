@@ -5,8 +5,8 @@
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import SelectionParticles from "@/components/map/SelectionParticles";
-import type { SelectionChange } from "@/components/map/use-selection-change";
+import SelectionParticles from "@/components/map/motion/SelectionParticles";
+import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 
 let offset = 0;
 let moveListeners: (() => void)[] = [];
