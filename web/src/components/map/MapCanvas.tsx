@@ -108,26 +108,28 @@ export default function MapCanvas({
   // 絞り込みで選択中のシリーズが地図と一覧パネルから消えても選択は外さず詳細カードも開いたままなので、選択を移す操作は、移す先のシリーズが `selectedTags` のタグを持つかを確かめなくてよい。
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
-  const episodes = useEpisodes();
   const [isPanelOpen, setIsPanelOpen] = useState(true);
 
   // デスクトップの幅の詳細カードを閉じても選択は外さないので、カードを開いているかを選択と別の state に持つ。
   // シリーズを選ぶたびに開き直す。
   const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
+
   const [sheetStage, setSheetStage] = useState(() =>
     getInitialSheetStage(selectedSeriesId),
   );
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
   const [sheetTargetHeight, setSheetTargetHeight] = useState(0);
-  const isDesktop = useIsDesktop();
+
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
+
+  const episodes = useEpisodes();
+  const isDesktop = useIsDesktop();
   const { isBasemapFailed, reportMapError } = useBasemapFailure();
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
   const selectedSeries: Series | null =
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
-
   const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
 
   const { viewPadding, syncPadding, panToSelection } = useMapViewport({
@@ -215,6 +217,7 @@ export default function MapCanvas({
 
     panToSelection(anchor.geometry.coordinates);
   }
+
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
@@ -285,6 +288,7 @@ export default function MapCanvas({
     selectedTags,
     onSelectedTagsChange: setSelectedTags,
   };
+
   const detail: SeriesDetailValues | null =
     selectedSeries === null
       ? null
