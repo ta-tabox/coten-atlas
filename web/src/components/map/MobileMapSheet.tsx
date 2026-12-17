@@ -88,7 +88,6 @@ export default function MobileMapSheet({
           <SheetEraSlider
             {...eraSlider}
             isSelected={detail !== null}
-            // era スライダーを閉じる操作は、シートが `list` の段にいるときだけ出す。
             onClose={
               stage === SHEET_STAGE.list
                 ? () => onEraSliderShownChange(false)

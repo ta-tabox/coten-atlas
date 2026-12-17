@@ -36,7 +36,7 @@ const PAN_EASING = getDelayedEasing(PAN_DELAY_MS, PAN_DURATION_MS);
 const PADDING_DURATION_MS = 300;
 
 /** 地図の視野の上・左・右・下の余白（px）。 */
-export type ViewPadding = {
+type ViewPadding = {
   top: number;
   left: number;
   right: number;
