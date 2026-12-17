@@ -55,21 +55,21 @@ function onMapSection(): HTMLElement {
 
 /**
  * 開閉を親の代わりに持って `SeriesPanel` を描く。
- * `crossThemeEntry` を渡さなければ、横断テーマのモードに入るボタンを置かない。
+ * `crossThemeOpenButton` を渡さなければ、横断テーマのモードに入るボタンを置かない。
  */
 function OpenableSeriesPanel({
-  crossThemeEntry = null,
+  crossThemeOpenButton = null,
   ...props
 }: Omit<
   ComponentProps<typeof SeriesPanel>,
-  "isOpen" | "onOpenChange" | "crossThemeEntry"
-> & { crossThemeEntry?: ReactNode }) {
+  "isOpen" | "onOpenChange" | "crossThemeOpenButton"
+> & { crossThemeOpenButton?: ReactNode }) {
   const [isOpen, setIsOpen] = useState(true);
 
   return (
     <SeriesPanel
       {...props}
-      crossThemeEntry={crossThemeEntry}
+      crossThemeOpenButton={crossThemeOpenButton}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
     />
@@ -120,7 +120,7 @@ describe("SeriesPanel", () => {
         seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
-        crossThemeEntry={<button type="button">横断テーマ</button>}
+        crossThemeOpenButton={<button type="button">横断テーマ</button>}
         onSelect={vi.fn()}
       />,
     );

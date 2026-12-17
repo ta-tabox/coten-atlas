@@ -33,7 +33,7 @@ type SeriesPanelBodyProps = {
    * タグの絞り込みの帯の下に置く、横断テーマのモードに入るボタン。
    * null なら置かない。
    */
-  crossThemeEntry: ReactNode;
+  crossThemeOpenButton: ReactNode;
 };
 
 /** タグの絞り込みの帯と横断テーマのモードに入るボタンの下に、地図に出ているシリーズの区画を置く。 */
@@ -44,7 +44,7 @@ export default function SeriesPanelBody({
   tags,
   selectedTags,
   onSelectedTagsChange,
-  crossThemeEntry,
+  crossThemeOpenButton,
 }: SeriesPanelBodyProps) {
   // 地図の円の芯（`SERIES_CIRCLE_LAYER` の `circle-color`）と同じ色で塗った丸で、地図に点があることを示す。
   const onMapMarker = <span className="block size-2.5 rounded-full bg-dot" />;
@@ -59,9 +59,9 @@ export default function SeriesPanelBody({
         />
       </div>
 
-      {crossThemeEntry !== null && (
+      {crossThemeOpenButton !== null && (
         <div className="shrink-0 border-b border-rule px-4 py-2">
-          {crossThemeEntry}
+          {crossThemeOpenButton}
         </div>
       )}
 

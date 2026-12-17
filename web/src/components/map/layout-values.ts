@@ -15,7 +15,7 @@ import type { Series, SeriesList } from "@/lib/schema/series";
 /** 一覧パネルとシートの一覧に並べる区画とタグの絞り込み。 */
 export type SeriesListValues = Omit<
   ComponentProps<typeof SeriesPanelBody>,
-  "onSelect" | "crossThemeEntry"
+  "onSelect" | "crossThemeOpenButton"
 >;
 
 /**

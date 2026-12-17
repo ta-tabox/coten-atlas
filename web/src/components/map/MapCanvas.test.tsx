@@ -1999,7 +1999,7 @@ function mapHandlerProps(): Record<string, unknown> {
 
 /** デスクトップの幅で、一覧パネルに置いた横断テーマのモードに入るボタンを押す。 */
 function openCrossThemeFromPanel(): void {
-  const entry = seriesPanelProps().crossThemeEntry;
+  const entry = seriesPanelProps().crossThemeOpenButton;
 
   if (!isValidElement<ComponentProps<typeof CrossThemeOpenButton>>(entry)) {
     throw new Error("一覧パネルに横断テーマのモードに入るボタンが無い");
@@ -2029,7 +2029,7 @@ describe("MapCanvas（横断テーマのモード）", () => {
   it("モードの外では、一覧パネルにモードに入るボタンを件数付きで置き、地図を暗くする層を置かない", async () => {
     await renderMapCanvas();
 
-    expect(seriesPanelProps().crossThemeEntry).toMatchObject({
+    expect(seriesPanelProps().crossThemeOpenButton).toMatchObject({
       type: CrossThemeOpenButton,
       props: { seriesCount: 1 },
     });

@@ -34,7 +34,7 @@ type SeriesPanelProps = {
    * タグの絞り込みの帯の下に置く、横断テーマのモードに入るボタン。
    * null なら置かない。
    */
-  crossThemeEntry: ReactNode;
+  crossThemeOpenButton: ReactNode;
   /**
    * 一覧を開いているか。
    * 地図の視野を一覧の幅だけずらす親が読むので、親が持つ。
@@ -55,7 +55,7 @@ export default function SeriesPanel({
   tags,
   selectedTags,
   onSelectedTagsChange,
-  crossThemeEntry,
+  crossThemeOpenButton,
   isOpen,
   onOpenChange,
 }: SeriesPanelProps) {
@@ -101,7 +101,7 @@ export default function SeriesPanel({
           tags={tags}
           selectedTags={selectedTags}
           onSelectedTagsChange={onSelectedTagsChange}
-          crossThemeEntry={crossThemeEntry}
+          crossThemeOpenButton={crossThemeOpenButton}
         />
       </aside>
       {!isOpen && (

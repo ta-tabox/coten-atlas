@@ -82,7 +82,11 @@ export default function MobileMapSheet({
   } else if (detail === null) {
     content = (
       <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
-        <SeriesPanelBody {...list} crossThemeEntry={null} onSelect={onSelect} />
+        <SeriesPanelBody
+          {...list}
+          crossThemeOpenButton={null}
+          onSelect={onSelect}
+        />
       </div>
     );
   } else {
@@ -95,7 +99,9 @@ export default function MobileMapSheet({
             <SeriesDetailSheetNavigation
               onBackToList={onDeselect}
               // 横断テーマのモードの間はシートに era スライダーを入れないので、出し直すボタンも出させない。
-              hasRestoreEraSliderButton={!isEraSliderShown && !crossTheme.isOpen}
+              hasRestoreEraSliderButton={
+                !isEraSliderShown && !crossTheme.isOpen
+              }
               onShowEraSlider={() => onEraSliderShownChange(true)}
               onCollapse={() => onStageChange(SHEET_STAGE.era)}
             />

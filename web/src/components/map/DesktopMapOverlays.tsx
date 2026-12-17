@@ -60,7 +60,7 @@ export default function DesktopMapOverlays({
         ) : (
           <SeriesPanel
             {...list}
-            crossThemeEntry={
+            crossThemeOpenButton={
               <CrossThemeOpenButton
                 seriesCount={crossTheme.seriesList.length}
                 onOpen={crossTheme.onOpen}
