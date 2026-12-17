@@ -101,39 +101,39 @@ const SEPPUKU = toSeries({
 
 describe("listPanelSeries", () => {
   it("カレントウィンドウと重なる事物を持つシリーズだけを返す", () => {
-    const panelSeries = listPanelSeries({
+    const seriesOnMap = listPanelSeries({
       seriesList: [SPARTA, TEISEI_ROMA],
       loci: lociOf(SPARTA, TEISEI_ROMA),
       currentWindow: WINDOW,
     });
 
-    expect(panelSeries).toEqual([SPARTA]);
+    expect(seriesOnMap).toEqual([SPARTA]);
   });
 
   it("timeRange の start の昇順に並べる", () => {
-    const panelSeries = listPanelSeries({
+    const seriesOnMap = listPanelSeries({
       seriesList: [ROUSHI, SPARTA],
       loci: lociOf(ROUSHI, SPARTA),
       currentWindow: WINDOW,
     });
 
-    expect(panelSeries).toEqual([SPARTA, ROUSHI]);
+    expect(seriesOnMap).toEqual([SPARTA, ROUSHI]);
   });
 
   it("位置なしのシリーズは、時期の有無によらず並べない", () => {
-    const panelSeries = listPanelSeries({
+    const seriesOnMap = listPanelSeries({
       seriesList: [SPARTA, OKANE, SEPPUKU],
       loci: lociOf(SPARTA),
       currentWindow: WINDOW,
     });
 
-    expect(panelSeries).toEqual([SPARTA]);
+    expect(seriesOnMap).toEqual([SPARTA]);
   });
 });
 
 describe("listSelectionPanelSeries", () => {
   it("選択中のシリーズを先頭に置き、年が重なるシリーズを渡された順で続ける", () => {
-    const panelSeries = listSelectionPanelSeries({
+    const seriesOnMap = listSelectionPanelSeries({
       seriesList: [SPARTA, ROUSHI, TEISEI_ROMA],
       loci: lociOf(SPARTA, ROUSHI, TEISEI_ROMA),
       currentWindow: { start: -571, end: -471 },
@@ -141,11 +141,11 @@ describe("listSelectionPanelSeries", () => {
       contemporarySeries: [SPARTA],
     });
 
-    expect(panelSeries).toEqual([ROUSHI, SPARTA]);
+    expect(seriesOnMap).toEqual([ROUSHI, SPARTA]);
   });
 
   it("年が重なるシリーズでも、地図に事物が出ていなければ並べない", () => {
-    const panelSeries = listSelectionPanelSeries({
+    const seriesOnMap = listSelectionPanelSeries({
       seriesList: [ROUSHI],
       loci: lociOf(ROUSHI),
       currentWindow: { start: -571, end: -471 },
@@ -153,11 +153,11 @@ describe("listSelectionPanelSeries", () => {
       contemporarySeries: [SPARTA],
     });
 
-    expect(panelSeries).toEqual([ROUSHI]);
+    expect(seriesOnMap).toEqual([ROUSHI]);
   });
 
   it("選択中のシリーズが時期を持たなければ、空配列を返す", () => {
-    const panelSeries = listSelectionPanelSeries({
+    const seriesOnMap = listSelectionPanelSeries({
       seriesList: [SPARTA, OKANE],
       loci: lociOf(SPARTA),
       currentWindow: WINDOW,
@@ -165,7 +165,7 @@ describe("listSelectionPanelSeries", () => {
       contemporarySeries: [],
     });
 
-    expect(panelSeries).toEqual([]);
+    expect(seriesOnMap).toEqual([]);
   });
 
   it("選択が無ければ、listPanelSeries の結果をそのまま返す", () => {

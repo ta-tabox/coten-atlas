@@ -179,13 +179,13 @@ describe("getToggledTags", () => {
 
 describe("タグで絞ったシリーズから組んだ一覧パネルのシリーズと地図の事物", () => {
   it("位置なしのシリーズのタグ「概念史」は、一覧パネルのタグに並ばない", () => {
-    const panelSeries = listPanelSeries({
+    const seriesOnMap = listPanelSeries({
       seriesList: SERIES,
       loci: LOCI,
       currentWindow: WINDOW,
     });
 
-    expect(getPanelTags(panelSeries, []).map(({ tag }) => tag)).not.toContain(
+    expect(getPanelTags(seriesOnMap, []).map(({ tag }) => tag)).not.toContain(
       "概念史",
     );
   });
@@ -208,13 +208,13 @@ describe("タグで絞ったシリーズから組んだ一覧パネルのシリ�
 
   it("タグを選ぶと、絞ったシリーズから数えたタグは、選んだタグと一緒に持たれているタグだけになる", () => {
     const tagged = getTaggedSeries(SERIES, ["人物"]);
-    const panelSeries = listPanelSeries({
+    const seriesOnMap = listPanelSeries({
       seriesList: tagged,
       loci: lociForSeries(LOCI, tagged),
       currentWindow: WINDOW,
     });
 
-    expect(getPanelTags(panelSeries, ["人物"])).toEqual([
+    expect(getPanelTags(seriesOnMap, ["人物"])).toEqual([
       { tag: "人物", seriesCount: 2 },
       { tag: "思想", seriesCount: 1 },
       { tag: "戦争", seriesCount: 1 },

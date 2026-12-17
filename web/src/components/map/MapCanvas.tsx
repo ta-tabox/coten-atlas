@@ -179,7 +179,7 @@ export default function MapCanvas({
     () => lociForSeries(loci, taggedSeries),
     [loci, taggedSeries],
   );
-  const taggedPanelSeries = listSelectionPanelSeries({
+  const seriesOnMap = listSelectionPanelSeries({
     seriesList: taggedSeries,
     loci: taggedLoci,
     currentWindow: eraWindow,
@@ -332,9 +332,9 @@ export default function MapCanvas({
   }
 
   const list: SeriesListValues = {
-    seriesOnMap: taggedPanelSeries,
+    seriesOnMap,
     selectedSeriesId,
-    tags: getPanelTags(taggedPanelSeries, selectedTags),
+    tags: getPanelTags(seriesOnMap, selectedTags),
     selectedTags,
     onSelectedTagsChange: setSelectedTags,
   };

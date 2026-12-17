@@ -15,23 +15,23 @@ export type PanelTag = {
 };
 
 /**
- * 一覧パネルに並ぶシリーズ（`panelSeries`）の `tags` を、そのタグを持つシリーズの数の降順で返す。
- * 数が同じタグは、`panelSeries` を走査して先に現れた方を前に置く。
- * `selectedTags` のうち `panelSeries` のどのシリーズも持たないタグは、数を 0 として末尾へ足す。
+ * 一覧パネルに並ぶシリーズ（`seriesOnMap`）の `tags` を、そのタグを持つシリーズの数の降順で返す。
+ * 数が同じタグは、`seriesOnMap` を走査して先に現れた方を前に置く。
+ * `selectedTags` のうち `seriesOnMap` のどのシリーズも持たないタグは、数を 0 として末尾へ足す。
  *
- * `panelSeries` には `selectedTags` で絞り込んだ後のシリーズを渡すので、並ぶタグは選んだタグと一緒に選べるものだけになり、数はそのタグを足したときに残るシリーズの数になる。
+ * `seriesOnMap` には `selectedTags` で絞り込んだ後のシリーズを渡すので、並ぶタグは選んだタグと一緒に選べるものだけになり、数はそのタグを足したときに残るシリーズの数になる。
  * 絞り込んだ区画が空になっても選んだタグを押して外せるように、選んだタグは必ず並べる。
  */
 export function getPanelTags(
-  panelSeries: readonly Series[],
+  seriesOnMap: readonly Series[],
   selectedTags: readonly string[],
 ): PanelTag[] {
-  const tags = [...new Set(panelSeries.flatMap((series) => series.tags))];
+  const tags = [...new Set(seriesOnMap.flatMap((series) => series.tags))];
 
   const counted = tags
     .map((tag) => ({
       tag,
-      seriesCount: panelSeries.filter((series) => series.tags.includes(tag))
+      seriesCount: seriesOnMap.filter((series) => series.tags.includes(tag))
         .length,
     }))
     .toSorted((a, b) => b.seriesCount - a.seriesCount);

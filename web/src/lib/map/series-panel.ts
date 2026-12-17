@@ -83,14 +83,14 @@ export function listSelectionPanelSeries({
   selectedSeries: Series | null;
   contemporarySeries: readonly Series[];
 }): Series[] {
-  const panelSeries = listPanelSeries({ seriesList, loci, currentWindow });
+  const seriesOnMap = listPanelSeries({ seriesList, loci, currentWindow });
 
   if (selectedSeries === null) {
-    return panelSeries;
+    return seriesOnMap;
   }
 
   const shownSeries = getShownSeries(selectedSeries, contemporarySeries);
-  const idsOnMap = new Set(panelSeries.map(({ id }) => id));
+  const idsOnMap = new Set(seriesOnMap.map(({ id }) => id));
 
   return shownSeries.filter(({ id }) => idsOnMap.has(id));
 }
