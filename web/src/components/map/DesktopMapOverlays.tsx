@@ -10,7 +10,7 @@ import type {
   EraSliderValues,
   SeriesDetailValues,
   SeriesListValues,
-} from "@/components/map/overlay-values";
+} from "@/components/map/layout-values";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 

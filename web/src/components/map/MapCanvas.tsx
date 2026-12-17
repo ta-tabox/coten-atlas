@@ -16,12 +16,12 @@ import type {
 import MapLibreMap from "react-map-gl/maplibre";
 import BasemapErrorCover from "@/components/map/BasemapErrorCover";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
-import MobileMapSheet from "@/components/map/MobileMapSheet";
 import type {
   EraSliderValues,
   SeriesDetailValues,
   SeriesListValues,
-} from "@/components/map/overlay-values";
+} from "@/components/map/layout-values";
+import MobileMapSheet from "@/components/map/MobileMapSheet";
 import SelectionParticles from "@/components/map/SelectionParticles";
 import SeriesLayers from "@/components/map/SeriesLayers";
 import { useBasemapFailure } from "@/components/map/use-basemap-failure";
