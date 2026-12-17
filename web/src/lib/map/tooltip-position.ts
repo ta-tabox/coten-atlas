@@ -1,6 +1,8 @@
 /**
- * 代表点の上に出すツールチップの左端の位置を決める関数を置く。
+ * 代表点の上か下に出すツールチップの左端と上端の位置を決める関数を置く。
  */
+
+import { getAnchorSide } from "@/lib/map/anchor-side";
 
 /** ツールチップと画面の左右の端の間に残す幅（px）。 */
 export const TOOLTIP_MARGIN_PX = 8;
@@ -30,21 +32,30 @@ type TooltipTopArgs = {
   tooltipHeight: number;
   /** 代表点とツールチップの間隔（px）。 */
   gap: number;
-  /** 画面の上端から、ヘッダーなどに隠れて使えない高さ（px）。 */
+  /** 画面の上端から、ヘッダーに隠れて使えない高さ（px）。 */
   topClearance: number;
+  viewportHeight: number;
 };
 
 /**
  * ツールチップの上端の位置（px）を求めて返す。
- * 代表点の上に置き、上端が使えない高さ（`topClearance`）に食い込むときだけ、代表点の下へ置く。
+ * 上下の選び方は `getAnchorSide` に従い、画面の下端まで使えるものとして選ぶ。
  */
 export function getTooltipTop({
   pointY,
   tooltipHeight,
   gap,
   topClearance,
+  viewportHeight,
 }: TooltipTopArgs): number {
-  const above = pointY - gap - tooltipHeight;
+  const { side } = getAnchorSide({
+    pointY,
+    height: tooltipHeight,
+    gap,
+    topClearance,
+    bottomClearance: 0,
+    viewportHeight,
+  });
 
-  return above < topClearance ? pointY + gap : above;
+  return side === "above" ? pointY - gap - tooltipHeight : pointY + gap;
 }

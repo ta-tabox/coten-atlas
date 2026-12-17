@@ -666,6 +666,7 @@ export default function MapCanvas({
         <SeriesTooltipOverlay
           series={hover.view.series}
           anchor={hover.view.anchor}
+          topClearance={HEADER_HEIGHT_PX}
         />
       )}
       {/* 候補の一覧は、重なった代表点の上に、どの幅でもシートの上へ重ねる。 */}
