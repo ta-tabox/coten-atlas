@@ -1,7 +1,7 @@
 name: Claude Code
 
 # 共有の雛形からの写しで、`<!-- FILL -->` の箇所をこのリポジトリに合わせて埋めてある。
-# FILL 以外もこのリポジトリの事情で変えてよく、変えた行の直前に `# 調整:` で始まるコメントで理由を書く。
+# FILL 以外もこのリポジトリの事情で変えてあり、雛形の改定は前回取り込んだ版（`.github/template-version`）との三方向マージで取り込む。
 
 # issue 本文は仕様書で、そこに手順として「@claude を呼ぶ」と書くと言及と起動を文字列で区別できないので、issues トリガは持たない。
 # 起動はコメント（issue_comment / pull_request_review_comment / pull_request_review）だけ。

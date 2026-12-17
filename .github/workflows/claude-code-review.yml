@@ -18,7 +18,7 @@ jobs:
     # step でなく job に置く。
     # step だけを止めると job は成功で終わり、中身が空の成功と実際にレビューが走った成功を check 一覧で区別できなくなる。
     # 他のラベルを付けるたびにレビューが走ると同じ指摘が積むので、labeled はラベル claude-review のときだけ通す。
-    # 調整: 同期のボットが開く PR（ブランチ sync/episodes）は除く。
+    # 同期のボットが開く PR（ブランチ sync/episodes）は除く。
     # 差分は生成した catalog/episodes.json だけで、claude-code-action はボットが起動した run を拒否して赤い ✗ を残す。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -108,7 +108,6 @@ jobs:
   # 観点を足すときは、perspectives/ に md を一つ置いて matrix に名前を一つ足す。
   claude-perspective-review:
     # 絞りは上の job と同じ（理由は上の job のコメント）。
-    # 調整: 同期のボットが開く PR（ブランチ sync/episodes）も上の job と同じく除く。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&

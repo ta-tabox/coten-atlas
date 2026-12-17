@@ -71,10 +71,10 @@
 | `.claude/hooks/guard-*.sh`・`web/tests/guard-hooks.test.ts` | バイト一致 |
 | `.claude/skills/perspective-review/`・`.claude/agents/perspective-reviewer.md`・`.github/review-prompts/actions.md` | バイト一致 |
 | `.claude/rules/design.md`・`layers.md` | 骨格をこのリポジトリが埋める |
-| `.claude/settings.json`・`.github/workflows/` の一部 | 雛形の埋める箇所・実行環境の差・`# 調整:` で始まるコメントを付けた行を除いて一致 |
+| `.claude/settings.json`・`.github/workflows/claude.yml`・`claude-code-review.yml` | このリポジトリの変更を持つ写し。前回取り込んだ雛形の版（`.github/template-version`）を基準にした三方向マージで追随する |
 
 `.claude/rules/*.project.md` と `.vocabulary/allow` は写しでなく、このリポジトリの固有分である。
-写しからの逸脱と追加はそこへ書き、写しの本文は書き換えない。
+バイト一致の写しからの逸脱と追加はそこへ書き、バイト一致の写しの本文は書き換えない。
 規約と skill の写しの差は、雛形の置き場を渡した `scripts/diff-coding-standards.sh` が報告する。
 
 - **追随は、このリポジトリの開発を再開するときにまとめてやる**
