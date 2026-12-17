@@ -7,7 +7,6 @@
 
 import type { Page } from "@playwright/test";
 import { openExport, type Viewport } from "@scripts/smoke";
-import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 /** 画面上の矩形（CSS ピクセル）。 */
 export type Rect = {
@@ -109,7 +108,7 @@ export function toScreenPoint(
 }
 
 /**
- * 円の色とみなす画素の、`MAP_COLORS.dot` からの RGB の差の和の上限。
+ * 円の色とみなす画素の、`dotColor` からの RGB の差の和の上限。
  *
  * 円は era スライダーのカレントウィンドウとの重なりで薄く描かれて地の色と混ざるので、ちょうど同じ色の画素だけを探すと見つからないことがある。
  */
@@ -117,20 +116,20 @@ const DOT_COLOR_TOLERANCE = 60;
 
 /**
  * 円を返す順。
- * `closest` は `MAP_COLORS.dot` に色が近い順、`topmost` は画面の上から下、同じ高さでは左から右の順。
+ * `closest` は `dotColor` に色が近い順、`topmost` は画面の上から下、同じ高さでは左から右の順。
  */
 export type CircleOrder = "closest" | "topmost";
 
 /**
  * 地図の円が描かれていて、地図の canvas が最前面にある画面上の位置を、スクリーンショットの画素から探して返す。
- * `searchTop`（CSS ピクセル）より上は探さない。
+ * `dotColor` は円の色（`#rrggbb`）で、`searchTop`（CSS ピクセル）より上は探さない。
  * 円が描かれていないか、どの円も一覧パネルや詳細カードの下にあれば null を返す。
  *
- * カメラ位置や `padding` から計算した位置は、それらを変えた回に円から外れるので、位置は画素から求める。
+ * 位置はカメラ位置や `padding` から計算せず、画素から求める。
  */
 export async function findCirclePoint(
   page: Page,
-  options: { searchTop: number; order: CircleOrder },
+  options: { dotColor: string; searchTop: number; order: CircleOrder },
 ): Promise<ScreenPoint | null> {
   // 地図の上に重なる要素を隠して撮り、画素の色を canvas の色だけにする。
   const screenshot = await page.screenshot({
@@ -163,27 +162,28 @@ export async function findCirclePoint(
       );
       // スクリーンショットは端末の画素比で撮られるので、CSS ピクセルへ戻す比を持つ。
       const scale = width / window.innerWidth;
-      const dot = [1, 3, 5].map((start) =>
+      const dotRgb = [1, 3, 5].map((start) =>
         Number.parseInt(dotColor.slice(start, start + 2), 16),
       );
 
       // 円の色に近い画素だけを候補にする。
       // 地名の文字のような濃い画素を押さないよう、背景から遠い画素は候補にしない。
-      const candidates = Array.from(
-        { length: data.length / 4 },
-        (_, pixel) => ({
-          pixel,
-          distance: dot.reduce(
-            (sum, channel, index) =>
-              sum + Math.abs(channel - data[pixel * 4 + index]),
-            0,
-          ),
-        }),
-      ).filter(
-        (candidate) =>
-          candidate.distance < tolerance &&
-          Math.floor(candidate.pixel / width) / scale >= searchTop,
-      );
+      const candidates: { pixel: number; distance: number }[] = [];
+
+      for (let pixel = 0; pixel < data.length / 4; pixel += 1) {
+        const distance = dotRgb.reduce(
+          (sum, channel, index) =>
+            sum + Math.abs(channel - data[pixel * 4 + index]),
+          0,
+        );
+
+        if (
+          distance < tolerance &&
+          Math.floor(pixel / width) / scale >= searchTop
+        ) {
+          candidates.push({ pixel, distance });
+        }
+      }
 
       // `closest` は色の近い画素から順に、`topmost` は走査順（上から下、同じ高さでは左から右）のまま試す。
       if (order === "closest") {
@@ -208,7 +208,6 @@ export async function findCirclePoint(
     },
     {
       base64: screenshot.toString("base64"),
-      dotColor: MAP_COLORS.dot,
       tolerance: DOT_COLOR_TOLERANCE,
       ...options,
     },

@@ -10,6 +10,7 @@ import type http from "node:http";
 import { expect, test } from "@playwright/test";
 import { findCirclePoint } from "@scripts/e2e";
 import { exportRoot, openExport } from "@scripts/smoke";
+import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 let server: http.Server | undefined;
 
@@ -58,12 +59,16 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
 
 test("地図の円を押すと、詳細カードが開く", async ({ page }) => {
   // 円は地図の load の後に描かれるので、見つかるまで撮り直す。
-  const findClosestCircle = () =>
-    findCirclePoint(page, { searchTop: 0, order: "closest" });
+  const find = () =>
+    findCirclePoint(page, {
+      dotColor: MAP_COLORS.dot,
+      searchTop: 0,
+      order: "closest",
+    });
 
-  await expect.poll(findClosestCircle).not.toBeNull();
+  await expect.poll(find).not.toBeNull();
 
-  const point = await findClosestCircle();
+  const point = await find();
 
   if (point === null) {
     throw new Error("地図の円が見つからなかった");

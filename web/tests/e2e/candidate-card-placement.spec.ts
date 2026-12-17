@@ -11,6 +11,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { findCirclePoint, type ScreenPoint } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import { HEADER_HEIGHT_PX } from "@/components/screen/panel-layout";
+import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 /** 出典表記の行に重ならないよう、クラスターを探して押す範囲の上端（px）。 */
 const SEARCH_TOP_PX = 100;
@@ -34,10 +35,12 @@ test.afterEach(() => {
   server = undefined;
 });
 
-/** `SEARCH_TOP_PX` より下で、地図の canvas が最前面にある円のうち最も上のものの位置を返す。 */
-function findTopmostCircle(page: Page): Promise<ScreenPoint | null> {
-  return findCirclePoint(page, { searchTop: SEARCH_TOP_PX, order: "topmost" });
-}
+/** `SEARCH_TOP_PX` より下の円のうち、最も上のものを探す `findCirclePoint` の引数。 */
+const FIND_TOPMOST_OPTIONS = {
+  dotColor: MAP_COLORS.dot,
+  searchTop: SEARCH_TOP_PX,
+  order: "topmost",
+} as const;
 
 /** 地図の空いた位置を `from` から `to` へドラッグして、地図を動かす。 */
 async function dragMap(
@@ -58,14 +61,16 @@ test("ヘッダーのすぐ下のクラスターを押すと、吹き出しが�
 
   // 重なる代表点がある era へ移し、地図の動きが落ち着くのを待つ。
   await page.getByText("古代", { exact: true }).click();
-  await expect.poll(() => findTopmostCircle(page)).not.toBeNull();
+  await expect
+    .poll(() => findCirclePoint(page, FIND_TOPMOST_OPTIONS))
+    .not.toBeNull();
 
   // 地図の動きが落ち着くのを待ってから撮り直すので、寄せ切れなかったときは測り直して、届くまで繰り返す。
   let cluster: ScreenPoint | null = null;
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
     await page.waitForTimeout(800);
-    cluster = await findTopmostCircle(page);
+    cluster = await findCirclePoint(page, FIND_TOPMOST_OPTIONS);
 
     // 円の右の空いた位置を掴んで動かす。
     // 見えなくなっていれば、出典表記より上へ寄りすぎたとみなして下げる。
