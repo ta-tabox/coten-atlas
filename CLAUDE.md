@@ -13,6 +13,11 @@
 - **`Co-authored-by: Claude <noreply@anthropic.com>` を付ける**（文言は `.claude/settings.json` の `attribution`）
 - **prefix は変更の型**（`feat:` `fix:` `docs:` `refactor:` `chore:` `test:`、部位を添えるなら `feat(web):`）
   プロジェクト名は名乗らない
+- **作業の PR の base は既定のブランチの `develop`**
+  `develop` への push は検証環境へ、`main` への push は本番へ配信する
+  `main` へ PR を出すのは `develop`・`hotfix/*`・配信フィードの同期のボットだけで、`.github/workflows/pr-head-branch.yml` が検査する
+  hotfix も `develop` へ先に入れ、`develop` に未公開の変更があるときだけ、`main` から切った `hotfix/*` へ修正の commit を cherry-pick する
+  ブランチ間の PR は merge commit でマージする（理由は `docs/adr/20261215-develop-main-branches.md`）
 - **push・issue の起票・コメント・close は Claude が叩いてよい**（どれも追記か、reopen で戻る）
   PR の作成と本文・base の書き換えは、クラウドセッションでは push した後に Claude が訊かずに行う（戻せる。close で消え、本文は編集履歴が残る）
   マージは、人間がそう指示したときだけ

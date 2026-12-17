@@ -1,14 +1,19 @@
 name: Deploy
 
-# main の内容を GitHub Pages へ配信する。
+# develop と hotfix/* の内容を検証環境（別リポジトリの GitHub Pages）へ、main の内容を本番の GitHub Pages へ配信する。
+# 本番へ出す前に人が検証環境で見て確かめる区切りは、develop（か hotfix/*）から main への PR のマージが持つ。
 # 品質の判定は持たない（型・静的・テストは check.yml の pnpm check が見る）。
-# 配信の後にしか分からないので、配信されたページの src・href のパスへ到達できるかだけは deploy ジョブの後段の到達テストが検証する。
+# 配信の後にしか分からないので、配信されたページの src・href のパスへ到達できるかだけは、配信するジョブの後段の到達テスト（scripts/check-reachability.sh）が検証する。
 # ランタイムの立て方は check.yml と揃える（食い違うと、check が緑の commit で配信だけが落ちる）。
+
+# 検証環境を置く、このリポジトリと同じ所有者のリポジトリの名前。
+# 接頭辞（NEXT_PUBLIC_BASE_PATH）・push 先・URL はこの名前から組むので、置き場を変えるときはここだけを直す。
+env:
+  STAGING_REPOSITORY_NAME: coten-atlas-staging
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches: [main, develop, "hotfix/**"]
 
 # ここで配るのは全ジョブに渡る分なので、checkout の読み取りに要る contents: read だけに絞る。
 # Pages の書き込みと OIDC は deploy ジョブでしか要らないので、そちらの permissions が持つ。
@@ -16,11 +21,12 @@ on:
 permissions:
   contents: read
 
-# Pages のデプロイは同時に 1 本しか走らないので、後続の push は待たせる。
+# 配信先ごとにデプロイを同時に 1 本へ絞り、後続の push は待たせる。
 # run の目的が判定でなく配信そのものなので、check.yml と違って途中で捨てない。
 # 捨てると、その commit の内容が配信されないまま次へ進む。
+# 本番と検証環境は配信先が違うので、グループを分けて互いを待たせない。
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || 'staging-pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -51,23 +57,112 @@ jobs:
       # 回すのは build の一本だけに留める。
       # check.yml が Playwright のブラウザを入れているのは、配信物を実際にブラウザで開くスモークのためである。
       # next build はブラウザを使わないので、ここでは入れない。
-      - run: pnpm build
+      # 検証環境は配信先のパスがリポジトリ名の分だけ違うので、main 以外のビルドだけ接頭辞を変える。
+      - name: Build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ github.ref != 'refs/heads/main' && format('/{0}', env.STAGING_REPOSITORY_NAME) || '' }}
+        run: pnpm build
 
       # このステップは uses: なので defaults の working-directory が効かない。
       # 静的出力は web/out に出るので、パスはリポジトリのルートから見た形で書く。
       - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: web/out
 
+      # 配信された版がこの commit かを deploy-staging ジョブが確かめるので、commit の SHA を成果物に書く。
+      - name: Write deployed commit
+        if: github.ref != 'refs/heads/main'
+        run: printf '%s' "$GITHUB_SHA" > out/deployed-commit.txt
+
+      - name: Upload staging artifact
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: staging-site
+          path: web/out
+          retention-days: 1
+
+  deploy-staging:
+    if: github.ref != 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # 検証環境への書き込みは GITHUB_TOKEN でなくデプロイキーが持つので、このリポジトリへの権限は読み取りだけでよい。
+    # デプロイキーの秘密鍵は environment staging の secret STAGING_DEPLOY_KEY に置き、公開鍵は検証用リポジトリに書き込み可で登録する。
+    # environment staging の Deployment branches は develop と hotfix/* だけに限る。
+    # 限らないと、作業中のブランチのワークフローが secret を読んで検証用リポジトリへ書き込める。
+    permissions:
+      contents: read
+
+    environment:
+      name: staging
+      url: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
+
+    steps:
+      - name: Download staging artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: staging-site
+          path: site
+
+      # GitHub Actions から配信する方式（deploy-pages）は自分のリポジトリにしか配信できないので、検証用リポジトリの gh-pages ブランチへ push し、そのブランチから配信させる。
+      # 履歴を持たせないのは、検証環境が直近の 1 版だけを表示すれば足りるからで、残すとビルドの成果物でリポジトリが膨らむ。
+      # デプロイキーを第三者のアクションへ渡さないよう、push は git と ssh だけで行う。
+      # 接続先の鍵は GitHub が公開している github.com のホスト鍵に固定し、初回接続の鍵を信用しない。
+      # .nojekyll が無いと、Jekyll が _next/ を配信から外す。
+      - name: Push to staging repository
+        working-directory: site
+        env:
+          DEPLOY_KEY: ${{ secrets.STAGING_DEPLOY_KEY }}
+          STAGING_REMOTE: git@github.com:${{ github.repository_owner }}/${{ env.STAGING_REPOSITORY_NAME }}.git
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::secret STAGING_DEPLOY_KEY が environment staging に無い。検証用リポジトリに書き込み可で登録したデプロイキーの秘密鍵を置く"
+            exit 1
+          fi
+
+          key_file="$RUNNER_TEMP/staging-deploy-key"
+          known_hosts_file="$RUNNER_TEMP/staging-known-hosts"
+          # 同じジョブの後段のステップから秘密鍵を読めないよう、このステップを抜けるときに消す。
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key_file"
+          chmod 600 "$key_file"
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$known_hosts_file"
+          export GIT_SSH_COMMAND="ssh -i $key_file -o IdentitiesOnly=yes -o UserKnownHostsFile=$known_hosts_file -o StrictHostKeyChecking=yes"
+
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Deploy $GITHUB_SHA"
+          git push --force "$STAGING_REMOTE" gh-pages
+
+      - name: Checkout reachability test
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          sparse-checkout: scripts
+
+      # 待たずに到達テストを回すと、前の版を検証したまま本番へ進む。
+      - name: Reachability test
+        env:
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
+        run: |
+          scripts/wait-for-deployed-commit.sh "$PAGE_URL" "$GITHUB_SHA"
+          scripts/check-reachability.sh "$PAGE_URL"
+
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
-    # deploy-pages が要求する最小の組み合わせ（pages: write と id-token: write）。
-    # ジョブの permissions は workflow 側へ足すのでなく置き換えるので、checkout を持たないこのジョブに contents は書かない。
+    # deploy-pages が要求する最小の組み合わせ（pages: write と id-token: write）に、到達テストの checkout が読む contents: read を足す。
+    # ジョブの permissions は workflow 側へ足すのでなく置き換えるので、contents もここに書く。
     permissions:
+      contents: read
       pages: write
       id-token: write
 
@@ -81,51 +176,18 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-      # 到達テスト。配信されたページを一度取得し、HTML の src・href 属性に書かれた `/` で始まるパスへ到達できるかだけを検証する。
-      #
+      # 到達テストのスクリプトを取り出す。
+      # このジョブは成果物を作らないので、取り出すのは scripts/ だけにする。
+      - name: Checkout reachability test
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          sparse-checkout: scripts
+
       # 対象の URL は deploy-pages の出力から取る。
       # ワークフローへ書き下ろすと、next.config.ts の basePath と出所が二つになる。
       # PAGE_URL を run: の中で展開せず env: で受けるのは、値がそのままシェルの構文として解釈されるのを防ぐため。
       - name: Reachability test
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: |
-          set -euo pipefail
-
-          # 配信の直後は CDN が古い版を返しうるので、ページの取得は再試行する。
-          # 伝播の途中では 404 が返るため --retry-all-errors を足す（既定の --retry は 5xx と接続の失敗にしか反応しない）。
-          if ! html=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL"); then
-            echo "::error::$PAGE_URL を開けなかった"
-            exit 1
-          fi
-
-          origin=$(printf '%s' "$PAGE_URL" | cut -d/ -f1-3)
-
-          # 到達を確かめるパスは、取得した HTML の src・href 属性から集める。
-          # 接頭辞をこのスクリプトへ書くと、検証する接頭辞と配信する接頭辞の出所が二つになり、その食い違いを検出するという目的が消える。
-          # `"/` で始まる値だけを集めるので、外部のオリジンを指す URL は入らない。
-          # パスが 0 件のとき grep は 1 を返し、pipefail と set -e がこの代入でスクリプトを終了させるので、`|| true` で終了コードを 0 にして下の検証へ渡す。
-          # 渡さないと、下の if へ到達しないまま失敗し、0 件だったのか grep が壊れたのかがログに残らない。
-          paths=$(printf '%s' "$html" | grep -oE '(src|href)="/[^"]*"' | sed 's/^[^"]*"//; s/"$//' | sort -u || true)
-
-          # パスの抽出が壊れると 0 件になり、何も検証しないまま成功するので、0 件は失敗させる。
-          if [ -z "$paths" ]; then
-            echo "::error::$PAGE_URL の HTML から src・href のパスを 1 件も抽出できなかった。抽出の grep が壊れている疑い。"
-            exit 1
-          fi
-
-          # 4xx は到達テストが検出したいものなので、パスの取得には --retry-all-errors を足さない。
-          # 足すと、到達できないパスの数だけ再試行を待ってから失敗する。
-          unreachable=""
-          while IFS= read -r path; do
-            if ! curl -fsS --retry 3 -o /dev/null "${origin}${path}"; then
-              unreachable="${unreachable}${path} "
-            fi
-          done <<< "$paths"
-
-          if [ -n "$unreachable" ]; then
-            echo "::error::配信物へ到達できていない: $unreachable"
-            exit 1
-          fi
-
-          echo "src・href のパス $(printf '%s\n' "$paths" | wc -l | tr -d ' ') 件へ到達できた"
+        run: scripts/check-reachability.sh "$PAGE_URL"
