@@ -144,8 +144,10 @@ export default function MapCanvas({
     seriesList.find((series) => series.id === selectedSeriesId) ?? null;
   const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
 
+  // 横断テーマのモードの間は地図に描くものが無いので、詳細カードとシートの開閉で地図を動かさない。
   const { viewPadding, syncPadding, panToSelection } = useMapViewport({
     mapRef,
+    isPaddingLocked: isCrossThemeOpen,
     isDesktop,
     isPanelOpen,
     isDetailCardOpen: isDetailCardShown,

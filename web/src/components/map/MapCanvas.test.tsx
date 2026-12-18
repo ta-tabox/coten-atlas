@@ -2148,6 +2148,22 @@ describe("MapCanvas（横断テーマのモード）", () => {
     expect(getChildProps(SeriesDetailCard).isCollapsible).toBe(false);
   });
 
+  it("モードの間は、シリーズを選んで詳細カードが開いても、選択を外して閉じても、地図を動かさない", async () => {
+    await renderMapCanvas();
+    pressPanelModeTab(true);
+    easeTo.mockClear();
+
+    selectFromPanel("okane-no-rekishi");
+
+    expect(childOfType(SeriesDetailCard)).toBeDefined();
+
+    vi.useFakeTimers();
+    act(() => getChildProps(SeriesDetailCard).onOpenChange(false));
+    vi.useRealTimers();
+
+    expect(easeTo).not.toHaveBeenCalled();
+  });
+
   it("URL が位置なしのシリーズを指して開くと、モードに入った状態でそのシリーズの詳細カードを開く", async () => {
     window.history.replaceState(null, "", "/?series=okane-no-rekishi");
     await renderMapCanvas();

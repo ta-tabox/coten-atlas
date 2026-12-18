@@ -52,6 +52,11 @@ type ViewPaddingInputs = {
 
 type UseMapViewportArgs = ViewPaddingInputs & {
   mapRef: RefObject<MapRef | null>;
+  /**
+   * true の間は、余白が変わっても地図へ渡さず、地図を動かさない。
+   * false に戻ったときに、その時点の余白を渡す。
+   */
+  isPaddingLocked: boolean;
 };
 
 /**
@@ -100,6 +105,7 @@ function isSamePadding(a: ViewPadding, b: ViewPadding): boolean {
  */
 export function useMapViewport({
   mapRef,
+  isPaddingLocked,
   isDesktop,
   isPanelOpen,
   isDetailCardOpen,
@@ -119,7 +125,7 @@ export function useMapViewport({
 
   /** 現在の余白が、最後に視野へ渡した余白と違えば、`duration` ミリ秒かけて視野へ渡す。 */
   function applyPadding(duration: number): void {
-    if (isSamePadding(viewPadding, appliedPadding.current)) {
+    if (isPaddingLocked || isSamePadding(viewPadding, appliedPadding.current)) {
       return;
     }
 
@@ -134,6 +140,7 @@ export function useMapViewport({
   useEffect(() => {
     applyPadding(PADDING_DURATION_MS);
   }, [
+    isPaddingLocked,
     viewPadding.top,
     viewPadding.left,
     viewPadding.right,
