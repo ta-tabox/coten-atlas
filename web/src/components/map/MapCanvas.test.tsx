@@ -2220,11 +2220,11 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     return getChildProps(SeriesPanelBody);
   }
 
-  it("タブでモードに入ると、シートを list の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
+  it("タブでモードに入ると、シートを full の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
     await renderMapCanvas();
     pressSheetModeTab(true);
 
-    expect(bottomSheetProps().stage).toBe("list");
+    expect(bottomSheetProps().stage).toBe("full");
     expect(bottomSheetProps().eraSlider).toBe(false);
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
     expect(sheetListProps()).toMatchObject({
@@ -2253,6 +2253,34 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
 
     expect(seriesLayersProps().selectedSeries).toBeNull();
     expect(sheetListProps().isCrossThemeOpen).toBe(true);
+  });
+
+  it("モードの中でシリーズを選んでも、シートを full の段のまま保つ", async () => {
+    await renderMapCanvas();
+    pressSheetModeTab(true);
+
+    vi.useFakeTimers();
+    act(() => sheetListProps().onSelect("okane-no-rekishi"));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
+
+    expect(bottomSheetProps().stage).toBe("full");
+  });
+
+  it("「地図のシリーズ」のタブでモードから出ると、シートをモードに入る前の段へ戻す", async () => {
+    await renderMapCanvas();
+    act(() => bottomSheetProps().onStageChange("list"));
+    pressSheetModeTab(true);
+    pressSheetModeTab(false);
+
+    expect(bottomSheetProps().stage).toBe("list");
+  });
+
+  it("URL が位置なしのシリーズを指して開くと、シートを full の段で開く", async () => {
+    window.history.replaceState(null, "", "/?series=okane-no-rekishi");
+    await renderMapCanvas();
+
+    expect(bottomSheetProps().stage).toBe("full");
   });
 
   it("「地図のシリーズ」のタブで、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {

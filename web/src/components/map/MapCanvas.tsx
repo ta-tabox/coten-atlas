@@ -69,7 +69,7 @@ import {
   listCrossThemeSeries,
   listSelectionPanelSeries,
 } from "@/lib/map/series-panel";
-import { SHEET_STAGE } from "@/lib/map/sheet";
+import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
 import {
@@ -126,9 +126,15 @@ export default function MapCanvas({
   // シリーズを選ぶたびに開き直す。
   const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
 
+  // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅のシートを `full` の段にする。
   const [sheetStage, setSheetStage] = useState(() =>
-    getInitialSheetStage(selectedSeriesId),
+    isCrossThemeOpen
+      ? SHEET_STAGE.full
+      : getInitialSheetStage(selectedSeriesId),
   );
+
+  // モードから出たときにシートを戻す、モードに入る前の段。
+  const sheetStageBeforeCrossTheme = useRef<SheetStage>(SHEET_STAGE.era);
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
   const [sheetTargetHeightPx, setSheetTargetHeightPx] = useState(0);
 
@@ -225,13 +231,18 @@ export default function MapCanvas({
    */
   function select(seriesId: string): void {
     const clicked = seriesList.find((series) => series.id === seriesId);
+    const isUnlocated = clicked?.anchor === ANCHOR_UNLOCATED;
 
     setSelectedSeriesId(seriesId);
     setIsDetailCardOpen(true);
-    setIsCrossThemeOpen(clicked?.anchor === ANCHOR_UNLOCATED);
+    setIsCrossThemeOpen(isUnlocated);
 
     if (!isDesktop) {
-      setSheetStage(SHEET_STAGE.list);
+      if (isUnlocated && !isCrossThemeOpen) {
+        sheetStageBeforeCrossTheme.current = sheetStage;
+      }
+
+      setSheetStage(isUnlocated ? SHEET_STAGE.full : SHEET_STAGE.list);
     }
 
     const anchor =
@@ -303,7 +314,8 @@ export default function MapCanvas({
 
   /**
    * 選択を外し、`isOpen` が true なら横断テーマのモードに入り、false ならモードから出る。
-   * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `list` の段にして横断テーマの一覧を見せる。
+   * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `full` の段にして横断テーマの一覧を見せる。
+   * モードから出るときは、スマホの幅のシートをモードに入る前の段へ戻す。
    */
   function changeCrossThemeOpen(isOpen: boolean): void {
     if (selectedSeriesId !== null) {
@@ -313,6 +325,8 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isOpen);
 
     if (!isOpen) {
+      setSheetStage(sheetStageBeforeCrossTheme.current);
+
       return;
     }
 
@@ -320,7 +334,8 @@ export default function MapCanvas({
     hover.clear();
 
     if (!isDesktop) {
-      setSheetStage(SHEET_STAGE.list);
+      sheetStageBeforeCrossTheme.current = sheetStage;
+      setSheetStage(SHEET_STAGE.full);
     }
   }
 
