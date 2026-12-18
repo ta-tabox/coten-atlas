@@ -56,7 +56,8 @@ export function listPanelSeries({
  * `seriesList` のうち、横断テーマのモードで一覧に並べる位置なしのシリーズを、`seriesList` の並び順のまま返す。
  * 該当が無ければ空配列を返す。
  *
- * 位置なしのシリーズは地図にも era スライダーにも関わらないので、カレントウィンドウとタグの絞り込みでは絞らない。
+ * 位置なしのシリーズは地図にも era スライダーにも関わらないので、カレントウィンドウでは絞らない。
+ * タグの絞り込みは、呼び出し側が `getTaggedSeries` で絞った `seriesList` を渡して済ませる。
  */
 export function listCrossThemeSeries(seriesList: SeriesList): Series[] {
   return seriesList.filter((series) => series.anchor === ANCHOR_UNLOCATED);
