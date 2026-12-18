@@ -46,9 +46,6 @@ export default function SeriesPanelBody({
   onSelectedTagsChange,
   crossThemeOpenButton,
 }: SeriesPanelBodyProps) {
-  // 地図の円の芯（`SERIES_CIRCLE_LAYER` の `circle-color`）と同じ色で塗った丸で、地図に点があることを示す。
-  const onMapMarker = <span className="block size-2.5 rounded-full bg-dot" />;
-
   return (
     <>
       <div className="shrink-0 border-b border-rule px-4 py-2">
@@ -69,8 +66,7 @@ export default function SeriesPanelBody({
       <div className="flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar px-2 pt-2 pb-1">
         <SeriesPanelSection
           sectionKey="on-map"
-          heading="地図に出ているシリーズ"
-          marker={onMapMarker}
+          label="地図に出ているシリーズ"
           seriesList={seriesOnMap}
           emptyNote={
             selectedTags.length === 0

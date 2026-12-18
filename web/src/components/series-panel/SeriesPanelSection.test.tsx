@@ -1,5 +1,5 @@
 /**
- * 検証するのは、props の開閉・シリーズ・選択から何が表示され、見出しとシリーズの押下が何を返すかである。
+ * 検証するのは、props の開閉・シリーズ・選択から何が表示され、シリーズの押下が何を返すかである。
  * シリーズ 1 件の表示は `SeriesPanelItem.test.tsx` が検証する。
  */
 
@@ -34,21 +34,20 @@ const ROUSHI: Series = {
 /** 区画を描くときの props。 */
 const PROPS: ComponentProps<typeof SeriesPanelSection> = {
   sectionKey: "on-map",
-  heading: "地図に出ているシリーズ",
-  marker: <span />,
+  label: "地図に出ているシリーズ",
   seriesList: [SPARTA, ROUSHI],
   emptyNote: "この時代に地図に出ているシリーズはありません。",
   selectedSeriesId: null,
   onSelect: () => {},
 };
 
-/** 見出しで名前の付いた区画を返す。 */
+/** 名前の付いた区画を返す。 */
 function section(): HTMLElement {
   return screen.getByRole("region", { name: /地図に出ているシリーズ/ });
 }
 
 describe("SeriesPanelSection", () => {
-  it("見出しの名前を持つ区画に、シリーズを並べる", () => {
+  it("label の名前を持つ区画に、シリーズを並べる", () => {
     render(<SeriesPanelSection {...PROPS} />);
 
     expect(
@@ -84,13 +83,5 @@ describe("SeriesPanelSection", () => {
     fireEvent.click(screen.getByRole("button", { name: /老子・荘子/ }));
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith("roushi-soushi");
-  });
-
-  it("見出しに、並べたシリーズの件数を添える", () => {
-    render(<SeriesPanelSection {...PROPS} />);
-
-    expect(
-      screen.getByRole("heading", { name: /地図に出ているシリーズ\s*2件/ }),
-    ).toBeVisible();
   });
 });
