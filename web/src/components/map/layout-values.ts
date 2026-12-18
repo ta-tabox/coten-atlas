@@ -12,23 +12,14 @@ import { getPlaceName, type MapLocusCollection } from "@/lib/map/loci";
 import { getRelatedSeries } from "@/lib/map/related-series";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
-/** 一覧パネルとシートの一覧に並べる区画とタグの絞り込み。 */
+/**
+ * 一覧パネルとシートの一覧に並べる区画とタグの絞り込みと、横断テーマのモードに入っているか。
+ * モードの間は、一覧に横断テーマの区画を出させ、era スライダーの代わりに対象外と知らせる文を出させる。
+ */
 export type SeriesListValues = Omit<
   ComponentProps<typeof SeriesPanelBody>,
-  "onSelect" | "crossThemeOpenButton"
+  "onSelect"
 >;
-
-/**
- * 横断テーマのモードに入っているかと、モードで並べるシリーズと、モードへの出入りの操作。
- * `MapCanvas` が持ち、モードの間は一覧の代わりに横断テーマの一覧を出させ、era スライダーを出させない。
- */
-export type CrossThemeValues = {
-  isOpen: boolean;
-  /** `listCrossThemeSeries` が返した、位置なしのシリーズ。 */
-  seriesList: Series[];
-  onOpen: () => void;
-  onClose: () => void;
-};
 
 /** 詳細カードとシートの詳細に出す、選択中のシリーズとその地名・エピソード・関連するシリーズ。 */
 export type SeriesDetailValues = Pick<

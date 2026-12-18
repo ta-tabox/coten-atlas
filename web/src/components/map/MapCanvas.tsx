@@ -14,8 +14,6 @@ import type {
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import MapLibreMap from "react-map-gl/maplibre";
-import CrossThemeBackdrop from "@/components/cross-theme/CrossThemeBackdrop";
-import CrossThemeOpenButton from "@/components/cross-theme/CrossThemeOpenButton";
 import BasemapErrorCover from "@/components/map/basemap/BasemapErrorCover";
 import { useBasemapFailure } from "@/components/map/basemap/use-basemap-failure";
 import { useBasemapStyle } from "@/components/map/basemap/use-basemap-style";
@@ -23,7 +21,6 @@ import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
 import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import { useClusters } from "@/components/map/layers/use-clusters";
 import {
-  type CrossThemeValues,
   type EraSliderValues,
   getSeriesDetailValues,
   type SeriesListValues,
@@ -179,25 +176,33 @@ export default function MapCanvas({
     () => lociForSeries(loci, taggedSeries),
     [loci, taggedSeries],
   );
+
+  // 横断テーマのモードの間は、地図の点をすべて消す。
+  const lociOnMap = useMemo(
+    () => (isCrossThemeOpen ? lociForSeries(loci, []) : taggedLoci),
+    [isCrossThemeOpen, loci, taggedLoci],
+  );
+
+  // 横断テーマのモードの間の選択は地図に出ないシリーズなので、地図のタブに添える件数は選択が無いときの一覧から数える。
   const seriesOnMap = listSelectionPanelSeries({
     seriesList: taggedSeries,
     loci: taggedLoci,
     currentWindow: eraWindow,
-    selectedSeries,
+    selectedSeries: isCrossThemeOpen ? null : selectedSeries,
     contemporarySeries,
   });
 
   // 芯と淡い円のレイヤと、描く事物が入れ替わるときの点が現れる・消える動きは、同じ事物と色を受け取る。
   const locusColors = getLocusColors({
     currentWindow: eraWindow,
-    loci: taggedLoci,
+    loci: lociOnMap,
     selectedSeries,
     contemporarySeries,
   });
 
   const { clusters, singleLocusColors, updateZoom } = useClusters({
     mapRef,
-    loci: taggedLoci,
+    loci: lociOnMap,
     locusColors,
     selectedSeriesId,
   });
@@ -214,7 +219,7 @@ export default function MapCanvas({
    *
    * 位置なしのシリーズを選ぶと横断テーマのモードに入り、代表点を持つシリーズを選ぶとモードから出る。
    *
-   * 地図のクリック・候補の一覧・シリーズの一覧・横断テーマの一覧・関連するシリーズ・ブラウザの戻るのどこから選んでも、この関数だけを呼ぶ。
+   * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズ・ブラウザの戻るのどこから選んでも、この関数だけを呼ぶ。
    */
   function select(seriesId: string): void {
     const clicked = seriesList.find((series) => series.id === seriesId);
@@ -295,30 +300,26 @@ export default function MapCanvas({
   }
 
   /**
-   * 選択を外して横断テーマのモードに入り、地図に重ねた候補の一覧とツールチップを閉じる。
-   * スマホの幅ではシートを `list` の段にして横断テーマの一覧を見せる。
+   * 選択を外し、`isOpen` が true なら横断テーマのモードに入り、false ならモードから出る。
+   * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `list` の段にして横断テーマの一覧を見せる。
    */
-  function openCrossTheme(): void {
+  function changeCrossThemeOpen(isOpen: boolean): void {
     if (selectedSeriesId !== null) {
       setSelectedSeriesId(null);
     }
 
-    setIsCrossThemeOpen(true);
+    setIsCrossThemeOpen(isOpen);
+
+    if (!isOpen) {
+      return;
+    }
+
     overlap.close();
     hover.clear();
 
     if (!isDesktop) {
       setSheetStage(SHEET_STAGE.list);
     }
-  }
-
-  /** 横断テーマのモードから出て、モードの中で選んでいた横断テーマのシリーズの選択を外す。 */
-  function closeCrossTheme(): void {
-    if (selectedSeriesId !== null) {
-      setSelectedSeriesId(null);
-    }
-
-    setIsCrossThemeOpen(false);
   }
 
   /** 候補の一覧の行で選んだシリーズを選択し、候補の一覧を閉じる。 */
@@ -331,22 +332,22 @@ export default function MapCanvas({
     return null;
   }
 
+  const crossThemeSeries = listCrossThemeSeries(taggedSeries);
+
   const list: SeriesListValues = {
     seriesOnMap,
+    crossThemeSeries,
+    isCrossThemeOpen,
     selectedSeriesId,
-    tags: getPanelTags(seriesOnMap, selectedTags),
+    tags: getPanelTags(
+      isCrossThemeOpen ? crossThemeSeries : seriesOnMap,
+      selectedTags,
+    ),
     selectedTags,
     onSelectedTagsChange: setSelectedTags,
   };
 
-  const crossTheme: CrossThemeValues = {
-    isOpen: isCrossThemeOpen,
-    seriesList: listCrossThemeSeries(seriesList),
-    onOpen: openCrossTheme,
-    onClose: closeCrossTheme,
-  };
-
-  // 横断テーマのモードの間は、地図を暗い層で覆うのに加えて、キーボードとタッチの操作も地図に届かないようにする。
+  // 横断テーマのモードの間は、地図を淡い層で覆うのに加えて、キーボードとタッチの操作も地図に届かないようにする。
   const isMapInteractive = !isCrossThemeOpen;
 
   const detail = getSeriesDetailValues({
@@ -411,7 +412,7 @@ export default function MapCanvas({
       onMouseLeave={leaveLocus}
     >
       <SeriesLayers
-        loci={taggedLoci}
+        loci={lociOnMap}
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
         locusColors={singleLocusColors}
@@ -430,21 +431,23 @@ export default function MapCanvas({
         </div>
       )}
 
-      {/* 地図を暗くする層は、一覧パネル・詳細カード・シートより先に置き、同じ重なりの順位の中で一覧パネル・詳細カード・シートの下に来るようにする。 */}
+      {/* 地図を淡くする層は、一覧パネル・詳細カード・シートより先に置き、同じ重なりの順位の中で一覧パネル・詳細カード・シートの下に来るようにする。 */}
       {isCrossThemeOpen && (
-        <div className="absolute inset-0 z-10">
-          <CrossThemeBackdrop onClose={closeCrossTheme} />
-        </div>
+        <div
+          data-cross-theme-veil
+          aria-hidden="true"
+          className="absolute inset-0 z-10 bg-paper/60 backdrop-grayscale"
+        />
       )}
 
-      {/* スマホの幅のモードに入るボタンは、ヘッダーの下の出典表記の行よりさらに下の右端に置く。 */}
-      {!isDesktop && !isCrossThemeOpen && (
-        <div className="absolute top-header right-3 z-10 mt-7">
-          <CrossThemeOpenButton
-            seriesCount={crossTheme.seriesList.length}
-            onOpen={crossTheme.onOpen}
-          />
-        </div>
+      {/* スマホの幅では era スライダーの代わりに、ヘッダーの下の出典表記の行よりさらに下の中央へ、地図と年表がモードの対象外だと知らせる札を置く。 */}
+      {!isDesktop && isCrossThemeOpen && (
+        <p
+          data-cross-theme-notice
+          className="absolute top-header left-1/2 z-10 mt-7 -translate-x-1/2 rounded-full border border-rule bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-sm"
+        >
+          横断テーマ（地図・年表は対象外）
+        </p>
       )}
 
       {isDesktop ? (
@@ -452,7 +455,7 @@ export default function MapCanvas({
           list={list}
           isPanelOpen={isPanelOpen}
           onPanelOpenChange={setIsPanelOpen}
-          crossTheme={crossTheme}
+          onCrossThemeOpenChange={changeCrossThemeOpen}
           eraSliderValues={eraSliderValues}
           detail={detail}
           isDetailCardOpen={isDetailCardOpen}
@@ -471,7 +474,7 @@ export default function MapCanvas({
             eraSliderValues={eraSliderValues}
             eraWindowLabel={formatTimeRange(eraWindow)}
             list={list}
-            crossTheme={crossTheme}
+            onCrossThemeOpenChange={changeCrossThemeOpen}
             detail={detail}
             onSelect={selectAfterPress}
             onDeselect={() => deselectAfterPress()}

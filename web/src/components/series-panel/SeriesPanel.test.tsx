@@ -8,7 +8,11 @@ import { type ComponentProps, type ReactNode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
-import type { Series } from "@/lib/schema/series";
+import {
+  ANCHOR_UNLOCATED,
+  type Series,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
 
 const SPARTA: Series = {
   id: "sparta",
@@ -55,21 +59,33 @@ function onMapSection(): HTMLElement {
 
 /**
  * 開閉を親の代わりに持って `SeriesPanel` を描く。
- * `crossThemeOpenButton` を渡さなければ、横断テーマのモードに入るボタンを置かない。
+ * 横断テーマの props を渡さなければ、横断テーマのシリーズを持たない、地図に出ているシリーズの区画を出す一覧にし、区画を切り替えるタブを置かない。
  */
 function OpenableSeriesPanel({
-  crossThemeOpenButton = null,
+  crossThemeSeries = [],
+  isCrossThemeOpen = false,
+  modeTabs = null,
   ...props
 }: Omit<
   ComponentProps<typeof SeriesPanel>,
-  "isOpen" | "onOpenChange" | "crossThemeOpenButton"
-> & { crossThemeOpenButton?: ReactNode }) {
+  | "isOpen"
+  | "onOpenChange"
+  | "crossThemeSeries"
+  | "isCrossThemeOpen"
+  | "modeTabs"
+> & {
+  crossThemeSeries?: Series[];
+  isCrossThemeOpen?: boolean;
+  modeTabs?: ReactNode;
+}) {
   const [isOpen, setIsOpen] = useState(true);
 
   return (
     <SeriesPanel
       {...props}
-      crossThemeOpenButton={crossThemeOpenButton}
+      crossThemeSeries={crossThemeSeries}
+      isCrossThemeOpen={isCrossThemeOpen}
+      modeTabs={modeTabs}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
     />
@@ -114,13 +130,13 @@ describe("SeriesPanel", () => {
     ).toBeNull();
   });
 
-  it("渡された横断テーマのモードに入るボタンを、一覧パネルの中に置く", () => {
+  it("渡された区画を切り替えるタブを、一覧パネルの中に置く", () => {
     render(
       <OpenableSeriesPanel
         seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
-        crossThemeOpenButton={<button type="button">横断テーマ</button>}
+        modeTabs={<button type="button">横断テーマ</button>}
         onSelect={vi.fn()}
       />,
     );
@@ -128,6 +144,42 @@ describe("SeriesPanel", () => {
     expect(
       within(panelFrame()).getByRole("button", { name: "横断テーマ" }),
     ).toBeVisible();
+  });
+
+  it("横断テーマを開いている間は、地図に出ているシリーズの区画の代わりに、横断テーマの説明とシリーズの区画を出す", () => {
+    const okane: Series = {
+      ...SPARTA,
+      id: "okane-no-rekishi",
+      title: "お金の歴史",
+      anchor: ANCHOR_UNLOCATED,
+      timeRange: TIME_RANGE_UNTIMED,
+    };
+
+    render(
+      <OpenableSeriesPanel
+        seriesOnMap={SERIES_ON_MAP}
+        crossThemeSeries={[okane]}
+        isCrossThemeOpen={true}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(
+      within(screen.getByRole("region", { name: "横断テーマ" })).getByRole(
+        "button",
+        { name: /お金の歴史/ },
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        "場所や時代をまたいで、一つのテーマの歴史をたどるシリーズです。",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: /地図に出ているシリーズ/ }),
+    ).toBeNull();
   });
 
   it("パネルの見出しで、並べているのがコテンラジオのシリーズだと言う", () => {

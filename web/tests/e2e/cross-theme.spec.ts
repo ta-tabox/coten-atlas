@@ -1,5 +1,5 @@
 /**
- * 公開画面で、横断テーマのモードに入り、横断テーマのシリーズを選んで詳細を開き、モードから戻る流れを見る。
+ * 公開画面で、一覧のタブから横断テーマのモードに入り、横断テーマのシリーズを選んで詳細を開き、タブでモードから戻る流れを見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  *
  * 選ぶシリーズは `catalog/series.json` の位置なしのシリーズのうち「お金の歴史」で、題を変えたらこのファイルも直す。
@@ -31,35 +31,38 @@ function isDesktopWidth(page: Page): boolean {
   return getViewport(page).width >= DESKTOP_MIN_WIDTH_PX;
 }
 
-test("ボタンで横断テーマのモードに入り、シリーズを選んで詳細を開き、「地図に戻る」でモードから出る", async ({
+test("タブで横断テーマのモードに入り、シリーズを選んで詳細を開き、「地図のシリーズ」のタブでモードから出る", async ({
   page,
 }) => {
-  const backdrop = page.locator("[data-cross-theme-backdrop]");
-  const crossThemeList = page.locator("[data-cross-theme-list]");
+  const veil = page.locator("[data-cross-theme-veil]");
+  const modeTabs = page.locator("[data-mode-tabs]");
+  const crossThemeSection = page.getByRole("region", { name: "横断テーマ" });
 
-  await expect(backdrop).toHaveCount(0);
+  await expect(veil).toHaveCount(0);
 
-  await page.locator("[data-cross-theme-open]").click();
+  await modeTabs.getByRole("button", { name: /横断テーマ/ }).click();
 
-  await expect(backdrop).toBeVisible();
-  await expect(
-    crossThemeList.getByRole("heading", { name: /横断テーマ/ }),
-  ).toBeVisible();
+  await expect(veil).toBeVisible();
+  await expect(page.locator("[data-cross-theme-notice]")).toBeVisible();
 
-  await crossThemeList.getByRole("button", { name: CROSS_THEME_TITLE }).click();
+  await crossThemeSection
+    .getByRole("button", { name: CROSS_THEME_TITLE })
+    .click();
 
   await expect(
     page.getByRole("heading", { level: 2, name: CROSS_THEME_TITLE }),
   ).toBeVisible();
 
-  // スマホの幅のシートは、詳細を出している間は横断テーマの一覧を出さないので、詳細の「一覧へ」で一覧へ戻ってから地図へ戻る。
+  // スマホの幅のシートは、詳細を出している間はタブを出さないので、詳細の「一覧へ」で一覧へ戻ってからタブを押す。
   if (!isDesktopWidth(page)) {
     await page.getByRole("button", { name: "一覧へ" }).click();
   }
 
-  await crossThemeList.getByRole("button", { name: "地図に戻る" }).click();
+  await modeTabs.getByRole("button", { name: /地図のシリーズ/ }).click();
 
-  await expect(backdrop).toHaveCount(0);
-  await expect(crossThemeList).toHaveCount(0);
-  await expect(page.locator("[data-cross-theme-open]")).toBeVisible();
+  await expect(veil).toHaveCount(0);
+  await expect(crossThemeSection).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: /地図に出ているシリーズ/ }),
+  ).toBeVisible();
 });

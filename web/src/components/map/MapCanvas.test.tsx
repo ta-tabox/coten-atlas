@@ -25,10 +25,6 @@ import type {
 } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
-import CrossThemeBackdrop from "@/components/cross-theme/CrossThemeBackdrop";
-import CrossThemeList from "@/components/cross-theme/CrossThemeList";
-import CrossThemeOpenButton from "@/components/cross-theme/CrossThemeOpenButton";
-import CrossThemePanel from "@/components/cross-theme/CrossThemePanel";
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import BasemapErrorCover from "@/components/map/basemap/BasemapErrorCover";
@@ -53,6 +49,7 @@ import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandida
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
+import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
@@ -304,23 +301,23 @@ function getChildren(
 }
 
 /**
- * `children` とその子孫の要素から、`type` の要素を先に見つかった 1 つだけ返す。
+ * `children` とその子孫の要素から、`matches` が true を返す要素を先に見つかった 1 つだけ返す。
  * 無ければ undefined を返す。
  */
-function findElementOfType(
+function findElement(
   children: ReactNode,
-  type: unknown,
+  matches: (element: ReactElement<Record<string, unknown>>) => boolean,
 ): ReactElement | undefined {
   for (const child of Children.toArray(children)) {
     if (!isValidElement<{ children?: ReactNode }>(child)) {
       continue;
     }
 
-    if (child.type === type) {
+    if (matches(child)) {
       return child;
     }
 
-    const nested = findElementOfType(getChildren(child), type);
+    const nested = findElement(getChildren(child), matches);
 
     if (nested !== undefined) {
       return nested;
@@ -328,6 +325,27 @@ function findElementOfType(
   }
 
   return undefined;
+}
+
+/**
+ * `children` とその子孫の要素から、`type` の要素を先に見つかった 1 つだけ返す。
+ * 無ければ undefined を返す。
+ */
+function findElementOfType(
+  children: ReactNode,
+  type: unknown,
+): ReactElement | undefined {
+  return findElement(children, (element) => element.type === type);
+}
+
+/** 地図の children とその子孫に、`data-*` の属性 `attribute` を持つ要素があるかを返す。 */
+function hasChildWithData(attribute: string): boolean {
+  return (
+    findElement(
+      lastProps().children,
+      (element) => attribute in element.props,
+    ) !== undefined
+  );
 }
 
 /**
@@ -372,11 +390,6 @@ function eraSliderProps(): ComponentProps<typeof DesktopEraSlider> {
 /** 地図の children にある SeriesPanel の props を返す。 */
 function seriesPanelProps(): ComponentProps<typeof SeriesPanel> {
   return getChildProps(SeriesPanel);
-}
-
-/** 地図の children にある CrossThemePanel の props を返す。 */
-function crossThemePanelProps(): ComponentProps<typeof CrossThemePanel> {
-  return getChildProps(CrossThemePanel);
 }
 
 /** 地図の children にある SeriesLayers の props を返す。 */
@@ -774,7 +787,7 @@ describe("MapCanvas", () => {
     ).toEqual([]);
   });
 
-  it("詳細カードで関連する位置なしのシリーズを押すと、そのシリーズへ選択が移り、横断テーマの一覧とシリーズのレイヤも同じ id になる", async () => {
+  it("詳細カードで関連する位置なしのシリーズを押すと、そのシリーズへ選択が移り、横断テーマを開いた一覧パネルとシリーズのレイヤも同じ id になる", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
@@ -787,7 +800,10 @@ describe("MapCanvas", () => {
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: OKANE },
     });
-    expect(crossThemePanelProps().selectedSeriesId).toBe("okane-no-rekishi");
+    expect(seriesPanelProps()).toMatchObject({
+      isCrossThemeOpen: true,
+      selectedSeriesId: "okane-no-rekishi",
+    });
     expect(seriesLayersProps().selectedSeries?.id).toBe("okane-no-rekishi");
   });
 
@@ -1997,20 +2013,14 @@ function mapHandlerProps(): Record<string, unknown> {
   );
 }
 
-/** デスクトップの幅で、一覧パネルに置いた横断テーマのモードに入るボタンを押す。 */
-function openCrossThemeFromPanel(): void {
-  const entry = seriesPanelProps().crossThemeOpenButton;
-
-  if (!isValidElement<ComponentProps<typeof CrossThemeOpenButton>>(entry)) {
-    throw new Error("一覧パネルに横断テーマのモードに入るボタンが無い");
-  }
-
-  act(() => entry.props.onOpen());
+/** デスクトップの幅の一覧パネルに置いた、区画を切り替えるタブの props を返す。 */
+function panelModeTabsProps(): ComponentProps<typeof SeriesListModeTabs> {
+  return propsOfElement(seriesPanelProps().modeTabs, SeriesListModeTabs);
 }
 
-/** 地図を暗くする層を押す。 */
-function pressBackdrop(): void {
-  act(() => getChildProps(CrossThemeBackdrop).onClose());
+/** デスクトップの幅の一覧パネルのタブで、横断テーマを開くか（`isOpen`）を選ぶ。 */
+function pressPanelModeTab(isOpen: boolean): void {
+  act(() => panelModeTabsProps().onCrossThemeOpenChange(isOpen));
 }
 
 describe("MapCanvas（横断テーマのモード）", () => {
@@ -2026,32 +2036,36 @@ describe("MapCanvas（横断テーマのモード）", () => {
     vi.restoreAllMocks();
   });
 
-  it("モードの外では、一覧パネルにモードに入るボタンを件数付きで置き、地図を暗くする層を置かない", async () => {
+  it("モードの外では、一覧パネルのタブに件数を渡して地図のシリーズを選ばせ、地図を淡くする層を置かない", async () => {
     await renderMapCanvas();
 
-    expect(seriesPanelProps().crossThemeOpenButton).toMatchObject({
-      type: CrossThemeOpenButton,
-      props: { seriesCount: 1 },
+    expect(panelModeTabsProps()).toMatchObject({
+      isCrossThemeOpen: false,
+      crossThemeCount: 1,
     });
-    expect(childOfType(CrossThemeBackdrop)).toBeUndefined();
+    expect(hasChildWithData("data-cross-theme-veil")).toBe(false);
     expect(Object.values(mapHandlerProps())).toEqual(
       MAP_HANDLER_PROPS.map(() => true),
     );
   });
 
-  it("ボタンでモードに入ると、一覧パネルと era スライダーの代わりに、地図を暗くする層と位置なしのシリーズだけの横断テーマの一覧を置く", async () => {
+  it("タブでモードに入ると、一覧パネルに位置なしのシリーズを並べさせ、era スライダーの代わりに対象外の知らせを置き、地図を淡くする層を置いて点を消す", async () => {
     await renderMapCanvas();
-    openCrossThemeFromPanel();
+    pressPanelModeTab(true);
 
-    expect(childOfType(SeriesPanel)).toBeUndefined();
+    expect(seriesPanelProps()).toMatchObject({
+      isCrossThemeOpen: true,
+      crossThemeSeries: [OKANE],
+    });
     expect(childOfType(DesktopEraSlider)).toBeUndefined();
-    expect(childOfType(CrossThemeBackdrop)).toBeDefined();
-    expect(crossThemePanelProps().seriesList).toEqual([OKANE]);
+    expect(hasChildWithData("data-cross-theme-notice")).toBe(true);
+    expect(hasChildWithData("data-cross-theme-veil")).toBe(true);
+    expect(seriesLayersProps().loci.features).toEqual([]);
   });
 
   it("モードの間は、地図の操作のハンドラをすべて止め、地図の点を押しても選択しない", async () => {
     await renderMapCanvas();
-    openCrossThemeFromPanel();
+    pressPanelModeTab(true);
 
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
@@ -2064,57 +2078,70 @@ describe("MapCanvas（横断テーマのモード）", () => {
   it("地図のシリーズを選んでいる間にモードに入ると、選択を外す", async () => {
     await renderMapCanvas();
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    openCrossThemeFromPanel();
+    pressPanelModeTab(true);
 
     expect(seriesLayersProps().selectedSeries).toBeNull();
     expect(childOfType(SeriesDetailCard)).toBeUndefined();
   });
 
-  it("横断テーマの一覧でシリーズを選ぶと、横断テーマの一覧を残したまま、そのシリーズの詳細カードを開く", async () => {
+  it("モードの間は、一覧パネルのタグを横断テーマのシリーズのタグから並べさせる", async () => {
     await renderMapCanvas();
-    openCrossThemeFromPanel();
+    pressPanelModeTab(true);
 
-    vi.useFakeTimers();
-    act(() => crossThemePanelProps().onSelect("okane-no-rekishi"));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    expect(seriesPanelProps().tags).toEqual(getPanelTags([OKANE], []));
+  });
+
+  it("モードの一覧でシリーズを選ぶと、モードを保ったまま、そのシリーズの詳細カードを開く", async () => {
+    await renderMapCanvas();
+    pressPanelModeTab(true);
+    selectFromPanel("okane-no-rekishi");
 
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: OKANE },
     });
-    expect(crossThemePanelProps().selectedSeriesId).toBe("okane-no-rekishi");
+    expect(seriesPanelProps()).toMatchObject({
+      isCrossThemeOpen: true,
+      selectedSeriesId: "okane-no-rekishi",
+    });
   });
 
-  it("「地図に戻る」でモードから出ると、横断テーマの選択を外し、一覧パネル・era スライダー・地図の操作を戻す", async () => {
+  it("モードの一覧でシリーズを選んでも、地図のタブには選択が無いときの地図のシリーズの件数を渡す", async () => {
     await renderMapCanvas();
-    openCrossThemeFromPanel();
-    selectFromCrossThemePanel("okane-no-rekishi");
+    act(() => eraSliderProps().onPositionChange(0.3));
 
-    act(() => crossThemePanelProps().onClose());
+    const countBeforeMode = panelModeTabsProps().seriesOnMapCount;
+
+    pressPanelModeTab(true);
+    selectFromPanel("okane-no-rekishi");
+
+    expect(panelModeTabsProps().seriesOnMapCount).toBe(countBeforeMode);
+    expect(countBeforeMode).toBeGreaterThan(0);
+  });
+
+  it("「地図のシリーズ」のタブでモードから出ると、横断テーマの選択を外し、era スライダー・地図の点・地図の操作を戻す", async () => {
+    await renderMapCanvas();
+    pressPanelModeTab(true);
+    selectFromPanel("okane-no-rekishi");
+    pressPanelModeTab(false);
 
     expect(seriesLayersProps().selectedSeries).toBeNull();
-    expect(childOfType(SeriesPanel)).toBeDefined();
+    expect(seriesPanelProps().isCrossThemeOpen).toBe(false);
     expect(childOfType(DesktopEraSlider)).toBeDefined();
-    expect(childOfType(CrossThemeBackdrop)).toBeUndefined();
+    expect(hasChildWithData("data-cross-theme-veil")).toBe(false);
+    expect(seriesLayersProps().loci.features).not.toEqual([]);
     expect(Object.values(mapHandlerProps())).toEqual(
       MAP_HANDLER_PROPS.map(() => true),
     );
-  });
-
-  it("地図を暗くする層を押すと、モードから出る", async () => {
-    await renderMapCanvas();
-    openCrossThemeFromPanel();
-    pressBackdrop();
-
-    expect(childOfType(SeriesPanel)).toBeDefined();
-    expect(childOfType(CrossThemePanel)).toBeUndefined();
   });
 
   it("URL が位置なしのシリーズを指して開くと、モードに入った状態でそのシリーズの詳細カードを開く", async () => {
     window.history.replaceState(null, "", "/?series=okane-no-rekishi");
     await renderMapCanvas();
 
-    expect(crossThemePanelProps().selectedSeriesId).toBe("okane-no-rekishi");
-    expect(childOfType(CrossThemeBackdrop)).toBeDefined();
+    expect(seriesPanelProps()).toMatchObject({
+      isCrossThemeOpen: true,
+      selectedSeriesId: "okane-no-rekishi",
+    });
     expect(childOfType(SeriesDetailCard)).toMatchObject({
       props: { series: OKANE },
     });
@@ -2123,7 +2150,7 @@ describe("MapCanvas（横断テーマのモード）", () => {
   it("モードの間にブラウザの戻るで URL が代表点を持つシリーズを指すと、モードから出てそのシリーズを選ぶ", async () => {
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
-    openCrossThemeFromPanel();
+    pressPanelModeTab(true);
 
     act(() => {
       window.history.replaceState(null, "", "/?series=sparta");
@@ -2131,17 +2158,9 @@ describe("MapCanvas（横断テーマのモード）", () => {
     });
 
     expect(seriesLayersProps().selectedSeries?.id).toBe("sparta");
-    expect(childOfType(CrossThemeBackdrop)).toBeUndefined();
+    expect(hasChildWithData("data-cross-theme-veil")).toBe(false);
   });
 });
-
-/** 横断テーマの一覧で `seriesId` のシリーズを押し、選択を待たせる時間を進める。 */
-function selectFromCrossThemePanel(seriesId: string): void {
-  vi.useFakeTimers();
-  act(() => crossThemePanelProps().onSelect(seriesId));
-  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-  vi.useRealTimers();
-}
 
 describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
   beforeEach(() => {
@@ -2156,59 +2175,62 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     vi.restoreAllMocks();
   });
 
-  /** 地図の上に置いた、横断テーマのモードに入るボタンを押す。 */
-  function openCrossThemeFromMap(): void {
-    act(() => getChildProps(CrossThemeOpenButton).onOpen());
+  /** シートの取っ手の下に置いたタブで、横断テーマを開くか（`isOpen`）を選ぶ。 */
+  function pressSheetModeTab(isOpen: boolean): void {
+    act(() =>
+      propsOfElement(
+        bottomSheetProps().modeTabs,
+        SeriesListModeTabs,
+      ).onCrossThemeOpenChange(isOpen),
+    );
   }
 
-  it("地図の上のボタンでモードに入ると、ボタンを消し、シートを list の段にして横断テーマの一覧を入れ、era スライダーを入れない", async () => {
-    await renderMapCanvas();
-    openCrossThemeFromMap();
+  /** シートの一覧の props を返す。 */
+  function sheetListProps(): ComponentProps<typeof SeriesPanelBody> {
+    return getChildProps(SeriesPanelBody);
+  }
 
-    expect(childOfType(CrossThemeOpenButton)).toBeUndefined();
+  it("タブでモードに入ると、シートを list の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
+    await renderMapCanvas();
+    pressSheetModeTab(true);
+
     expect(bottomSheetProps().stage).toBe("list");
     expect(bottomSheetProps().eraSlider).toBe(false);
     expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
-    expect(
-      findElementOfType(bottomSheetProps().children, CrossThemeList),
-    ).toMatchObject({ props: { seriesList: [OKANE] } });
+    expect(sheetListProps()).toMatchObject({
+      isCrossThemeOpen: true,
+      crossThemeSeries: [OKANE],
+    });
+    expect(bottomSheetProps().isEraSliderShown).toBe(false);
+    expect(hasChildWithData("data-cross-theme-notice")).toBe(true);
   });
 
-  it("モードの中で選んだシリーズの詳細の「一覧へ」で、選択が外れて横断テーマの一覧へ戻る", async () => {
+  it("モードの中で選んだシリーズの詳細ではタブを置かず、「一覧へ」で選択が外れて横断テーマの一覧へ戻る", async () => {
     await renderMapCanvas();
-    openCrossThemeFromMap();
+    pressSheetModeTab(true);
 
     vi.useFakeTimers();
-    act(() =>
-      getChildProps<ComponentProps<typeof CrossThemeList>>(
-        CrossThemeList,
-      ).onSelect("okane-no-rekishi"),
-    );
+    act(() => sheetListProps().onSelect("okane-no-rekishi"));
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+
+    expect(bottomSheetProps().modeTabs).toBeNull();
+    expect(detailNavigationProps().hasRestoreEraSliderButton).toBe(false);
+
     act(() => {
       detailNavigationProps().onBackToList();
     });
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
 
     expect(seriesLayersProps().selectedSeries).toBeNull();
-    expect(
-      findElementOfType(bottomSheetProps().children, CrossThemeList),
-    ).toBeDefined();
+    expect(sheetListProps().isCrossThemeOpen).toBe(true);
   });
 
-  it("横断テーマの一覧の「地図に戻る」で、シートにシリーズの一覧を戻し、地図の上のボタンを戻す", async () => {
+  it("「地図のシリーズ」のタブで、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {
     await renderMapCanvas();
-    openCrossThemeFromMap();
+    pressSheetModeTab(true);
+    pressSheetModeTab(false);
 
-    act(() =>
-      getChildProps<ComponentProps<typeof CrossThemeList>>(
-        CrossThemeList,
-      ).onClose(),
-    );
-
-    expect(
-      findElementOfType(bottomSheetProps().children, SeriesPanelBody),
-    ).toBeDefined();
-    expect(childOfType(CrossThemeOpenButton)).toBeDefined();
+    expect(sheetListProps().isCrossThemeOpen).toBe(false);
+    expect(hasChildWithData("data-cross-theme-notice")).toBe(false);
   });
 });

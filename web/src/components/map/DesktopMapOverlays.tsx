@@ -2,27 +2,25 @@
 
 /**
  * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・詳細カードを、ヘッダーの下の左・下の中央・ヘッダーの下の右に並べる部品である。
- * 横断テーマのモードの間は、一覧パネルの代わりに横断テーマの一覧を置き、era スライダーを置かない。
+ * 横断テーマのモードの間は、era スライダーの代わりに、地図と年表がモードの対象外だと知らせる文を同じ枠に置く。
  * どの値と操作を渡すかは持たず、`MapCanvas` が持つ。
  */
 
-import CrossThemeOpenButton from "@/components/cross-theme/CrossThemeOpenButton";
-import CrossThemePanel from "@/components/cross-theme/CrossThemePanel";
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import type {
-  CrossThemeValues,
   EraSliderValues,
   SeriesDetailValues,
   SeriesListValues,
 } from "@/components/map/layout-values";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
+import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 
 type DesktopMapOverlaysProps = {
   list: SeriesListValues;
   isPanelOpen: boolean;
   onPanelOpenChange: (isOpen: boolean) => void;
-  crossTheme: CrossThemeValues;
+  onCrossThemeOpenChange: (isOpen: boolean) => void;
   eraSliderValues: EraSliderValues;
   /** 選択が無ければ null で、詳細カードを置かない。 */
   detail: SeriesDetailValues | null;
@@ -33,12 +31,12 @@ type DesktopMapOverlaysProps = {
   onDeselect: () => boolean;
 };
 
-/** 一覧パネルか横断テーマの一覧と、モードの外では era スライダーと、選択があれば詳細カードを、地図の上の決まった位置に描く。 */
+/** 一覧パネルと、era スライダーかモードの対象外を知らせる文と、選択があれば詳細カードを、地図の上の決まった位置に描く。 */
 export default function DesktopMapOverlays({
   list,
   isPanelOpen,
   onPanelOpenChange,
-  crossTheme,
+  onCrossThemeOpenChange,
   eraSliderValues,
   detail,
   isDetailCardOpen,
@@ -50,38 +48,40 @@ export default function DesktopMapOverlays({
     <>
       {/* 一覧パネルはヘッダーの下の左に置き、高さを画面の下に重なる era スライダーの上端までに収める。 */}
       <div className="absolute top-header left-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col">
-        {crossTheme.isOpen ? (
-          <CrossThemePanel
-            seriesList={crossTheme.seriesList}
-            selectedSeriesId={list.selectedSeriesId}
-            onSelect={onSelect}
-            onClose={crossTheme.onClose}
-          />
-        ) : (
-          <SeriesPanel
-            {...list}
-            crossThemeOpenButton={
-              <CrossThemeOpenButton
-                seriesCount={crossTheme.seriesList.length}
-                onOpen={crossTheme.onOpen}
-              />
-            }
-            onSelect={onSelect}
-            isOpen={isPanelOpen}
-            onOpenChange={onPanelOpenChange}
-          />
-        )}
+        <SeriesPanel
+          {...list}
+          modeTabs={
+            <SeriesListModeTabs
+              isCrossThemeOpen={list.isCrossThemeOpen}
+              seriesOnMapCount={list.seriesOnMap.length}
+              crossThemeCount={list.crossThemeSeries.length}
+              onCrossThemeOpenChange={onCrossThemeOpenChange}
+            />
+          }
+          onSelect={onSelect}
+          isOpen={isPanelOpen}
+          onOpenChange={onPanelOpenChange}
+        />
       </div>
-      {!crossTheme.isOpen && (
-        // 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。
-        <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
+      {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
+      <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
+        {list.isCrossThemeOpen ? (
+          <div data-cross-theme-notice className="py-1 text-center font-body">
+            <p className="text-[0.9rem] font-bold text-heading">
+              横断テーマを表示中
+            </p>
+            <p className="text-[0.8125rem] text-ink-muted">
+              時代や地域をまたぐため、地図の点・年表は対象外です
+            </p>
+          </div>
+        ) : (
           <DesktopEraSlider
             {...eraSliderValues}
             selectedSeries={detail?.series ?? null}
             onDeselect={onDeselect}
           />
-        </div>
-      )}
+        )}
+      </div>
       {detail !== null && (
         // 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。
         <div className="absolute top-header right-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">

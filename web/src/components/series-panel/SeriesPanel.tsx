@@ -1,40 +1,21 @@
 "use client";
 
 /**
- * シリーズの一覧パネルを、タグの絞り込みと、地図に出ているシリーズの区画で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
+ * シリーズの一覧パネルを、区画を切り替えるタブと、タグの絞り込みと、地図に出ているシリーズか横断テーマのシリーズの区画で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
  *
  * 選択も絞り込みも保持しない。
  * 選択中のシリーズと絞り込みに使うタグは props で受け取り、押されたシリーズの id は `onSelect`、選び直したタグは `onSelectedTagsChange` で返す。
  * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
-import { type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import CollapseButton from "@/components/shared/CollapseButton";
-import type { PanelTag } from "@/lib/map/tag-filter";
-import type { Series } from "@/lib/schema/series";
 
-type SeriesPanelProps = {
-  /** `listSelectionPanelSeries` が並べた、地図に出ているシリーズ。 */
-  seriesOnMap: Series[];
-  /** 選択が無ければ null。 */
-  selectedSeriesId: string | null;
-  onSelect: (seriesId: string) => void;
-  /** タグのボタンを並べる順は配列の順。 */
-  tags: PanelTag[];
-  /**
-   * 絞り込みに使っているタグ。
-   * 絞り込んでいなければ空配列。
-   */
-  selectedTags: string[];
-  /** タグが押されたときに押したタグを足し引きした配列を、絞り込みが解除されたときに空配列を渡して呼ぶ。 */
-  onSelectedTagsChange: (tags: string[]) => void;
-  /**
-   * タグの絞り込みの帯の下に置く、横断テーマのモードに入るボタン。
-   * null なら置かない。
-   */
-  crossThemeOpenButton: ReactNode;
+type SeriesPanelProps = ComponentProps<typeof SeriesPanelBody> & {
+  /** 見出しの下、タグの絞り込みの帯の上に置く、区画を切り替えるタブ。 */
+  modeTabs: ReactNode;
   /**
    * 一覧を開いているか。
    * 地図の視野を一覧の幅だけずらす親が読むので、親が持つ。
@@ -44,20 +25,15 @@ type SeriesPanelProps = {
 };
 
 /**
- * タグの絞り込みと地図に出ているシリーズの区画を並べた一覧パネルを表示する。
+ * 区画を切り替えるタブとタグの絞り込みと区画を並べた一覧パネルを表示する。
  * 閉じている間は、一覧の代わりに開くボタンだけを出す。
  * 開閉を操作した後は、一覧が左上の角から広がって現れ、閉じるときに同じ角へ縮んで消えてから閉じる。
  */
 export default function SeriesPanel({
-  seriesOnMap,
-  selectedSeriesId,
-  onSelect,
-  tags,
-  selectedTags,
-  onSelectedTagsChange,
-  crossThemeOpenButton,
+  modeTabs,
   isOpen,
   onOpenChange,
+  ...body
 }: SeriesPanelProps) {
   const titleId = useId();
   // ページを開いた直後は動かさず、開閉を操作した後だけ出る動きを付ける。
@@ -94,15 +70,9 @@ export default function SeriesPanel({
           />
         </header>
 
-        <SeriesPanelBody
-          seriesOnMap={seriesOnMap}
-          selectedSeriesId={selectedSeriesId}
-          onSelect={onSelect}
-          tags={tags}
-          selectedTags={selectedTags}
-          onSelectedTagsChange={onSelectedTagsChange}
-          crossThemeOpenButton={crossThemeOpenButton}
-        />
+        <div className="shrink-0 px-4 pt-2">{modeTabs}</div>
+
+        <SeriesPanelBody {...body} />
       </aside>
       {!isOpen && (
         <button

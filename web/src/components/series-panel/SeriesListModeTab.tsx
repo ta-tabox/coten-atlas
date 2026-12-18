@@ -1,0 +1,43 @@
+"use client";
+
+/**
+ * 一覧の切り替えのタブ 1 つを、名前と件数で描く部品を置く。
+ * 2 つのタブを並べる枠は `SeriesListModeTabs` が持つ。
+ */
+
+type SeriesListModeTabProps = {
+  label: string;
+  /** 名前の右に添える、タブを選ぶと一覧に並ぶシリーズの数。 */
+  count: number;
+  isSelected: boolean;
+  /** 選んでいないタブを押したときだけ呼ぶ。 */
+  onPress: () => void;
+};
+
+/** 名前と件数を並べたタブを描き、選んでいる間は白地にして件数を太字の色で示す。 */
+export default function SeriesListModeTab({
+  label,
+  count,
+  isSelected,
+  onPress,
+}: SeriesListModeTabProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={() => {
+        if (!isSelected) {
+          onPress();
+        }
+      }}
+      className={`flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-control px-1 text-[0.8125rem] whitespace-nowrap font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
+    >
+      {label}
+      <span
+        className={`text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
+      >
+        {count}
+      </span>
+    </button>
+  );
+}

@@ -32,6 +32,7 @@ function renderSheet(
       stage={stage}
       onStageChange={onStageChange}
       label="一覧"
+      modeTabs={null}
       eraSlider={<p>スライダー</p>}
       eraWindowLabel="前463年〜213年"
       isEraSliderShown={isEraSliderShown}
