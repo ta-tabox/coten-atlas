@@ -32,6 +32,8 @@ type SeriesDetailCardProps = {
    */
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  /** false なら、カードを閉じるボタンを出さない。 */
+  isCollapsible: boolean;
 };
 
 /**
@@ -48,6 +50,7 @@ export default function SeriesDetailCard({
   onSelect,
   isOpen,
   onOpenChange,
+  isCollapsible,
 }: SeriesDetailCardProps) {
   const { isClosing, close, finishClosing } = useClosingMotion(() =>
     onOpenChange(false),
@@ -80,11 +83,13 @@ export default function SeriesDetailCard({
         onSelect={onSelect}
         navigation={null}
         closeButton={
-          <CollapseButton
-            label="詳細を閉じる"
-            direction="right"
-            onClick={close}
-          />
+          isCollapsible ? (
+            <CollapseButton
+              label="詳細を閉じる"
+              direction="right"
+              onClick={close}
+            />
+          ) : null
         }
       />
     </aside>

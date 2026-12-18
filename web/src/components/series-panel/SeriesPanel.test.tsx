@@ -60,11 +60,13 @@ function onMapSection(): HTMLElement {
 /**
  * 開閉を親の代わりに持って `SeriesPanel` を描く。
  * 横断テーマの props を渡さなければ、横断テーマのシリーズを持たない、地図に出ているシリーズの区画を出す一覧にし、区画を切り替えるタブを置かない。
+ * `isCollapsible` を渡さなければ、一覧を閉じるボタンを出す。
  */
 function OpenableSeriesPanel({
   crossThemeSeries = [],
   isCrossThemeOpen = false,
   modeTabs = null,
+  isCollapsible = true,
   ...props
 }: Omit<
   ComponentProps<typeof SeriesPanel>,
@@ -73,10 +75,12 @@ function OpenableSeriesPanel({
   | "crossThemeSeries"
   | "isCrossThemeOpen"
   | "modeTabs"
+  | "isCollapsible"
 > & {
   crossThemeSeries?: Series[];
   isCrossThemeOpen?: boolean;
   modeTabs?: ReactNode;
+  isCollapsible?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(true);
 
@@ -86,6 +90,7 @@ function OpenableSeriesPanel({
       crossThemeSeries={crossThemeSeries}
       isCrossThemeOpen={isCrossThemeOpen}
       modeTabs={modeTabs}
+      isCollapsible={isCollapsible}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
     />
@@ -144,6 +149,20 @@ describe("SeriesPanel", () => {
     expect(
       within(panelFrame()).getByRole("button", { name: "横断テーマ" }),
     ).toBeVisible();
+  });
+
+  it("isCollapsible が false なら、一覧を閉じるボタンを出さない", () => {
+    render(
+      <OpenableSeriesPanel
+        seriesOnMap={SERIES_ON_MAP}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        isCollapsible={false}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "一覧を閉じる" })).toBeNull();
   });
 
   it("横断テーマを開いている間は、地図に出ているシリーズの区画の代わりに、横断テーマの説明とシリーズの区画を出す", () => {

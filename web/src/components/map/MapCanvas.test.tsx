@@ -2134,6 +2134,20 @@ describe("MapCanvas（横断テーマのモード）", () => {
     );
   });
 
+  it("モードの外では一覧パネルと詳細カードに閉じるボタンを出させ、モードの間は出させない", async () => {
+    await renderMapCanvas();
+    selectFromPanel("sparta");
+
+    expect(seriesPanelProps().isCollapsible).toBe(true);
+    expect(getChildProps(SeriesDetailCard).isCollapsible).toBe(true);
+
+    pressPanelModeTab(true);
+    selectFromPanel("okane-no-rekishi");
+
+    expect(seriesPanelProps().isCollapsible).toBe(false);
+    expect(getChildProps(SeriesDetailCard).isCollapsible).toBe(false);
+  });
+
   it("URL が位置なしのシリーズを指して開くと、モードに入った状態でそのシリーズの詳細カードを開く", async () => {
     window.history.replaceState(null, "", "/?series=okane-no-rekishi");
     await renderMapCanvas();

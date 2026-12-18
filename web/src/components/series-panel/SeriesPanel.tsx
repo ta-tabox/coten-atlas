@@ -22,6 +22,8 @@ type SeriesPanelProps = ComponentProps<typeof SeriesPanelBody> & {
    */
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  /** false なら、一覧を閉じるボタンを出さない。 */
+  isCollapsible: boolean;
 };
 
 /**
@@ -33,6 +35,7 @@ export default function SeriesPanel({
   modeTabs,
   isOpen,
   onOpenChange,
+  isCollapsible,
   ...body
 }: SeriesPanelProps) {
   const titleId = useId();
@@ -62,12 +65,14 @@ export default function SeriesPanel({
             コテンラジオのシリーズ
           </h2>
 
-          <CollapseButton
-            label="一覧を閉じる"
-            direction="left"
-            onClick={close}
-            isExpanded={true}
-          />
+          {isCollapsible && (
+            <CollapseButton
+              label="一覧を閉じる"
+              direction="left"
+              onClick={close}
+              isExpanded={true}
+            />
+          )}
         </header>
 
         <div className="shrink-0 px-4 pt-2">{modeTabs}</div>

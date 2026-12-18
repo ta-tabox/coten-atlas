@@ -61,6 +61,8 @@ export default function DesktopMapOverlays({
           onSelect={onSelect}
           isOpen={isPanelOpen}
           onOpenChange={onPanelOpenChange}
+          // 横断テーマのモードの間は地図を動かさないので、一覧パネルと詳細カードを閉じて地図を広げる操作を出さない。
+          isCollapsible={!list.isCrossThemeOpen}
         />
       </div>
       {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
@@ -90,6 +92,7 @@ export default function DesktopMapOverlays({
             onSelect={onSelect}
             isOpen={isDetailCardOpen}
             onOpenChange={onDetailCardOpenChange}
+            isCollapsible={!list.isCrossThemeOpen}
           />
         </div>
       )}
