@@ -46,7 +46,7 @@ export default function SeriesDetailSheetNavigation({
   return (
     <nav
       aria-label="詳細の操作"
-      className="-ml-1.5 mb-2 flex items-center justify-between gap-2"
+      className="-mx-1.5 mb-2 flex items-center justify-between gap-2"
     >
       <button
         type="button"
