@@ -48,7 +48,9 @@ export default function SeriesPanelBody({
   return (
     <>
       <div className="shrink-0 border-b border-rule px-4 py-2">
+        {/* タブの切り替えはタグの並び替えでないので、モードごとに描き直し、前のモードのタグの位置から滑らせない。 */}
         <SeriesPanelTagFilter
+          key={isCrossThemeOpen ? "cross-theme" : "on-map"}
           tags={tags}
           selectedTags={selectedTags}
           onSelectedTagsChange={onSelectedTagsChange}
