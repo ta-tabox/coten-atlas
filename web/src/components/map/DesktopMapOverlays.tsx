@@ -2,7 +2,6 @@
 
 /**
  * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・詳細カードを、ヘッダーの下の左・下の中央・ヘッダーの下の右に並べる部品である。
- * 横断テーマのモードの間は、era スライダーの代わりに、地図と年表がモードの対象外だと知らせる文を同じ枠に置く。
  * どの値と操作を渡すかは持たず、`MapCanvas` が持つ。
  */
 
@@ -67,6 +66,7 @@ export default function DesktopMapOverlays({
       </div>
       {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
       <div className="absolute bottom-10 left-1/2 z-10 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
+        {/* 横断テーマのモードの間は、era スライダーの代わりに、地図と年表がモードの対象外だと知らせる文を置く。 */}
         {list.isCrossThemeOpen ? (
           <div data-cross-theme-notice className="py-1 text-center font-body">
             <p className="text-[0.9rem] font-bold text-heading">
