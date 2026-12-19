@@ -40,28 +40,22 @@ export default function SeriesPanelSection({
   const listRef = useReorderMotion<HTMLUListElement>(selectedSeriesId);
 
   return (
-    <section
-      aria-label={label}
-      data-section={sectionKey}
-      className="shrink-0 rounded-box border border-rule p-1"
-    >
-      <div className="pb-1">
-        {seriesList.length === 0 ? (
-          <p className="px-2 text-[0.85rem] text-ink-muted">{emptyNote}</p>
-        ) : (
-          <ul ref={listRef} className="mx-2 flex flex-col divide-y divide-rule">
-            {seriesList.map((series) => (
-              <li key={series.id} data-reorder-key={series.id}>
-                <SeriesPanelItem
-                  series={series}
-                  isSelected={series.id === selectedSeriesId}
-                  onSelect={onSelect}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <section aria-label={label} data-section={sectionKey} className="shrink-0">
+      {seriesList.length === 0 ? (
+        <p className="px-2 text-[0.85rem] text-ink-muted">{emptyNote}</p>
+      ) : (
+        <ul ref={listRef} className="mx-1 mt-1 flex flex-col gap-1.5">
+          {seriesList.map((series) => (
+            <li key={series.id} data-reorder-key={series.id}>
+              <SeriesPanelItem
+                series={series}
+                isSelected={series.id === selectedSeriesId}
+                onSelect={onSelect}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
