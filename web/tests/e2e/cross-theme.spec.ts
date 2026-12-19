@@ -63,7 +63,7 @@ test("タブで横断テーマのモードに入り、シリーズを選んで�
   await expect(veil).toHaveCount(0);
   await expect(crossThemeSection).toHaveCount(0);
 
-  // スマホの幅のシートは、モードに入る前の era の段へ戻り、era の段は一覧の区画を描かない。
+  // スマホの幅のシートは、era の段へ戻り、era の段は一覧の区画を描かない。
   if (!isDesktopWidth(page)) {
     await expect(page.getByTestId("bottom-sheet")).toHaveAttribute(
       "data-stage",

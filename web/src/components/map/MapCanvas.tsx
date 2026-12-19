@@ -69,7 +69,7 @@ import {
   listCrossThemeSeries,
   listSelectionPanelSeries,
 } from "@/lib/map/series-panel";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { SHEET_STAGE } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
 import {
@@ -133,8 +133,6 @@ export default function MapCanvas({
       : getInitialSheetStage(selectedSeriesId),
   );
 
-  // モードから出たときにシートを戻す、モードに入る前の段。
-  const sheetStageBeforeCrossTheme = useRef<SheetStage>(SHEET_STAGE.era);
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
   const [sheetTargetHeightPx, setSheetTargetHeightPx] = useState(0);
 
@@ -236,10 +234,6 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isUnlocated);
 
     if (!isDesktop) {
-      if (isUnlocated && !isCrossThemeOpen) {
-        sheetStageBeforeCrossTheme.current = sheetStage;
-      }
-
       setSheetStage(isUnlocated ? SHEET_STAGE.full : SHEET_STAGE.list);
     }
 
@@ -313,7 +307,7 @@ export default function MapCanvas({
   /**
    * 選択を外し、`isOpen` が true なら横断テーマのモードに入り、false ならモードから出る。
    * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `full` の段にして横断テーマの一覧を見せる。
-   * モードから出るときは、スマホの幅のシートをモードに入る前の段へ戻す。
+   * モードから出るときは、スマホの幅のシートを、選択が無いときの最初の段へ戻す。
    */
   function changeCrossThemeOpen(isOpen: boolean): void {
     if (selectedSeriesId !== null) {
@@ -323,7 +317,7 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isOpen);
 
     if (!isOpen) {
-      setSheetStage(sheetStageBeforeCrossTheme.current);
+      setSheetStage(getInitialSheetStage(null));
 
       return;
     }
@@ -332,7 +326,6 @@ export default function MapCanvas({
     hover.clear();
 
     if (!isDesktop) {
-      sheetStageBeforeCrossTheme.current = sheetStage;
       setSheetStage(SHEET_STAGE.full);
     }
   }

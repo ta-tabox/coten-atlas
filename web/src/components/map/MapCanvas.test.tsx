@@ -2247,13 +2247,13 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(bottomSheetProps().stage).toBe("full");
   });
 
-  it("「地図のシリーズ」のタブでモードから出ると、シートをモードに入る前の段へ戻す", async () => {
+  it("「地図のシリーズ」のタブでモードから出ると、モードに入る前の段によらず、シートを era の段にする", async () => {
     await renderMapCanvas();
     act(() => bottomSheetProps().onStageChange("list"));
     pressSheetModeTab(true);
     pressSheetModeTab(false);
 
-    expect(bottomSheetProps().stage).toBe("list");
+    expect(bottomSheetProps().stage).toBe("era");
   });
 
   it("URL が位置なしのシリーズを指して開くと、シートを full の段で開く", async () => {
