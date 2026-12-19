@@ -52,7 +52,7 @@ export default function CollapseButton({
       aria-label={label}
       aria-expanded={isExpanded}
       data-collapse-direction={direction}
-      className="group -mr-1.5 grid size-7 flex-none cursor-pointer place-items-center rounded-control text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
+      className="group grid size-7 flex-none cursor-pointer place-items-center rounded-button border border-rule bg-paper text-ink-muted hover:border-point hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
     >
       <Icon
         className={`size-5 transition-transform duration-200 ease-tap motion-reduce:transition-none ${hoverShift}`}
