@@ -63,6 +63,26 @@ export function getReorderMoves(
   });
 }
 
+/**
+ * 並びの直下の要素（`element`）の位置を、並び（`list`）の左上からの差（px）で返す。
+ *
+ * 並びが `position` を持たなければ、`offsetLeft`・`offsetTop` は並びより外の祖先からの位置になるので、並びの位置との差を取る。
+ * そうしないと、シートの中で並びより上の要素の高さが変わっただけで、全要素が動いたと判定される。
+ */
+export function getOffsetInList(
+  element: { offsetLeft: number; offsetTop: number; offsetParent: unknown },
+  list: { offsetLeft: number; offsetTop: number },
+): Offset {
+  if (element.offsetParent === list) {
+    return { x: element.offsetLeft, y: element.offsetTop };
+  }
+
+  return {
+    x: element.offsetLeft - list.offsetLeft,
+    y: element.offsetTop - list.offsetTop,
+  };
+}
+
 /** 並び（`list`）の直下の `data-reorder-key` を持つ要素を、鍵から要素と位置への表にして返す。 */
 function getItems(
   list: HTMLElement,
@@ -75,7 +95,7 @@ function getItems(
   return new Map(
     items.map((element) => [
       element.dataset.reorderKey ?? "",
-      { element, offset: { x: element.offsetLeft, y: element.offsetTop } },
+      { element, offset: getOffsetInList(element, list) },
     ]),
   );
 }
