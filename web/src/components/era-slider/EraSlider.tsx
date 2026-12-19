@@ -26,6 +26,7 @@ import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
 import CloseIcon from "@/components/icons/CloseIcon";
 import ZoomInIcon from "@/components/icons/ZoomInIcon";
 import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
+import type { EraSliderValues } from "@/components/screen/layout-values";
 import { eraIndexAt, positionToYear, STEPS_PER_ERA } from "@/lib/era/scale";
 import {
   FULL_VIEW,
@@ -50,11 +51,7 @@ import { type EraList, getEndYear } from "@/lib/schema/era";
 
 const SLIDER_ID = "era-slider";
 
-type EraSliderProps = {
-  eras: EraList;
-  presentEnd: number;
-  position: number;
-  onPositionChange: (position: number) => void;
+type EraSliderProps = EraSliderValues & {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
@@ -65,11 +62,6 @@ type EraSliderProps = {
   selectionHeading: ReactNode | null;
   /** 見出しの右で拡大のボタンの前に置く、選択についての操作で、無ければ null。 */
   selectionAction: ReactNode | null;
-  /**
-   * 窓を固定するときに描く年の範囲で、固定しなければ null。
-   * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
-   */
-  lockedWindow: CurrentWindow | null;
 };
 
 /** スライダーが描く窓の、両端の位置と年の範囲の文字。 */

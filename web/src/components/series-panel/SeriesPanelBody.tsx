@@ -7,31 +7,13 @@
  * 選択も絞り込みも保持しない。
  */
 
+import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesPanelSection from "@/components/series-panel/SeriesPanelSection";
 import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
 import { formatTagCondition } from "@/lib/format";
-import type { PanelTag } from "@/lib/map/tag-filter";
-import type { Series } from "@/lib/schema/series";
 
-type SeriesPanelBodyProps = {
-  /** `listSelectionPanelSeries` が並べた、地図に出ているシリーズ。 */
-  seriesOnMap: Series[];
-  /** `listCrossThemeSeries` が返した、位置なしのシリーズを `selectedTags` で絞ったもの。 */
-  crossThemeSeries: Series[];
-  /** true なら `crossThemeSeries`、false なら `seriesOnMap` の区画を出す。 */
-  isCrossThemeOpen: boolean;
-  /** 選択が無ければ null。 */
-  selectedSeriesId: string | null;
+type SeriesPanelBodyProps = SeriesListValues & {
   onSelect: (seriesId: string) => void;
-  /** 帯に並べる順は配列の順。 */
-  tags: PanelTag[];
-  /**
-   * 絞り込みに使っているタグ。
-   * 絞り込んでいなければ空配列。
-   */
-  selectedTags: string[];
-  /** タグが押されたときに押したタグを足し引きした配列を、絞り込みが解除されたときに空配列を渡して呼ぶ。 */
-  onSelectedTagsChange: (tags: string[]) => void;
 };
 
 /** タグの絞り込みの帯の下に、地図に出ているシリーズの区画か、横断テーマの説明とシリーズの区画を置く。 */

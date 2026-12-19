@@ -10,6 +10,7 @@
  */
 
 import type { ReactNode } from "react";
+import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import EpisodeRow from "@/components/series-detail/EpisodeRow";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
@@ -17,8 +18,7 @@ import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
 import SeriesPlace from "@/components/series-detail/SeriesPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
-import type { RelatedSeries } from "@/lib/map/related-series";
-import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
+import { TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 
 /**
  * 枠（`SeriesDetailCard` の `aside` か、シート）の `aria-labelledby` が参照する、`h2` の id。
@@ -63,17 +63,7 @@ function EpisodeList({ state }: { state: EpisodesState }) {
   );
 }
 
-type SeriesDetailBodyProps = {
-  series: Series;
-  /**
-   * 代表点の事物の地名。
-   * 位置なしのシリーズは null。
-   */
-  placeName: string | null;
-  /** `series` に割り当てられたエピソードと、その取得の状態。 */
-  episodes: EpisodesState;
-  /** `getRelatedSeries` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
-  relatedSeries: RelatedSeries[];
+type SeriesDetailBodyProps = SeriesDetailValues & {
   onSelect: (seriesId: string) => void;
   /** 見出しの上に置く、詳細の操作の行で、無ければ null。 */
   navigation: ReactNode | null;

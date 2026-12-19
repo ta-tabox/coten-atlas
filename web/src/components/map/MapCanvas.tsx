@@ -20,11 +20,6 @@ import { useBasemapStyle } from "@/components/map/basemap/use-basemap-style";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
 import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import { useClusters } from "@/components/map/layers/use-clusters";
-import {
-  type EraSliderValues,
-  getSeriesDetailValues,
-  type SeriesListValues,
-} from "@/components/map/layout-values";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
 import SelectionParticles from "@/components/map/motion/SelectionParticles";
 import { usePointMotion } from "@/components/map/motion/use-point-motion";
@@ -34,6 +29,11 @@ import { useHoverTooltip } from "@/components/map/pointer/use-hover-tooltip";
 import { useOverlapCandidates } from "@/components/map/pointer/use-overlap-candidates";
 import { useMapViewport } from "@/components/map/use-map-viewport";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
+import {
+  type EraSliderValues,
+  getSeriesDetailValues,
+  type SeriesListValues,
+} from "@/components/screen/layout-values";
 import { HEADER_HEIGHT_PX } from "@/components/screen/panel-layout";
 import { useEpisodes } from "@/components/screen/use-episodes";
 import { useIsDesktop } from "@/components/screen/use-is-desktop";

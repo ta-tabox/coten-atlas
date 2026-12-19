@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getSeriesDetailValues } from "@/components/map/layout-values";
+import { getSeriesDetailValues } from "@/components/screen/layout-values";
 import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
 import { toMapLoci } from "@/lib/map/loci";
 import type { Episode } from "@/lib/schema/episode";
