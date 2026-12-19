@@ -39,7 +39,7 @@ export default function RelatedSeriesItem({
     <button
       type="button"
       onClick={press}
-      className="group relative w-full cursor-pointer overflow-hidden py-2 pr-9 pl-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="group relative w-full cursor-pointer overflow-hidden rounded-control border border-rule bg-paper py-2.5 pr-9 pl-3.5 text-left hover:border-point focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
     >
       <span className="block text-[0.9rem]">{series.title}</span>
       <span className="block text-[0.75rem] text-ink-muted">

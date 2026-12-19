@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 詳細カードの、関連するシリーズを見出しと押せる行の並びで描く区画の部品を置く。
+ * 詳細カードの、関連するシリーズを見出しと押せるボタンの並びで描く区画の部品を置く。
  * どのシリーズを並べるかは決めず、`@/lib/map/related-series` の `getRelatedSeries` が選んだ結果を受け取る。
  */
 
@@ -21,7 +21,7 @@ type RelatedSeriesSectionProps = {
 };
 
 /**
- * 関連するシリーズ（`relatedSeries`）を、渡された順に 1 行に 1 件ずつ、押すと `onSelect` を呼ぶボタンで並べる。
+ * 関連するシリーズ（`relatedSeries`）を、渡された順に 1 件ずつ、押すと `onSelect` を呼ぶ枠付きのボタンで並べる。
  * `relatedSeries` が空なら、見出しごと何も描かない。
  */
 export default function RelatedSeriesSection({
@@ -44,7 +44,7 @@ export default function RelatedSeriesSection({
         関連するシリーズ
       </h3>
 
-      <ul className="divide-y divide-rule">
+      <ul className="flex flex-col gap-1.5 pb-1">
         {relatedSeries.map((related) => (
           <li key={related.series.id}>
             <RelatedSeriesItem related={related} onSelect={onSelect} />

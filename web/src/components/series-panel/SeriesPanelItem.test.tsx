@@ -78,6 +78,22 @@ describe("SeriesPanelItem", () => {
     );
   });
 
+  it("選択中なら、名前の左に赤い点を出す", () => {
+    const { container } = render(
+      <SeriesPanelItem series={SPARTA} isSelected={true} onSelect={vi.fn()} />,
+    );
+
+    expect(container.querySelectorAll("[data-selected-dot]")).toHaveLength(1);
+  });
+
+  it("選択中でなければ、赤い点を出さない", () => {
+    const { container } = render(
+      <SeriesPanelItem series={SPARTA} isSelected={false} onSelect={vi.fn()} />,
+    );
+
+    expect(container.querySelector("[data-selected-dot]")).toBeNull();
+  });
+
   it("選択中でなければ aria-current を付けない", () => {
     render(
       <SeriesPanelItem series={SPARTA} isSelected={false} onSelect={vi.fn()} />,

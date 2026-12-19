@@ -21,8 +21,8 @@ type SeriesPanelItemProps = {
 };
 
 /**
- * `series` の名前と年代を、押すと `onSelect` を呼ぶボタンで表示する。
- * 選択中なら、文字の色に加えて、名前の左の赤い点と太字で示す。
+ * `series` の名前と年代を、押すと `onSelect` を呼ぶ枠付きのボタンで表示する。
+ * 選択中なら、文字の色に加えて、枠の色・地の色・名前の左の赤い点・太字で示す。
  * 選択中でない行は、右端に山形を出す。
  * 押すと、押した位置から波を出す。
  *
@@ -45,13 +45,14 @@ export default function SeriesPanelItem({
       type="button"
       onClick={press}
       aria-current={isSelected ? "true" : undefined}
-      className={`group relative w-full cursor-pointer overflow-hidden py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "font-bold text-selected" : ""}`}
+      className={`group relative w-full cursor-pointer overflow-hidden rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-selected bg-selected/5 pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-point"}`}
     >
-      {/* 選択中の行に付ける赤い点は名前の左の余白に置き、名前と年代の頭をそろえたままにする。 */}
+      {/* 選択中の行に付ける赤い点は、名前と年代の頭を点の右へずらして置く。 */}
       {isSelected && (
         <span
           aria-hidden="true"
-          className="absolute top-[1.05rem] left-1 size-2 rounded-full bg-selected"
+          data-selected-dot
+          className="absolute top-[1.175rem] left-3 size-2 rounded-full bg-selected"
         />
       )}
       <span data-series-title className="block text-[0.9rem]">
