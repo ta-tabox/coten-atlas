@@ -244,7 +244,7 @@ test("一覧から 1 件選ぶと、list の段で詳細カードがシートに
       sheet.getByRole("button", { name: "詳細を閉じる" }),
     ).toBeVisible();
     await expect(
-      sheet.getByRole("button", { name: /地図に出ているシリーズ/ }),
+      sheet.getByRole("region", { name: /地図に出ているシリーズ/ }),
     ).toHaveCount(0);
   });
 });

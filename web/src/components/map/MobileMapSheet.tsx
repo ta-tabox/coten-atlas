@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * スマホの幅のシートに、era スライダーと、選択が無ければシリーズの一覧を、選択があればそのシリーズの詳細を入れる部品である。
+ * スマホの幅のシートに、era スライダーと、選択が無ければ一覧の区画を切り替えるタブとシリーズの一覧を、選択があればそのシリーズの詳細を入れる部品である。
+ * 横断テーマのモードの間は、era スライダーを入れない。
  * シートの段と era スライダーを出すかの状態は持たず、`MapCanvas` が持つ。
  */
 
@@ -12,9 +13,10 @@ import type {
   EraSliderValues,
   SeriesDetailValues,
   SeriesListValues,
-} from "@/components/map/layout-values";
+} from "@/components/screen/layout-values";
 import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
+import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 
@@ -28,6 +30,7 @@ type MobileMapSheetProps = {
   /** シートの見出しに出す、era スライダーが指す年の範囲。 */
   eraWindowLabel: string;
   list: SeriesListValues;
+  onCrossThemeOpenChange: (isOpen: boolean) => void;
   /** 選択が無ければ null で、シートに一覧を入れる。 */
   detail: SeriesDetailValues | null;
   onSelect: (seriesId: string) => void;
@@ -35,7 +38,19 @@ type MobileMapSheetProps = {
   onDeselect: () => boolean;
 };
 
-/** シートを描き、選択の有無に合わせて一覧か詳細を中に描く。 */
+/** シートの名前として読み上げに使う文字を、詳細を出しているか（`isDetailShown`）と横断テーマのモードか（`isCrossThemeOpen`）から返す。 */
+function getSheetLabel(
+  isDetailShown: boolean,
+  isCrossThemeOpen: boolean,
+): string {
+  if (isDetailShown) {
+    return "シリーズの詳細";
+  }
+
+  return isCrossThemeOpen ? "横断テーマ" : "シリーズ一覧";
+}
+
+/** シートを描き、選択の有無に合わせて、タブと一覧か、詳細を中に描く。 */
 export default function MobileMapSheet({
   stage,
   onStageChange,
@@ -45,6 +60,7 @@ export default function MobileMapSheet({
   eraSliderValues,
   eraWindowLabel,
   list,
+  onCrossThemeOpenChange,
   detail,
   onSelect,
   onDeselect,
@@ -66,7 +82,10 @@ export default function MobileMapSheet({
           navigation={
             <SeriesDetailSheetNavigation
               onBackToList={onDeselect}
-              isEraSliderShown={isEraSliderShown}
+              // 横断テーマのモードの間はシートに era スライダーを入れないので、出し直すボタンも出させない。
+              hasRestoreEraSliderButton={
+                !isEraSliderShown && !list.isCrossThemeOpen
+              }
               onShowEraSlider={() => onEraSliderShownChange(true)}
               onCollapse={() => onStageChange(SHEET_STAGE.era)}
             />
@@ -81,21 +100,34 @@ export default function MobileMapSheet({
     <BottomSheet
       stage={stage}
       onStageChange={onStageChange}
-      label={detail === null ? "シリーズ一覧" : "シリーズの詳細"}
+      label={getSheetLabel(detail !== null, list.isCrossThemeOpen)}
+      modeTabs={
+        detail === null ? (
+          <SeriesListModeTabs
+            isCrossThemeOpen={list.isCrossThemeOpen}
+            seriesOnMapCount={list.seriesOnMap.length}
+            crossThemeCount={list.crossThemeSeries.length}
+            onCrossThemeOpenChange={onCrossThemeOpenChange}
+          />
+        ) : null
+      }
       eraSlider={
-        <SheetEraSlider
-          {...eraSliderValues}
-          isSelected={detail !== null}
-          onClose={
-            stage === SHEET_STAGE.list
-              ? () => onEraSliderShownChange(false)
-              : null
-          }
-        />
+        !list.isCrossThemeOpen && (
+          <SheetEraSlider
+            {...eraSliderValues}
+            isSelected={detail !== null}
+            onClose={
+              stage === SHEET_STAGE.list
+                ? () => onEraSliderShownChange(false)
+                : null
+            }
+          />
+        )
       }
       eraWindowLabel={eraWindowLabel}
-      isEraSliderShown={isEraSliderShown}
-      hasRestoreEraSliderButton={detail === null}
+      // 横断テーマのモードの間は、era スライダーを入れない領域の余白も残さないよう、隠す設定として渡す。
+      isEraSliderShown={isEraSliderShown && !list.isCrossThemeOpen}
+      hasRestoreEraSliderButton={detail === null && !list.isCrossThemeOpen}
       onEraSliderShownChange={onEraSliderShownChange}
       onTargetHeightChange={onTargetHeightChange}
     >

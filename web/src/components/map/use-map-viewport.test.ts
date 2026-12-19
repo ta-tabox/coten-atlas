@@ -1,6 +1,6 @@
 /**
  * 視野の余白が、デスクトップの幅では一覧パネルと詳細カードの開閉から、スマホの幅ではヘッダーとシートの高さから決まることを検証する。
- * 余白を地図へ渡す時機と代表点への移動は、`MapCanvas.test.tsx` が地図の `easeTo` の呼び出しで検証する。
+ * 地図を動かす時機と代表点への移動は、`MapCanvas.test.tsx` が地図の `easeTo` の呼び出しで検証する。
  */
 
 import { describe, expect, it } from "vitest";

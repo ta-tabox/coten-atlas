@@ -17,7 +17,7 @@ describe("SeriesDetailSheetNavigation", () => {
     const { container } = render(
       <SeriesDetailSheetNavigation
         onBackToList={onBackToList}
-        isEraSliderShown={true}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={vi.fn()}
       />,
@@ -33,7 +33,7 @@ describe("SeriesDetailSheetNavigation", () => {
     const { container } = render(
       <SeriesDetailSheetNavigation
         onBackToList={() => false}
-        isEraSliderShown={true}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={vi.fn()}
       />,
@@ -44,12 +44,12 @@ describe("SeriesDetailSheetNavigation", () => {
     expect(container.querySelector("[data-press-ripple]")).toBeNull();
   });
 
-  it("era スライダーを隠しているときだけ「年表で見る」を出し、押すと出し直す操作を呼ぶ", () => {
+  it("出すと渡されたときだけ「年表で見る」を出し、押すと出し直す操作を呼ぶ", () => {
     const onShowEraSlider = vi.fn();
     const { rerender } = render(
       <SeriesDetailSheetNavigation
         onBackToList={() => true}
-        isEraSliderShown={true}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={vi.fn()}
       />,
@@ -60,7 +60,7 @@ describe("SeriesDetailSheetNavigation", () => {
     rerender(
       <SeriesDetailSheetNavigation
         onBackToList={() => true}
-        isEraSliderShown={false}
+        hasRestoreEraSliderButton={true}
         onShowEraSlider={onShowEraSlider}
         onCollapse={vi.fn()}
       />,
@@ -75,7 +75,7 @@ describe("SeriesDetailSheetNavigation", () => {
     render(
       <SeriesDetailSheetNavigation
         onBackToList={() => true}
-        isEraSliderShown={true}
+        hasRestoreEraSliderButton={false}
         onShowEraSlider={vi.fn()}
         onCollapse={onCollapse}
       />,

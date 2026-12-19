@@ -2,7 +2,7 @@
 
 /**
  * 画面の下から引き出す 1 枚のシートの枠を描く。
- * 枠は取っ手の行・era スライダーを入れる領域・`children` を入れるスクロールの領域で構成し、`children` の中身は知らない。
+ * 枠は取っ手の行・`modeTabs` の行・era スライダーを入れる領域・`children` を入れるスクロールの領域で構成し、`modeTabs` と `children` の中身は知らない。
  *
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
  * どちらも props で受け取り、取っ手のタップとスワイプが決めた段を `onStageChange`、era スライダーを出す操作を `onEraSliderShownChange` で返す。
@@ -50,6 +50,11 @@ type BottomSheetProps = {
   onStageChange: (stage: SheetStage) => void;
   /** 画面には出さず、シートの名前として読み上げに使う。 */
   label: string;
+  /**
+   * 取っ手の行の下に、どの段でも出す、一覧の区画を切り替えるタブ。
+   * null なら置かない。
+   */
+  modeTabs: ReactNode;
   /** `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。 */
   eraSlider: ReactNode;
   /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
@@ -126,6 +131,7 @@ export default function BottomSheet({
   stage,
   onStageChange,
   label,
+  modeTabs,
   eraSlider,
   eraWindowLabel,
   isEraSliderShown,
@@ -138,6 +144,7 @@ export default function BottomSheet({
   const press = useRef<PressState | null>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const handleRowRef = useRef<HTMLDivElement>(null);
+  const modeTabsRowRef = useRef<HTMLDivElement>(null);
   const eraContentRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<MeasuredHeights>({
     closed: 0,
@@ -154,7 +161,7 @@ export default function BottomSheet({
     stage === SHEET_STAGE.era ||
     (stage === SHEET_STAGE.list && isEraSliderShown);
 
-  // `closed` の段は取っ手の行の高さ、`era` の段はそれに era スライダーの高さを足した高さにする。
+  // `closed` の段は取っ手の行とタブの行の高さ、`era` の段はそれに era スライダーの高さを足した高さにする。
   // 枠線の太さは、シートの外形と内側の差で測る。
   function measure() {
     const sheet = sheetRef.current;
@@ -166,7 +173,10 @@ export default function BottomSheet({
     }
 
     const closed =
-      handleRow.offsetHeight + sheet.offsetHeight - sheet.clientHeight;
+      handleRow.offsetHeight +
+      (modeTabsRowRef.current?.offsetHeight ?? 0) +
+      sheet.offsetHeight -
+      sheet.clientHeight;
 
     const era = closed + eraContent.offsetHeight;
 
@@ -325,6 +335,13 @@ export default function BottomSheet({
           </div>
         )}
       </div>
+
+      {/* タブは取っ手の行の外に置き、タブの上の押下とスワイプを段の移動に使わない。 */}
+      {modeTabs !== null && (
+        <div ref={modeTabsRowRef} className="flex-none px-3 pb-2">
+          {modeTabs}
+        </div>
+      )}
 
       {/* `full` の段と、`list` の段で隠す設定のときは、領域の高さを 0 にする。
           `closed` の段は 0 にせず、シートの高さが隠す。 */}

@@ -86,6 +86,7 @@ function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
       onSelect={vi.fn()}
       isOpen={true}
       onOpenChange={vi.fn()}
+      isCollapsible={true}
     />,
   );
 
@@ -109,6 +110,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -138,6 +140,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -155,6 +158,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -177,6 +181,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -198,6 +203,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -214,6 +220,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -234,6 +241,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -255,6 +263,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -301,6 +310,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -380,6 +390,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -437,6 +448,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -461,6 +473,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -480,6 +493,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -496,6 +510,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -517,6 +532,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -541,6 +557,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -566,6 +583,7 @@ describe("SeriesDetailCard", () => {
         onSelect={onSelect}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /オスマン帝国/ }));
@@ -583,6 +601,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -599,12 +618,30 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
     expect(
       screen.getByRole("button", { name: "詳細を閉じる" }),
     ).toHaveAttribute("data-collapse-direction", "right");
+  });
+
+  it("isCollapsible が false なら、閉じるボタンを出さない", () => {
+    render(
+      <SeriesDetailCard
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
+        isCollapsible={false}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "詳細を閉じる" })).toBeNull();
   });
 
   it("閉じるボタンを押すと、閉じる動きが終わってから onOpenChange に false を渡して呼ぶ", () => {
@@ -619,6 +656,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={onOpenChange}
+        isCollapsible={true}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "詳細を閉じる" }));
@@ -642,6 +680,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={false}
         onOpenChange={onOpenChange}
+        isCollapsible={true}
       />,
     );
 
