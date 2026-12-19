@@ -502,24 +502,13 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("一覧パネルを閉じると左の padding を 0 へ、開き直すと一覧パネルの右端までの幅へ戻す", async () => {
+  it("一覧パネルを閉じても開き直しても、地図を動かさない", async () => {
     await renderMapCanvas();
 
     act(() => seriesPanelProps().onOpenChange(false));
-
-    expect(easeTo).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        padding: expect.objectContaining({ left: 0 }),
-      }),
-    );
-
     act(() => seriesPanelProps().onOpenChange(true));
 
-    expect(easeTo).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        padding: expect.objectContaining({ left: PANEL_RIGHT_EDGE_PX }),
-      }),
-    );
+    expect(easeTo).not.toHaveBeenCalled();
   });
 
   it("スタイルを読み終える前に地図が error を出すと、地図を表示できなかった知らせを地図の上に出す", async () => {
@@ -758,7 +747,7 @@ describe("MapCanvas", () => {
     });
   });
 
-  it("閉じた詳細カードの「詳細を開く」でカードを開き直し、右の padding をカードの幅へ戻す", async () => {
+  it("閉じた詳細カードの「詳細を開く」でカードを開き直しても、地図を動かさない", async () => {
     await renderMapCanvas();
     selectFromPanel("sparta");
     act(() => getChildProps(SeriesDetailCard).onOpenChange(false));
@@ -767,13 +756,7 @@ describe("MapCanvas", () => {
     act(() => getChildProps(SeriesDetailCard).onOpenChange(true));
 
     expect(getChildProps(SeriesDetailCard).isOpen).toBe(true);
-    expect(easeTo).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        padding: expect.objectContaining({
-          right: DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
-        }),
-      }),
-    );
+    expect(easeTo).not.toHaveBeenCalled();
   });
 
   it("選んだシリーズと狭いタグを共有しないシリーズは、関連するシリーズとして詳細カードへ渡さない", async () => {
@@ -953,17 +936,14 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("詳細カードを閉じると、右の padding を 0 へ戻す", async () => {
+  it("詳細カードを閉じても、地図を動かさない", async () => {
     await renderMapCanvas();
     selectFromPanel("sparta");
+    easeTo.mockClear();
 
     act(() => getChildProps(SeriesDetailCard).onOpenChange(false));
 
-    expect(easeTo).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        padding: expect.objectContaining({ right: 0 }),
-      }),
-    );
+    expect(easeTo).not.toHaveBeenCalled();
   });
 
   it("選んだ点の芯の動きの時間だけ待ってから、代表点へ地図を移し始める", async () => {
@@ -1399,24 +1379,13 @@ describe("MapCanvas（スマホの幅の余白の追随）", () => {
     vi.restoreAllMocks();
   });
 
-  it("シートの目標の高さが変わると、段が同じままでも、下端の余白をその高さに合わせる", async () => {
+  it("シートの目標の高さが変わっても、地図を動かさない", async () => {
     await renderMapCanvas();
 
     act(() => bottomSheetProps().onTargetHeightChange(300));
-
-    expect(easeTo).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        padding: expect.objectContaining({ bottom: 300 }),
-      }),
-    );
-
     act(() => bottomSheetProps().onTargetHeightChange(250));
 
-    expect(easeTo).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        padding: expect.objectContaining({ bottom: 250 }),
-      }),
-    );
+    expect(easeTo).not.toHaveBeenCalled();
   });
 });
 
@@ -2082,6 +2051,17 @@ describe("MapCanvas（横断テーマのモード）", () => {
 
     expect(seriesLayersProps().selectedSeries).toBeNull();
     expect(childOfType(SeriesDetailCard)).toBeUndefined();
+  });
+
+  it("地図のシリーズを選んだ後にモードに入って出ても、地図を動かさない", async () => {
+    await renderMapCanvas();
+    selectFromPanel("sparta");
+    easeTo.mockClear();
+
+    pressPanelModeTab(true);
+    pressPanelModeTab(false);
+
+    expect(easeTo).not.toHaveBeenCalled();
   });
 
   it("モードの間は、一覧パネルのタグを横断テーマのシリーズのタグから並べさせる", async () => {
