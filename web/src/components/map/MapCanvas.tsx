@@ -114,8 +114,8 @@ export default function MapCanvas({
 
   const [isPanelOpen, setIsPanelOpen] = useState(true);
 
-  // 選択が無いままモードに入っている状態があるので、横断テーマのモードかを選択から求めず、別の state に持つ。
-  // URL や履歴が位置なしのシリーズを指して開いたときも、モードに入った状態で開く。
+  // 横断テーマのモードか。
+  // URL が位置なしのシリーズを指して開いたときは、モードに入った状態で開く。
   const [isCrossThemeOpen, setIsCrossThemeOpen] = useState(
     () =>
       seriesList.find((series) => series.id === selectedSeriesId)?.anchor ===
