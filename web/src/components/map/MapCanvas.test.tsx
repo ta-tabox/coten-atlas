@@ -1982,9 +1982,16 @@ function mapHandlerProps(): Record<string, unknown> {
   );
 }
 
-/** デスクトップの幅の一覧パネルに置いた、区画を切り替えるタブの props を返す。 */
+/** デスクトップの幅の一覧パネルが区画を切り替えるタブへ渡す値を、一覧パネルの props から求めて返す。 */
 function panelModeTabsProps(): ComponentProps<typeof SeriesListModeTabs> {
-  return propsOfElement(seriesPanelProps().modeTabs, SeriesListModeTabs);
+  const panel = seriesPanelProps();
+
+  return {
+    isCrossThemeOpen: panel.isCrossThemeOpen,
+    seriesOnMapCount: panel.seriesOnMap.length,
+    crossThemeCount: panel.crossThemeSeries.length,
+    onCrossThemeOpenChange: panel.onCrossThemeOpenChange,
+  };
 }
 
 /** デスクトップの幅の一覧パネルのタブで、横断テーマを開くか（`isOpen`）を選ぶ。 */

@@ -4,7 +4,7 @@
  */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
@@ -59,13 +59,13 @@ function onMapSection(): HTMLElement {
 
 /**
  * 開閉を親の代わりに持って `SeriesPanel` を描く。
- * 横断テーマの props を渡さなければ、横断テーマのシリーズを持たない、地図に出ているシリーズの区画を出す一覧にし、区画を切り替えるタブを置かない。
+ * 横断テーマの props を渡さなければ、横断テーマのシリーズを持たない、地図に出ているシリーズの区画を出す一覧にし、タブを押しても何もしない。
  * `isCollapsible` を渡さなければ、一覧を閉じるボタンを出す。
  */
 function OpenableSeriesPanel({
   crossThemeSeries = [],
   isCrossThemeOpen = false,
-  modeTabs = null,
+  onCrossThemeOpenChange = () => {},
   isCollapsible = true,
   ...props
 }: Omit<
@@ -74,12 +74,12 @@ function OpenableSeriesPanel({
   | "onOpenChange"
   | "crossThemeSeries"
   | "isCrossThemeOpen"
-  | "modeTabs"
+  | "onCrossThemeOpenChange"
   | "isCollapsible"
 > & {
   crossThemeSeries?: Series[];
   isCrossThemeOpen?: boolean;
-  modeTabs?: ReactNode;
+  onCrossThemeOpenChange?: (isOpen: boolean) => void;
   isCollapsible?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -89,7 +89,7 @@ function OpenableSeriesPanel({
       {...props}
       crossThemeSeries={crossThemeSeries}
       isCrossThemeOpen={isCrossThemeOpen}
-      modeTabs={modeTabs}
+      onCrossThemeOpenChange={onCrossThemeOpenChange}
       isCollapsible={isCollapsible}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
@@ -135,20 +135,24 @@ describe("SeriesPanel", () => {
     ).toBeNull();
   });
 
-  it("渡された区画を切り替えるタブを、一覧パネルの中に置く", () => {
+  it("一覧パネルの中に区画を切り替えるタブを置き、横断テーマのタブを押すと onCrossThemeOpenChange に true を渡す", () => {
+    const onCrossThemeOpenChange = vi.fn();
+
     render(
       <OpenableSeriesPanel
         seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={null}
         {...TAG_FILTER_PROPS}
-        modeTabs={<button type="button">横断テーマ</button>}
+        onCrossThemeOpenChange={onCrossThemeOpenChange}
         onSelect={vi.fn()}
       />,
     );
 
-    expect(
-      within(panelFrame()).getByRole("button", { name: "横断テーマ" }),
-    ).toBeVisible();
+    fireEvent.click(
+      within(panelFrame()).getByRole("button", { name: /横断テーマ/ }),
+    );
+
+    expect(onCrossThemeOpenChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it("isCollapsible が false なら、一覧を閉じるボタンを出さない", () => {

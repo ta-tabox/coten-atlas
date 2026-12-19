@@ -4,18 +4,18 @@
  * シリーズの一覧パネルを、区画を切り替えるタブと、タグの絞り込みと、地図に出ているシリーズか横断テーマのシリーズの区画で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
  *
  * 選択も絞り込みも保持しない。
- * 選択中のシリーズと絞り込みに使うタグは props で受け取り、押されたシリーズの id は `onSelect`、選び直したタグは `onSelectedTagsChange` で返す。
+ * 選択中のシリーズと絞り込みに使うタグは props で受け取り、押されたシリーズの id は `onSelect`、選び直したタグは `onSelectedTagsChange`、押されたタブのモードは `onCrossThemeOpenChange` で返す。
  * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import CollapseButton from "@/components/shared/CollapseButton";
 
 type SeriesPanelProps = ComponentProps<typeof SeriesPanelBody> & {
-  /** 見出しの下、タグの絞り込みの帯の上に置く、区画を切り替えるタブ。 */
-  modeTabs: ReactNode;
+  onCrossThemeOpenChange: (isOpen: boolean) => void;
   /**
    * 一覧を開いているか。
    * 地図の視野を一覧の幅だけずらす親が読むので、親が持つ。
@@ -32,7 +32,7 @@ type SeriesPanelProps = ComponentProps<typeof SeriesPanelBody> & {
  * 開閉を操作した後は、一覧が左上の角から広がって現れ、閉じるときに同じ角へ縮んで消えてから閉じる。
  */
 export default function SeriesPanel({
-  modeTabs,
+  onCrossThemeOpenChange,
   isOpen,
   onOpenChange,
   isCollapsible,
@@ -75,7 +75,14 @@ export default function SeriesPanel({
           )}
         </header>
 
-        <div className="shrink-0 px-4 pt-2">{modeTabs}</div>
+        <div className="shrink-0 px-4 pt-2">
+          <SeriesListModeTabs
+            isCrossThemeOpen={body.isCrossThemeOpen}
+            seriesOnMapCount={body.seriesOnMap.length}
+            crossThemeCount={body.crossThemeSeries.length}
+            onCrossThemeOpenChange={onCrossThemeOpenChange}
+          />
+        </div>
 
         <SeriesPanelBody {...body} />
       </aside>

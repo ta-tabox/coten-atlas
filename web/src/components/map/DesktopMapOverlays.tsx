@@ -12,7 +12,6 @@ import type {
   SeriesListValues,
 } from "@/components/map/layout-values";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
-import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 
 type DesktopMapOverlaysProps = {
@@ -49,14 +48,7 @@ export default function DesktopMapOverlays({
       <div className="absolute top-header left-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col">
         <SeriesPanel
           {...list}
-          modeTabs={
-            <SeriesListModeTabs
-              isCrossThemeOpen={list.isCrossThemeOpen}
-              seriesOnMapCount={list.seriesOnMap.length}
-              crossThemeCount={list.crossThemeSeries.length}
-              onCrossThemeOpenChange={onCrossThemeOpenChange}
-            />
-          }
+          onCrossThemeOpenChange={onCrossThemeOpenChange}
           onSelect={onSelect}
           isOpen={isPanelOpen}
           onOpenChange={onPanelOpenChange}
