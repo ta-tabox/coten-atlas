@@ -30,7 +30,7 @@ type DesktopMapOverlaysProps = {
   onDeselect: () => boolean;
 };
 
-/** 一覧パネルと、era スライダーかモードの対象外を知らせる文と、選択があれば詳細カードを、地図の上の決まった位置に描く。 */
+/** デスクトップの幅で地図の上に重ねる部品を、それぞれの決まった位置に描く。 */
 export default function DesktopMapOverlays({
   list,
   isPanelOpen,
