@@ -75,24 +75,32 @@ async function withSheetPage(
   }
 }
 
-/** 見出しの行の中央を押して離す。 */
+/**
+ * 取っ手の行の中央を押して離す。
+ * `era` と `list` の段では `full` の段へ広げ、`full` の段では `list` の段へ戻す。
+ */
 async function tapHandle(page: Page) {
   await page.getByTestId("bottom-sheet-handle").click();
 }
 
 /**
- * 取っ手の行の中央から縦に `distance`（px、正で下）だけマウスで動かして離す。
- * 動かす距離は、段を移すしきい値より少しだけ大きくする。
+ * `locator` の中央から縦に `distance`（px、正で下）だけマウスで速く動かして離す。
+ * 速く動かすので、シートは動かした向きの隣の段へ移る。
  */
-async function swipeHandle(page: Page, distance: number) {
-  const heading = await getRect(page.getByTestId("bottom-sheet-handle"));
-  const x = heading.x + heading.width / 2;
-  const y = heading.y + heading.height / 2;
+async function swipeFrom(page: Page, locator: Locator, distance: number) {
+  const rect = await getRect(locator);
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
 
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x, y + distance, { steps: 4 });
   await page.mouse.up();
+}
+
+/** 取っ手の行の中央から縦に `distance`（px、正で下）だけ速く動かして離す。 */
+async function swipeHandle(page: Page, distance: number) {
+  await swipeFrom(page, page.getByTestId("bottom-sheet-handle"), distance);
 }
 
 test("初期表示で、シートに見出しと era スライダーだけが出て、一覧の項目は画面に出ていない", async ({
@@ -118,11 +126,11 @@ test("era の段で、era スライダーはシートの中にある", async ({ 
   });
 });
 
-test("取っ手を押すと一覧の項目が出て、シートの上端が画面の高さの半分の付近に来る", async ({
+test("取っ手を上へ動かすと一覧の項目が出て、シートの上端が画面の高さの半分の付近に来る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ size, sheet, listItem }) => {
-    await tapHandle(page);
+    await swipeHandle(page, -70);
     await expect(sheet).toHaveAttribute("data-stage", "list");
     await expect(listItem).toBeVisible();
 
@@ -142,7 +150,8 @@ test("どの段でも、出典表記はヘッダーの下にあり、シート�
     const attribution = page.locator(".maplibregl-ctrl-attrib");
     const header = await getRect(page.locator("[data-site-header]"));
 
-    for (const stage of ["era", "list", "full"]) {
+    // 取っ手のタップは era から full へ、full から list へ移す。
+    for (const stage of ["era", "full", "list"]) {
       await expect(sheet).toHaveAttribute("data-stage", stage);
 
       const attributionRect = await getRect(attribution);
@@ -166,7 +175,7 @@ test("list の段で、閉じるボタンが era スライダーを隠し、「�
   page,
 }) => {
   await withSheetPage(page, async () => {
-    await tapHandle(page);
+    await swipeHandle(page, -70);
     await expect(page.getByTestId("era-slider")).toBeVisible();
 
     await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
@@ -177,11 +186,10 @@ test("list の段で、閉じるボタンが era スライダーを隠し、「�
   });
 });
 
-test("取っ手をもう一度押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
+test("era の段で取っ手を押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    await tapHandle(page);
     await tapHandle(page);
     await expect(sheet).toHaveAttribute("data-stage", "full");
 
@@ -226,7 +234,6 @@ test("一覧から 1 件選ぶと、list の段で詳細カードがシートに
 
 test("全面の段で一覧から選ぶと、list の段へ縮む", async ({ page }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
-    await tapHandle(page);
     await tapHandle(page);
     await listItem.click();
 
@@ -285,5 +292,34 @@ test("詳細の「一覧へ」を押すと、選択が外れて一覧の項目�
     await sheet.getByRole("button", { name: "一覧へ" }).click();
 
     await expect(listItem).toBeVisible();
+  });
+});
+
+test("シートの中身の上から上へ動かすと全面の段へ、全面の段で下へ動かすと list の段へ移る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, listItem }) => {
+    await swipeHandle(page, -70);
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+
+    await swipeFrom(page, listItem, -70);
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+
+    await swipeFrom(page, listItem, 70);
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+  });
+});
+
+test("era の段で、押せる要素でない中身を押すと全面の段へ広がる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const sheetRect = await getRect(sheet);
+    const handle = await getRect(page.getByTestId("bottom-sheet-handle"));
+
+    // 取っ手の行のすぐ下の左端は、モードのタブの行の左の余白で、押せる要素が無い。
+    await page.mouse.click(sheetRect.x + 4, handle.y + handle.height + 4);
+
+    await expect(sheet).toHaveAttribute("data-stage", "full");
   });
 });

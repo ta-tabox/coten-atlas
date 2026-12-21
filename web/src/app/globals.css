@@ -43,6 +43,8 @@
   --radius-mark: 0.4375rem;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  /* スマホの幅のシートの段が移るときの、目標の高さを動いた距離の 4% ほど越えて戻るイージング。実機で触って直す出発点の値。 */
+  --ease-sheet: cubic-bezier(0.22, 1.35, 0.36, 1);
 
   /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
@@ -289,6 +291,24 @@
     top: var(--spacing-header);
     bottom: auto;
   }
+}
+
+/* シートの上の縦のドラッグは `BottomSheet` がシートの移動に使うので、`full` 以外の段では中身のスクロールを含むタッチの既定の動作を止める。
+   横へスクロールする帯（`data-sheet-horizontal="scroll"`）は、横のスクロールだけを残す。 */
+[data-bottom-sheet]:not([data-stage="full"]),
+[data-bottom-sheet]:not([data-stage="full"]) * {
+  touch-action: none;
+}
+
+[data-bottom-sheet] [data-sheet-horizontal="scroll"],
+[data-bottom-sheet] [data-sheet-horizontal="scroll"] * {
+  touch-action: pan-x;
+}
+
+/* ドラッグの間は高さを指の位置へ直に合わせるので、高さの動きを止め、マウスで動かしたときに文字を選ばない。 */
+[data-bottom-sheet][data-dragging] {
+  transition: none;
+  user-select: none;
 }
 
 /* シートの領域は、隠れるときに、シートの高さが動き終わってから見えなくする。

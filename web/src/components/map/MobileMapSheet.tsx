@@ -18,7 +18,7 @@ import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { SHEET_STAGE, SHEET_STAGES, type SheetStage } from "@/lib/map/sheet";
 
 type MobileMapSheetProps = {
   stage: SheetStage;
@@ -89,6 +89,7 @@ export default function MobileMapSheet({
   return (
     <BottomSheet
       stage={stage}
+      stages={SHEET_STAGES}
       onStageChange={onStageChange}
       label={getSheetLabel(detail !== null, list.isCrossThemeOpen)}
       modeTabs={

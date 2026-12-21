@@ -170,16 +170,3 @@ export function getReleaseStage({
 
   return nearest.stage;
 }
-
-/**
- * `stage` から、スワイプの向き（`direction`）の隣の段を返す。
- * 一番低い段で下へ、一番高い段で上へスワイプしたときは、同じ段を返す。
- */
-export function stepSheetStage(
-  stage: SheetStage,
-  direction: "up" | "down",
-): SheetStage {
-  const index = SHEET_STAGES.indexOf(stage) + (direction === "up" ? 1 : -1);
-
-  return SHEET_STAGES[Math.min(SHEET_STAGES.length - 1, Math.max(0, index))];
-}

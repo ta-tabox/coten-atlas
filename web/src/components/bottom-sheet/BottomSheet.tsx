@@ -5,26 +5,23 @@
  * 枠は取っ手の行・`modeTabs` の行・era スライダーを入れる領域・`children` を入れるスクロールの領域で構成し、`modeTabs` と `children` の中身は知らない。
  *
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
- * どちらも props で受け取り、取っ手のタップとスワイプが決めた段を `onStageChange`、era スライダーを出す操作を `onEraSliderShownChange` で返す。
- * 取っ手の行だけがタッチを受けるので、地図の上のパンとピンチは地図が受ける。
+ * どちらも props で受け取り、ドラッグとタップが決めた段を `onStageChange`、era スライダーを出す操作を `onEraSliderShownChange` で返す。
+ * ドラッグとタップの分け方は `use-sheet-drag.ts` が持つ。
  *
- * スワイプは、指が `SWIPE_THRESHOLD_PX` を超えて動いた時点で、動いた向きの隣の段へ移す。
- * 開きたい高さまで指を運ばなくても、短い移動で次の段へ届く。
- *
- * 段が変わると、シートの高さが CSS の transition で動く。
+ * 段が変わると、シートの高さが CSS の transition で、目標の高さを少し越えて戻る動きで動く。
  * 高さは `auto` からは動かせないので、`closed` と `era` の段の高さも、取っ手と era スライダーを測った数値で持つ。
  * 隠れる領域は、動き終わってから見えなくする（`globals.css`）ので、縮むシートの中が先に空にならず、隠れた中身へフォーカスも移らない。
  */
 
 import {
   type ReactNode,
-  type PointerEvent as ReactPointerEvent,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
 import HistoryIcon from "@/components/icons/HistoryIcon";
 import {
   fullHeightPx,
@@ -33,19 +30,13 @@ import {
   SHEET_FULL_TOP_REM,
   SHEET_LIST_RATIO,
   SHEET_STAGE,
-  SHEET_STAGES,
   type SheetStage,
-  stepSheetStage,
 } from "@/lib/map/sheet";
-
-/** 指がこの距離（px）以上動いたら、スワイプとして扱い、段を移す。 */
-const SWIPE_THRESHOLD_PX = 48;
-
-/** 指がこの距離（px）を超えて動いたら、離してもタップとして扱わない。 */
-const TAP_SLOP_PX = 6;
 
 type BottomSheetProps = {
   stage: SheetStage;
+  /** シートが取る段を低い順に並べたもので、ドラッグとキーボードの循環はこの段だけへ移す。 */
+  stages: readonly SheetStage[];
   onStageChange: (stage: SheetStage) => void;
   /** 画面には出さず、シートの名前として読み上げに使う。 */
   label: string;
@@ -75,13 +66,6 @@ type BottomSheetProps = {
    */
   onTargetHeightChange: (height: number) => void;
   children: ReactNode;
-};
-
-/** 押してから、タップかスワイプかが決まるまでの間に覚えておく値。 */
-type PressState = {
-  pointerId: number;
-  startY: number;
-  hasMoved: boolean;
 };
 
 /** `closed` と `era` の段のシートの高さ（px）。 */
@@ -124,10 +108,11 @@ function getHeightStyle(stage: SheetStage, measured: MeasuredHeights): string {
 
 /**
  * 取っ手の行・era スライダー・中身の領域を縦に並べたシートを描く。
- * 取っ手のタップで次の段へ、上下のスワイプで隣の段へ移す。
+ * シートのどこからでも縦のドラッグでシートを動かし、取っ手と中身のタップで段を移す。
  */
 export default function BottomSheet({
   stage,
+  stages,
   onStageChange,
   label,
   modeTabs,
@@ -140,9 +125,9 @@ export default function BottomSheet({
   children,
 }: BottomSheetProps) {
   const bodyId = useId();
-  const press = useRef<PressState | null>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const handleRowRef = useRef<HTMLDivElement>(null);
+  const handleButtonRef = useRef<HTMLButtonElement>(null);
   const modeTabsRowRef = useRef<HTMLDivElement>(null);
   const eraContentRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<MeasuredHeights>({
@@ -201,69 +186,25 @@ export default function BottomSheet({
     onTargetHeightChange(getTargetHeight(stage, measured));
   }, [stage, measured, onTargetHeightChange]);
 
-  /** 主ボタン・指・ペンで取っ手の行を押したら、そのポインタを追い始める。 */
-  function startPress(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0) {
-      return;
-    }
-
-    event.currentTarget.setPointerCapture(event.pointerId);
-    press.current = {
-      pointerId: event.pointerId,
-      startY: event.clientY,
-      hasMoved: false,
-    };
-  }
-
-  /**
-   * 押しているポインタが `SWIPE_THRESHOLD_PX` 以上動いたら、動いた向きの隣の段へ移し、そのポインタを追うのをやめる。
-   * 追うのをやめるので、離したときにタップとして扱わず、同じ操作で段が 2 つ進まない。
-   */
-  function continuePress(event: ReactPointerEvent<HTMLDivElement>) {
-    const state = press.current;
-
-    if (state === null || event.pointerId !== state.pointerId) {
-      return;
-    }
-
-    const moved = state.startY - event.clientY;
-
-    if (Math.abs(moved) > TAP_SLOP_PX) {
-      state.hasMoved = true;
-    }
-
-    if (Math.abs(moved) < SWIPE_THRESHOLD_PX) {
-      return;
-    }
-
-    press.current = null;
-    onStageChange(stepSheetStage(stage, moved > 0 ? "up" : "down"));
-  }
-
-  /**
-   * 押しているポインタが、`TAP_SLOP_PX` を超えて動かずに離れたらタップとして次の段へ移す。
-   * 動いてから離れたときと、打ち切られたときは、何もしない。
-   */
-  function finishPress(event: ReactPointerEvent<HTMLDivElement>) {
-    const state = press.current;
-
-    if (state === null || event.pointerId !== state.pointerId) {
-      return;
-    }
-
-    press.current = null;
-
-    if (event.type === "pointerup" && !state.hasMoved) {
-      onStageChange(nextSheetStage(stage, SHEET_STAGES));
-    }
-  }
+  const dragHandlers = useSheetDrag({
+    sheetRef,
+    handleRowRef,
+    handleButtonRef,
+    stage,
+    getStops: () =>
+      stages.map((stop) => ({
+        stage: stop,
+        heightPx: getTargetHeight(stop, measured),
+      })),
+    getHeightStyle: (stop) => getHeightStyle(stop, measured),
+    onStageChange,
+  });
 
   /** `list` の段で era スライダーを隠している間だけ、取っ手の下の行に出る、スライダーを出し直すボタン。 */
   const restoreEraSliderButton = (
     <button
       type="button"
       aria-label={`時代を変える（${eraWindowLabel}）`}
-      onPointerDown={(event) => event.stopPropagation()}
       onClick={() => onEraSliderShownChange(true)}
       className="flex cursor-pointer items-center gap-1.5 rounded-full bg-point/10 px-3 py-1.5 text-[0.8125rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
     >
@@ -277,37 +218,34 @@ export default function BottomSheet({
       ref={sheetRef}
       aria-label={label}
       data-testid="bottom-sheet"
+      data-bottom-sheet
       data-stage={stage}
       style={{ height: getHeightStyle(stage, measured) }}
-      className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-300 ease-out motion-reduce:transition-none" : ""}`}
+      className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-300 ease-sheet motion-reduce:transition-none" : ""}`}
+      {...dragHandlers}
     >
-      {/* touch-none は、取っ手の行の上のタッチをブラウザのスクロールと拡大へ渡さず、スワイプとして受けるための指定。 */}
       <div
         ref={handleRowRef}
         data-testid="bottom-sheet-handle"
         className="relative flex-none touch-none"
-        onPointerDown={startPress}
-        onPointerMove={continuePress}
-        onPointerUp={finishPress}
-        onPointerCancel={finishPress}
       >
-        {/* ポインタの操作は上の行が受けるので、ボタンの click はキーボードと読み上げの操作（`detail` が 0）だけを段の移動に使う。 */}
+        {/* ポインタの操作はシートが受けるので、ボタンの click はキーボードと読み上げの操作（`detail` が 0）だけを段の移動に使う。 */}
         <button
+          ref={handleButtonRef}
           type="button"
           aria-expanded={stage !== SHEET_STAGE.closed}
           aria-controls={bodyId}
           onClick={(event) => {
             if (event.detail === 0) {
-              onStageChange(nextSheetStage(stage, SHEET_STAGES));
+              onStageChange(nextSheetStage(stage, stages));
             }
           }}
-          className="flex min-h-8 w-full items-center justify-center px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+          className="flex h-5 w-full items-start justify-center px-4 pt-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
         >
           <span aria-hidden="true" className="h-1 w-10 rounded-full bg-rule" />
           <span className="sr-only">{label}</span>
         </button>
 
-        {/* ボタンは、押しても行のスワイプとタップを始めないよう、ポインタの押下を行へ伝えない。 */}
         {isEraSliderHidden && hasRestoreEraSliderButton && (
           <div className="flex items-center px-3 pb-2">
             {restoreEraSliderButton}
@@ -315,7 +253,6 @@ export default function BottomSheet({
         )}
       </div>
 
-      {/* タブは取っ手の行の外に置き、タブの上の押下とスワイプを段の移動に使わない。 */}
       {modeTabs !== null && (
         <div ref={modeTabsRowRef} className="flex-none px-3 pb-2">
           {modeTabs}
@@ -334,7 +271,7 @@ export default function BottomSheet({
         }
       >
         <div className="min-h-0 overflow-hidden">
-          <div ref={eraContentRef} className="px-5 pb-3">
+          <div ref={eraContentRef} data-sheet-horizontal className="px-5 pb-3">
             {eraSlider}
           </div>
         </div>
