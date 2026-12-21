@@ -6,7 +6,9 @@
 恒久運用を前提にした造りにしない。
 
 ## git
+
 このリポジトリは**ソフトウェアとして公開する**（粒度と文体の正は `.claude/rules/writing.md`）。
+
 - **author は人間名義**
   Claude も `-c` を付けず素の `git commit` を使う
   リモートは committer だけ Claude 名義で、直さない（名義の置き場は `docs/HARNESS.md`「設定の置き場」）
@@ -45,6 +47,7 @@
 続きは開いている issue の一覧から拾い、構造に関わる未決は `docs/ARCHITECTURE.md` §8 が引き取る。
 
 ## 規約の入口
+
 - 規約は `.claude/rules/`
   `writing.md` は常時、残り（`coding.md`・`layers.md`・`design.md`・`languages/*.md`）は frontmatter の `paths` に当たるファイルを Read した時点で読み込まれる
 - **コードを書く前に** skill `coding-standards`（判断の例）と `karpathy-guidelines`（過剰実装と巻き込み変更の抑制）と `ponytail`（書く前の判定）を開く
