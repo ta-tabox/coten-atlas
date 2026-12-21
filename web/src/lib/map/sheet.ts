@@ -136,6 +136,46 @@ export function getDragHeightPx(
   return rawHeightPx;
 }
 
+/** 離したときの速さを、離す前のこの時間（ms）の間の動きから求める。 */
+export const SHEET_VELOCITY_WINDOW_MS = 100;
+
+/** ドラッグの間に記録する、シートの高さ（px）と、その高さにした時刻（ms）。 */
+export type SheetDragSample = { heightPx: number; time: number };
+
+/**
+ * ドラッグの記録（`samples`、古い順）に新しい記録（`sample`）を足し、`sample` の時刻から `SHEET_VELOCITY_WINDOW_MS` より前の記録を除いた記録を返す。
+ * 除くのは、ゆっくり動かしてから最後に速く動かして離したときに、速さを最後の動きで決めるため。
+ */
+export function addSheetDragSample(
+  samples: readonly SheetDragSample[],
+  sample: SheetDragSample,
+): SheetDragSample[] {
+  return [
+    ...samples.filter(
+      (previous) => sample.time - previous.time <= SHEET_VELOCITY_WINDOW_MS,
+    ),
+    sample,
+  ];
+}
+
+/**
+ * ドラッグの記録（`samples`、古い順）の最初と最後の差から、離したときの速さ（px/ms、上向きが正）を返す。
+ * 記録が 2 つに満たないか、最初と最後の時刻が同じなら 0 を返す。
+ */
+export function getSheetReleaseVelocity(
+  samples: readonly SheetDragSample[],
+): number {
+  if (samples.length < 2) {
+    return 0;
+  }
+
+  const first = samples[0];
+  const last = samples[samples.length - 1];
+  const elapsed = last.time - first.time;
+
+  return elapsed > 0 ? (last.heightPx - first.heightPx) / elapsed : 0;
+}
+
 /**
  * 指を離したときにシートを移す段を、シートが取る段と高さ（`stops`、低い順）・離したときの高さ（`heightPx`）・離したときの速さ（`velocityPxPerMs`、上向きが正）から返す。
  * 速さが `SHEET_FLICK_VELOCITY_PX_PER_MS` 以上なら、離した高さより動いた向きにある最も近い段を返し、その向きに段が無ければ端の段を返す。

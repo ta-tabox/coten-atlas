@@ -18,17 +18,17 @@ import {
 } from "react";
 import { getPointerAxis } from "@/lib/gesture/axis";
 import {
+  addSheetDragSample,
   getBodyTapStage,
   getDragHeightPx,
   getHandleTapStage,
   getReleaseStage,
+  getSheetReleaseVelocity,
   SHEET_STAGE,
+  type SheetDragSample,
   type SheetStage,
   type SheetStop,
 } from "@/lib/map/sheet";
-
-/** 離したときの速さを、離す前のこの時間（ms）の間の動きから求める。 */
-const VELOCITY_WINDOW_MS = 100;
 
 /**
  * タップしても段を移さない要素。
@@ -36,9 +36,6 @@ const VELOCITY_WINDOW_MS = 100;
  */
 const INTERACTIVE_SELECTOR =
   'a, button, input, select, textarea, label, summary, [role="button"], [role="slider"], [role="tab"], [data-sheet-horizontal]';
-
-/** ドラッグの間に記録する、シートの高さ（px）と、その高さにした時刻（`performance.now()`、ms）。 */
-type DragSample = { heightPx: number; time: number };
 
 /**
  * 押してから離すまでの間に覚えておく値。
@@ -51,7 +48,7 @@ type Press = {
   startHeightPx: number;
   target: Element;
   mode: "pending" | "drag" | "ignored";
-  samples: DragSample[];
+  samples: SheetDragSample[];
 };
 
 type UseSheetDragArgs = {
@@ -87,22 +84,6 @@ function isScrolledToTop(target: Element, sheet: Element): boolean {
   }
 
   return true;
-}
-
-/**
- * ドラッグの記録（`samples`）の最初と最後の差から、離したときの速さ（px/ms、上向きが正）を返す。
- * 記録が 2 つに満たないか、時刻が同じなら 0 を返す。
- */
-function getVelocity(samples: readonly DragSample[]): number {
-  if (samples.length < 2) {
-    return 0;
-  }
-
-  const first = samples[0];
-  const last = samples[samples.length - 1];
-  const elapsed = last.time - first.time;
-
-  return elapsed > 0 ? (last.heightPx - first.heightPx) / elapsed : 0;
 }
 
 /**
@@ -221,12 +202,7 @@ export function useSheetDrag({
     const time = performance.now();
 
     sheet.style.height = `${heightPx}px`;
-    state.samples = [
-      ...state.samples.filter(
-        (sample) => time - sample.time <= VELOCITY_WINDOW_MS,
-      ),
-      { heightPx, time },
-    ];
+    state.samples = addSheetDragSample(state.samples, { heightPx, time });
   }
 
   /**
@@ -314,7 +290,7 @@ export function useSheetDrag({
     stopListening.current?.();
 
     if (state.mode === "drag") {
-      release(getVelocity(state.samples));
+      release(getSheetReleaseVelocity(state.samples));
 
       return;
     }

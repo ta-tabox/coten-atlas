@@ -1,20 +1,23 @@
 /**
- * 検証するのは、指を離した位置と速さから選ぶ段、端の段の外への抵抗、取っ手と中身のタップが移す段、キーボードの循環である。
+ * 検証するのは、ドラッグの記録から求める離したときの速さ、指を離した位置と速さから選ぶ段、端の段の外への抵抗、取っ手と中身のタップが移す段、キーボードの循環である。
  */
 
 import { describe, expect, it } from "vitest";
 import {
+  addSheetDragSample,
   DETAIL_SHEET_STAGES,
   fullHeightPx,
   getBodyTapStage,
   getDragHeightPx,
   getHandleTapStage,
   getReleaseStage,
+  getSheetReleaseVelocity,
   listHeightPx,
   nextSheetStage,
   SHEET_EDGE_RESISTANCE,
   SHEET_FLICK_VELOCITY_PX_PER_MS,
   SHEET_STAGES,
+  SHEET_VELOCITY_WINDOW_MS,
   type SheetStop,
 } from "@/lib/map/sheet";
 
@@ -143,5 +146,58 @@ describe("fullHeightPx", () => {
 
   it("ルートの文字の大きさが変わると、上端に残す高さも比例して変わる", () => {
     expect(fullHeightPx(800, 20)).toBe(690);
+  });
+});
+
+describe("addSheetDragSample", () => {
+  it("新しい記録を末尾に足し、その時刻から窓の時間より前の記録を除く", () => {
+    const samples = [
+      { heightPx: 100, time: 0 },
+      { heightPx: 120, time: 50 },
+    ];
+
+    expect(
+      addSheetDragSample(samples, {
+        heightPx: 140,
+        time: SHEET_VELOCITY_WINDOW_MS + 10,
+      }),
+    ).toEqual([
+      { heightPx: 120, time: 50 },
+      { heightPx: 140, time: SHEET_VELOCITY_WINDOW_MS + 10 },
+    ]);
+  });
+});
+
+describe("getSheetReleaseVelocity", () => {
+  it("最初と最後の記録の高さの差を時刻の差で割った速さを返す", () => {
+    expect(
+      getSheetReleaseVelocity([
+        { heightPx: 100, time: 0 },
+        { heightPx: 110, time: 10 },
+        { heightPx: 140, time: 40 },
+      ]),
+    ).toBe(1);
+  });
+
+  it("下へ動かしたときは負の速さを返す", () => {
+    expect(
+      getSheetReleaseVelocity([
+        { heightPx: 300, time: 0 },
+        { heightPx: 280, time: 40 },
+      ]),
+    ).toBe(-0.5);
+  });
+
+  it("記録が 1 つしか無ければ 0 を返す", () => {
+    expect(getSheetReleaseVelocity([{ heightPx: 100, time: 0 }])).toBe(0);
+  });
+
+  it("最初と最後の時刻が同じなら 0 を返す", () => {
+    expect(
+      getSheetReleaseVelocity([
+        { heightPx: 100, time: 5 },
+        { heightPx: 200, time: 5 },
+      ]),
+    ).toBe(0);
   });
 });
