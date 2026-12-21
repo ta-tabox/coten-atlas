@@ -71,6 +71,7 @@ function renderSheet(
       stages={stages}
       onStageChange={onStageChange}
       label="一覧"
+      testId="bottom-sheet"
       modeTabs={null}
       eraSlider={<p>スライダー</p>}
       eraWindowLabel="前463年〜213年"
@@ -328,6 +329,16 @@ describe("BottomSheet のドラッグ", () => {
     dragSheet(400, 380);
 
     expect(onStageChange).toHaveBeenCalledExactlyOnceWith("full");
+  });
+
+  it("closed の段を持たないシートを下げきって離しても、era の段で止まる", () => {
+    const { onStageChange } = renderSheet("list", {
+      stages: DETAIL_SHEET_STAGES,
+    });
+
+    dragSheet(400, 790);
+
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("era");
   });
 
   it("ドラッグの間は、シートの高さを指の位置に合わせる", () => {

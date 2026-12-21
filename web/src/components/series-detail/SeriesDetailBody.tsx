@@ -94,14 +94,21 @@ export default function SeriesDetailBody({
         <div className="grow">
           <h2
             id={SERIES_DETAIL_TITLE_ID}
+            data-sheet-peek-end={
+              period === null && place === null ? true : undefined
+            }
             className="font-heading text-[1.2rem] font-bold text-heading"
           >
             {series.title}
           </h2>
 
           {/* 年代と地名の間の縦線は、後ろの要素の ::before が持つ。幅に収まらなければ、縦線を地名の先頭に付けたまま折り返す。 */}
+          {/* data-sheet-peek-end を持つ要素の下端までが、スマホの幅の詳細のシートの era の段の高さになる。 */}
           {(period !== null || place !== null) && (
-            <p className="mt-1 flex flex-wrap text-[0.85rem] text-ink-muted [&>*+*]:before:content-['｜']">
+            <p
+              data-sheet-peek-end
+              className="mt-1 flex flex-wrap text-[0.85rem] text-ink-muted [&>*+*]:before:content-['｜']"
+            >
               {period}
               {place}
             </p>

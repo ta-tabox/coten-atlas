@@ -80,7 +80,8 @@ paths:
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/layers/use-clusters.ts` | `MapCanvas` | `useClusters` |
 | 選択の変化（`change`） | `src/components/map/motion/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
 | 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`SeriesListModeTabs` | `SeriesPanel`・`SeriesPanelBody`・`DesktopMapOverlays`・`MobileMapSheet` |
-| シートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
+| 一覧のシートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
+| 詳細のシートの段（`detailSheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートで era スライダーを出すか（`isEraSliderShown`） | `src/components/map/MapCanvas.tsx` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートの目標の高さ（`sheetTargetHeightPx`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |
 

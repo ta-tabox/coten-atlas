@@ -9,7 +9,7 @@
  * ドラッグとタップの分け方は `use-sheet-drag.ts` が持つ。
  *
  * 段が変わると、シートの高さが CSS の transition で、目標の高さを少し越えて戻る動きで動く。
- * 高さは `auto` からは動かせないので、`closed` と `era` の段の高さも、取っ手と era スライダーを測った数値で持つ。
+ * 高さは `auto` からは動かせないので、`closed` と `era` の段の高さも、取っ手と era スライダーか、中身の `data-sheet-peek-end` の要素の下端までを測った数値で持つ。
  * 隠れる領域は、動き終わってから見えなくする（`globals.css`）ので、縮むシートの中が先に空にならず、隠れた中身へフォーカスも移らない。
  */
 
@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
 import HistoryIcon from "@/components/icons/HistoryIcon";
 import {
@@ -40,12 +41,17 @@ type BottomSheetProps = {
   onStageChange: (stage: SheetStage) => void;
   /** 画面には出さず、シートの名前として読み上げに使う。 */
   label: string;
+  /** シートの `data-testid` で、一覧と詳細のシートをテストが見分ける。 */
+  testId: string;
   /**
    * 取っ手の行の下に、どの段でも出す、一覧の区画を切り替えるタブ。
    * null なら置かない。
    */
   modeTabs: ReactNode;
-  /** `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。 */
+  /**
+   * `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。
+   * null なら `era` の段の高さを、`children` の中の `data-sheet-peek-end` の要素の下端までにする。
+   */
   eraSlider: ReactNode;
   /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
   eraWindowLabel: string;
@@ -70,6 +76,9 @@ type BottomSheetProps = {
 
 /** `closed` と `era` の段のシートの高さ（px）。 */
 type MeasuredHeights = { closed: number; era: number };
+
+/** `era` の段の高さを中身の `data-sheet-peek-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
+const PEEK_BOTTOM_GAP_PX = 12;
 
 /**
  * `stage` の段のシートの高さ（px）を返す。
@@ -115,6 +124,7 @@ export default function BottomSheet({
   stages,
   onStageChange,
   label,
+  testId,
   modeTabs,
   eraSlider,
   eraWindowLabel,
@@ -125,6 +135,7 @@ export default function BottomSheet({
   children,
 }: BottomSheetProps) {
   const bodyId = useId();
+  const isShown = useIsSheetShown();
   const sheetRef = useRef<HTMLElement>(null);
   const handleRowRef = useRef<HTMLDivElement>(null);
   const handleButtonRef = useRef<HTMLButtonElement>(null);
@@ -139,20 +150,24 @@ export default function BottomSheet({
   // 動かすと、最初の描画で高さ 0 から伸びる。
   const [isAnimated, setIsAnimated] = useState(false);
 
-  const isListShown = stage === SHEET_STAGE.list || stage === SHEET_STAGE.full;
+  // era スライダーを置かないシートは、`era` の段でも中身の頭を見せる。
+  const isListShown =
+    stage === SHEET_STAGE.list ||
+    stage === SHEET_STAGE.full ||
+    (eraSlider === null && stage === SHEET_STAGE.era);
   const isEraSliderHidden = stage === SHEET_STAGE.list && !isEraSliderShown;
   const isEraShown =
     stage === SHEET_STAGE.era ||
     (stage === SHEET_STAGE.list && isEraSliderShown);
 
-  // `closed` の段は取っ手の行とタブの行の高さ、`era` の段はそれに era スライダーの高さを足した高さにする。
+  // `closed` の段は取っ手の行とタブの行の高さ、`era` の段はそれに era スライダーの高さを足した高さか、中身の `data-sheet-peek-end` の要素の下端に余白を足した高さにする。
   // 枠線の太さは、シートの外形と内側の差で測る。
   function measure() {
     const sheet = sheetRef.current;
     const handleRow = handleRowRef.current;
     const eraContent = eraContentRef.current;
 
-    if (sheet === null || handleRow === null || eraContent === null) {
+    if (sheet === null || handleRow === null) {
       return;
     }
 
@@ -162,7 +177,13 @@ export default function BottomSheet({
       sheet.offsetHeight -
       sheet.clientHeight;
 
-    const era = closed + eraContent.offsetHeight;
+    const peekEnd = sheet.querySelector("[data-sheet-peek-end]");
+    const era =
+      peekEnd === null
+        ? closed + (eraContent?.offsetHeight ?? 0)
+        : peekEnd.getBoundingClientRect().bottom -
+          sheet.getBoundingClientRect().top +
+          PEEK_BOTTOM_GAP_PX;
 
     setMeasured((previous) =>
       previous.closed === closed && previous.era === era
@@ -182,9 +203,12 @@ export default function BottomSheet({
     return () => window.removeEventListener("resize", measure);
   }, []);
 
+  // 隠しているシートの高さで地図の余白を変えないよう、出しているときだけ渡す。
   useLayoutEffect(() => {
-    onTargetHeightChange(getTargetHeight(stage, measured));
-  }, [stage, measured, onTargetHeightChange]);
+    if (isShown) {
+      onTargetHeightChange(getTargetHeight(stage, measured));
+    }
+  }, [isShown, stage, measured, onTargetHeightChange]);
 
   const dragHandlers = useSheetDrag({
     sheetRef,
@@ -217,7 +241,7 @@ export default function BottomSheet({
     <aside
       ref={sheetRef}
       aria-label={label}
-      data-testid="bottom-sheet"
+      data-testid={testId}
       data-bottom-sheet
       data-stage={stage}
       style={{ height: getHeightStyle(stage, measured) }}
@@ -261,21 +285,27 @@ export default function BottomSheet({
 
       {/* `full` の段と、`list` の段で隠す設定のときは、領域の高さを 0 にする。
           `closed` の段は 0 にせず、シートの高さが隠す。 */}
-      <div
-        data-sheet-region
-        data-sheet-era
-        data-open={isEraShown}
-        data-expanded={
-          stage !== SHEET_STAGE.full &&
-          !(stage === SHEET_STAGE.list && !isEraSliderShown)
-        }
-      >
-        <div className="min-h-0 overflow-hidden">
-          <div ref={eraContentRef} data-sheet-horizontal className="px-5 pb-3">
-            {eraSlider}
+      {eraSlider !== null && (
+        <div
+          data-sheet-region
+          data-sheet-era
+          data-open={isEraShown}
+          data-expanded={
+            stage !== SHEET_STAGE.full &&
+            !(stage === SHEET_STAGE.list && !isEraSliderShown)
+          }
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div
+              ref={eraContentRef}
+              data-sheet-horizontal
+              className="px-5 pb-3"
+            >
+              {eraSlider}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定。 */}
       <div
