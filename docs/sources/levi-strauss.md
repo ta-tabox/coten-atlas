@@ -26,7 +26,7 @@
 | 典拠         | [Wikidata Q202660](https://www.wikidata.org/wiki/Q202660) |
 | 典拠の格     | 三次                                                      |
 
-`@historian` は格を二次と報告したが、[典拠の格の定義](README.md)で Wikidata の座標は三次に当たるので、三次にした。
+`@historian` は格を二次と報告したが、[典拠の格の定義](./README.md)で Wikidata の座標は三次に当たるので、三次にした。
 
 代表点は一度動いた。
 
