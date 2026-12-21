@@ -248,7 +248,7 @@ export function useSheetDrag({
       velocityPxPerMs,
     });
 
-    // 段が変わらないと React は `height` を書き直さないので、ドラッグで直に書いた高さを、ここで段の高さへ戻す。
+    // 段が変わらないと React は `height` を書き直さないので、ドラッグで直に書いた高さを、指を離したときに段の高さへ戻す。
     delete sheet.dataset.dragging;
     sheet.style.height = getHeightStyle(next);
     onStageChange(next);

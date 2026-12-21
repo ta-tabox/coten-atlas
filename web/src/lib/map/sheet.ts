@@ -110,7 +110,7 @@ export function getBodyTapStage(stage: SheetStage): SheetStage {
 
 /**
  * ドラッグの途中のシートの高さ（px）を、指の位置から求めた高さ（`rawHeightPx`）と、一番低い段と一番高い段の高さ（`minPx`・`maxPx`）から返す。
- * 二つの段の間ではそのまま返し、外では外へ出た分に `SHEET_EDGE_RESISTANCE` を掛けた分だけ外へ出す。
+ * 二つの段の間ではそのまま返し、外では外へ出た分と `SHEET_EDGE_RESISTANCE` の積だけ外へ出す。
  */
 export function getDragHeightPx(
   rawHeightPx: number,
