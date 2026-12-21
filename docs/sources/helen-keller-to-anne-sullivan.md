@@ -28,7 +28,7 @@
 | 典拠         | [Wikidata Q79606](https://www.wikidata.org/wiki/Q79606)（GeoNames 4094484 と対応） |
 | 典拠の格     | 三次                                                                               |
 
-`@historian` は格を二次と報告したが、[典拠の格の定義](./README.md)で Wikidata の座標は三次に当たるので、三次にした。
+`@historian` は格を二次と報告したが、[典拠の格の定義](README.md)で Wikidata の座標は三次に当たるので、三次にした。
 
 代表点は三度動いた。
 

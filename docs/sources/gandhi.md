@@ -26,7 +26,7 @@
 | 典拠         | [Wikidata Q1410702](https://www.wikidata.org/wiki/Q1410702)（値は GeoNames から取り込まれている） |
 | 典拠の格     | 三次                                                                                              |
 
-`@historian` は格を参考程度と報告したが、値は地名辞典の GeoNames から取り込まれているので、[典拠の格の定義](./README.md)で三次に当てた。
+`@historian` は格を参考程度と報告したが、値は地名辞典の GeoNames から取り込まれているので、[典拠の格の定義](README.md)で三次に当てた。
 現在の値はアーシュラムの地点から約 120m 以内に在り、アフマダーバード市の中心（[Wikidata Q18145](https://www.wikidata.org/wiki/Q18145)）からは約 4.3km 離れる。
 事物の `id` は市の名で、座標は市の中のアーシュラムの地点を指す。
 
