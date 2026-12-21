@@ -85,6 +85,7 @@ paths:
 | シートの目標の高さ（`sheetTargetHeightPx`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |
 
 ## プロジェクト固有（育てる欄）
+
 - 画面の要素に属さない動きの補助（動きを減らす設定の読み取り・押した後の待ち・閉じる動き・並び替えの動き）は `src/components/motion/` に置く
   地図や一覧の置き場に置くと、地図でない部品が地図の置き場を import する向きになる
 - 公開の地図の部品とフックは `src/components/map/` の下に役割で分けて置き、ベースマップの取得と失敗は `basemap/`、source と layer とクラスターへのまとめは `layers/`、点が現れる・消える動きと選択の変化は `motion/`、押した位置とマウスを載せた位置の判定は `pointer/`、どれにも当たらない地図の組み立てと視野は直下に置く
