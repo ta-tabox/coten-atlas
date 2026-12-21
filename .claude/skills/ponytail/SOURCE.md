@@ -1,6 +1,6 @@
 # ponytail の出所
 
-上流は <https://github.com/DietrichGebert/ponytail> の `96608e0`（MIT、著作権表示は同じディレクトリの `LICENSE`）である。
+上流は https://github.com/DietrichGebert/ponytail の `96608e0`（MIT、著作権表示は同じディレクトリの `LICENSE`）である。
 クラウドセッションはリポジトリが宣言した plugin を読み込まないので、`skills/` の `ponytail`・`ponytail-review`・`ponytail-audit` を `.claude/skills/` へ同梱してある。
 上流の更新は手で取り込む。
 
