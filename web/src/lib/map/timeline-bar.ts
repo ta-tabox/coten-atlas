@@ -1,6 +1,5 @@
 /**
  * 年の範囲を、年表の横棒の左端と幅（どちらも枠に対する 0..1）に直す純関数を置く。
- * 横棒の描画と、年表に載せるシリーズの選び方は持たず、画面の部品と `contemporary-series.ts` が持つ。
  */
 
 import type { SeriesTimeRange } from "@/lib/schema/series";
