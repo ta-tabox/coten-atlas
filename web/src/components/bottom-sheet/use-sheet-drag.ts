@@ -43,6 +43,7 @@ const INTERACTIVE_SELECTOR =
  */
 type Press = {
   pointerId: number;
+  pointerType: string;
   startX: number;
   startY: number;
   startHeightPx: number;
@@ -152,6 +153,7 @@ export function useSheetDrag({
 
     press.current = {
       pointerId: event.pointerId,
+      pointerType: event.pointerType,
       startX: event.clientX,
       startY: event.clientY,
       startHeightPx: sheet.getBoundingClientRect().height,
@@ -224,6 +226,15 @@ export function useSheetDrag({
     }
 
     if (axis === "horizontal") {
+      return "ignored";
+    }
+
+    // 横へ動かす部品は、指のときだけ縦の動きをシートへ譲り、マウスとペンでは押してから離すまでを自分の操作として受ける。
+    // シートがポインタを捕まえると、その部品へ離す操作が届かなくなる。
+    if (
+      state.pointerType !== "touch" &&
+      state.target.closest("[data-sheet-horizontal]") !== null
+    ) {
       return "ignored";
     }
 

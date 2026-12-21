@@ -382,6 +382,30 @@ describe("BottomSheet のドラッグ", () => {
     expect(onStageChange).not.toHaveBeenCalled();
   });
 
+  it("マウスで era スライダーを押して縦へ動かしても、シートを動かさない", () => {
+    const { onStageChange } = renderSheet("era");
+    const sheet = screen.getByTestId("bottom-sheet");
+    const slider = screen.getByText("スライダー");
+
+    fireEvent.pointerDown(slider, { ...pointerAt(400), pointerType: "mouse" });
+    fireEvent.pointerMove(sheet, { ...pointerAt(300), pointerType: "mouse" });
+    fireEvent.pointerUp(sheet, { ...pointerAt(300), pointerType: "mouse" });
+
+    expect(sheet).not.toHaveAttribute("data-dragging");
+    expect(onStageChange).not.toHaveBeenCalled();
+  });
+
+  it("指で era スライダーを押して縦へ動かすと、シートを動かす", () => {
+    renderSheet("era");
+    const sheet = screen.getByTestId("bottom-sheet");
+    const slider = screen.getByText("スライダー");
+
+    fireEvent.pointerDown(slider, { ...pointerAt(400), pointerType: "touch" });
+    fireEvent.pointerMove(sheet, { ...pointerAt(300), pointerType: "touch" });
+
+    expect(sheet).toHaveAttribute("data-dragging", "true");
+  });
+
   it("full の段で中身を上へ動かすと、シートを動かさず中身のスクロールに任せる", () => {
     const { onStageChange } = renderSheet("full");
 
