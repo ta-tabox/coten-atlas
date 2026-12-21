@@ -24,7 +24,6 @@ Next.js (App Router) + TypeScript を採り、**static export**（`output: 'expo
 > 代替案の比較を記録していない。ここでの記述は当時の決定文そのものではなく、
 > `docs/adr/README.md` の節構成を満たすための再構成である。
 
-
 - **サーバを持つ Next.js（SSR / Route Handlers）** — 実行時にサーバ側の処理が要る要件が出たら採る。
   現時点でその要件が無く、配信先の選択肢（20260823-github-pages）を狭める
 - **ビルドツールだけの構成（Vite + React 等）** — Next.js 習熟を示すという目的が満たせない
