@@ -5,7 +5,7 @@
 
 /**
  * シートの段の名前。
- * `closed` は取っ手だけ、`era` は取っ手と era スライダー、`list` は一覧か詳細カードを画面の高さの半分、`full` は同じ中身を画面の高さの 9 割で出す。
+ * `closed` は取っ手だけ、`era` は一覧の見出しと era スライダーか詳細の題と年代、`list` は画面の高さの半分、`full` は画面の上端のヘッダーの下までの高さで出す。
  */
 export const SHEET_STAGE = {
   closed: "closed",
@@ -17,8 +17,8 @@ export const SHEET_STAGE = {
 export type SheetStage = (typeof SHEET_STAGE)[keyof typeof SHEET_STAGE];
 
 /**
- * シートの段を低い順に並べたもの。
- * タップとスワイプが移る順を決める。
+ * 一覧のシートが取る段を低い順に並べたもの。
+ * キーボードの循環とドラッグの行き先が移る順を決める。
  */
 export const SHEET_STAGES: readonly SheetStage[] = [
   SHEET_STAGE.closed,
@@ -53,22 +53,127 @@ export function fullHeightPx(
 }
 
 /**
- * 見出しをタップしたときに移る段を返す。
- * 低い方から 1 段ずつ上がり、`full` からは `closed` へ戻る。
- *
- * ドラッグができない操作（キーボードと読み上げ）でも、すべての段へ届くための循環である。
+ * 詳細のシートが取る段を低い順に並べたもの。
+ * 下げきっても `era` の段で止まり、詳細を閉じる操作はシートの外のボタンが持つ。
  */
-export function nextSheetStage(stage: SheetStage): SheetStage {
-  const index = SHEET_STAGES.indexOf(stage);
+export const DETAIL_SHEET_STAGES: readonly SheetStage[] = [
+  SHEET_STAGE.era,
+  SHEET_STAGE.list,
+  SHEET_STAGE.full,
+];
 
-  return SHEET_STAGES[(index + 1) % SHEET_STAGES.length];
+/**
+ * 指を離したときの速さ（px/ms）のうち、離した位置に最も近い段でなく、動いた向きの隣の段へ移す下限。
+ *
+ * 出発点の値で、実機で触って直す。
+ */
+export const SHEET_FLICK_VELOCITY_PX_PER_MS = 0.5;
+
+/**
+ * 一番高い段より上と一番低い段より下へ指を動かしたときに、シートの高さが指の移動に付いて動く割合。
+ *
+ * 出発点の値で、実機で触って直す。
+ */
+export const SHEET_EDGE_RESISTANCE = 1 / 3;
+
+/** シートが取る段の一つと、その段のシートの高さ（px）。 */
+export type SheetStop = { stage: SheetStage; heightPx: number };
+
+/**
+ * 取っ手のボタンをキーボードか読み上げで押したときに移る段を、シートが取る段（`stages`、低い順）の中から返す。
+ * 低い方から 1 段ずつ上がり、一番高い段からは一番低い段へ戻る。
+ *
+ * ドラッグができない操作でも、すべての段へ届くための循環である。
+ */
+export function nextSheetStage(
+  stage: SheetStage,
+  stages: readonly SheetStage[],
+): SheetStage {
+  const index = stages.indexOf(stage);
+
+  return stages[(index + 1) % stages.length];
+}
+
+/**
+ * 取っ手を指かマウスでタップしたときに移る段を返す。
+ * `closed` の段は `era` の段へ、`era` と `list` の段は `full` の段へ広げ、`full` の段は `list` の段へ戻す。
+ */
+export function getHandleTapStage(stage: SheetStage): SheetStage {
+  if (stage === SHEET_STAGE.closed) {
+    return SHEET_STAGE.era;
+  }
+
+  return stage === SHEET_STAGE.full ? SHEET_STAGE.list : SHEET_STAGE.full;
+}
+
+/**
+ * シートの中の押せる要素でない場所をタップしたときに移る段を返す。
+ * `era` と `list` の段は `full` の段へ広げ、`closed` と `full` の段は変えない。
+ */
+export function getBodyTapStage(stage: SheetStage): SheetStage {
+  return stage === SHEET_STAGE.era || stage === SHEET_STAGE.list
+    ? SHEET_STAGE.full
+    : stage;
+}
+
+/**
+ * ドラッグの途中のシートの高さ（px）を、指の位置から求めた高さ（`rawHeightPx`）と、一番低い段と一番高い段の高さ（`minPx`・`maxPx`）から返す。
+ * 二つの段の間ではそのまま返し、外では外へ出た分に `SHEET_EDGE_RESISTANCE` を掛けた分だけ外へ出す。
+ */
+export function getDragHeightPx(
+  rawHeightPx: number,
+  minPx: number,
+  maxPx: number,
+): number {
+  if (rawHeightPx > maxPx) {
+    return maxPx + (rawHeightPx - maxPx) * SHEET_EDGE_RESISTANCE;
+  }
+
+  if (rawHeightPx < minPx) {
+    return minPx - (minPx - rawHeightPx) * SHEET_EDGE_RESISTANCE;
+  }
+
+  return rawHeightPx;
+}
+
+/**
+ * 指を離したときにシートを移す段を、シートが取る段と高さ（`stops`、低い順）・離したときの高さ（`heightPx`）・離したときの速さ（`velocityPxPerMs`、上向きが正）から返す。
+ * 速さが `SHEET_FLICK_VELOCITY_PX_PER_MS` 以上なら、離した高さより動いた向きにある最も近い段を返し、その向きに段が無ければ端の段を返す。
+ * 速さが下限より小さければ、離した高さに最も近い段を返す。
+ */
+export function getReleaseStage({
+  stops,
+  heightPx,
+  velocityPxPerMs,
+}: {
+  stops: readonly SheetStop[];
+  heightPx: number;
+  velocityPxPerMs: number;
+}): SheetStage {
+  if (velocityPxPerMs >= SHEET_FLICK_VELOCITY_PX_PER_MS) {
+    const above = stops.find((stop) => stop.heightPx > heightPx);
+
+    return (above ?? stops[stops.length - 1]).stage;
+  }
+
+  if (velocityPxPerMs <= -SHEET_FLICK_VELOCITY_PX_PER_MS) {
+    const below = stops.findLast((stop) => stop.heightPx < heightPx);
+
+    return (below ?? stops[0]).stage;
+  }
+
+  const nearest = stops.reduce((best, stop) =>
+    Math.abs(stop.heightPx - heightPx) < Math.abs(best.heightPx - heightPx)
+      ? stop
+      : best,
+  );
+
+  return nearest.stage;
 }
 
 /**
  * `stage` から、スワイプの向き（`direction`）の隣の段を返す。
  * 一番低い段で下へ、一番高い段で上へスワイプしたときは、同じ段を返す。
- *
- * スワイプは指の移動の距離でなく向きで段を決めるので、短い移動でも次の段へ届く。
  */
 export function stepSheetStage(
   stage: SheetStage,

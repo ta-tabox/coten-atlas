@@ -35,6 +35,7 @@ import {
   SHEET_FULL_TOP_REM,
   SHEET_LIST_RATIO,
   SHEET_STAGE,
+  SHEET_STAGES,
   type SheetStage,
   stepSheetStage,
 } from "@/lib/map/sheet";
@@ -255,7 +256,7 @@ export default function BottomSheet({
     press.current = null;
 
     if (event.type === "pointerup" && !state.hasMoved) {
-      onStageChange(nextSheetStage(stage));
+      onStageChange(nextSheetStage(stage, SHEET_STAGES));
     }
   }
 
@@ -313,7 +314,7 @@ export default function BottomSheet({
           aria-controls={bodyId}
           onClick={(event) => {
             if (event.detail === 0) {
-              onStageChange(nextSheetStage(stage));
+              onStageChange(nextSheetStage(stage, SHEET_STAGES));
             }
           }}
           className="flex min-h-8 w-full items-center justify-center px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
