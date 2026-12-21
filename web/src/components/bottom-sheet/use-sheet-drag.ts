@@ -290,7 +290,12 @@ export function useSheetDrag({
     stopListening.current?.();
 
     if (state.mode === "drag") {
-      release(getSheetReleaseVelocity(state.samples));
+      release(
+        getSheetReleaseVelocity({
+          samples: state.samples,
+          releaseTime: performance.now(),
+        }),
+      );
 
       return;
     }

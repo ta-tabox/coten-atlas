@@ -151,19 +151,30 @@ export function addSheetDragSample(
 }
 
 /**
- * ドラッグの記録（`samples`、古い順）の最初と最後の差から、離したときの速さ（px/ms、上向きが正）を返す。
- * 記録が 2 つに満たないか、最初と最後の時刻が同じなら 0 を返す。
+ * ドラッグの記録（`samples`、古い順）と指を離した時刻（`releaseTime`、ms）から、離したときの速さ（px/ms、上向きが正）を返す。
+ * 離した時刻から `SHEET_VELOCITY_WINDOW_MS` 以内の記録のうち、最初と最後の高さの差を、最初の記録から離すまでの時間で割る。
+ * その間の記録が 2 つに満たないか、時間が 0 なら 0 を返す。
+ *
+ * 離すまでの時間で割るのは、速く動かした後に止めてから離したときに、止まる前の速さで隣の段へ移さないため。
  */
-export function getSheetReleaseVelocity(
-  samples: readonly SheetDragSample[],
-): number {
-  if (samples.length < 2) {
+export function getSheetReleaseVelocity({
+  samples,
+  releaseTime,
+}: {
+  samples: readonly SheetDragSample[];
+  releaseTime: number;
+}): number {
+  const recent = samples.filter(
+    (sample) => releaseTime - sample.time <= SHEET_VELOCITY_WINDOW_MS,
+  );
+
+  if (recent.length < 2) {
     return 0;
   }
 
-  const first = samples[0];
-  const last = samples[samples.length - 1];
-  const elapsed = last.time - first.time;
+  const first = recent[0];
+  const last = recent[recent.length - 1];
+  const elapsed = releaseTime - first.time;
 
   return elapsed > 0 ? (last.heightPx - first.heightPx) / elapsed : 0;
 }

@@ -169,35 +169,73 @@ describe("addSheetDragSample", () => {
 });
 
 describe("getSheetReleaseVelocity", () => {
-  it("最初と最後の記録の高さの差を時刻の差で割った速さを返す", () => {
+  it("窓の時間の中の最初と最後の記録の高さの差を、最初の記録から離すまでの時間で割った速さを返す", () => {
     expect(
-      getSheetReleaseVelocity([
-        { heightPx: 100, time: 0 },
-        { heightPx: 110, time: 10 },
-        { heightPx: 140, time: 40 },
-      ]),
+      getSheetReleaseVelocity({
+        samples: [
+          { heightPx: 100, time: 0 },
+          { heightPx: 110, time: 10 },
+          { heightPx: 140, time: 40 },
+        ],
+        releaseTime: 40,
+      }),
     ).toBe(1);
   });
 
   it("下へ動かしたときは負の速さを返す", () => {
     expect(
-      getSheetReleaseVelocity([
-        { heightPx: 300, time: 0 },
-        { heightPx: 280, time: 40 },
-      ]),
+      getSheetReleaseVelocity({
+        samples: [
+          { heightPx: 300, time: 0 },
+          { heightPx: 280, time: 40 },
+        ],
+        releaseTime: 40,
+      }),
     ).toBe(-0.5);
   });
 
-  it("記録が 1 つしか無ければ 0 を返す", () => {
-    expect(getSheetReleaseVelocity([{ heightPx: 100, time: 0 }])).toBe(0);
+  it("速く動かした後に窓の時間より長く止めてから離すと 0 を返す", () => {
+    expect(
+      getSheetReleaseVelocity({
+        samples: [
+          { heightPx: 100, time: 0 },
+          { heightPx: 140, time: 40 },
+        ],
+        releaseTime: 40 + SHEET_VELOCITY_WINDOW_MS + 1,
+      }),
+    ).toBe(0);
   });
 
-  it("最初と最後の時刻が同じなら 0 を返す", () => {
+  it("速く動かした後に少し止めてから離すと、止めていた時間の分だけ遅い速さを返す", () => {
     expect(
-      getSheetReleaseVelocity([
-        { heightPx: 100, time: 5 },
-        { heightPx: 200, time: 5 },
-      ]),
+      getSheetReleaseVelocity({
+        samples: [
+          { heightPx: 100, time: 0 },
+          { heightPx: 140, time: 40 },
+        ],
+        releaseTime: 80,
+      }),
+    ).toBe(0.5);
+  });
+
+  it("記録が 1 つしか無ければ 0 を返す", () => {
+    expect(
+      getSheetReleaseVelocity({
+        samples: [{ heightPx: 100, time: 0 }],
+        releaseTime: 0,
+      }),
+    ).toBe(0);
+  });
+
+  it("最初の記録と離した時刻が同じなら 0 を返す", () => {
+    expect(
+      getSheetReleaseVelocity({
+        samples: [
+          { heightPx: 100, time: 5 },
+          { heightPx: 200, time: 5 },
+        ],
+        releaseTime: 5,
+      }),
     ).toBe(0);
   });
 });
