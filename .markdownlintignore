@@ -1,0 +1,4 @@
+# markdownlint-cli 用。範囲は `.markdownlint-cli2.jsonc` の `ignores` と同じ
+CLAUDE.md
+.claude/
+.github/
