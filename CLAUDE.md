@@ -56,7 +56,7 @@
   PR を作った後の再レビューは、人間が頼んだときだけ回す
 - 同梱した外部由来の skill（`karpathy-guidelines`・`ponytail`）の出所と上流との差は、各 skill の `SOURCE.md` が持つ
 - `ponytail-review`・`ponytail-audit` は、差分や全体のレビューが要るときだけ呼ぶ
-- 全体レビューで人がソースに残した REVIEW コメントを拾うときは、skill `review-comments` を開く
+- 人がリポジトリ全体のソースを読んで残した REVIEW コメントを拾うときは、skill `review-comments` を開く
   REVIEW コメントの書式と種類の正は、同 skill の `SKILL.md` が持つ
 
 ## 配布物の追随
