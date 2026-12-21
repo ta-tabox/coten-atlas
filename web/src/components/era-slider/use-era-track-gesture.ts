@@ -5,6 +5,7 @@
  * 位置と表示範囲の値は持たず、呼び出し側から受け取り、変えたい値を `onPositionChange` と `onViewMinChange` で返す。
  * 指の座標から位置への変換は `@/lib/era/pointer`、表示範囲の求め方は `@/lib/era/view` が担当する。
  * トラックはタッチの既定の動作（スクロール・拡大）を止めてから使い、止めないとブラウザが `pointercancel` を送って操作が途切れる。
+ * 指で押したときは、指が最初に横へ動くか、動かずに離れるまで位置を返さず、最初に縦へ動いたら押した指を追うのをやめて、スマホの幅のシートの縦のドラッグに譲る。
  */
 
 import {
@@ -54,12 +55,17 @@ type EraTrackGestureParams = {
   onViewMinChange: (viewMin: number) => void;
 };
 
-/** 押している指の ID と、押した位置・いまの位置・押した時刻（`performance.now()`、ms）。 */
+/**
+ * 押している指の ID と、押した位置・いまの位置・押した時刻（`performance.now()`、ms）。
+ * `isAwaitingDirection` は、指で押してから、まだ横へ動いていないときに true になる。
+ */
 type ActivePointer = {
   id: number;
   downX: number;
+  downY: number;
   lastX: number;
   downTime: number;
+  isAwaitingDirection: boolean;
 };
 
 /** トラックの要素へ渡すポインタのハンドラと、押している指がドラッグ中かの値を返す。 */
@@ -215,7 +221,7 @@ export function useEraTrackGesture({
   }
 
   /**
-   * 主ボタン・指・ペンでトラックを押したら、押したポインタを追い始め、押した位置を返す。
+   * 主ボタン・指・ペンでトラックを押したら、押したポインタを追い始め、指でなければ押した位置を返す。
    * 拡大中に端で押したままにすると、`AUTO_PAN_HOLD_MS` の後から表示範囲を送る。
    * 続けて矢印キーで動かせるよう、`<input>` へフォーカスを移し、フォーカスの枠はキーボードで移したときだけ出す。
    *
@@ -228,23 +234,52 @@ export function useEraTrackGesture({
 
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+    const isTouch = event.pointerType === "touch";
+
     pointer.current = {
       id: event.pointerId,
       downX: event.clientX,
+      downY: event.clientY,
       lastX: event.clientX,
       downTime: performance.now(),
+      isAwaitingDirection: isTouch,
     };
     inputRef.current?.focus({ focusVisible: false });
+
+    if (isTouch) {
+      return;
+    }
+
     updateFromClientX(event.clientX);
     startAutoPanIfNeeded();
   }
 
-  /** 押しているポインタが動いたら、動いた先の位置を返し、拡大中に端へ寄っていれば表示範囲の送りを始める。 */
+  /**
+   * 押しているポインタが動いたら、動いた先の位置を返し、拡大中に端へ寄っていれば表示範囲の送りを始める。
+   * 指が最初に縦へ動いたときは、位置を変えずにポインタを追うのをやめる。
+   */
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const active = pointer.current;
 
     if (active === null || event.pointerId !== active.id) {
       return;
+    }
+
+    if (active.isAwaitingDirection) {
+      const dx = Math.abs(event.clientX - active.downX);
+      const dy = Math.abs(event.clientY - active.downY);
+
+      if (Math.max(dx, dy) <= DRAG_SLOP_PX) {
+        return;
+      }
+
+      if (dy > dx) {
+        finish();
+
+        return;
+      }
+
+      active.isAwaitingDirection = false;
     }
 
     active.lastX = event.clientX;
