@@ -1,5 +1,5 @@
 /**
- * 選択中のシリーズと年が重なるシリーズを、重なりの割合の大きい順に選ぶ純関数を置く。
+ * 選択中のシリーズと年が重なるシリーズを、重なりの割合の大きい順に選ぶ純関数と、重ならないときに前後で最も近いシリーズを選ぶ純関数を置く。
  * 地図の点の描き分けは持たず、`@/lib/map/layers/series-circle` が持つ。
  *
  * 重なりは、二つのシリーズの `timeRange` を両端を含む閉区間どうしとして比べる。
@@ -80,4 +80,50 @@ export function getShownSeries(
   }
 
   return [selectedSeries, ...contemporarySeries];
+}
+
+/**
+ * 選択中のシリーズと年が重ならないシリーズのうち、選択中のシリーズより前に終わる最も近いもの（`before`）と、後に始まる最も近いもの（`after`）を返す。
+ * 該当が無い側は null を返し、`origin` が null か時期を持たなければ両方 null を返す。
+ *
+ * 年が重なるシリーズと時期を持たないシリーズは候補にしない。
+ * 距離が同じシリーズは `seriesList` の並び順で先のものを返すので、同じシリーズを選び直しても結果は変わらない。
+ */
+export function getAdjacentSeries(
+  seriesList: SeriesList,
+  origin: Series | null,
+): { before: Series | null; after: Series | null } {
+  if (origin === null || origin.timeRange === TIME_RANGE_UNTIMED) {
+    return { before: null, after: null };
+  }
+
+  const originRange = origin.timeRange;
+  let before: Series | null = null;
+  let after: Series | null = null;
+  let beforeEnd = Number.NEGATIVE_INFINITY;
+  let afterStart = Number.POSITIVE_INFINITY;
+
+  for (const other of seriesList) {
+    if (other.id === origin.id || other.timeRange === TIME_RANGE_UNTIMED) {
+      continue;
+    }
+
+    if (
+      other.timeRange.end < originRange.start &&
+      other.timeRange.end > beforeEnd
+    ) {
+      before = other;
+      beforeEnd = other.timeRange.end;
+    }
+
+    if (
+      other.timeRange.start > originRange.end &&
+      other.timeRange.start < afterStart
+    ) {
+      after = other;
+      afterStart = other.timeRange.start;
+    }
+  }
+
+  return { before, after };
 }
