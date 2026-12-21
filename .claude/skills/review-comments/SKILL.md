@@ -1,6 +1,7 @@
 ---
 name: review-comments
-description: 人がソースを読んで残した REVIEW コメントを、ブランチから全件拾い、種類と箇所でまとめてレビューの issue へ書くときに開く。「REVIEW コメントを拾って」「レビューのブランチをまとめて」「人のレビューを集計して」が合図。
+description: 人が残した REVIEW コメントをブランチから全件拾い、直しの単位・規則の候補・人へ聞く問いにまとめてレビューの issue へ書く。
+disable-model-invocation: true
 ---
 
 # REVIEW コメントを拾い、直しの単位と規則の候補にまとめる
