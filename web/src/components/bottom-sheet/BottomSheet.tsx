@@ -9,7 +9,7 @@
  * ドラッグとタップの分け方は `use-sheet-drag.ts` が持つ。
  *
  * 段が変わると、シートの高さが CSS の transition で、目標の高さを少し越えて戻る動きで動く。
- * 高さは `auto` からは動かせないので、`closed` と `era` の段の高さも、取っ手と era スライダーか、中身の `data-sheet-peek-end` の要素の下端までを測った数値で持つ。
+ * 高さは `auto` からは動かせないので、`closed` と `era` の段の高さも、取っ手と era スライダーか、中身の `data-sheet-era-end` の要素の下端までを測った数値で持つ。
  * 隠れる領域は、動き終わってから見えなくする（`globals.css`）ので、縮むシートの中が先に空にならず、隠れた中身へフォーカスも移らない。
  * 出しているシートは、動きとドラッグの途中も含めた高さを、ルート要素の `--sheet-height` に書き、出典表記をシートの上端のすぐ上に置く（`globals.css`）。
  */
@@ -51,7 +51,7 @@ type BottomSheetProps = {
   modeTabs: ReactNode;
   /**
    * `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。
-   * null なら `era` の段の高さを、`children` の中の `data-sheet-peek-end` の要素の下端までにする。
+   * null なら `era` の段の高さを、`children` の中の `data-sheet-era-end` の要素の下端までにする。
    */
   eraSlider: ReactNode;
   /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
@@ -81,8 +81,8 @@ type MeasuredHeights = { closed: number; era: number };
 /** シートの高さ（px）を書く、ルート要素の CSS の変数の名前で、`globals.css` の出典表記の位置が読む。 */
 const SHEET_HEIGHT_PROPERTY = "--sheet-height";
 
-/** `era` の段の高さを中身の `data-sheet-peek-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
-const PEEK_BOTTOM_GAP_PX = 12;
+/** `era` の段の高さを中身の `data-sheet-era-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
+const ERA_END_GAP_PX = 12;
 
 /**
  * `stage` の段のシートの高さ（px）を返す。
@@ -164,7 +164,7 @@ export default function BottomSheet({
     stage === SHEET_STAGE.era ||
     (stage === SHEET_STAGE.list && isEraSliderShown);
 
-  // `closed` の段は取っ手の行とタブの行の高さ、`era` の段はそれに era スライダーの高さを足した高さか、中身の `data-sheet-peek-end` の要素の下端に余白を足した高さにする。
+  // `closed` の段は取っ手の行とタブの行の高さ、`era` の段はそれに era スライダーの高さを足した高さか、中身の `data-sheet-era-end` の要素の下端に余白を足した高さにする。
   // 枠線の太さは、シートの外形と内側の差で測る。
   function measure() {
     const sheet = sheetRef.current;
@@ -181,13 +181,13 @@ export default function BottomSheet({
       sheet.offsetHeight -
       sheet.clientHeight;
 
-    const peekEnd = sheet.querySelector("[data-sheet-peek-end]");
+    const eraEnd = sheet.querySelector("[data-sheet-era-end]");
     const era =
-      peekEnd === null
+      eraEnd === null
         ? closed + (eraContent?.offsetHeight ?? 0)
-        : peekEnd.getBoundingClientRect().bottom -
+        : eraEnd.getBoundingClientRect().bottom -
           sheet.getBoundingClientRect().top +
-          PEEK_BOTTOM_GAP_PX;
+          ERA_END_GAP_PX;
 
     setMeasured((previous) =>
       previous.closed === closed && previous.era === era

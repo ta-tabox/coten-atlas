@@ -9,7 +9,7 @@ import SheetSwap, {
 } from "@/components/bottom-sheet/SheetSwap";
 
 /** 囲んでいる `SheetSwap` が出しているかを文字で描く部品。 */
-function ShownProbe({ name }: { name: string }) {
+function ShownStateText({ name }: { name: string }) {
   return <p>{`${name}: ${useIsSheetShown() ? "出す" : "隠す"}`}</p>;
 }
 
@@ -30,7 +30,7 @@ describe("SheetSwap", () => {
   it("出すときは枠を in にし、中のシートへ出していると伝える", () => {
     render(
       <SheetSwap isShown={true}>
-        <ShownProbe name="一覧" />
+        <ShownStateText name="一覧" />
       </SheetSwap>,
     );
 
@@ -41,7 +41,7 @@ describe("SheetSwap", () => {
   it("隠すときは枠を out にして操作から外し、中のシートへ隠していると伝える", () => {
     render(
       <SheetSwap isShown={false}>
-        <ShownProbe name="一覧" />
+        <ShownStateText name="一覧" />
       </SheetSwap>,
     );
 
