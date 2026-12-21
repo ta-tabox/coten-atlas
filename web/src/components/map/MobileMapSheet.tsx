@@ -83,8 +83,8 @@ export default function MobileMapSheet({
               onCrossThemeOpenChange={onCrossThemeOpenChange}
             />
           }
-          eraSlider={
-            !list.isCrossThemeOpen && (
+          eraSlider={{
+            slider: !list.isCrossThemeOpen && (
               <SheetEraSlider
                 {...eraSliderValues}
                 isSelected={isDetailShown}
@@ -94,13 +94,13 @@ export default function MobileMapSheet({
                     : null
                 }
               />
-            )
-          }
-          eraWindowLabel={eraWindowLabel}
-          // 横断テーマのモードの間は、era スライダーを入れない領域の余白も残さないよう、隠す設定として渡す。
-          isEraSliderShown={isEraSliderShown && !list.isCrossThemeOpen}
-          hasRestoreEraSliderButton={!list.isCrossThemeOpen}
-          onEraSliderShownChange={onEraSliderShownChange}
+            ),
+            windowLabel: eraWindowLabel,
+            // 横断テーマのモードの間は、era スライダーを入れない領域の余白も残さないよう、隠す設定として渡す。
+            isShown: isEraSliderShown && !list.isCrossThemeOpen,
+            hasRestoreButton: !list.isCrossThemeOpen,
+            onShownChange: onEraSliderShownChange,
+          }}
           onTargetHeightChange={onTargetHeightChange}
         >
           <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
@@ -119,10 +119,6 @@ export default function MobileMapSheet({
             testId="detail-sheet"
             modeTabs={null}
             eraSlider={null}
-            eraWindowLabel={eraWindowLabel}
-            isEraSliderShown={false}
-            hasRestoreEraSliderButton={false}
-            onEraSliderShownChange={onEraSliderShownChange}
             onTargetHeightChange={onTargetHeightChange}
           >
             <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">

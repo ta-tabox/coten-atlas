@@ -5,7 +5,7 @@
  * 枠は取っ手の行・`modeTabs` の行・era スライダーを入れる領域・`children` を入れるスクロールの領域で構成し、`modeTabs` と `children` の中身は知らない。
  *
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
- * どちらも props で受け取り、ドラッグとタップが決めた段を `onStageChange`、era スライダーを出す操作を `onEraSliderShownChange` で返す。
+ * どちらも props で受け取り、ドラッグとタップが決めた段を `onStageChange`、era スライダーを出す操作を `eraSlider` の `onShownChange` で返す。
  * ドラッグとタップの分け方は `use-sheet-drag.ts` が持つ。
  *
  * 段が変わると、シートの高さが CSS の transition で、目標の高さを少し越えて戻る動きで動く。
@@ -35,6 +35,24 @@ import {
   type SheetStage,
 } from "@/lib/map/sheet";
 
+/** シートの取っ手の下へ出す era スライダーと、`list` の段でスライダーを隠す・出し直す設定。 */
+export type BottomSheetEraSlider = {
+  slider: ReactNode;
+  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
+  windowLabel: string;
+  /**
+   * `list` の段で era スライダーを出すか。
+   * `era` の段では常に出し、`closed` と `full` の段では出さない。
+   */
+  isShown: boolean;
+  onShownChange: (isShown: boolean) => void;
+  /**
+   * `list` の段で era スライダーを隠しているときに、取っ手の下へスライダーを出し直すボタンを出すか。
+   * 中身の側が出し直すボタンを持つときは false にする。
+   */
+  hasRestoreButton: boolean;
+};
+
 type BottomSheetProps = {
   stage: SheetStage;
   /** シートが取る段を低い順に並べたもので、ドラッグとキーボードの循環はこの段だけへ移す。 */
@@ -53,20 +71,7 @@ type BottomSheetProps = {
    * `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。
    * null なら `era` の段の高さを、`children` の中の `data-sheet-era-end` の要素の下端までにする。
    */
-  eraSlider: ReactNode;
-  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
-  eraWindowLabel: string;
-  /**
-   * `list` の段で era スライダーを出すか。
-   * `era` の段では常に出し、`closed` と `full` の段では出さない。
-   */
-  isEraSliderShown: boolean;
-  onEraSliderShownChange: (isShown: boolean) => void;
-  /**
-   * `list` の段で era スライダーを隠しているときに、取っ手の下へスライダーを出し直すボタンを出すか。
-   * 中身の側が出し直すボタンを持つときは false にする。
-   */
-  hasRestoreEraSliderButton: boolean;
+  eraSlider: BottomSheetEraSlider | null;
   /**
    * 段が変わった後にシートが取る高さ（px）を、段が変わるたびに渡して呼ぶ。
    * 高さの動きの途中の値ではなく、動き終わった後の値を渡す。
@@ -131,10 +136,6 @@ export default function BottomSheet({
   testId,
   modeTabs,
   eraSlider,
-  eraWindowLabel,
-  isEraSliderShown,
-  onEraSliderShownChange,
-  hasRestoreEraSliderButton,
   onTargetHeightChange,
   children,
 }: BottomSheetProps) {
@@ -159,6 +160,7 @@ export default function BottomSheet({
     stage === SHEET_STAGE.list ||
     stage === SHEET_STAGE.full ||
     (eraSlider === null && stage === SHEET_STAGE.era);
+  const isEraSliderShown = eraSlider?.isShown ?? false;
   const isEraSliderHidden = stage === SHEET_STAGE.list && !isEraSliderShown;
   const isEraShown =
     stage === SHEET_STAGE.era ||
@@ -249,15 +251,15 @@ export default function BottomSheet({
   });
 
   /** `list` の段で era スライダーを隠している間だけ、取っ手の下の行に出る、スライダーを出し直すボタン。 */
-  const restoreEraSliderButton = (
+  const restoreEraSliderButton = eraSlider !== null && (
     <button
       type="button"
-      aria-label={`時代を変える（${eraWindowLabel}）`}
-      onClick={() => onEraSliderShownChange(true)}
+      aria-label={`時代を変える（${eraSlider.windowLabel}）`}
+      onClick={() => eraSlider.onShownChange(true)}
       className="flex cursor-pointer items-center gap-1.5 rounded-full bg-point/10 px-3 py-1.5 text-[0.8125rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
     >
       <HistoryIcon className="size-4" />
-      {eraWindowLabel}
+      {eraSlider.windowLabel}
     </button>
   );
 
@@ -294,7 +296,7 @@ export default function BottomSheet({
           <span className="sr-only">{label}</span>
         </button>
 
-        {isEraSliderHidden && hasRestoreEraSliderButton && (
+        {isEraSliderHidden && eraSlider?.hasRestoreButton === true && (
           <div className="flex items-center px-3 pb-2">
             {restoreEraSliderButton}
           </div>
@@ -325,7 +327,7 @@ export default function BottomSheet({
               data-sheet-horizontal
               className="px-5 pb-3"
             >
-              {eraSlider}
+              {eraSlider.slider}
             </div>
           </div>
         </div>

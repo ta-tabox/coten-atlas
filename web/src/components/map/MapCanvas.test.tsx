@@ -1156,10 +1156,9 @@ describe("MapCanvas（スマホの幅）", () => {
   it("スマホの幅では、era スライダーをシートへ渡し、初期で出す設定にする", async () => {
     await renderMapCanvas();
 
-    expect(bottomSheetProps().isEraSliderShown).toBe(true);
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(true);
     expect(
-      (bottomSheetProps().eraSlider as ReactElement<{ eras: EraList }>).props
-        .eras,
+      propsOfElement(bottomSheetProps().eraSlider?.slider, SheetEraSlider).eras,
     ).toBe(ERAS);
   });
 
@@ -1204,13 +1203,15 @@ describe("MapCanvas（スマホの幅）", () => {
     await renderMapCanvas();
 
     expect(
-      propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
+      propsOfElement(bottomSheetProps().eraSlider?.slider, SheetEraSlider)
+        .isSelected,
     ).toBe(false);
 
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     expect(
-      propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
+      propsOfElement(bottomSheetProps().eraSlider?.slider, SheetEraSlider)
+        .isSelected,
     ).toBe(true);
   });
 
@@ -2262,13 +2263,13 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     pressSheetModeTab(true);
 
     expect(bottomSheetProps().stage).toBe("full");
-    expect(bottomSheetProps().eraSlider).toBe(false);
-    expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
+    expect(bottomSheetProps().eraSlider?.slider).toBe(false);
+    expect(bottomSheetProps().eraSlider?.hasRestoreButton).toBe(false);
     expect(sheetListProps()).toMatchObject({
       isCrossThemeOpen: true,
       crossThemeSeries: [OKANE],
     });
-    expect(bottomSheetProps().isEraSliderShown).toBe(false);
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
     expect(hasChildWithData("data-cross-theme-notice")).toBe(true);
   });
 

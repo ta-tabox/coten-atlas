@@ -89,11 +89,13 @@ function renderSheet(
       label="一覧"
       testId="bottom-sheet"
       modeTabs={null}
-      eraSlider={<p>スライダー</p>}
-      eraWindowLabel="前463年〜213年"
-      isEraSliderShown={isEraSliderShown}
-      onEraSliderShownChange={onEraSliderShownChange}
-      hasRestoreEraSliderButton={hasRestoreEraSliderButton}
+      eraSlider={{
+        slider: <p>スライダー</p>,
+        windowLabel: "前463年〜213年",
+        isShown: isEraSliderShown,
+        onShownChange: onEraSliderShownChange,
+        hasRestoreButton: hasRestoreEraSliderButton,
+      }}
       onTargetHeightChange={onTargetHeightChange}
     >
       <p>中身</p>
@@ -437,10 +439,6 @@ describe("BottomSheet の出典表記の位置", () => {
           testId="bottom-sheet"
           modeTabs={null}
           eraSlider={null}
-          eraWindowLabel=""
-          isEraSliderShown={false}
-          onEraSliderShownChange={vi.fn()}
-          hasRestoreEraSliderButton={false}
           onTargetHeightChange={onTargetHeightChange}
         >
           <p>中身</p>
