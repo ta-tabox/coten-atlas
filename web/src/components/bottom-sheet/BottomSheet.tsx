@@ -11,6 +11,7 @@
  * 段が変わると、シートの高さが CSS の transition で、目標の高さを少し越えて戻る動きで動く。
  * 高さは `auto` からは動かせないので、`closed` と `era` の段の高さも、取っ手と era スライダーか、中身の `data-sheet-peek-end` の要素の下端までを測った数値で持つ。
  * 隠れる領域は、動き終わってから見えなくする（`globals.css`）ので、縮むシートの中が先に空にならず、隠れた中身へフォーカスも移らない。
+ * 出しているシートは、動きとドラッグの途中も含めた高さを、ルート要素の `--sheet-height` に書き、出典表記をシートの上端のすぐ上に置く（`globals.css`）。
  */
 
 import {
@@ -76,6 +77,9 @@ type BottomSheetProps = {
 
 /** `closed` と `era` の段のシートの高さ（px）。 */
 type MeasuredHeights = { closed: number; era: number };
+
+/** シートの高さ（px）を書く、ルート要素の CSS の変数の名前で、`globals.css` の出典表記の位置が読む。 */
+const SHEET_HEIGHT_PROPERTY = "--sheet-height";
 
 /** `era` の段の高さを中身の `data-sheet-peek-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
 const PEEK_BOTTOM_GAP_PX = 12;
@@ -209,6 +213,26 @@ export default function BottomSheet({
       onTargetHeightChange(getTargetHeight(stage, measured));
     }
   }, [isShown, stage, measured, onTargetHeightChange]);
+
+  // 高さの動きとドラッグの間はフレームごとに高さが変わるので、React の描画を通さず、大きさの変化を受けて直に書く。
+  useEffect(() => {
+    const sheet = sheetRef.current;
+
+    if (!isShown || sheet === null) {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty(
+        SHEET_HEIGHT_PROPERTY,
+        `${sheet.getBoundingClientRect().height}px`,
+      );
+    });
+
+    observer.observe(sheet);
+
+    return () => observer.disconnect();
+  }, [isShown]);
 
   const dragHandlers = useSheetDrag({
     sheetRef,

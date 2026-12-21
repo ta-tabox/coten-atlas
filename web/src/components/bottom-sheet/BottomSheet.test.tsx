@@ -5,6 +5,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
+import SheetSwap from "@/components/bottom-sheet/SheetSwap";
 import {
   DETAIL_SHEET_STAGES,
   SHEET_STAGES,
@@ -22,9 +23,24 @@ const LIST_HEIGHT_PX = 400;
 /** `performance.now()` が呼ばれるたびに進める時間（ms）。 */
 let msPerMove = 500;
 
+/** jsdom に無い ResizeObserver の代わりに、見始めた時点で一度だけ大きさの変化を知らせる。 */
+class ResizeObserverOnObserve {
+  constructor(private readonly callback: () => void) {}
+
+  /** 見始めた時点で、大きさが変わったことを一度だけ知らせる。 */
+  observe(): void {
+    this.callback();
+  }
+
+  /** 知らせは `observe` の一度だけなので、見るのをやめるときは何もしない。 */
+  disconnect(): void {}
+}
+
 beforeEach(() => {
   // jsdom は setPointerCapture を実装していないので、何もしない関数を置く。
   Element.prototype.setPointerCapture = () => {};
+  vi.stubGlobal("ResizeObserver", ResizeObserverOnObserve);
+  document.documentElement.style.removeProperty("--sheet-height");
   vi.stubGlobal("innerHeight", 800);
 
   // 指の動きの間隔を既定で長くし、離したときの速さを 0 にする。
@@ -396,5 +412,45 @@ describe("BottomSheet の目標の高さ", () => {
     const { onTargetHeightChange } = renderSheet("full");
 
     expect(onTargetHeightChange).toHaveBeenLastCalledWith(712);
+  });
+});
+
+describe("BottomSheet の出典表記の位置", () => {
+  it("出しているシートは、シートの高さをルート要素の --sheet-height に書く", () => {
+    renderSheet("list");
+
+    expect(
+      document.documentElement.style.getPropertyValue("--sheet-height"),
+    ).toBe(`${LIST_HEIGHT_PX}px`);
+  });
+
+  it("SheetSwap が隠しているシートは、--sheet-height も目標の高さも書かない", () => {
+    const onTargetHeightChange = vi.fn();
+
+    render(
+      <SheetSwap isShown={false}>
+        <BottomSheet
+          stage="list"
+          stages={SHEET_STAGES}
+          onStageChange={vi.fn()}
+          label="一覧"
+          testId="bottom-sheet"
+          modeTabs={null}
+          eraSlider={null}
+          eraWindowLabel=""
+          isEraSliderShown={false}
+          onEraSliderShownChange={vi.fn()}
+          hasRestoreEraSliderButton={false}
+          onTargetHeightChange={onTargetHeightChange}
+        >
+          <p>中身</p>
+        </BottomSheet>
+      </SheetSwap>,
+    );
+
+    expect(
+      document.documentElement.style.getPropertyValue("--sheet-height"),
+    ).toBe("");
+    expect(onTargetHeightChange).not.toHaveBeenCalled();
   });
 });

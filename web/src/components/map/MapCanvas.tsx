@@ -454,7 +454,7 @@ export default function MapCanvas({
         />
       )}
 
-      {/* スマホの幅では era スライダーの代わりに、ヘッダーの下の出典表記の行よりさらに下の中央へ、地図と年表がモードの対象外だと知らせる文を置く。 */}
+      {/* スマホの幅では era スライダーの代わりに、ヘッダーの下の中央へ、地図と年表がモードの対象外だと知らせる文を置く。 */}
       {!isDesktop && isCrossThemeOpen && (
         <p
           data-cross-theme-notice

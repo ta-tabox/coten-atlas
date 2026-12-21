@@ -285,11 +285,17 @@
   color: inherit;
 }
 
-/* スマホの幅では、地図の下端をシートが覆うので、出典表記を地図の上端のヘッダーの下へ移す。 */
+/* スマホの幅では、地図の下端をシートが覆うので、出典表記を、出しているシートの上端のすぐ上の左端へ移す。
+   `--sheet-height` は `BottomSheet` が、段の動きとドラッグの途中も含めて書く。 */
 @media (width < 48rem) {
   .maplibregl-ctrl-bottom-right {
-    top: var(--spacing-header);
-    bottom: auto;
+    right: auto;
+    bottom: var(--sheet-height, 0px);
+    left: 0;
+  }
+
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    margin: 0;
   }
 }
 

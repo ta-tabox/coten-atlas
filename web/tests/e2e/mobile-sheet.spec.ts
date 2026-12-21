@@ -154,31 +154,83 @@ test("取っ手を上へ動かすと一覧の項目が出て、シートの上�
   });
 });
 
-test("どの段でも、出典表記はヘッダーの下にあり、シートと重ならない", async ({
+/** 出典表記の下端とシートの上端の差として許す幅（px）。 */
+const ATTRIBUTION_GAP_TOLERANCE_PX = 2;
+
+/**
+ * 出典表記が、`sheet` の上端のすぐ上の左端にあり、ヘッダーの下端より下にあることを確かめる。
+ * `label` は失敗したときの文に添える。
+ */
+async function expectAttributionOnSheet(
+  page: Page,
+  sheet: Locator,
+  label: string,
+): Promise<void> {
+  const attribution = await getRect(page.locator(".maplibregl-ctrl-attrib"));
+  const header = await getRect(page.locator("[data-site-header]"));
+  const sheetRect = await getRect(sheet);
+
+  expect(
+    Math.abs(attribution.y + attribution.height - sheetRect.y),
+    `${label} の出典表記の下端とシートの上端の差`,
+  ).toBeLessThanOrEqual(ATTRIBUTION_GAP_TOLERANCE_PX);
+  expect(attribution.x, `${label} の出典表記の左端`).toBeLessThanOrEqual(
+    ATTRIBUTION_GAP_TOLERANCE_PX,
+  );
+  expect(attribution.y, `${label} の出典表記の上端`).toBeGreaterThanOrEqual(
+    header.y + header.height,
+  );
+}
+
+test("どの段でも、出典表記はシートの上端のすぐ上の左端にあり、全面の段でもヘッダーに隠れない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    const attribution = page.locator(".maplibregl-ctrl-attrib");
-    const header = await getRect(page.locator("[data-site-header]"));
-
     // 取っ手のタップは era から full へ、full から list へ移す。
     for (const stage of ["era", "full", "list"]) {
       await expect(sheet).toHaveAttribute("data-stage", stage);
-
-      const attributionRect = await getRect(attribution);
-      const sheetRect = await getRect(sheet);
-
-      expect(
-        attributionRect.y,
-        `${stage} の出典表記の上端`,
-      ).toBeGreaterThanOrEqual(header.y + header.height);
-      expect(
-        attributionRect.y + attributionRect.height,
-        `${stage} の出典表記の下端`,
-      ).toBeLessThanOrEqual(sheetRect.y);
-
+      await expectAttributionOnSheet(page, sheet, stage);
       await tapHandle(page);
     }
+  });
+});
+
+test("詳細のシートを出している間は、出典表記は詳細のシートの上端のすぐ上にある", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await tapHandle(page);
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    await expectAttributionOnSheet(page, detailSheet, "詳細の list");
+  });
+});
+
+test("ドラッグの途中も、出典表記はシートの上端に付いて動く", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const handle = await getRect(listHandle(page));
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 120, { steps: 6 });
+
+    const attribution = await getRect(page.locator(".maplibregl-ctrl-attrib"));
+    const sheetRect = await getRect(sheet);
+
+    expect(
+      Math.abs(attribution.y + attribution.height - sheetRect.y),
+      "ドラッグの途中の出典表記の下端とシートの上端の差",
+    ).toBeLessThanOrEqual(ATTRIBUTION_GAP_TOLERANCE_PX);
+    expect(sheetRect.y, "ドラッグの途中のシートの上端").toBeLessThan(
+      handle.y - 60,
+    );
+
+    await page.mouse.up();
   });
 });
 
