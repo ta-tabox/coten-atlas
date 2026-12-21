@@ -1132,20 +1132,6 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeUndefined();
   });
 
-  it("詳細の操作の行の閉じるボタンで閉じると、選択は外さず、シートを era の段へ下げる", async () => {
-    await renderMapCanvas();
-
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-
-    act(() => detailNavigationProps().onCollapse());
-
-    expect(bottomSheetProps().stage).toBe("era");
-    expect(
-      findElementOfType(bottomSheetProps().children, SeriesDetailBody),
-    ).toBeDefined();
-    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
-  });
-
   it("一覧でシリーズを押すと、押した行の波が見える間は、シートの段を変えない", async () => {
     await renderMapCanvas();
     const stage = bottomSheetProps().stage;
@@ -1170,25 +1156,6 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(
       propsOfElement(bottomSheetProps().eraSlider, SheetEraSlider).isSelected,
     ).toBe(true);
-  });
-
-  it("選択中は取っ手の下の「時代を変える」を出さず、era スライダーを隠したときだけ、詳細の操作の行へ「年表で見る」を出させて出し直す操作を渡す", async () => {
-    await renderMapCanvas();
-
-    expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(true);
-
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-
-    expect(bottomSheetProps().hasRestoreEraSliderButton).toBe(false);
-    expect(detailNavigationProps().hasRestoreEraSliderButton).toBe(false);
-
-    act(() => bottomSheetProps().onEraSliderShownChange(false));
-
-    expect(detailNavigationProps().hasRestoreEraSliderButton).toBe(true);
-
-    act(() => detailNavigationProps().onShowEraSlider());
-
-    expect(bottomSheetProps().isEraSliderShown).toBe(true);
   });
 
   it("詳細の「一覧へ」を押すと、選択が外れて一覧の中身へ戻る", async () => {
@@ -2231,7 +2198,6 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
 
     expect(bottomSheetProps().modeTabs).toBeNull();
-    expect(detailNavigationProps().hasRestoreEraSliderButton).toBe(false);
 
     act(() => {
       detailNavigationProps().onBackToList();

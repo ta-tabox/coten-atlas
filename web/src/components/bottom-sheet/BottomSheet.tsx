@@ -7,7 +7,6 @@
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
  * どちらも props で受け取り、取っ手のタップとスワイプが決めた段を `onStageChange`、era スライダーを出す操作を `onEraSliderShownChange` で返す。
  * 取っ手の行だけがタッチを受けるので、地図の上のパンとピンチは地図が受ける。
- * `full` の段では、取っ手の行の右端の閉じるボタンが、段をいくつ上げていても `era` の段へ一度で戻す。
  *
  * スワイプは、指が `SWIPE_THRESHOLD_PX` を超えて動いた時点で、動いた向きの隣の段へ移す。
  * 開きたい高さまで指を運ばなくても、短い移動で次の段へ届く。
@@ -26,7 +25,6 @@ import {
   useRef,
   useState,
 } from "react";
-import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import HistoryIcon from "@/components/icons/HistoryIcon";
 import {
   fullHeightPx,
@@ -274,20 +272,6 @@ export default function BottomSheet({
     </button>
   );
 
-  /** `full` の段でだけ出す、シートを `era` の段へ戻すボタンで、下向きの山形は era スライダーの × と取り違えない形にしてある。 */
-  const closeListButton = (
-    <button
-      type="button"
-      aria-label="一覧を閉じる"
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={() => onStageChange(SHEET_STAGE.era)}
-      className="group flex size-8 items-center justify-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
-    >
-      {/* スマホにはホバーが無いので、押したときにも山形を下へずらす。 */}
-      <ChevronDownIcon className="size-5 transition-transform duration-200 ease-tap group-hover:translate-y-0.5 group-active:translate-y-1 motion-reduce:transition-none" />
-    </button>
-  );
-
   return (
     <aside
       ref={sheetRef}
@@ -327,12 +311,6 @@ export default function BottomSheet({
         {isEraSliderHidden && hasRestoreEraSliderButton && (
           <div className="flex items-center px-3 pb-2">
             {restoreEraSliderButton}
-          </div>
-        )}
-
-        {stage === SHEET_STAGE.full && (
-          <div className="absolute inset-y-0 right-3 flex items-center">
-            {closeListButton}
           </div>
         )}
       </div>

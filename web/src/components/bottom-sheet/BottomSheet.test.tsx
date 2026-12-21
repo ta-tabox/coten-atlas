@@ -2,7 +2,7 @@
  * 検証するのは、段ごとに出る領域と、取っ手のタップ・キーボード・スワイプが段の変更として返ること、era スライダーの出し入れである。
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import type { SheetStage } from "@/lib/map/sheet";
@@ -257,35 +257,5 @@ describe("BottomSheet の目標の高さ", () => {
     const { onTargetHeightChange } = renderSheet("full");
 
     expect(onTargetHeightChange).toHaveBeenLastCalledWith(712);
-  });
-});
-
-describe("BottomSheet の閉じるボタン", () => {
-  it("full の段で押すと、段を飛ばして era の段を返す", () => {
-    const { onStageChange } = renderSheet("full");
-
-    fireEvent.click(screen.getByRole("button", { name: "一覧を閉じる" }));
-
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("era");
-  });
-
-  it("full の段より低い段では出さない", () => {
-    for (const stage of ["closed", "era", "list"] as const) {
-      renderSheet(stage);
-
-      expect(screen.queryByRole("button", { name: "一覧を閉じる" })).toBeNull();
-
-      cleanup();
-    }
-  });
-
-  it("押しても、取っ手のタップとして段を進めない", () => {
-    const { onStageChange } = renderSheet("full");
-    const button = screen.getByRole("button", { name: "一覧を閉じる" });
-
-    fireEvent.pointerDown(button, pointerAt(40));
-    fireEvent.pointerUp(button, pointerAt(40));
-
-    expect(onStageChange).not.toHaveBeenCalled();
   });
 });
