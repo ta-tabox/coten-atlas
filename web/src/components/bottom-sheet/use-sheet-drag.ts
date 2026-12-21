@@ -4,7 +4,7 @@
  * シートの上の指とマウスの押下を、シートを指に付けて動かすドラッグと、段を移すタップに分けて受けるフックを置く。
  * 段ごとのシートの高さと、離した後にどの段へ移すかの計算は持たず、高さは呼び出し側の `getStops`、行き先は `@/lib/map/sheet` が持つ。
  *
- * 押した指が最初に `TAP_SLOP_PX` を超えて動いた向きで、シートを動かすか、中身の操作に任せるかを一度だけ決める。
+ * 押した指が最初に動いた向き（`getPointerAxis`）で、シートを動かすか、中身の操作に任せるかを一度だけ決める。
  * 横なら中身（タグの帯のスクロール・era スライダー）に任せ、縦ならシートを動かす。
  * ただし `full` の段では、中身が先頭までスクロールしているときの下向きの動きだけをシートの移動に使い、それ以外は中身のスクロールに任せる。
  * ドラッグの間の高さは React の描画を通さずシートの `style.height` へ直に書き、離したときに行き先の段の高さへ書き戻してから `onStageChange` を呼ぶ。
@@ -16,6 +16,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { getPointerAxis } from "@/lib/gesture/axis";
 import {
   getBodyTapStage,
   getDragHeightPx,
@@ -25,9 +26,6 @@ import {
   type SheetStage,
   type SheetStop,
 } from "@/lib/map/sheet";
-
-/** 押した位置からこの距離（px）を超えて動いたら、タップでなく動かす操作として扱い、動いた向きを決める。 */
-const TAP_SLOP_PX = 6;
 
 /** 離したときの速さを、離す前のこの時間（ms）の間の動きから求める。 */
 const VELOCITY_WINDOW_MS = 100;
@@ -243,11 +241,13 @@ export function useSheetDrag({
     const dx = event.clientX - state.startX;
     const dy = event.clientY - state.startY;
 
-    if (Math.max(Math.abs(dx), Math.abs(dy)) <= TAP_SLOP_PX) {
+    const axis = getPointerAxis({ dx, dy });
+
+    if (axis === "pending") {
       return "pending";
     }
 
-    if (Math.abs(dx) > Math.abs(dy)) {
+    if (axis === "horizontal") {
       return "ignored";
     }
 

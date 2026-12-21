@@ -22,6 +22,7 @@ import {
   clampViewMin,
   type ViewRange,
 } from "@/lib/era/view";
+import { getPointerAxis } from "@/lib/gesture/axis";
 
 /** 押した位置からこの距離（px）を越えて動いたら、押している間の操作をドラッグとみなす。 */
 const DRAG_SLOP_PX = 4;
@@ -266,14 +267,16 @@ export function useEraTrackGesture({
     }
 
     if (active.isAwaitingDirection) {
-      const dx = Math.abs(event.clientX - active.downX);
-      const dy = Math.abs(event.clientY - active.downY);
+      const axis = getPointerAxis({
+        dx: event.clientX - active.downX,
+        dy: event.clientY - active.downY,
+      });
 
-      if (Math.max(dx, dy) <= DRAG_SLOP_PX) {
+      if (axis === "pending") {
         return;
       }
 
-      if (dy > dx) {
+      if (axis === "vertical") {
         finish();
 
         return;
