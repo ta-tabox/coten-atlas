@@ -7,7 +7,7 @@ import type { SeriesTimeRange } from "@/lib/schema/series";
 
 /**
  * 枠に対する横棒の左端と幅で、どちらも 0..1。
- * `left + width` は 1 を超えない。
+ * 描画する部品が枠の外へ横棒を出さずに配置へ使えるよう、`left + width` は 1 を超えない。
  */
 export type BarSpan = {
   left: number;
@@ -15,7 +15,7 @@ export type BarSpan = {
 };
 
 /** `value` を 0..1 の範囲に切る。 */
-function clamp01(value: number): number {
+function clampUnit(value: number): number {
   return Math.min(Math.max(value, 0), 1);
 }
 
@@ -24,16 +24,15 @@ function clamp01(value: number): number {
  * 枠の外へはみ出す部分は、左端を 0、右端を 1 で切る。
  * 枠と年が 1 年も重ならなければ、幅 0 を返す。
  *
- * どちらも両端の年を含むので、年 `y` の左端は `y - frame.start`、右端は `y + 1 - frame.start` を枠の年数で割った位置にする。
- * 1 年だけの範囲も幅を持つ。
+ * どちらも両端の年を含むので、1 年だけの範囲も幅を持つ。
  */
 export function getBarSpan(
   range: SeriesTimeRange,
   frame: SeriesTimeRange,
 ): BarSpan {
   const frameYears = frame.end - frame.start + 1;
-  const left = clamp01((range.start - frame.start) / frameYears);
-  const right = clamp01((range.end + 1 - frame.start) / frameYears);
+  const left = clampUnit((range.start - frame.start) / frameYears);
+  const right = clampUnit((range.end + 1 - frame.start) / frameYears);
 
   return { left, width: right - left };
 }
