@@ -103,7 +103,6 @@ export default function SeriesDetailBody({
           </h2>
 
           {/* 年代と地名の間の縦線は、後ろの要素の ::before が持つ。幅に収まらなければ、縦線を地名の先頭に付けたまま折り返す。 */}
-          {/* data-sheet-era-end を持つ要素の下端までが、スマホの幅の詳細のシートの era の段の高さになる。 */}
           {(period !== null || place !== null) && (
             <p
               data-sheet-era-end
