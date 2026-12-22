@@ -39,6 +39,8 @@
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
+  /* `--radius-control` の枠の内側に置くボタンの角の丸みで、枠の線（1px）と内側の余白（3px）の分を引き、枠の角と同じ中心の円にする。 */
+  --radius-control-inner: calc(var(--radius-control) - 0.25rem);
   /* 配信基盤のマークの角の丸みで、`SpotifyIcon` の四角の角（32px のときの `rx` 7）と同じ値を持つので、どちらかを変えるときは両方を直す。 */
   --radius-mark: 0.4375rem;
 

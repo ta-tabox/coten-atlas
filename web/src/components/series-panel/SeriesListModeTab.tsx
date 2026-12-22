@@ -30,7 +30,7 @@ export default function SeriesListModeTab({
           onPress();
         }
       }}
-      className={`flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-control px-1 text-[0.8125rem] whitespace-nowrap font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
+      className={`flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-control-inner px-1 text-[0.8125rem] whitespace-nowrap font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
       <span
