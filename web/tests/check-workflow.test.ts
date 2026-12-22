@@ -1,11 +1,13 @@
 /**
- * CI の Check（`.github/workflows/check.yml`）が、Playwright の project を漏れなく回すことのテストを置く。
+ * CI の Check（`.github/workflows/check.yml`）が、`web/` の Playwright の設定と版に合うことのテストを置く。
  *
  * CI は project を名指しして分けるので、`playwright.config.ts` に端末を足して `check.yml` へ足し忘れると、足した端末の検査が走らないまま緑になる。
+ * ブラウザは版ごとのイメージに入っているので、`@playwright/test` だけを上げると、手元の検査は通り、CI だけが落ちる。
  */
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import playwrightPackage from "@playwright/test/package.json";
 import { describe, expect, it } from "vitest";
 // biome-ignore lint/style/noRestrictedImports: 設定ファイルは `web/` の直下にあり、`@` の別名が指す範囲の外にある。
 import playwrightConfig from "../playwright.config";
@@ -67,5 +69,13 @@ describe("check.yml の matrix の project", () => {
     expect(
       listMismatchedProjects(["e2e-desktop"], ["e2e-*", "e2e-desktop"]),
     ).toEqual(["e2e-desktop"]);
+  });
+});
+
+describe("check.yml のコンテナのイメージ", () => {
+  it("タグの版が、入っている @playwright/test の版と一致する", () => {
+    expect(readFileSync(workflowPath, "utf8")).toContain(
+      `image: mcr.microsoft.com/playwright:v${playwrightPackage.version}-noble\n`,
+    );
   });
 });
