@@ -6,6 +6,7 @@
  * 選んだ点の芯の動き（`@/lib/map/layers/point-motion`）も `circle-radius` を毎フレーム設定し直すので、倍率を式の外の feature-state に置くと、二つの動きが同じ paint を取り合わない。
  */
 
+import { clampUnit } from "@/lib/map/clamp-unit";
 import { easeTap } from "@/lib/map/layers/point-motion";
 import {
   MAP_COLORS,
@@ -47,11 +48,6 @@ const APPEAR_RING_SPREAD_SCALE = 4;
 const APPEAR_RING_OPACITY = 0.5;
 
 const CORE_RADIUS = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
-
-/** `value` を 0 以上 1 以下に収めて返す。 */
-function clampUnit(value: number): number {
-  return Math.min(Math.max(value, 0), 1);
-}
 
 /**
  * 前の描画の事物の id（`previousIds`）と今の描画の事物の id（`currentIds`）から、今の描画で新しく現れた事物の id と、前の描画から消えた事物の id を返す。

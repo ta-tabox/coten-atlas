@@ -1,0 +1,33 @@
+/**
+ * シリーズを年の軸に並べる年表の、表示位置を求める純関数を置く。
+ */
+
+import { clampUnit } from "@/lib/map/clamp-unit";
+import type { SeriesTimeRange } from "@/lib/schema/series";
+
+/**
+ * 枠に対する横棒の左端と幅で、どちらも 0..1。
+ * 描画する部品が枠の外へ横棒を出さずに配置へ使えるよう、`left + width` は 1 を超えない。
+ */
+export type BarSpan = {
+  left: number;
+  width: number;
+};
+
+/**
+ * 年の範囲（`range`）の横棒を、枠にする年の範囲（`frame`）の中での左端と幅（0..1）にして返す。
+ * 枠の外へはみ出す部分は、左端を 0、右端を 1 で切る。
+ * 枠と年が 1 年も重ならなければ、幅 0 を返す。
+ *
+ * どちらも両端の年を含むので、1 年だけの範囲も幅を持つ。
+ */
+export function getBarSpan(
+  range: SeriesTimeRange,
+  frame: SeriesTimeRange,
+): BarSpan {
+  const frameYears = frame.end - frame.start + 1;
+  const left = clampUnit((range.start - frame.start) / frameYears);
+  const right = clampUnit((range.end + 1 - frame.start) / frameYears);
+
+  return { left, width: right - left };
+}
