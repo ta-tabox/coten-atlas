@@ -20,7 +20,7 @@ const workflowPath = path.join(
  *
  * 行が無ければ throw する。
  */
-function listMatrixProjects(workflow: string): string[] {
+function listMatrixPatterns(workflow: string): string[] {
   const line = workflow.match(/^\s+project: \[(.+)\]$/m);
 
   if (line === null) {
@@ -48,7 +48,7 @@ function listMismatchedProjects(
 
 describe("check.yml の matrix の project", () => {
   it("playwright.config.ts のすべての project に、ちょうど一つの指定が当たる", () => {
-    const patterns = listMatrixProjects(readFileSync(workflowPath, "utf8"));
+    const patterns = listMatrixPatterns(readFileSync(workflowPath, "utf8"));
     const names = (playwrightConfig.projects ?? []).map(
       ({ name }) => name ?? "",
     );
