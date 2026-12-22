@@ -5,8 +5,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import SheetSwap, {
-  useIsSheetLowered,
   useIsSheetShown,
+  useSheetSwapHeight,
 } from "@/components/bottom-sheet/SheetSwap";
 
 /** 囲んでいる `SheetSwap` が出しているかを文字で描く部品。 */
@@ -14,9 +14,9 @@ function ShownStateText({ name }: { name: string }) {
   return <p>{`${name}: ${useIsSheetShown() ? "出す" : "隠す"}`}</p>;
 }
 
-/** 囲んでいる `SheetSwap` が中のシートを下げているかを文字で描く部品。 */
-function LoweredStateText() {
-  return <p>{useIsSheetLowered() ? "下げる" : "上げる"}</p>;
+/** 囲んでいる `SheetSwap` が中のシートへ渡す高さを文字で描き、渡さなければ「段の高さ」と描く部品。 */
+function SwapHeightText() {
+  return <p>{useSheetSwapHeight() ?? "段の高さ"}</p>;
 }
 
 /** 次のフレームまで待つ。 */
@@ -97,46 +97,52 @@ describe("SheetSwap", () => {
     expect(screen.queryByText("スパルタ")).toBeNull();
   });
 
-  it("上に重ねるシートは、出すと決めた描画では下げたまま描き、次のフレームで上げる", async () => {
+  it("上に重ねるシートは、出すと決めた描画では前のシートの高さで描き、次のフレームで段の高さへ動かす", async () => {
     render(
       <SheetSwap isShown={true} motion="rise">
-        <LoweredStateText />
+        <SwapHeightText />
       </SheetSwap>,
     );
 
-    expect(screen.getByText("下げる")).toBeInTheDocument();
+    expect(screen.getByText("var(--sheet-height, 0px)")).toBeInTheDocument();
+    expect(swapFrame(/sheet-height/)).toHaveAttribute("data-sheet-swap-parked");
 
     await nextFrame();
 
-    expect(screen.getByText("上げる")).toBeInTheDocument();
+    expect(screen.getByText("段の高さ")).toBeInTheDocument();
+    expect(swapFrame(/段の高さ/)).not.toHaveAttribute("data-sheet-swap-parked");
   });
 
-  it("上に重ねるシートは、隠すとすぐに下げる", async () => {
+  it("上に重ねるシートは、隠すとすぐに高さ 0 へ縮め、縮めきると前のシートの高さで待つ", async () => {
     const { rerender } = render(
       <SheetSwap isShown={true} motion="rise">
-        <LoweredStateText />
+        <SwapHeightText />
       </SheetSwap>,
     );
 
     await nextFrame();
     rerender(
       <SheetSwap isShown={false} motion="rise">
-        <LoweredStateText />
+        <SwapHeightText />
       </SheetSwap>,
     );
 
-    expect(screen.getByText("下げる")).toBeInTheDocument();
+    expect(screen.getByText("0px")).toBeInTheDocument();
+
+    fireEvent.transitionEnd(swapFrame(/0px/), { propertyName: "height" });
+
+    expect(screen.getByText("var(--sheet-height, 0px)")).toBeInTheDocument();
   });
 
   it("下に置くシートは、隠しても下げず、高さを残したまま透明にする", () => {
     render(
       <SheetSwap isShown={false} motion="fade">
-        <LoweredStateText />
+        <SwapHeightText />
       </SheetSwap>,
     );
 
-    expect(screen.getByText("上げる")).toBeInTheDocument();
-    expect(swapFrame(/上げる/)).toHaveAttribute(
+    expect(screen.getByText("段の高さ")).toBeInTheDocument();
+    expect(swapFrame(/段の高さ/)).toHaveAttribute(
       "data-sheet-swap-motion",
       "fade",
     );
@@ -145,17 +151,17 @@ describe("SheetSwap", () => {
   it("上に重ねるシートは、上げてから高さの動きが終わるまで、枠に `data-sheet-rising` を付ける", async () => {
     render(
       <SheetSwap isShown={true} motion="rise">
-        <LoweredStateText />
+        <SwapHeightText />
       </SheetSwap>,
     );
 
     await nextFrame();
 
-    expect(swapFrame(/上げる/)).toHaveAttribute("data-sheet-rising");
+    expect(swapFrame(/段の高さ/)).toHaveAttribute("data-sheet-rising");
 
-    fireEvent.transitionEnd(swapFrame(/上げる/), { propertyName: "height" });
+    fireEvent.transitionEnd(swapFrame(/段の高さ/), { propertyName: "height" });
 
-    expect(swapFrame(/上げる/)).not.toHaveAttribute("data-sheet-rising");
+    expect(swapFrame(/段の高さ/)).not.toHaveAttribute("data-sheet-rising");
   });
 
   it("一度も出していないシートの枠には `data-sheet-swap-shown` を付けず、出した後に隠すと付けたままにする", () => {

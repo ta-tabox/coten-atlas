@@ -450,7 +450,7 @@ describe("BottomSheet の出典表記の位置", () => {
     ).toBe(`${LIST_HEIGHT_PX}px`);
   });
 
-  it("SheetSwap が下げているシートは、段にかかわらず高さを 0 にする", () => {
+  it("SheetSwap が隠しているシートは、段にかかわらず、前に出していたシートの高さ（`--sheet-height`）を取る", () => {
     render(
       <SheetSwap isShown={false} motion="rise">
         <BottomSheet
@@ -468,7 +468,9 @@ describe("BottomSheet の出典表記の位置", () => {
       </SheetSwap>,
     );
 
-    expect(screen.getByTestId("detail-sheet").style.height).toBe("0px");
+    expect(screen.getByTestId("detail-sheet").style.height).toBe(
+      "var(--sheet-height, 0px)",
+    );
   });
 
   it("SheetSwap が隠しているシートは、--sheet-height も目標の高さも書かない", () => {

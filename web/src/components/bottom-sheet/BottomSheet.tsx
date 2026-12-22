@@ -18,8 +18,8 @@ import {
   useState,
 } from "react";
 import {
-  useIsSheetLowered,
   useIsSheetShown,
+  useSheetSwapHeight,
 } from "@/components/bottom-sheet/SheetSwap";
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
 import HistoryIcon from "@/components/icons/HistoryIcon";
@@ -142,7 +142,7 @@ export default function BottomSheet({
 }: BottomSheetProps) {
   const bodyId = useId();
   const isShown = useIsSheetShown();
-  const isLowered = useIsSheetLowered();
+  const swapHeight = useSheetSwapHeight();
   const sheetRef = useRef<HTMLElement>(null);
   const handleRowRef = useRef<HTMLDivElement>(null);
   const handleButtonRef = useRef<HTMLButtonElement>(null);
@@ -266,8 +266,8 @@ export default function BottomSheet({
     </button>
   );
 
-  // 囲む `SheetSwap` が下げている間は高さを 0 にし、出すときに高さ 0 から段の高さへ伸ばして、シートを下から上げる。
-  const heightStyle = isLowered ? "0px" : getHeightStyle(stage, measured);
+  // 囲む `SheetSwap` が高さを渡している間は、段の高さでなくその高さを取る。
+  const heightStyle = swapHeight ?? getHeightStyle(stage, measured);
 
   return (
     <aside

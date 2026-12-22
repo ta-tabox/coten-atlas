@@ -331,7 +331,43 @@ test("全面の段で一覧から選んで詳細を閉じると、一覧のシ�
   });
 });
 
-test("全面の段で閉じた詳細のシートをもう一度開くと、詳細のシートは下から上がり、出典表記も上端に付いて下から上がる", async ({
+test("全面の段の一覧から選ぶと、詳細のシートは一覧のシートの上端から動き始める", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
+    await tapHandle(page);
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+
+    const listRect = await getRect(sheet);
+
+    // 詳細のシートを出すと決めた描画の上端を、枠の属性が変わった直後に測る。
+    const startTop = page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const frame = document.querySelectorAll("[data-sheet-swap]")[1];
+
+          new MutationObserver((_, observer) => {
+            const aside = frame.querySelector("[data-bottom-sheet]");
+
+            if (frame.getAttribute("data-sheet-swap") === "in" && aside) {
+              observer.disconnect();
+              resolve(aside.getBoundingClientRect().top);
+            }
+          }).observe(frame, { attributes: true });
+        }),
+    );
+
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    expect(
+      Math.abs((await startTop) - listRect.y),
+      `一覧のシートの上端 ${listRect.y}`,
+    ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
+  });
+});
+
+test("全面の段で閉じた詳細のシートをもう一度開くと、詳細のシートも出典表記も、止まる位置より上へ大きく越えない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
