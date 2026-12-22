@@ -435,7 +435,7 @@ export default function MapCanvas({
 
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}
-      <div className="absolute inset-x-0 top-0 z-20">
+      <div className="absolute inset-x-0 top-0 z-(--z-header)">
         <SiteHeader />
       </div>
 
@@ -478,7 +478,7 @@ export default function MapCanvas({
           onDeselect={() => deselectAfterPress()}
         />
       ) : (
-        <div className="absolute inset-x-0 bottom-0 z-10">
+        <div className="absolute inset-x-0 bottom-0 z-(--z-panel)">
           <MobileMapSheet
             listStage={sheetStage}
             onListStageChange={setSheetStage}
