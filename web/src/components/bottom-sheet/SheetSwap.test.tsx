@@ -2,7 +2,7 @@
  * 検証するのは、隠すと操作から外すことと、中身が null になっても最後の中身を描き続けることと、中のシートへ出しているかと下げているかを伝えることである。
  */
 
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import SheetSwap, {
   useIsSheetLowered,
@@ -140,5 +140,21 @@ describe("SheetSwap", () => {
       "data-sheet-swap-motion",
       "fade",
     );
+  });
+
+  it("上に重ねるシートは、上げてから高さの動きが終わるまで、枠に `data-sheet-rising` を付ける", async () => {
+    render(
+      <SheetSwap isShown={true} motion="rise">
+        <LoweredStateText />
+      </SheetSwap>,
+    );
+
+    await nextFrame();
+
+    expect(swapFrame(/上げる/)).toHaveAttribute("data-sheet-rising");
+
+    fireEvent.transitionEnd(swapFrame(/上げる/), { propertyName: "height" });
+
+    expect(swapFrame(/上げる/)).not.toHaveAttribute("data-sheet-rising");
   });
 });

@@ -47,6 +47,8 @@
   --ease-sheet: cubic-bezier(0.22, 1.35, 0.36, 1);
   /* スマホの幅のシートの高さと、シートの中の領域が開閉する時間。 */
   --duration-sheet: 450ms;
+  /* 一覧のシートと詳細のシートを入れ替えるとき、詳細のシートが上がる・下がる時間と、一覧のシートが消える時間。 */
+  --duration-sheet-swap: 250ms;
 
   /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
@@ -320,20 +322,31 @@
 }
 
 /* 一覧のシートと詳細のシートを入れ替えるとき、上に重ねる詳細のシート（`rise`）は、高さの動きで下から出して下へ戻す。
-   下に置く一覧のシート（`fade`）は、詳細のシートが上がり始めると同時に少し下へ動かしながら、薄く残って見えないよう詳細が上がりきるより早く透明にし、詳細のシートが下がり始めると同時に、少し下から戻しながら、下がりきるより早く出し終える。
-   どちらも、隠す動きが終わってから見えなくする。 */
+   入れ替えの間だけ高さの動きを段の移る動きより短くし、上側へ影を付けて、一覧のシートの上へ重なって見せる。
+   下に置く一覧のシート（`fade`）は、詳細のシートが上がる間は少し下へ動かしながら薄くして下に見せ、上がりきるのと同時に消す。
+   詳細のシートが下がり始めると、一覧のシートを少し下から戻しながら、下がりきるより早く出し終える。 */
+[data-sheet-swap-motion="rise"] [data-bottom-sheet] {
+  box-shadow: 0 -0.25rem 1rem
+    color-mix(in srgb, var(--color-ink) 15%, transparent);
+}
+
+[data-sheet-swap-motion="rise"][data-sheet-swap="out"] [data-bottom-sheet],
+[data-sheet-swap-motion="rise"][data-sheet-rising] [data-bottom-sheet] {
+  transition-duration: var(--duration-sheet-swap);
+}
+
 [data-sheet-swap="out"] {
   visibility: hidden;
-  transition: visibility 0s linear var(--duration-sheet);
+  transition: visibility 0s linear var(--duration-sheet-swap);
 }
 
 [data-sheet-swap="out"][data-sheet-swap-motion="fade"] {
   opacity: 0;
   translate: 0 3rem;
   transition:
-    opacity 100ms ease-out,
-    translate 150ms ease-in,
-    visibility 0s linear 150ms;
+    opacity var(--duration-sheet-swap) linear,
+    translate var(--duration-sheet-swap) ease-in,
+    visibility 0s linear var(--duration-sheet-swap);
 }
 
 [data-sheet-swap="in"][data-sheet-swap-motion="fade"] {
