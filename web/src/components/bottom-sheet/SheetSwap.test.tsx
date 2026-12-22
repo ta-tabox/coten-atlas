@@ -157,4 +157,27 @@ describe("SheetSwap", () => {
 
     expect(swapFrame(/上げる/)).not.toHaveAttribute("data-sheet-rising");
   });
+
+  it("一度も出していないシートの枠には `data-sheet-swap-shown` を付けず、出した後に隠すと付けたままにする", () => {
+    const { rerender } = render(
+      <SheetSwap isShown={false} motion="fade">
+        <p>一覧</p>
+      </SheetSwap>,
+    );
+
+    expect(swapFrame(/一覧/)).not.toHaveAttribute("data-sheet-swap-shown");
+
+    rerender(
+      <SheetSwap isShown={true} motion="fade">
+        <p>一覧</p>
+      </SheetSwap>,
+    );
+    rerender(
+      <SheetSwap isShown={false} motion="fade">
+        <p>一覧</p>
+      </SheetSwap>,
+    );
+
+    expect(swapFrame(/一覧/)).toHaveAttribute("data-sheet-swap-shown");
+  });
 });

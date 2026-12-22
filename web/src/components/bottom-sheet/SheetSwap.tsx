@@ -3,7 +3,7 @@
 /**
  * スマホの幅で一覧のシートと詳細のシートを入れ替えるときに、1 枚のシートを出し入れする枠を描く部品を置く。
  * 上に重ねるシート（`motion` が `rise`）は高さ 0 から段の高さへ伸ばして下から出し、高さ 0 へ縮めて下へ戻す。
- * 下に置くシート（`motion` が `fade`）は高さを変えず、上のシートが上がる間は少し下へ動かしながら薄くして下に見せ、出すときは少し下から戻しながら、上のシートが下がりきるより早く出し終える。
+ * 下に置くシート（`motion` が `fade`）は高さを変えず、上のシートが上がるのと同じ時間で下へ下げきって消し、出すときは少し下から戻しながら、上のシートが下がりきるより早く出し終える。
  * 動きの時間は `globals.css` の `[data-sheet-swap]` が持ち、上がる間（`data-sheet-rising`）だけ、上のシートの高さの動きを段の移る動きより短くする。
  *
  * 隠すときも中身を描き続けるので、一覧のシートは段とスクロールの位置を残したまま戻る。
@@ -53,9 +53,14 @@ export default function SheetSwap({
   const [keptChildren, setKeptChildren] = useState(children);
   const [isRaised, setIsRaised] = useState(false);
   const [isRising, setIsRising] = useState(false);
+  const [hasBeenShown, setHasBeenShown] = useState(isShown);
 
   if (children !== null && children !== keptChildren) {
     setKeptChildren(children);
+  }
+
+  if (isShown && !hasBeenShown) {
+    setHasBeenShown(true);
   }
 
   // 出すと決めた描画では高さ 0 のまま描き、次のフレームで段の高さへ上げる。
@@ -84,6 +89,7 @@ export default function SheetSwap({
         data-sheet-swap={isShown ? "in" : "out"}
         data-sheet-swap-motion={motion}
         data-sheet-rising={isRising || undefined}
+        data-sheet-swap-shown={hasBeenShown || undefined}
         inert={!isShown}
         // 上がりきったら、段の移る動きを入れ替えの短い時間から元の時間へ戻す。
         onTransitionEnd={(event) => {
