@@ -4,7 +4,7 @@
  * スマホの幅で一覧のシートと詳細のシートを入れ替えるときに、1 枚のシートを出し入れする枠を描く部品を置く。
  * 上に重ねるシート（`motion` が `rise`）は、前に出していたシートの高さから段の高さへ伸び縮みさせて出し、高さ 0 へ縮めて下へ戻す。
  * 下に置くシート（`motion` が `fade`）は高さを変えず、上のシートが上がるのと同じ時間で下へ下げきって消し、出すときは動かさず、上のシートの奥にすぐ出す。
- * 動きの時間は `globals.css` の `[data-sheet-swap]` が持ち、上がる間（`data-sheet-rising`）だけ、上のシートの高さの動きを段の移る動きより短くする。
+ * 上のシートの高さの状態は枠の `data-sheet-swap-phase` に書き、動きの時間は `globals.css` の `[data-sheet-swap]` が持つ。
  *
  * 隠すときも中身を描き続けるので、一覧のシートは段とスクロールの位置を残したまま戻る。
  * `children` が null になっても、下へ戻る動きの間に中身が消えないよう、最後に受け取った中身を描く。
@@ -16,8 +16,11 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
 
 /**
  * 枠の中のシートを出しているかと、段の高さの代わりにシートへ渡す `height` の値。
@@ -32,9 +35,9 @@ const SheetSwapContext = createContext<SheetSwapState>({
 
 /**
  * 上に重ねるシートの高さの状態。
- * `raised` は段の高さ、`lowering` は高さ 0 へ縮める途中、`parked` は前に出していたシートの高さ（`--sheet-height`）に合わせて待つ状態である。
+ * `parked` は隠して前に出していたシートの高さ（`--sheet-height`）に動きなしで合わせて待ち、`rising` は段の高さへ動く途中、`raised` は段の高さ、`lowering` は高さ 0 へ縮める途中である。
  */
-type RisePhase = "raised" | "lowering" | "parked";
+type RisePhase = "parked" | "rising" | "raised" | "lowering";
 
 /** `parked` の間のシートの高さで、出しているシートが書く `--sheet-height` を読む。 */
 const PARKED_HEIGHT = "var(--sheet-height, 0px)";
@@ -65,65 +68,67 @@ export default function SheetSwap({
   motion,
   children,
 }: SheetSwapProps) {
-  const [keptChildren, setKeptChildren] = useState(children);
   const [phase, setPhase] = useState<RisePhase>("parked");
-  const [isRising, setIsRising] = useState(false);
 
-  if (children !== null && children !== keptChildren) {
-    setKeptChildren(children);
+  // 中身が null になった描画では、下へ戻る動きの間に中身が消えないよう、前の描画の中身を描く。
+  const lastChildren = useRef(children);
+
+  useLayoutEffect(() => {
+    if (children !== null) {
+      lastChildren.current = children;
+    }
+  });
+
+  // 隠すと決めた描画から、高さ 0 へ縮め始める。
+  // 動きを減らす設定では縮める動きが終わった合図（`transitionend`）が来ないので、縮める途中を経ずに待つ状態へ移す。
+  if (!isShown && (phase === "rising" || phase === "raised")) {
+    setPhase(readReducedMotion() ? "parked" : "lowering");
   }
 
   // 出すと決めた描画では前のシートの高さのまま描き、次のフレームで段の高さへ動かす。
   // 同じ描画で動かすと、前のシートの高さを経ずに段の高さで現れ、前のシートの位置から出る動きにならない。
   useEffect(() => {
     if (!isShown) {
-      setPhase((previous) => (previous === "parked" ? "parked" : "lowering"));
-      setIsRising(false);
-
       return;
     }
 
-    const frame = requestAnimationFrame(() => {
-      setPhase("raised");
-      setIsRising(motion === "rise");
-    });
+    const frame = requestAnimationFrame(() =>
+      setPhase(readReducedMotion() ? "raised" : "rising"),
+    );
 
     return () => cancelAnimationFrame(frame);
-  }, [isShown, motion]);
-
-  // 隠すと決めた描画では、effect が `phase` を変える前から高さ 0 へ縮め始める。
-  const currentPhase = !isShown && phase === "raised" ? "lowering" : phase;
-  const height = getSwapHeight(motion, currentPhase);
+  }, [isShown]);
 
   return (
-    <SheetSwapContext value={{ isShown, height }}>
+    <SheetSwapContext value={{ isShown, height: getSwapHeight(motion, phase) }}>
       <div
         data-sheet-swap={isShown ? "in" : "out"}
         data-sheet-swap-motion={motion}
-        data-sheet-rising={isRising || undefined}
-        data-sheet-swap-parked={
-          (motion === "rise" && height === PARKED_HEIGHT) || undefined
-        }
+        data-sheet-swap-phase={motion === "rise" ? phase : undefined}
         inert={!isShown}
-        // 上がりきったら、段の移る動きを入れ替えの短い時間から元の時間へ戻す。
-        // 下げきったら、次に出すときに前のシートの高さから動かせるよう、前のシートの高さで待つ。
         onTransitionEnd={(event) => {
-          if (event.propertyName !== "height") {
-            return;
-          }
-
-          setIsRising(false);
-
-          if (!isShown) {
-            setPhase("parked");
+          if (event.propertyName === "height") {
+            setPhase(getPhaseAfterTransition);
           }
         }}
         className="absolute inset-x-0 bottom-0"
       >
-        {children ?? keptChildren}
+        {children ?? lastChildren.current}
       </div>
     </SheetSwapContext>
   );
+}
+
+/**
+ * 高さの動きが終わった後の状態を返す。
+ * 上がりきったら段の高さに留め、下げきったら、次に出すときに前のシートの高さから動かせるよう、前のシートの高さで待つ。
+ */
+function getPhaseAfterTransition(phase: RisePhase): RisePhase {
+  if (phase === "rising") {
+    return "raised";
+  }
+
+  return phase === "lowering" ? "parked" : phase;
 }
 
 /**
@@ -134,7 +139,7 @@ function getSwapHeight(
   motion: SheetSwapProps["motion"],
   phase: RisePhase,
 ): string | null {
-  if (motion === "fade" || phase === "raised") {
+  if (motion === "fade" || phase === "rising" || phase === "raised") {
     return null;
   }
 

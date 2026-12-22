@@ -3,7 +3,7 @@
  */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import SheetSwap, {
   useIsSheetShown,
   useSheetSwapHeight,
@@ -105,12 +105,18 @@ describe("SheetSwap", () => {
     );
 
     expect(screen.getByText("var(--sheet-height, 0px)")).toBeInTheDocument();
-    expect(swapFrame(/sheet-height/)).toHaveAttribute("data-sheet-swap-parked");
+    expect(swapFrame(/sheet-height/)).toHaveAttribute(
+      "data-sheet-swap-phase",
+      "parked",
+    );
 
     await nextFrame();
 
     expect(screen.getByText("段の高さ")).toBeInTheDocument();
-    expect(swapFrame(/段の高さ/)).not.toHaveAttribute("data-sheet-swap-parked");
+    expect(swapFrame(/段の高さ/)).toHaveAttribute(
+      "data-sheet-swap-phase",
+      "rising",
+    );
   });
 
   it("上に重ねるシートは、隠すとすぐに高さ 0 へ縮め、縮めきると前のシートの高さで待つ", async () => {
@@ -148,7 +154,7 @@ describe("SheetSwap", () => {
     );
   });
 
-  it("上に重ねるシートは、上げてから高さの動きが終わるまで、枠に `data-sheet-rising` を付ける", async () => {
+  it("上に重ねるシートは、上げてから高さの動きが終わるまでを上がる途中とし、終わると段の高さに留める", async () => {
     render(
       <SheetSwap isShown={true} motion="rise">
         <SwapHeightText />
@@ -157,10 +163,40 @@ describe("SheetSwap", () => {
 
     await nextFrame();
 
-    expect(swapFrame(/段の高さ/)).toHaveAttribute("data-sheet-rising");
+    expect(swapFrame(/段の高さ/)).toHaveAttribute(
+      "data-sheet-swap-phase",
+      "rising",
+    );
 
     fireEvent.transitionEnd(swapFrame(/段の高さ/), { propertyName: "height" });
 
-    expect(swapFrame(/段の高さ/)).not.toHaveAttribute("data-sheet-rising");
+    expect(swapFrame(/段の高さ/)).toHaveAttribute(
+      "data-sheet-swap-phase",
+      "raised",
+    );
+  });
+
+  it("動きを減らす設定では、上に重ねるシートを隠すと、縮める動きを待たずに前のシートの高さで待つ", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true })),
+    );
+
+    const { rerender } = render(
+      <SheetSwap isShown={true} motion="rise">
+        <SwapHeightText />
+      </SheetSwap>,
+    );
+
+    await nextFrame();
+    rerender(
+      <SheetSwap isShown={false} motion="rise">
+        <SwapHeightText />
+      </SheetSwap>,
+    );
+
+    expect(screen.getByText("var(--sheet-height, 0px)")).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
   });
 });
