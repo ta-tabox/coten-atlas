@@ -331,7 +331,7 @@
   opacity: 0;
   translate: 0 3rem;
   transition:
-    opacity 150ms ease-in,
+    opacity 100ms ease-out,
     translate 150ms ease-in,
     visibility 0s linear 150ms;
 }
