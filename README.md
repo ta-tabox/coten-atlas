@@ -78,7 +78,7 @@ MapLibre が出す DOM は canvas と attribution だけで、Popup と built-in
 
 ## 検証と開発の進め方
 
-判定は `web/` で打つ `pnpm check` の一本で、手元と CI（`.github/workflows/check.yml`）が同じものを回す。
+判定は `web/` で打つ `pnpm check` の一本で、CI（`.github/workflows/check.yml`）は同じ段を並列のジョブに分けて回す。
 `pnpm check` は `tsc`・Biome・Vitest・`next build`・Playwright のスモークを安い順に回し、スモークは外部への通信を遮断して配信物が自足しているかを見る。
 Vitest は、`catalog/` の現物がスキーマとファイルをまたぐ参照の整合に合うかも検査する。
 main への push で `.github/workflows/deploy.yml` が GitHub Pages へ配信し、配信の直後に公開ページの `src`・`href` へ到達できるかを確かめる。

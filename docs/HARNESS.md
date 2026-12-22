@@ -59,11 +59,23 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 入っていないと L4 と L5 だけが落ちる。
 入れるのは §3 の準備（`pnpm exec playwright install chromium webkit` と、WebKit の OS の依存の `pnpm exec playwright install-deps webkit`）である。
 
-- **赤のままコミットしない。** 回し方は「`pnpm check` → 緑ならコミット」
+コミットと push の前に、次の表のコマンドを回す。
+コマンドが一つでも失敗したら、直して通るまで、コミットも push もしない。
+
+| 時点                                   | 回すコマンド                                                           | 通ると担保すること                             | 担保しないこと                               |
+| -------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
+| コミット                               | `pnpm check:static`                                                    | 型・規約・ユニットテスト（L0〜L2）             | ビルドとブラウザでの動き（L3〜L5）           |
+| 画面の操作・配置・動きを変えたコミット | `pnpm check:static`・`pnpm build`・`pnpm e2e tests/e2e/<名前>.spec.ts` | L0〜L3 と、変えた画面の操作と配置（L5 の一部） | 配信物の自足（L4）と、ほかの画面の操作と配置 |
+| push                                   | `pnpm check`                                                           | すべての段（L0〜L5）                           | 人間の目視に任せる見た目と手触り             |
+
+- `pnpm e2e` に渡す spec は、画面を変えた人が選ぶ
+  選べなければ、引数を付けずに `pnpm e2e` で全部を回す
+- `pnpm e2e` は `out/` を開くので、先に `pnpm build` を回さないと変更の前の画面を検査する
 - 口を増やさない。切り分けのために個別スクリプトを単体で叩くのは構わないが、
   「これが緑なら閉じてよい」と言えるのは `pnpm check` だけ
-- 機械判定を `pnpm check` の一本にする理由は [ADR-20260914-pnpm-check-current-form（判定を `pnpm check` の一本にする）](adr/20260914-pnpm-check-current-form.md) が持つ
-- CI も同じ一本を回す（`.github/workflows/check.yml`）
+- 機械判定を `pnpm check` の一本にし、段ごとに回す時点を分ける理由は [ADR-20261222-pnpm-check-parallel-ci（判定の口と、段を回す時点）](adr/20261222-pnpm-check-parallel-ci.md) が持つ
+- CI は `pnpm check` と同じ段を並列のジョブに分けて回す（`.github/workflows/check.yml`）
+  連鎖へ段を足すときは、`check.yml` のジョブへも足す
 
 ランタイムの版は `mise.toml` の `[tools]` が固定する（node / pnpm）。
 固定を立てずに走らせると、手元と CI と意味が揃わない。
@@ -85,6 +97,8 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 `Check` と自動レビューは起動条件が違うので、push の後に待つものを取り違えない。
 
 - **`Check`（`check.yml`）は PR への push ごとに走る**。`pull_request` にフィルタを置いていないので、md 一枚の変更でも回る
+  main の必須の検査は、すべてのジョブの結果をまとめるジョブ `check` だけである
+  `docs/`・`.claude/`・md だけを変える PR では、ビルドとブラウザを立てる段（L3〜L5）のジョブ `browser` が skipped になる
   同期のボットが開く PR（ブランチ `sync/episodes`）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
 - **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
@@ -242,7 +256,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 | クラウド環境のネットワーク設定         | 許可ドメイン（§4）                                                                                        |
 | `.claude/skills/`                      | 同梱の規約 skill。外部由来のものの出所は各 skill の `SOURCE.md` が持つ                                    |
 | `mise.toml`（ルート）                  | `[tools]` のみ。ランタイム版の固定。`mise-action` もルートで読む                                          |
-| `web/package.json`                     | `pnpm check` を含む scripts                                                                               |
+| `web/package.json`                     | `pnpm check` と `pnpm check:static` を含む scripts                                                        |
 | リポジトリの Actions の secrets        | 定期実行の同期が読む Spotify の認証情報（`.github/workflows/sync.yml` の job `sync` の「Sync feed」の段） |
 
 リモートで効かせたい設定はリポジトリに置く。
