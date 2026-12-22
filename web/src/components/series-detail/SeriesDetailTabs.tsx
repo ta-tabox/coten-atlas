@@ -5,6 +5,8 @@
  * どのタブを選んでいるかと区画の中身は持たず、`SeriesDetailSheetBody` が持つ。
  */
 
+import type { ReactNode } from "react";
+
 /** 詳細の区画の種類。 */
 export type SeriesDetailTabId = "episodes" | "related";
 
@@ -25,16 +27,22 @@ type SeriesDetailTabsProps = {
   selectedId: SeriesDetailTabId;
   /** 選んでいるタブを押したときも呼ぶ。 */
   onPress: (id: SeriesDetailTabId) => void;
+  /**
+   * 行の右端に置く、選んでいる区画の操作。
+   * null なら置かない。
+   */
+  action: ReactNode;
 };
 
-/** `tabs` のタブを左から並べ、選んでいるタブを下線と太字で示す。 */
+/** `tabs` のタブを左から並べ、選んでいるタブを下線と太字で示し、右端に `action` を置く。 */
 export default function SeriesDetailTabs({
   tabs,
   selectedId,
   onPress,
+  action,
 }: SeriesDetailTabsProps) {
   return (
-    <div data-detail-tabs className="flex gap-5 border-b border-rule">
+    <div data-detail-tabs className="flex gap-4 border-b border-rule">
       {tabs.map(({ id, label, count }) => {
         const isSelected = id === selectedId;
 
@@ -44,7 +52,7 @@ export default function SeriesDetailTabs({
             type="button"
             aria-pressed={isSelected}
             onClick={() => onPress(id)}
-            className={`-mb-px flex h-10 cursor-pointer items-center gap-1 border-b-2 text-[0.875rem] whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-point font-bold text-heading" : "border-transparent font-medium text-ink-muted hover:text-ink"}`}
+            className={`-mb-px flex h-10 flex-none cursor-pointer items-center gap-1 border-b-2 text-[0.875rem] whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-point font-bold text-heading" : "border-transparent font-medium text-ink-muted hover:text-ink"}`}
           >
             {label}
             {count !== null && (
@@ -53,6 +61,9 @@ export default function SeriesDetailTabs({
           </button>
         );
       })}
+      {action !== null && (
+        <div className="ml-auto min-w-0 self-center">{action}</div>
+      )}
     </div>
   );
 }

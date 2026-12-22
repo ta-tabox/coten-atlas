@@ -126,6 +126,19 @@ describe("SeriesDetailSheetBody", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("YouTube の公式チャンネルへのリンクは、エピソードのタブを選んでいる間だけ出す", () => {
+    render(<SheetFixture />);
+
+    expect(screen.getByRole("link", { name: /YouTube/ })).toHaveAttribute(
+      "href",
+      "https://www.youtube.com/@cotenradio",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /近い主題/ }));
+
+    expect(screen.queryByRole("link", { name: /YouTube/ })).toBeNull();
+  });
+
   it("近い主題が 0 件なら、近い主題のタブを出さない", () => {
     render(<SheetFixture relatedSeries={[]} />);
 

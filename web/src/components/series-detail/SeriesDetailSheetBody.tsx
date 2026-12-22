@@ -32,6 +32,11 @@ type DetailSection = SeriesDetailTab & {
   /** false なら、タブも中身も出さない。 */
   isShown: boolean;
   content: ReactNode;
+  /**
+   * このタブを選んでいる間、タブの行の右端に置く操作。
+   * null なら置かない。
+   */
+  action: ReactNode;
 };
 
 type SeriesDetailSheetBodyProps = SeriesDetailValues & {
@@ -78,13 +83,11 @@ export default function SeriesDetailSheetBody({
       label: "エピソード",
       count: null,
       isShown: true,
-      content: (
-        <>
-          <EpisodeList state={episodes} waitBeforeOpen={expandSheet} />
-          <div className="flex justify-end pt-2">
-            <YouTubeChannelLink />
-          </div>
-        </>
+      content: <EpisodeList state={episodes} waitBeforeOpen={expandSheet} />,
+      action: (
+        <div className="rounded-full border border-rule px-1">
+          <YouTubeChannelLink />
+        </div>
       ),
     },
     {
@@ -100,6 +103,7 @@ export default function SeriesDetailSheetBody({
           />
         </div>
       ),
+      action: null,
     },
   ];
   const shownSections = sections.filter((section) => section.isShown);
@@ -177,6 +181,7 @@ export default function SeriesDetailSheetBody({
               tabs={shownSections}
               selectedId={selected.id}
               onPress={pressTab}
+              action={selected.action}
             />
           </div>
           {selected.content}

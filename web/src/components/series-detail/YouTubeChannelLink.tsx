@@ -22,7 +22,7 @@ export default function YouTubeChannelLink() {
       className="group flex items-center gap-1.5 rounded-control px-1.5 py-1 text-[0.8rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
     >
       <YouTubeIcon className="h-5 w-5 flex-none" />
-      <span>@cotenradio</span>
+      <span className="truncate">@cotenradio</span>
       <ArrowUpRightIcon className="-ml-0.5 size-3 flex-none text-ink-muted" />
       <span className="sr-only">
         （YouTube の公式チャンネルを新しいタブで開く）
