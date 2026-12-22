@@ -1,9 +1,9 @@
 /**
- * 数を 0 以上 1 以下に収める計算を見る。
+ * 0 以上 1 以下の値を扱う計算を見る。
  */
 
 import { describe, expect, it } from "vitest";
-import { clampUnit } from "@/lib/map/clamp-unit";
+import { clampUnit } from "@/lib/unit-interval";
 
 describe("clampUnit", () => {
   it("0 以上 1 以下の値は、そのまま返す", () => {

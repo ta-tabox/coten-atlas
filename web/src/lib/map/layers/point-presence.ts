@@ -6,7 +6,6 @@
  * 選んだ点の芯の動き（`@/lib/map/layers/point-motion`）も `circle-radius` を毎フレーム設定し直すので、倍率を式の外の feature-state に置くと、二つの動きが同じ paint を取り合わない。
  */
 
-import { clampUnit } from "@/lib/map/clamp-unit";
 import { easeTap } from "@/lib/map/layers/point-motion";
 import {
   MAP_COLORS,
@@ -14,6 +13,7 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { clampUnit } from "@/lib/unit-interval";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]
