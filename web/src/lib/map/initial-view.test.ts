@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import {
   getInitialCenter,
   getInitialEraPosition,
-  getInitialSheetStage,
 } from "@/lib/map/initial-view";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import { parseEras } from "@/lib/schema/era";
@@ -82,12 +81,5 @@ describe("getInitialEraPosition", () => {
     ]);
 
     expect(() => getInitialEraPosition(eras)).toThrow("modern19");
-  });
-});
-
-describe("getInitialSheetStage", () => {
-  it("選択を持って開くと list の段、選択が無ければ era の段を返す", () => {
-    expect(getInitialSheetStage("sparta")).toBe("list");
-    expect(getInitialSheetStage(null)).toBe("era");
   });
 });

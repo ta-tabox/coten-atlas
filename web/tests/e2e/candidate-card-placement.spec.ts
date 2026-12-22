@@ -150,6 +150,6 @@ test("ヘッダーのすぐ下のクラスターを押すと、吹き出しが�
   await row.click();
   await expect(card).toHaveCount(0);
   await expect(
-    page.getByTestId("bottom-sheet").getByText(title.slice(0, 3)).first(),
+    page.getByTestId("detail-sheet").getByText(title.slice(0, 3)).first(),
   ).toBeVisible();
 });

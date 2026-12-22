@@ -30,7 +30,7 @@ function overlappingSurfaces(page: Page) {
  * シートの高さが動き終わるのを待つ時間（ms）。
  * `BottomSheet` の transition の長さより長くする。
  */
-const SHEET_SETTLE_MS = 500;
+const SHEET_SETTLE_MS = 700;
 
 /**
  * 要素の矩形を返す。
@@ -93,11 +93,12 @@ for (const viewport of VIEWPORTS) {
       const headerRect = await getRect(header);
       const headerBottom = headerRect.y + headerRect.height;
 
-      // スマホの幅では、一覧と詳細カードが 1 枚のシートに入るので、どの段でもシートの上端をヘッダーと比べる。
+      // スマホの幅では、一覧がシートに入るので、どの段でもシートの上端をヘッダーと比べる。
       if (viewport.width < 768) {
         const sheet = page.getByTestId("bottom-sheet");
 
-        for (const stage of ["era", "list", "full"]) {
+        // 取っ手のタップは era から full へ、full から list へ移す。
+        for (const stage of ["era", "full", "list"]) {
           await expect(sheet).toHaveAttribute("data-stage", stage);
           await page.waitForTimeout(SHEET_SETTLE_MS);
 

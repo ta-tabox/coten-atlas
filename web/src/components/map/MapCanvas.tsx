@@ -52,7 +52,6 @@ import { getContemporarySeries } from "@/lib/map/contemporary-series";
 import {
   getInitialCenter,
   getInitialEraPosition,
-  getInitialSheetStage,
 } from "@/lib/map/initial-view";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import {
@@ -69,7 +68,7 @@ import {
   listCrossThemeSeries,
   listSelectionPanelSeries,
 } from "@/lib/map/series-panel";
-import { SHEET_STAGE } from "@/lib/map/sheet";
+import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
 import {
@@ -126,11 +125,13 @@ export default function MapCanvas({
   // シリーズを選ぶたびに開き直す。
   const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
 
-  // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅のシートを `full` の段にする。
-  const [sheetStage, setSheetStage] = useState(() =>
-    isCrossThemeOpen
-      ? SHEET_STAGE.full
-      : getInitialSheetStage(selectedSeriesId),
+  // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅の一覧のシートを `full` の段にする。
+  // 一覧のシートの段は詳細のシートを出している間も保ち、詳細を閉じたときに同じ段で戻す。
+  const [sheetStage, setSheetStage] = useState<SheetStage>(() =>
+    isCrossThemeOpen ? SHEET_STAGE.full : SHEET_STAGE.era,
+  );
+  const [detailSheetStage, setDetailSheetStage] = useState<SheetStage>(
+    SHEET_STAGE.list,
   );
 
   const [isEraSliderShown, setIsEraSliderShown] = useState(true);
@@ -219,9 +220,10 @@ export default function MapCanvas({
 
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、ヘッダー・一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
-   * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅ではシートを `list` の段にして詳細カードを見せ、ヘッダーと `list` の段のシートの間の中央へ移す。
+   * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅では詳細のシートを `list` の段で開き、ヘッダーと `list` の段のシートの間の中央へ移す。
    *
    * 位置なしのシリーズを選ぶと横断テーマのモードに入り、代表点を持つシリーズを選ぶとモードから出る。
+   * モードに出入りしたときだけ、スマホの幅の一覧のシートを、モードに入るなら `full`、出るなら `era` の段にして、詳細を閉じたときの戻り先にする。
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズ・ブラウザの戻るのどこから選んでも、この関数だけを呼ぶ。
    */
@@ -234,7 +236,11 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isUnlocated);
 
     if (!isDesktop) {
-      setSheetStage(isUnlocated ? SHEET_STAGE.full : SHEET_STAGE.list);
+      setDetailSheetStage(SHEET_STAGE.list);
+
+      if (isUnlocated !== isCrossThemeOpen) {
+        setSheetStage(isUnlocated ? SHEET_STAGE.full : SHEET_STAGE.era);
+      }
     }
 
     const anchor =
@@ -307,7 +313,7 @@ export default function MapCanvas({
   /**
    * 選択を外し、`isOpen` が true なら横断テーマのモードに入り、false ならモードから出る。
    * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `full` の段にして横断テーマの一覧を見せる。
-   * モードから出るときは、スマホの幅のシートを、選択が無いときの最初の段へ戻す。
+   * モードから出るときは、スマホの幅のシートを、選択が無いときの最初の段（`era`）へ戻す。
    */
   function changeCrossThemeOpen(isOpen: boolean): void {
     if (selectedSeriesId !== null) {
@@ -317,7 +323,7 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isOpen);
 
     if (!isOpen) {
-      setSheetStage(getInitialSheetStage(null));
+      setSheetStage(SHEET_STAGE.era);
 
       return;
     }
@@ -448,7 +454,7 @@ export default function MapCanvas({
         />
       )}
 
-      {/* スマホの幅では era スライダーの代わりに、ヘッダーの下の出典表記の行よりさらに下の中央へ、地図と年表がモードの対象外だと知らせる文を置く。 */}
+      {/* スマホの幅では era スライダーの代わりに、ヘッダーの下の中央へ、地図と年表がモードの対象外だと知らせる文を置く。 */}
       {!isDesktop && isCrossThemeOpen && (
         <p
           data-cross-theme-notice
@@ -474,8 +480,10 @@ export default function MapCanvas({
       ) : (
         <div className="absolute inset-x-0 bottom-0 z-10">
           <MobileMapSheet
-            stage={sheetStage}
-            onStageChange={setSheetStage}
+            listStage={sheetStage}
+            onListStageChange={setSheetStage}
+            detailStage={detailSheetStage}
+            onDetailStageChange={setDetailSheetStage}
             isEraSliderShown={isEraSliderShown}
             onEraSliderShownChange={setIsEraSliderShown}
             onTargetHeightChange={setSheetTargetHeightPx}

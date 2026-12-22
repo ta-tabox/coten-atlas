@@ -1,6 +1,6 @@
 /**
- * スマホの幅で、一覧と詳細カードを 1 枚のシートに置いた画面の配置を見る。
- * 見るのは、段ごとの要素の出入りと、シート・era スライダー・出典表記の矩形の位置関係である。
+ * スマホの幅で、一覧のシートと詳細のシートを入れ替える画面の配置と操作を見る。
+ * 見るのは、段ごとの要素の出入り・ドラッグとタップで移る段・2 枚の入れ替えと、シート・era スライダー・出典表記の矩形の位置関係である。
  *
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  * デスクトップの幅ではシートを置かないので、`e2e-desktop` では飛ばす。
@@ -53,6 +53,7 @@ async function withSheetPage(
   run: (parts: {
     size: { width: number; height: number };
     sheet: Locator;
+    detailSheet: Locator;
     listItem: Locator;
   }) => Promise<void>,
 ): Promise<void> {
@@ -69,37 +70,59 @@ async function withSheetPage(
       .locator("li button")
       .first();
 
-    await run({ size, sheet, listItem });
+    await run({
+      size,
+      sheet,
+      detailSheet: page.getByTestId("detail-sheet"),
+      listItem,
+    });
   } finally {
     server.close();
   }
 }
 
-/** 見出しの行の中央を押して離す。 */
+/**
+ * 取っ手の行の中央を押して離す。
+ * `era` と `list` の段では `full` の段へ広げ、`full` の段では `list` の段へ戻す。
+ */
 async function tapHandle(page: Page) {
-  await page.getByTestId("bottom-sheet-handle").click();
+  await listHandle(page).click();
+}
+
+/** 一覧のシートの取っ手の行を返す。 */
+function listHandle(page: Page): Locator {
+  return page.getByTestId("bottom-sheet").getByTestId("bottom-sheet-handle");
 }
 
 /**
- * 取っ手の行の中央から縦に `distance`（px、正で下）だけマウスで動かして離す。
- * 動かす距離は、段を移すしきい値より少しだけ大きくする。
+ * `locator` の中央から縦に `distance`（px、正で下）だけマウスで速く動かして離す。
+ * 速く動かすので、シートは動かした向きの隣の段へ移る。
+ *
+ * Playwright はマウスの移動を 1 回ごとに 1 フレームかけて送るので、ドラッグを始めるだけの距離を動かした後、残りを 1 回で動かす。
+ * 何回にも分けると、離したときの速さが、速く動かしたと見なす下限に届かない。
  */
-async function swipeHandle(page: Page, distance: number) {
-  const heading = await getRect(page.getByTestId("bottom-sheet-handle"));
-  const x = heading.x + heading.width / 2;
-  const y = heading.y + heading.height / 2;
+async function swipeFrom(page: Page, locator: Locator, distance: number) {
+  const rect = await getRect(locator);
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
 
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y + distance, { steps: 4 });
+  await page.mouse.move(x, y + Math.sign(distance) * DRAG_START_PX);
+  await page.mouse.move(x, y + distance);
   await page.mouse.up();
+}
+
+/** 取っ手の行の中央から縦に `distance`（px、正で下）だけ速く動かして離す。 */
+async function swipeHandle(page: Page, distance: number) {
+  await swipeFrom(page, listHandle(page), distance);
 }
 
 test("初期表示で、シートに見出しと era スライダーだけが出て、一覧の項目は画面に出ていない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
-    await expect(page.getByTestId("bottom-sheet-handle")).toBeVisible();
+    await expect(listHandle(page)).toBeVisible();
     await expect(sheet).toHaveAttribute("data-stage", "era");
     await expect(page.getByTestId("era-slider")).toBeVisible();
     await expect(listItem).toBeHidden();
@@ -118,11 +141,11 @@ test("era の段で、era スライダーはシートの中にある", async ({ 
   });
 });
 
-test("取っ手を押すと一覧の項目が出て、シートの上端が画面の高さの半分の付近に来る", async ({
+test("取っ手を上へ動かすと一覧の項目が出て、シートの上端が画面の高さの半分の付近に来る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ size, sheet, listItem }) => {
-    await tapHandle(page);
+    await swipeHandle(page, -70);
     await expect(sheet).toHaveAttribute("data-stage", "list");
     await expect(listItem).toBeVisible();
 
@@ -135,30 +158,89 @@ test("取っ手を押すと一覧の項目が出て、シートの上端が画�
   });
 });
 
-test("どの段でも、出典表記はヘッダーの下にあり、シートと重ならない", async ({
+/** スワイプの最初に動かす距離（px）で、シートがドラッグと決める距離（`POINTER_AXIS_SLOP_PX`）を超える。 */
+const DRAG_START_PX = 8;
+
+/** 段の高さの動きが目標を越えて戻る分として、止まった位置より上へ上がってよい高さ（px）。 */
+const OVERSHOOT_TOLERANCE_PX = 40;
+
+/** 出典表記の下端とシートの上端の差として許す幅（px）。 */
+const ATTRIBUTION_GAP_TOLERANCE_PX = 2;
+
+/**
+ * 出典表記が、`sheet` の上端のすぐ上の左端にあり、ヘッダーの下端より下にあることを確かめる。
+ * `label` は失敗したときの文に添える。
+ */
+async function expectAttributionOnSheet(
+  page: Page,
+  sheet: Locator,
+  label: string,
+): Promise<void> {
+  const attribution = await getRect(page.locator(".maplibregl-ctrl-attrib"));
+  const header = await getRect(page.locator("[data-site-header]"));
+  const sheetRect = await getRect(sheet);
+
+  expect(
+    Math.abs(attribution.y + attribution.height - sheetRect.y),
+    `${label} の出典表記の下端とシートの上端の差`,
+  ).toBeLessThanOrEqual(ATTRIBUTION_GAP_TOLERANCE_PX);
+  expect(attribution.x, `${label} の出典表記の左端`).toBeLessThanOrEqual(
+    ATTRIBUTION_GAP_TOLERANCE_PX,
+  );
+  expect(attribution.y, `${label} の出典表記の上端`).toBeGreaterThanOrEqual(
+    header.y + header.height,
+  );
+}
+
+test("どの段でも、出典表記はシートの上端のすぐ上の左端にあり、全面の段でもヘッダーに隠れない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    const attribution = page.locator(".maplibregl-ctrl-attrib");
-    const header = await getRect(page.locator("[data-site-header]"));
-
-    for (const stage of ["era", "list", "full"]) {
+    // 取っ手のタップは era から full へ、full から list へ移す。
+    for (const stage of ["era", "full", "list"]) {
       await expect(sheet).toHaveAttribute("data-stage", stage);
-
-      const attributionRect = await getRect(attribution);
-      const sheetRect = await getRect(sheet);
-
-      expect(
-        attributionRect.y,
-        `${stage} の出典表記の上端`,
-      ).toBeGreaterThanOrEqual(header.y + header.height);
-      expect(
-        attributionRect.y + attributionRect.height,
-        `${stage} の出典表記の下端`,
-      ).toBeLessThanOrEqual(sheetRect.y);
-
+      await expectAttributionOnSheet(page, sheet, stage);
       await tapHandle(page);
     }
+  });
+});
+
+test("詳細のシートを出している間は、出典表記は詳細のシートの上端のすぐ上にある", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await tapHandle(page);
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    await expectAttributionOnSheet(page, detailSheet, "詳細の list");
+  });
+});
+
+test("ドラッグの途中も、出典表記はシートの上端に付いて動く", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const handle = await getRect(listHandle(page));
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 120, { steps: 6 });
+
+    const attribution = await getRect(page.locator(".maplibregl-ctrl-attrib"));
+    const sheetRect = await getRect(sheet);
+
+    expect(
+      Math.abs(attribution.y + attribution.height - sheetRect.y),
+      "ドラッグの途中の出典表記の下端とシートの上端の差",
+    ).toBeLessThanOrEqual(ATTRIBUTION_GAP_TOLERANCE_PX);
+    expect(sheetRect.y, "ドラッグの途中のシートの上端").toBeLessThan(
+      handle.y - 60,
+    );
+
+    await page.mouse.up();
   });
 });
 
@@ -166,7 +248,7 @@ test("list の段で、閉じるボタンが era スライダーを隠し、「�
   page,
 }) => {
   await withSheetPage(page, async () => {
-    await tapHandle(page);
+    await swipeHandle(page, -70);
     await expect(page.getByTestId("era-slider")).toBeVisible();
 
     await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
@@ -177,34 +259,10 @@ test("list の段で、閉じるボタンが era スライダーを隠し、「�
   });
 });
 
-test("選択中に list の段で era スライダーを隠すと、詳細の上の「年表で見る」が出し直し、「一覧へ」で選択が外れる", async ({
-  page,
-}) => {
-  await withSheetPage(page, async ({ sheet, listItem }) => {
-    await tapHandle(page);
-    await listItem.click();
-    await expect(sheet).toHaveAttribute("data-stage", "list");
-
-    await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
-    await expect(page.getByTestId("era-slider")).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: /時代を変える/ }),
-    ).toHaveCount(0);
-
-    await sheet.getByRole("button", { name: "年表で見る" }).click();
-    await expect(page.getByTestId("era-slider")).toBeVisible();
-
-    await sheet.getByRole("button", { name: "一覧へ" }).click();
-
-    await expect(listItem).toBeVisible();
-  });
-});
-
-test("取っ手をもう一度押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
+test("era の段で取っ手を押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    await tapHandle(page);
     await tapHandle(page);
     await expect(sheet).toHaveAttribute("data-stage", "full");
 
@@ -232,54 +290,214 @@ test("取っ手を短く下へスワイプすると隣の段へ移り、上へ�
   });
 });
 
-test("一覧から 1 件選ぶと、list の段で詳細カードがシートに出て、一覧の項目は同時には出ない", async ({
+test("一覧から 1 件選ぶと、一覧のシートが隠れ、詳細のシートが list の段で開く", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ sheet, listItem }) => {
-    await tapHandle(page);
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
+    await swipeHandle(page, -70);
     await listItem.click();
 
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
     await expect(
-      sheet.getByRole("button", { name: "詳細を閉じる" }),
+      detailSheet.getByRole("button", { name: "一覧へ" }),
     ).toBeVisible();
-    await expect(
-      sheet.getByRole("region", { name: /地図に出ているシリーズ/ }),
-    ).toHaveCount(0);
+    await expect(sheet).toBeHidden();
+
+    const detailRect = await getRect(detailSheet);
+    const size = getViewport(page);
+
+    expect(
+      Math.abs(detailRect.y - size.height / 2),
+      `詳細のシートの上端 ${detailRect.y}`,
+    ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
   });
 });
 
-test("全面の段で一覧から選ぶと、list の段へ縮む", async ({ page }) => {
-  await withSheetPage(page, async ({ sheet, listItem }) => {
+test("全面の段で一覧から選んで詳細を閉じると、一覧のシートが全面の段で戻る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
     await tapHandle(page);
-    await tapHandle(page);
+    await expect(sheet).toHaveAttribute("data-stage", "full");
     await listItem.click();
 
-    await expect(sheet).toHaveAttribute("data-stage", "list");
-    await expect(
-      sheet.getByRole("button", { name: "詳細を閉じる" }),
-    ).toBeVisible();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toBeHidden();
   });
 });
 
-test("詳細カードを閉じると、選択を残したままシートが era の段へ下がり、段を上げると同じ詳細が出る", async ({
+test("詳細を閉じた後は、詳細のシートの文字が一覧のシートの上に描かれない", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ sheet, listItem }) => {
-    await tapHandle(page);
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
+    await swipeHandle(page, -70);
     await listItem.click();
-    await sheet.getByRole("button", { name: "詳細を閉じる" }).click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
 
-    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await expect(sheet).toBeVisible();
+    await expect(detailSheet).toBeHidden();
 
-    const slider = page.getByTestId("era-slider");
+    // Playwright の可視の判定は、透明度と、祖先の `visibility: hidden` を子が上書きした場合を見ないので、描かれる文字を数える。
+    const paintedTexts = await detailSheet.evaluate(
+      (root) =>
+        [...root.querySelectorAll("h2, h3, p, a, button")].filter((element) => {
+          let opacity = 1;
 
-    await expect(slider).toHaveAttribute("data-locked", "true");
-    await expect(slider).toContainText("歴史上の位置");
+          for (
+            let node: Element | null = element;
+            node !== null;
+            node = node.parentElement
+          ) {
+            opacity *= Number(getComputedStyle(node).opacity);
+          }
 
+          const rect = element.getBoundingClientRect();
+
+          return (
+            getComputedStyle(element).visibility === "visible" &&
+            opacity > 0 &&
+            rect.height > 0 &&
+            rect.bottom > root.getBoundingClientRect().top
+          );
+        }).length,
+    );
+
+    expect(paintedTexts).toBe(0);
+  });
+});
+
+test("全面の段の一覧から選ぶと、詳細のシートは一覧のシートの上端から動き始める", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
     await tapHandle(page);
+    await expect(sheet).toHaveAttribute("data-stage", "full");
 
-    await expect(sheet.getByRole("button", { name: "一覧へ" })).toBeVisible();
+    const listRect = await getRect(sheet);
+
+    // 詳細のシートを出すと決めた描画の上端を、枠の属性が変わった直後に測る。
+    const startTop = page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const frame = document.querySelectorAll("[data-sheet-swap]")[1];
+
+          new MutationObserver((_, observer) => {
+            const aside = frame.querySelector("[data-bottom-sheet]");
+
+            if (frame.getAttribute("data-sheet-swap") === "in" && aside) {
+              observer.disconnect();
+              resolve(aside.getBoundingClientRect().top);
+            }
+          }).observe(frame, { attributes: true });
+        }),
+    );
+
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    expect(
+      Math.abs((await startTop) - listRect.y),
+      `一覧のシートの上端 ${listRect.y}`,
+    ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
+  });
+});
+
+test("全面の段で閉じた詳細のシートをもう一度開くと、詳細のシートも出典表記も、止まる位置より上へ大きく越えない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
+    await swipeHandle(page, -70);
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    await detailSheet.getByTestId("bottom-sheet-handle").click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await getRect(detailSheet);
+
+    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await expect(sheet).toBeVisible();
+    await getRect(sheet);
+
+    // 一覧のシートは詳細のシートが下がりきるより早く出し終えるので、下がっていく詳細のシートを測らないよう、見えなくなるまで待つ。
+    await expect(detailSheet).toBeHidden();
+
+    // 開き直してから動き終わるまでの間、詳細のシートの上端と出典表記の下端が最も高く上がった位置を、フレームごとに測る。
+    const highest = page.evaluate(
+      () =>
+        new Promise<{ sheetTop: number; attributionBottom: number }>(
+          (resolve) => {
+            const attribution = document.querySelector(
+              ".maplibregl-ctrl-attrib",
+            );
+            const started = performance.now();
+            let sheetTop = Number.POSITIVE_INFINITY;
+            let attributionBottom = Number.POSITIVE_INFINITY;
+
+            function sample() {
+              const detail = document.querySelector(
+                '[data-testid="detail-sheet"]',
+              );
+
+              if (detail !== null && attribution !== null) {
+                sheetTop = Math.min(
+                  sheetTop,
+                  detail.getBoundingClientRect().top,
+                );
+                attributionBottom = Math.min(
+                  attributionBottom,
+                  attribution.getBoundingClientRect().bottom,
+                );
+              }
+
+              if (performance.now() - started < 1000) {
+                requestAnimationFrame(sample);
+              } else {
+                resolve({ sheetTop, attributionBottom });
+              }
+            }
+
+            requestAnimationFrame(sample);
+          },
+        ),
+    );
+
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    const settledTop = (await getRect(detailSheet)).y;
+    const { sheetTop, attributionBottom } = await highest;
+
+    expect(
+      settledTop - sheetTop,
+      `詳細のシートが最も高く上がった位置 ${sheetTop}、止まった位置 ${settledTop}`,
+    ).toBeLessThanOrEqual(OVERSHOOT_TOLERANCE_PX);
+    expect(
+      settledTop - attributionBottom,
+      `出典表記の下端が最も高く上がった位置 ${attributionBottom}、詳細のシートが止まった位置 ${settledTop}`,
+    ).toBeLessThanOrEqual(OVERSHOOT_TOLERANCE_PX);
+  });
+});
+
+test("詳細のシートを中身の上から下げきっても、era の段で止まり、詳細を閉じない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await swipeHandle(page, -70);
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 400);
+    await expect(detailSheet).toHaveAttribute("data-stage", "era");
+
+    await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 200);
+    await expect(detailSheet).toHaveAttribute("data-stage", "era");
+    await expect(detailSheet.getByRole("heading", { level: 2 })).toBeVisible();
   });
 });
 
@@ -295,7 +513,7 @@ test("シートの高さは段が変わると動く", async ({ page }) => {
     });
 
     expect(transition.property).toContain("height");
-    expect(transition.duration).toBe("0.3s");
+    expect(transition.duration).toBe("0.45s");
   });
 });
 
@@ -324,17 +542,43 @@ test("出典表記は、ボタンに隠さず全文を一行で出し、背景�
   });
 });
 
-test("全面の段で、閉じるボタンを押すと、段を飛ばして era の段へ戻る", async ({
+test("詳細の「一覧へ」を押すと、選択が外れて一覧の項目が戻る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await tapHandle(page);
+    await listItem.click();
+    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+
+    await expect(listItem).toBeVisible();
+  });
+});
+
+test("シートの中身の上から上へ動かすと全面の段へ、全面の段で下へ動かすと list の段へ移る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, listItem }) => {
+    await swipeHandle(page, -70);
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+
+    await swipeFrom(page, listItem, -70);
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+
+    await swipeFrom(page, listItem, 70);
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+  });
+});
+
+test("era の段で、押せる要素でない中身を押すと全面の段へ広がる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    await tapHandle(page);
-    await tapHandle(page);
+    const sheetRect = await getRect(sheet);
+    const handle = await getRect(listHandle(page));
+
+    // 取っ手の行のすぐ下の左端は、モードのタブの行の左の余白で、押せる要素が無い。
+    await page.mouse.click(sheetRect.x + 4, handle.y + handle.height + 4);
+
     await expect(sheet).toHaveAttribute("data-stage", "full");
-
-    await page.getByRole("button", { name: "一覧を閉じる" }).click();
-
-    await expect(sheet).toHaveAttribute("data-stage", "era");
-    await expect(page.getByTestId("era-slider")).toBeVisible();
   });
 });
