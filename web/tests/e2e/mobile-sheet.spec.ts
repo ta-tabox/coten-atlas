@@ -97,6 +97,9 @@ function listHandle(page: Page): Locator {
 /**
  * `locator` の中央から縦に `distance`（px、正で下）だけマウスで速く動かして離す。
  * 速く動かすので、シートは動かした向きの隣の段へ移る。
+ *
+ * Playwright はマウスの移動を 1 回ごとに 1 フレームかけて送るので、ドラッグを始めるだけの距離を動かした後、残りを 1 回で動かす。
+ * 何回にも分けると、離したときの速さが、速く動かしたと見なす下限に届かない。
  */
 async function swipeFrom(page: Page, locator: Locator, distance: number) {
   const rect = await getRect(locator);
@@ -105,7 +108,8 @@ async function swipeFrom(page: Page, locator: Locator, distance: number) {
 
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y + distance, { steps: 4 });
+  await page.mouse.move(x, y + Math.sign(distance) * DRAG_START_PX);
+  await page.mouse.move(x, y + distance);
   await page.mouse.up();
 }
 
@@ -153,6 +157,9 @@ test("取っ手を上へ動かすと一覧の項目が出て、シートの上�
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
   });
 });
+
+/** スワイプの最初に動かす距離（px）で、シートがドラッグと決める距離（`POINTER_AXIS_SLOP_PX`）を超える。 */
+const DRAG_START_PX = 8;
 
 /** 段の高さの動きが目標を越えて戻る分として、止まった位置より上へ上がってよい高さ（px）。 */
 const OVERSHOOT_TOLERANCE_PX = 40;
