@@ -6,7 +6,6 @@
  * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `MOTION_TOKENS` が持つ。
  */
 
-import { clampUnit } from "@/lib/map/clamp-unit";
 import { getCubicBezier } from "@/lib/map/cubic-bezier";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import {
@@ -14,6 +13,7 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { clampUnit } from "@/lib/unit-interval";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]

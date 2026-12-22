@@ -2,8 +2,8 @@
  * シリーズを年の軸に並べる年表の、表示位置を求める純関数を置く。
  */
 
-import { clampUnit } from "@/lib/map/clamp-unit";
 import type { SeriesTimeRange } from "@/lib/schema/series";
+import { clampUnit } from "@/lib/unit-interval";
 
 /**
  * 枠に対する横棒の左端と幅で、どちらも 0..1。
