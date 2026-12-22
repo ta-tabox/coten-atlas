@@ -67,7 +67,7 @@
 | 写し | 雛形との関係 |
 |---|---|
 | `.claude/rules/writing.md`・`coding.md`・`languages/*.md` | バイト一致 |
-| `.claude/skills/coding-standards/`・`review-checklist/` | バイト一致 |
+| `.claude/skills/coding-standards/`・`review-checklist/`・`review-comments/` | バイト一致 |
 | `web/scripts/lint-comments.ts`・`web/tests/lint-comments.test.ts` | バイト一致 |
 | `scripts/lint-vocabulary.sh`・`web/tests/lint-vocabulary.test.ts`・`.vocabulary/banned.tsv` | バイト一致 |
 | `.githooks/` のフック | バイト一致 |
