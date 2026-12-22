@@ -10,6 +10,7 @@
  */
 
 import { type Era, type EraList, getEndYear } from "@/lib/schema/era";
+import { clampUnit } from "@/lib/unit-interval";
 
 /**
  * `positionToYear` と `currentWindow` が受け取る、era 空間の位置と変換に要る値の組。
@@ -57,7 +58,7 @@ function getYears(era: Era, presentEnd: number): EraYears {
  * `position` が 0..1 の外なら、最も近い端の era を返す。
  */
 export function eraIndexAt(position: number, eras: EraList): number {
-  const clamped = Math.min(Math.max(position, 0), 1);
+  const clamped = clampUnit(position);
 
   // `clamped` が 1 のとき添字が `eras.length` になるので、最後の要素へ丸める。
   return Math.min(Math.floor(clamped * eras.length), eras.length - 1);
@@ -75,7 +76,7 @@ export function positionToYear({
   eras,
   presentEnd,
 }: EraSpacePosition): number {
-  const clamped = Math.min(Math.max(position, 0), 1);
+  const clamped = clampUnit(position);
   const index = eraIndexAt(clamped, eras);
   const withinEra = clamped * eras.length - index;
   const { start, end } = getYears(eras[index], presentEnd);
