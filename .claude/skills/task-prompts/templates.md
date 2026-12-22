@@ -16,6 +16,7 @@ skill `task-prompts` の手順 6 が使う。
 - <本文の事実のうち、先に main へ入った PR が変えたもの>（あれば）
 - <本文に無く、着手のときに決めることと、決めた理由を書く先>（あれば）
 - 区切りごとに `web/` で `pnpm check:static` を回し、緑ならコミットする
+  画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の e2e の spec も回す
   push の前に `pnpm check` を回し、緑なら push する
 - 書き終えたら skill `review-checklist` を当て、push して PR を作る（PR の作成はこのプロンプトで指示する）
   GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=main -f body=...` で作る
@@ -107,6 +108,7 @@ issue #<N> を実装し、PR を作って止まる。
   本文が参照する決定のコメントも読む
 - `CLAUDE.md`・`.claude/rules/`・`docs/ROADMAP.md` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
 - 区切りごとに `web/` で `pnpm check:static` を回し、緑ならコミットする
+  画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の e2e の spec も回す
   push の前に `pnpm check` を回し、緑なら push する
 
 ## PR の前に自分で確かめること

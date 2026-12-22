@@ -60,6 +60,9 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 入れるのは §3 の準備（`pnpm exec playwright install chromium webkit` と、WebKit の OS の依存の `pnpm exec playwright install-deps webkit`）である。
 
 - **赤のままコミットしない。** 作業の区切りでは `pnpm check:static`（L0 → L1 → L2）を回し、緑ならコミットする
+  画面の操作・配置・動きを変えた区切りでは、L5 のうち変えた画面の spec も `pnpm e2e tests/e2e/<名前>.spec.ts` で回す
+  L5 は `out/` を開くので、先に `pnpm build` を回さないと変更の前の画面を検査する
+  どの spec が当たるかは変更した人が選び、選べなければ `pnpm e2e` で全部を回す
 - **赤のまま push しない。** push の前に `pnpm check` を回し、緑なら push する
 - 口を増やさない。切り分けのために個別スクリプトを単体で叩くのは構わないが、
   「これが緑なら閉じてよい」と言えるのは `pnpm check` だけ
