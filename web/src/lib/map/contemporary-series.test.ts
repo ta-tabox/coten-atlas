@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  getAdjacentSeries,
   getContemporarySeries,
   getShownSeries,
 } from "@/lib/map/contemporary-series";
@@ -100,5 +101,85 @@ describe("getShownSeries", () => {
     const untimed = getSeries("okane", TIME_RANGE_UNTIMED);
 
     expect(getShownSeries(untimed, [ORIGIN])).toEqual([]);
+  });
+});
+
+describe("getAdjacentSeries", () => {
+  function getAdjacentIds(seriesList: Series[], origin: Series | null) {
+    const { before, after } = getAdjacentSeries(seriesList, origin);
+
+    return { before: before?.id ?? null, after: after?.id ?? null };
+  }
+
+  it("前に終わるシリーズだけがあれば、最も近いものを before に返し after は null にする", () => {
+    const far = getSeries("far", { start: 1000, end: 1100 });
+    const near = getSeries("near", { start: 1500, end: 1700 });
+
+    expect(getAdjacentIds([far, near, ORIGIN], ORIGIN)).toEqual({
+      before: "near",
+      after: null,
+    });
+  });
+
+  it("後に始まるシリーズだけがあれば、最も近いものを after に返し before は null にする", () => {
+    const far = getSeries("far", { start: 2000, end: 2010 });
+    const near = getSeries("near", { start: 1900, end: 1990 });
+
+    expect(getAdjacentIds([far, near, ORIGIN], ORIGIN)).toEqual({
+      before: null,
+      after: "near",
+    });
+  });
+
+  it("前後の両方にあれば、それぞれ最も近いものを返す", () => {
+    const early = getSeries("early", { start: 1000, end: 1700 });
+    const nearBefore = getSeries("nearBefore", { start: 1700, end: 1799 });
+    const nearAfter = getSeries("nearAfter", { start: 1850, end: 1900 });
+    const late = getSeries("late", { start: 1950, end: 2000 });
+
+    expect(
+      getAdjacentIds([early, late, nearAfter, nearBefore], ORIGIN),
+    ).toEqual({ before: "nearBefore", after: "nearAfter" });
+  });
+
+  it("年が重なるシリーズは前後の候補にしない", () => {
+    const overlapping = getSeries("overlapping", { start: 1790, end: 1810 });
+    const touching = getSeries("touching", { start: 1849, end: 1900 });
+    const earlier = getSeries("earlier", { start: 1500, end: 1600 });
+
+    expect(getAdjacentIds([overlapping, touching, earlier], ORIGIN)).toEqual({
+      before: "earlier",
+      after: null,
+    });
+  });
+
+  it("距離が同じシリーズは、全件の並び順で先のものを返す", () => {
+    const first = getSeries("first", { start: 1700, end: 1799 });
+    const second = getSeries("second", { start: 1600, end: 1799 });
+
+    expect(getAdjacentIds([first, second], ORIGIN).before).toBe("first");
+  });
+
+  it("選択中のシリーズ自身と時期を持たないシリーズは候補にしない", () => {
+    const untimed = getSeries("untimed", TIME_RANGE_UNTIMED);
+
+    expect(getAdjacentIds([ORIGIN, untimed], ORIGIN)).toEqual({
+      before: null,
+      after: null,
+    });
+  });
+
+  it("選択が無いか時期を持たなければ、両方 null を返す", () => {
+    const untimed = getSeries("untimed", TIME_RANGE_UNTIMED);
+    const other = getSeries("other", { start: 1000, end: 1100 });
+
+    expect(getAdjacentIds([other], null)).toEqual({
+      before: null,
+      after: null,
+    });
+    expect(getAdjacentIds([other, untimed], untimed)).toEqual({
+      before: null,
+      after: null,
+    });
   });
 });

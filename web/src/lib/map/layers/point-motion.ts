@@ -6,6 +6,7 @@
  * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `MOTION_TOKENS` が持つ。
  */
 
+import { clampUnit } from "@/lib/map/clamp-unit";
 import { getCubicBezier } from "@/lib/map/cubic-bezier";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import {
@@ -35,11 +36,6 @@ const RING_RADIUS = Number(SELECTED_SERIES_RING_LAYER.paint?.["circle-radius"]);
 const RING_OPACITY = Number(
   SELECTED_SERIES_RING_LAYER.paint?.["circle-stroke-opacity"],
 );
-
-/** `value` を 0 以上 1 以下に収めて返す。 */
-function clampUnit(value: number): number {
-  return Math.min(Math.max(value, 0), 1);
-}
 
 /**
  * 進み具合（`progress`、0 以上 1 以下）を、`MOTION_TOKENS["ease-tap"]` の 3 次ベジェ曲線で写した値を返す。
