@@ -342,6 +342,12 @@
   transition: none;
 }
 
+/* 中の領域が `visibility: visible` を指定して枠の `visibility: hidden` を上書きするので、隠して待つ間は透明度でも隠す。
+   高さ 0 で待たず一覧のシートの高さで待つので、透明にしないと、背景の無い中身だけが一覧のシートの上に描かれる。 */
+[data-sheet-swap="out"][data-sheet-swap-parked] {
+  opacity: 0;
+}
+
 [data-sheet-swap="out"] {
   visibility: hidden;
   transition: visibility 0s linear var(--duration-sheet-swap);

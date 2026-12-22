@@ -331,6 +331,47 @@ test("全面の段で一覧から選んで詳細を閉じると、一覧のシ�
   });
 });
 
+test("詳細を閉じた後は、詳細のシートの文字が一覧のシートの上に描かれない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
+    await swipeHandle(page, -70);
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await expect(sheet).toBeVisible();
+    await expect(detailSheet).toBeHidden();
+
+    // Playwright の可視の判定は、透明度と、祖先の `visibility: hidden` を子が上書きした場合を見ないので、描かれる文字を数える。
+    const paintedTexts = await detailSheet.evaluate(
+      (root) =>
+        [...root.querySelectorAll("h2, h3, p, a, button")].filter((element) => {
+          let opacity = 1;
+
+          for (
+            let node: Element | null = element;
+            node !== null;
+            node = node.parentElement
+          ) {
+            opacity *= Number(getComputedStyle(node).opacity);
+          }
+
+          const rect = element.getBoundingClientRect();
+
+          return (
+            getComputedStyle(element).visibility === "visible" &&
+            opacity > 0 &&
+            rect.height > 0 &&
+            rect.bottom > root.getBoundingClientRect().top
+          );
+        }).length,
+    );
+
+    expect(paintedTexts).toBe(0);
+  });
+});
+
 test("全面の段の一覧から選ぶと、詳細のシートは一覧のシートの上端から動き始める", async ({
   page,
 }) => {
