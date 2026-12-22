@@ -509,7 +509,7 @@ export default function MapCanvas({
         />
       )}
 
-      {/* 候補の一覧は、重なった代表点の上か下に置き、重なりの段は地図の浮き上がりなので、シート・パネル・ヘッダーより奥に描く。 */}
+      {/* 候補の一覧は、重なった代表点のそばに置き、重なりの段が `--z-map-floating` なので、シート・パネル・ヘッダーより奥に描く。 */}
       {overlap.view !== null && (
         <SeriesCandidateOverlay
           key={overlap.view.id}

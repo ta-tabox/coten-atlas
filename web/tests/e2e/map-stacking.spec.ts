@@ -58,7 +58,7 @@ test("一覧でシリーズを選ぶと、飛び散る粒はシート・一覧�
       .click();
 
     // 粒は 1.2 秒で消えるので、重ねる部品より先に順位を読む。
-    const particles = await getStackingOrder(
+    const particleOrder = await getStackingOrder(
       page.locator("[data-selection-particles]"),
     );
     const overlays = isMobile
@@ -70,7 +70,7 @@ test("一覧でシリーズを選ぶと、飛び散る粒はシート・一覧�
         ];
 
     for (const overlay of overlays) {
-      expect(particles).toBeLessThan(await getStackingOrder(overlay));
+      expect(particleOrder).toBeLessThan(await getStackingOrder(overlay));
     }
   } finally {
     server.close();
