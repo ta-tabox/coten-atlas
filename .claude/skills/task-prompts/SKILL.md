@@ -45,7 +45,7 @@ description: 開いている issue から次に着手するものを選び、別
 - 手順 4 で順序を新しく決めたら、同じコミットで表の「先に閉じる issue」と「なぜこの順か」にも書く
   順序の理由はコミットの本文に書く
 - `docs/ARCHITECTURE.md` §8 に閉じた issue の番号が残っていれば、同じ PR で消す（`.claude/rules/writing.project.md`）
-- コミットは `web/` で `pnpm check` が緑になってから作る
+- コミットは `web/` で `pnpm check:static` が緑になってから作り、push は `pnpm check` が緑になってからする
   PR の作成は、`CLAUDE.md` の git 節のとおり、人間が指示したときだけにする
 
 ## 3. 着手できる issue を選ぶ

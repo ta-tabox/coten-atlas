@@ -21,7 +21,8 @@
     "sync": "pnpm build:scripts && node dist/scripts/sync-feed.js",
     "smoke": "playwright test --project=smoke-*",
     "e2e": "playwright test --project=e2e-*",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm smoke && pnpm e2e"
+    "check:static": "pnpm typecheck && pnpm lint && pnpm test",
+    "check": "pnpm check:static && pnpm build && pnpm smoke && pnpm e2e"
   },
   "dependencies": {
     "maplibre-gl": "^6.6.0",
