@@ -11,6 +11,7 @@
  * 段が変わると、シートの高さが CSS の transition で、目標の高さを少し越えて戻る動きで動く。
  * 高さは `auto` からは動かせないので、`closed` と `era` の段の高さも、取っ手と era スライダーか、中身の `data-sheet-era-end` の要素の下端までを測った数値で持つ。
  * 隠れる領域は、動き終わってから見えなくする（`globals.css`）ので、縮むシートの中が先に空にならず、隠れた中身へフォーカスも移らない。
+ * 囲む `SheetSwap` が下げている間は高さを 0 にするので、出すときは高さ 0 から段の高さへ伸び、シートが下から上がって見える。
  * 出しているシートは、動きとドラッグの途中も含めた高さを、ルート要素の `--sheet-height` に書き、出典表記をシートの上端のすぐ上に置く（`globals.css`）。
  */
 
@@ -22,7 +23,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
+import {
+  useIsSheetLowered,
+  useIsSheetShown,
+} from "@/components/bottom-sheet/SheetSwap";
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
 import HistoryIcon from "@/components/icons/HistoryIcon";
 import {
@@ -141,6 +145,7 @@ export default function BottomSheet({
 }: BottomSheetProps) {
   const bodyId = useId();
   const isShown = useIsSheetShown();
+  const isLowered = useIsSheetLowered();
   const sheetRef = useRef<HTMLElement>(null);
   const handleRowRef = useRef<HTMLDivElement>(null);
   const handleButtonRef = useRef<HTMLButtonElement>(null);
@@ -270,7 +275,7 @@ export default function BottomSheet({
       data-testid={testId}
       data-bottom-sheet
       data-stage={stage}
-      style={{ height: getHeightStyle(stage, measured) }}
+      style={{ height: isLowered ? "0px" : getHeightStyle(stage, measured) }}
       className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-(--duration-sheet) ease-sheet motion-reduce:transition-none" : ""}`}
       {...dragHandlers}
     >

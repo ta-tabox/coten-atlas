@@ -450,11 +450,32 @@ describe("BottomSheet の出典表記の位置", () => {
     ).toBe(`${LIST_HEIGHT_PX}px`);
   });
 
+  it("SheetSwap が下げているシートは、段にかかわらず高さを 0 にする", () => {
+    render(
+      <SheetSwap isShown={false} motion="rise">
+        <BottomSheet
+          stage="full"
+          stages={SHEET_STAGES}
+          onStageChange={vi.fn()}
+          label="詳細"
+          testId="detail-sheet"
+          modeTabs={null}
+          eraSlider={null}
+          onTargetHeightChange={vi.fn()}
+        >
+          <p>中身</p>
+        </BottomSheet>
+      </SheetSwap>,
+    );
+
+    expect(screen.getByTestId("detail-sheet").style.height).toBe("0px");
+  });
+
   it("SheetSwap が隠しているシートは、--sheet-height も目標の高さも書かない", () => {
     const onTargetHeightChange = vi.fn();
 
     render(
-      <SheetSwap isShown={false}>
+      <SheetSwap isShown={false} motion="fade">
         <BottomSheet
           stage="list"
           stages={SHEET_STAGES}

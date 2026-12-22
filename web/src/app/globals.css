@@ -319,23 +319,24 @@
   user-select: none;
 }
 
-/* 一覧のシートと詳細のシートを入れ替えるとき、隠す側を画面の下へ戻し、出す側を 80ms 遅らせて下から出す。
-   隠す側は戻りきってから見えなくする。 */
-[data-sheet-swap] {
+/* 一覧のシートと詳細のシートを入れ替えるとき、上に重ねる詳細のシート（`rise`）だけを、高さの動きで下から出して下へ戻す。
+   下に置く一覧のシート（`fade`）は、詳細のシートが上がる間に透明にし、詳細のシートが下がり始めてから遅れてゆっくり出す。
+   どちらも、隠す動きが終わってから見えなくする。 */
+[data-sheet-swap="out"] {
+  visibility: hidden;
+  transition: visibility 0s linear var(--duration-sheet);
+}
+
+[data-sheet-swap="out"][data-sheet-swap-motion="fade"] {
+  opacity: 0;
   transition:
-    translate var(--duration-sheet) var(--ease-out-expo),
+    opacity var(--duration-sheet) ease-in,
     visibility 0s linear var(--duration-sheet);
 }
 
-[data-sheet-swap="out"] {
-  translate: 0 100%;
-  visibility: hidden;
-}
-
-[data-sheet-swap="in"] {
-  transition:
-    translate var(--duration-sheet) var(--ease-out-expo) 80ms,
-    visibility 0s linear 0s;
+[data-sheet-swap="in"][data-sheet-swap-motion="fade"] {
+  opacity: 1;
+  transition: opacity 600ms ease-out 150ms;
 }
 
 /* シートの領域は、隠れるときに、シートの高さが動き終わってから見えなくする。

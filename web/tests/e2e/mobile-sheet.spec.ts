@@ -154,6 +154,9 @@ test("取っ手を上へ動かすと一覧の項目が出て、シートの上�
   });
 });
 
+/** 段の高さの動きが目標を越えて戻る分として、止まった位置より上へ上がってよい高さ（px）。 */
+const OVERSHOOT_TOLERANCE_PX = 40;
+
 /** 出典表記の下端とシートの上端の差として許す幅（px）。 */
 const ATTRIBUTION_GAP_TOLERANCE_PX = 2;
 
@@ -318,6 +321,79 @@ test("全面の段で一覧から選んで詳細を閉じると、一覧のシ�
     await expect(sheet).toBeVisible();
     await expect(sheet).toHaveAttribute("data-stage", "full");
     await expect(detailSheet).toBeHidden();
+  });
+});
+
+test("全面の段で閉じた詳細のシートをもう一度開くと、詳細のシートは下から上がり、出典表記も上端に付いて下から上がる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
+    await swipeHandle(page, -70);
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    await detailSheet.getByTestId("bottom-sheet-handle").click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await getRect(detailSheet);
+
+    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await expect(sheet).toBeVisible();
+    await getRect(sheet);
+
+    // 開き直してから動き終わるまでの間、詳細のシートの上端と出典表記の下端が最も高く上がった位置を、フレームごとに測る。
+    const highest = page.evaluate(
+      () =>
+        new Promise<{ sheetTop: number; attributionBottom: number }>(
+          (resolve) => {
+            const attribution = document.querySelector(
+              ".maplibregl-ctrl-attrib",
+            );
+            const started = performance.now();
+            let sheetTop = Number.POSITIVE_INFINITY;
+            let attributionBottom = Number.POSITIVE_INFINITY;
+
+            function sample() {
+              const detail = document.querySelector(
+                '[data-testid="detail-sheet"]',
+              );
+
+              if (detail !== null && attribution !== null) {
+                sheetTop = Math.min(
+                  sheetTop,
+                  detail.getBoundingClientRect().top,
+                );
+                attributionBottom = Math.min(
+                  attributionBottom,
+                  attribution.getBoundingClientRect().bottom,
+                );
+              }
+
+              if (performance.now() - started < 1000) {
+                requestAnimationFrame(sample);
+              } else {
+                resolve({ sheetTop, attributionBottom });
+              }
+            }
+
+            requestAnimationFrame(sample);
+          },
+        ),
+    );
+
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    const settledTop = (await getRect(detailSheet)).y;
+    const { sheetTop, attributionBottom } = await highest;
+
+    expect(
+      settledTop - sheetTop,
+      `詳細のシートが最も高く上がった位置 ${sheetTop}、止まった位置 ${settledTop}`,
+    ).toBeLessThanOrEqual(OVERSHOOT_TOLERANCE_PX);
+    expect(
+      settledTop - attributionBottom,
+      `出典表記の下端が最も高く上がった位置 ${attributionBottom}、詳細のシートが止まった位置 ${settledTop}`,
+    ).toBeLessThanOrEqual(OVERSHOOT_TOLERANCE_PX);
   });
 });
 

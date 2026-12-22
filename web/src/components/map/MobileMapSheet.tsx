@@ -68,7 +68,7 @@ export default function MobileMapSheet({
 
   return (
     <>
-      <SheetSwap isShown={!isDetailShown}>
+      <SheetSwap isShown={!isDetailShown} motion="fade">
         <BottomSheet
           stage={listStage}
           stages={SHEET_STAGES}
@@ -109,7 +109,7 @@ export default function MobileMapSheet({
         </BottomSheet>
       </SheetSwap>
 
-      <SheetSwap isShown={isDetailShown}>
+      <SheetSwap isShown={isDetailShown} motion="rise">
         {detail === null ? null : (
           <BottomSheet
             stage={detailStage}
