@@ -57,7 +57,7 @@ test("一覧でシリーズを選ぶと、飛び散る粒はシート・一覧�
       .first()
       .click();
 
-    // 粒は 1.2 秒で消えるので、重ねる部品より先に順位を読む。
+    // 粒の要素は `LONGEST_DURATION_MS` が過ぎると消えるので、重ねる部品より先に順位を読む。
     const particleOrder = await getStackingOrder(
       page.locator("[data-selection-particles]"),
     );
