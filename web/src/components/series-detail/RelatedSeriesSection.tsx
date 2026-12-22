@@ -2,10 +2,10 @@
 
 /**
  * 詳細カードの、関連するシリーズを見出しと押せるボタンの並びで描く区画の部品を置く。
- * どのシリーズを並べるかは決めず、`@/lib/map/related-series` の `getRelatedSeries` が選んだ結果を受け取る。
+ * ボタンの並びは持たず、`RelatedSeriesList` が持つ。
  */
 
-import RelatedSeriesItem from "@/components/series-detail/RelatedSeriesItem";
+import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
 import type { RelatedSeries } from "@/lib/map/related-series";
 
 /**
@@ -44,13 +44,7 @@ export default function RelatedSeriesSection({
         関連するシリーズ
       </h3>
 
-      <ul className="flex flex-col gap-1.5 pb-1">
-        {relatedSeries.map((related) => (
-          <li key={related.series.id}>
-            <RelatedSeriesItem related={related} onSelect={onSelect} />
-          </li>
-        ))}
-      </ul>
+      <RelatedSeriesList relatedSeries={relatedSeries} onSelect={onSelect} />
     </section>
   );
 }
