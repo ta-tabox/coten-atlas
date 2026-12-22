@@ -1,0 +1,203 @@
+/**
+ * スマホの幅のシートに置いた詳細の中身（`SeriesDetailSheetBody`）の単体テストを置く。
+ * どのタブを出してどの中身を見せるかと、タブ・エピソードの行・× の押下がどの段と操作になるかを検証する。
+ *
+ * jsdom は配置を計算しないので、スクロールの位置と、最後のエピソードまで辿り着けることは `tests/e2e/mobile-sheet.spec.ts` が検証する。
+ */
+
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { type ComponentProps, useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
+import type { SheetStage } from "@/lib/map/sheet";
+import type { Episode } from "@/lib/schema/episode";
+import type { Series } from "@/lib/schema/series";
+
+const SPARTA: Series = {
+  id: "sparta",
+  title: "スパルタ",
+  anchor: "sparta-city",
+  timeRange: { start: -900, end: -200 },
+  region: "ヨーロッパ",
+  season: 2,
+  links: {},
+  tags: ["集団"],
+};
+
+const OSMAN: Series = {
+  ...SPARTA,
+  id: "osman-teikoku",
+  title: "オスマン帝国",
+  tags: ["集団", "帝国"],
+};
+
+const EPISODE: Episode = {
+  guid: "sparta-1",
+  title: "【2-1】スパルタ編1",
+  pubDate: "2026-08-19T21:00:00.000Z",
+  season: 2,
+  seriesId: "sparta",
+  links: { spotify: "https://open.spotify.com/episode/0000000000000000000000" },
+};
+
+const RELATED = [{ series: OSMAN, sharedTags: ["帝国"] }];
+
+const togglePopover = vi.fn();
+
+beforeEach(() => {
+  togglePopover.mockClear();
+
+  // jsdom は要素のスクロールとポップオーバーの操作を持たない。
+  Element.prototype.scrollTo = vi.fn();
+  HTMLElement.prototype.togglePopover = togglePopover;
+});
+
+afterEach(() => {
+  Reflect.deleteProperty(Element.prototype, "scrollTo");
+  Reflect.deleteProperty(HTMLElement.prototype, "togglePopover");
+});
+
+/** `list` の段のシートの枠に入れた詳細を、段を state に持つ親と一緒に描く。 */
+function SheetFixture(
+  props: Partial<ComponentProps<typeof SeriesDetailSheetBody>>,
+) {
+  const [stage, setStage] = useState<SheetStage>("list");
+
+  return (
+    <div data-bottom-sheet data-testid="sheet" data-stage={stage}>
+      <SeriesDetailSheetBody
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: [EPISODE] }}
+        relatedSeries={RELATED}
+        stage={stage}
+        onStageChange={setStage}
+        onSelect={vi.fn()}
+        onDeselect={() => true}
+        {...props}
+      />
+    </div>
+  );
+}
+
+/**
+ * 詳細を描き、シートの高さの動きを、`finish` か `cancel` を呼ぶまで続く 1 つの動きに差し替える。
+ */
+function renderWithSheetMotion(): { finish: () => void; cancel: () => void } {
+  let finish = () => {};
+  let cancel = () => {};
+  const finished = new Promise<void>((resolve, reject) => {
+    finish = resolve;
+    cancel = () => reject(new DOMException("打ち切り", "AbortError"));
+  });
+
+  render(<SheetFixture />);
+  Object.assign(screen.getByTestId("sheet"), {
+    getAnimations: () => [{ finished }],
+  });
+
+  return { finish, cancel };
+}
+
+/** エピソード `EPISODE` の行のボタンを返す。 */
+function episodeRow(): HTMLElement {
+  return screen.getByRole("button", { name: EPISODE.title });
+}
+
+describe("SeriesDetailSheetBody", () => {
+  it("最初はエピソードのタブを選び、エピソードだけを見せる", () => {
+    render(<SheetFixture />);
+
+    expect(screen.getByRole("button", { name: "エピソード" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(episodeRow()).toBeVisible();
+    expect(screen.queryByText("オスマン帝国")).toBeNull();
+  });
+
+  it("近い主題のタブに件数を添え、押すと中身が近い主題のシリーズへ入れ替わる", () => {
+    render(<SheetFixture />);
+    fireEvent.click(screen.getByRole("button", { name: /近い主題\s*1/ }));
+
+    expect(screen.getByRole("button", { name: /オスマン帝国/ })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: EPISODE.title }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("近い主題が 0 件なら、近い主題のタブを出さない", () => {
+    render(<SheetFixture relatedSeries={[]} />);
+
+    expect(screen.queryByRole("button", { name: /近い主題/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "エピソード" })).toBeVisible();
+  });
+
+  it("list の段でタブを押すと、選んでいるタブでもシートを full の段へ広げる", () => {
+    render(<SheetFixture />);
+    fireEvent.click(screen.getByRole("button", { name: "エピソード" }));
+
+    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+  });
+
+  it("list の段でエピソードの行を押すと、シートを full の段へ広げ、広がり終わってから配信のリンクを開く", async () => {
+    const { finish } = renderWithSheetMotion();
+
+    fireEvent.click(episodeRow());
+
+    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(togglePopover).not.toHaveBeenCalled();
+
+    await act(async () => finish());
+
+    expect(togglePopover).toHaveBeenCalledExactlyOnceWith({
+      force: true,
+      source: episodeRow(),
+    });
+  });
+
+  it("シートの広がる動きが途中で打ち切られたら、配信のリンクを開かない", async () => {
+    const { cancel } = renderWithSheetMotion();
+
+    fireEvent.click(episodeRow());
+    await act(async () => cancel());
+
+    expect(togglePopover).not.toHaveBeenCalled();
+  });
+
+  it("シートが動いていなければ、エピソードの行の開閉をブラウザに任せる", () => {
+    render(<SheetFixture />);
+    Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
+
+    // fireEvent は、既定の動作が止められると false を返す。
+    expect(fireEvent.click(episodeRow())).toBe(true);
+  });
+
+  it("近い主題のシリーズを押すと、そのシリーズの id で onSelect を呼ぶ", () => {
+    const onSelect = vi.fn();
+
+    render(<SheetFixture onSelect={onSelect} />);
+    fireEvent.click(screen.getByRole("button", { name: /近い主題/ }));
+    fireEvent.click(screen.getByRole("button", { name: /オスマン帝国/ }));
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("osman-teikoku");
+  });
+
+  it("見出しの × を押すと onDeselect を呼び、押下を受けたら波を出す", () => {
+    const onDeselect = vi.fn(() => true);
+    const { container } = render(<SheetFixture onDeselect={onDeselect} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "選択を解除" }));
+
+    expect(onDeselect).toHaveBeenCalledOnce();
+    expect(container.querySelector("[data-press-ripple]")).not.toBeNull();
+  });
+
+  it("onDeselect が押下を受けなければ、× に波を出さない", () => {
+    const { container } = render(<SheetFixture onDeselect={() => false} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "選択を解除" }));
+
+    expect(container.querySelector("[data-press-ripple]")).toBeNull();
+  });
+});

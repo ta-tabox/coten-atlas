@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * 選ばれたシリーズ 1 件の詳細カードの中身を描く部品を置く。
- * 外枠は持たない。
+ * 選ばれたシリーズ 1 件の、デスクトップの幅の詳細カードの中身を描く部品を置く。
+ * 外枠は `SeriesDetailCard`、スマホの幅のシートに置く中身は `SeriesDetailSheetBody` が持つ。
  *
  * 取得も絞り込みもせず、props で受け取った値だけを表示する。
  *
@@ -18,15 +18,13 @@ import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 
 /**
- * 枠（`SeriesDetailCard` の `aside` か、シート）の `aria-labelledby` が参照する、`h2` の id。
+ * 枠（`SeriesDetailCard` の `aside`）の `aria-labelledby` が参照する、`h2` の id。
  * 同時に開くカードは 1 枚なので固定値でよい。
  */
 export const SERIES_DETAIL_TITLE_ID = "series-detail-title";
 
 type SeriesDetailBodyProps = SeriesDetailValues & {
   onSelect: (seriesId: string) => void;
-  /** 見出しの上に置く、詳細の操作の行で、無ければ null。 */
-  navigation: ReactNode | null;
   /** 見出しの右端に置く、詳細を閉じるボタンで、無ければ null。 */
   closeButton: ReactNode | null;
 };
@@ -38,12 +36,10 @@ export default function SeriesDetailBody({
   episodes,
   relatedSeries,
   onSelect,
-  navigation,
   closeButton,
 }: SeriesDetailBodyProps) {
   return (
     <>
-      {navigation}
       <header className="flex items-start gap-3 border-b border-rule pb-3">
         <div className="grow">
           <h2
@@ -53,9 +49,7 @@ export default function SeriesDetailBody({
             {series.title}
           </h2>
 
-          <div data-sheet-era-end>
-            <SeriesPeriodPlace series={series} placeName={placeName} />
-          </div>
+          <SeriesPeriodPlace series={series} placeName={placeName} />
           <SeriesLabels series={series} />
         </div>
 
@@ -76,7 +70,7 @@ export default function SeriesDetailBody({
             <YouTubeChannelLink />
           </div>
 
-          <EpisodeList state={episodes} />
+          <EpisodeList state={episodes} waitBeforeOpen={null} />
         </section>
 
         <RelatedSeriesSection

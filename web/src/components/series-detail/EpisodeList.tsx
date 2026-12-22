@@ -25,8 +25,17 @@ function getEpisodesNote(state: EpisodesState): string {
   return "配信一覧にこのシリーズの回はまだありません。";
 }
 
+type EpisodeListProps = {
+  state: EpisodesState;
+  /** 各行の `EpisodeRow` へそのまま渡す。 */
+  waitBeforeOpen: (() => Promise<boolean> | null) | null;
+};
+
 /** 取得したエピソードを 1 回 1 行で並べ、並べるエピソードが無ければ `state` に応じた文を出す。 */
-export default function EpisodeList({ state }: { state: EpisodesState }) {
+export default function EpisodeList({
+  state,
+  waitBeforeOpen,
+}: EpisodeListProps) {
   if (state.kind !== EPISODES_KIND.loaded || state.episodes.length === 0) {
     return (
       <p className="mt-2 text-[0.9rem] text-ink-muted">
@@ -39,7 +48,7 @@ export default function EpisodeList({ state }: { state: EpisodesState }) {
     <ol className="divide-y divide-rule text-[0.9rem]">
       {state.episodes.map((episode) => (
         <li key={episode.guid}>
-          <EpisodeRow episode={episode} />
+          <EpisodeRow episode={episode} waitBeforeOpen={waitBeforeOpen} />
         </li>
       ))}
     </ol>

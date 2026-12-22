@@ -14,8 +14,7 @@ import type {
   SeriesDetailValues,
   SeriesListValues,
 } from "@/components/screen/layout-values";
-import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
-import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
+import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import {
@@ -122,13 +121,14 @@ export default function MobileMapSheet({
             onTargetHeightChange={onTargetHeightChange}
           >
             <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
-              <SeriesDetailBody
+              {/* 別のシリーズへ選択を移したら、選んだタブとスクロールの位置を引き継がずに描き直す。 */}
+              <SeriesDetailSheetBody
+                key={detail.series.id}
                 {...detail}
+                stage={detailStage}
+                onStageChange={onDetailStageChange}
                 onSelect={onSelect}
-                navigation={
-                  <SeriesDetailSheetNavigation onBackToList={onDeselect} />
-                }
-                closeButton={null}
+                onDeselect={onDeselect}
               />
             </div>
           </BottomSheet>
