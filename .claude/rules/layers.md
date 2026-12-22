@@ -74,7 +74,7 @@ paths:
 |---|---|---|---|
 | 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard`・`EraSliderDeselectButton` | `SeriesLayers`・`SeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard` |
 | era スライダーの位置（`eraPosition`） | `src/components/screen/use-url-state.ts` | `EraSlider`・`MapCanvas` | `EraSlider`・`SeriesLayers`・`SeriesPanelBody` |
-| タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelBody` | `SeriesLayers`・`SeriesPanelBody` |
+| タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelTagFilterRow` | `SeriesLayers`・`SeriesPanelTagFilterRow`・`SeriesPanelBody` |
 | エピソードの取得の状態（`EpisodesState`） | `src/components/screen/use-episodes.ts` | `useEpisodes` | `SeriesDetailBody`・`SeriesDetailSheetBody` |
 | 重なった代表点の候補（`overlap`） | `src/components/map/pointer/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/layers/use-clusters.ts` | `MapCanvas` | `useClusters` |

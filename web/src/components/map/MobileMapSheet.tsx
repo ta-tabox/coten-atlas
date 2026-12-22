@@ -17,6 +17,7 @@ import type {
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
+import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import {
   DETAIL_SHEET_STAGES,
   SHEET_STAGE,
@@ -102,6 +103,7 @@ export default function MobileMapSheet({
           onTargetHeightChange={onTargetHeightChange}
         >
           <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
+            <SeriesPanelTagFilterRow {...list} />
             <SeriesPanelBody {...list} onSelect={onSelect} />
           </div>
         </BottomSheet>
