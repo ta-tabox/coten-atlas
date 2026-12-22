@@ -655,6 +655,56 @@ test("list の段でエピソードのタブを押すと全面の段へ広がり
   });
 });
 
+test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中では止まる", async ({
+  page,
+}) => {
+  test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
+
+  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけなので、エピソードの多いシリーズを開く。
+  const server = await openExport(page, exportRoot(), {
+    pagePath: "/?series=mughal-teikoku",
+  });
+
+  try {
+    const detailSheet = page.getByTestId("detail-sheet");
+
+    await expect(detailSheet.locator("ol > li").first()).toBeVisible();
+    await detailSheet.getByTestId("bottom-sheet-handle").click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await getRect(detailSheet);
+
+    const scroll = detailSheet.locator("[data-sheet-scroll]");
+    const tabs = detailSheet.locator("[data-detail-tabs]");
+    const scrollTo = (top: number) =>
+      scroll.evaluate((element, value) => {
+        element.scrollTop = value;
+      }, top);
+    const tabsOffset = async () =>
+      (await getRect(tabs)).y - (await getRect(scroll)).y;
+    const headerHeight = await tabsOffset();
+
+    await scrollTo(headerHeight * 0.8);
+    expect(Math.abs(await tabsOffset()), "タブの行のずれ").toBeLessThanOrEqual(
+      1,
+    );
+
+    await scrollTo(headerHeight * 0.2);
+    expect(await tabsOffset()).toBeCloseTo(headerHeight, 0);
+
+    await scrollTo(headerHeight + 30);
+    await getRect(tabs);
+    expect(
+      Math.abs(
+        (await scroll.evaluate((element) => element.scrollTop)) -
+          (headerHeight + 30),
+      ),
+      "エピソードの途中のスクロールの位置のずれ",
+    ).toBeLessThanOrEqual(1);
+  } finally {
+    server.close();
+  }
+});
+
 test("読み進めた詳細のシートを取っ手で list の段へ戻すと、年代と札から見え、era の段の高さも変わらない", async ({
   page,
 }) => {
