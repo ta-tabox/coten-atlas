@@ -8,6 +8,7 @@
     "allow": [
       "Bash(cd:*)",
       "Bash(pnpm check)",
+      "Bash(pnpm check:static)",
       "Bash(pnpm typecheck)",
       "Bash(pnpm lint)",
       "Bash(pnpm test)",
