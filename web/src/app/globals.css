@@ -321,13 +321,13 @@
   user-select: none;
 }
 
-/* 一覧のシートと詳細のシートを入れ替えるとき、上に重ねる詳細のシート（`rise`）は、一覧のシートの高さから段の高さへ動かして出し、高さ 0 へ縮めて下へ戻す。
+/* 一覧のシートと詳細のシートを入れ替えるとき、上に重ねる詳細のシート（`over`）は、一覧のシートの高さから段の高さへ動かして出し、高さ 0 へ縮めて下へ戻す。
    隠している詳細のシート（`parked`）は、一覧のシートの高さに動きなしで合わせて待つ。
    入れ替えの間だけ高さの動きを段の移る動きより短くし、上側へ影を付けて、一覧のシートの上へ重なって見せる。
-   下に置く一覧のシート（`fade`）は、詳細のシートが上がるのと同じ時間でシートの高さの分だけ下げきり、下げる途中で透明にする。
+   下に置く一覧のシート（`under`）は、詳細のシートが上がるのと同じ時間でシートの高さの分だけ下げきり、下げる途中で透明にする。
    詳細のシートが下がり始めると、一覧のシートは動かさず不透明のまま詳細の奥に出し、下がっていく詳細の上側に一覧が半透明で重なって見えないようにする。
    出している状態には transition を付けないので、出すときは元の位置へ戻る動きを描かない。 */
-[data-sheet-swap-motion="rise"] [data-bottom-sheet] {
+[data-sheet-swap-layer="over"] [data-bottom-sheet] {
   box-shadow: 0 -0.25rem 1rem
     color-mix(in srgb, var(--color-ink) 15%, transparent);
 }
@@ -346,7 +346,7 @@
   transition: visibility 0s linear var(--duration-sheet-swap);
 }
 
-[data-sheet-swap="out"][data-sheet-swap-motion="fade"] {
+[data-sheet-swap="out"][data-sheet-swap-layer="under"] {
   opacity: 0;
   translate: 0 100%;
   transition:

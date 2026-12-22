@@ -43,7 +43,7 @@ function swapFrame(text: RegExp): HTMLElement {
 describe("SheetSwap", () => {
   it("出すときは枠を in にし、中のシートへ出していると伝える", () => {
     render(
-      <SheetSwap isShown={true} motion="fade">
+      <SheetSwap isShown={true} layer="under">
         <ShownStateText name="一覧" />
       </SheetSwap>,
     );
@@ -54,7 +54,7 @@ describe("SheetSwap", () => {
 
   it("隠すときは枠を out にして操作から外し、中のシートへ隠していると伝える", () => {
     render(
-      <SheetSwap isShown={false} motion="fade">
+      <SheetSwap isShown={false} layer="under">
         <ShownStateText name="一覧" />
       </SheetSwap>,
     );
@@ -66,13 +66,13 @@ describe("SheetSwap", () => {
 
   it("中身が null になっても、下へ戻る間に消えないよう、最後に受け取った中身を描く", () => {
     const { rerender } = render(
-      <SheetSwap isShown={true} motion="fade">
+      <SheetSwap isShown={true} layer="under">
         <p>スパルタ</p>
       </SheetSwap>,
     );
 
     rerender(
-      <SheetSwap isShown={false} motion="fade">
+      <SheetSwap isShown={false} layer="under">
         {null}
       </SheetSwap>,
     );
@@ -82,13 +82,13 @@ describe("SheetSwap", () => {
 
   it("別の中身を受け取ると、前の中身を描き替える", () => {
     const { rerender } = render(
-      <SheetSwap isShown={true} motion="fade">
+      <SheetSwap isShown={true} layer="under">
         <p>スパルタ</p>
       </SheetSwap>,
     );
 
     rerender(
-      <SheetSwap isShown={true} motion="fade">
+      <SheetSwap isShown={true} layer="under">
         <p>アテネ</p>
       </SheetSwap>,
     );
@@ -99,7 +99,7 @@ describe("SheetSwap", () => {
 
   it("上に重ねるシートは、出すと決めた描画では前のシートの高さで描き、次のフレームで段の高さへ動かす", async () => {
     render(
-      <SheetSwap isShown={true} motion="rise">
+      <SheetSwap isShown={true} layer="over">
         <SwapHeightText />
       </SheetSwap>,
     );
@@ -121,14 +121,14 @@ describe("SheetSwap", () => {
 
   it("上に重ねるシートは、隠すとすぐに高さ 0 へ縮め、縮めきると前のシートの高さで待つ", async () => {
     const { rerender } = render(
-      <SheetSwap isShown={true} motion="rise">
+      <SheetSwap isShown={true} layer="over">
         <SwapHeightText />
       </SheetSwap>,
     );
 
     await nextFrame();
     rerender(
-      <SheetSwap isShown={false} motion="rise">
+      <SheetSwap isShown={false} layer="over">
         <SwapHeightText />
       </SheetSwap>,
     );
@@ -142,21 +142,21 @@ describe("SheetSwap", () => {
 
   it("下に置くシートは、隠しても下げず、高さを残したまま透明にする", () => {
     render(
-      <SheetSwap isShown={false} motion="fade">
+      <SheetSwap isShown={false} layer="under">
         <SwapHeightText />
       </SheetSwap>,
     );
 
     expect(screen.getByText("段の高さ")).toBeInTheDocument();
     expect(swapFrame(/段の高さ/)).toHaveAttribute(
-      "data-sheet-swap-motion",
-      "fade",
+      "data-sheet-swap-layer",
+      "under",
     );
   });
 
   it("上に重ねるシートは、上げてから高さの動きが終わるまでを上がる途中とし、終わると段の高さに留める", async () => {
     render(
-      <SheetSwap isShown={true} motion="rise">
+      <SheetSwap isShown={true} layer="over">
         <SwapHeightText />
       </SheetSwap>,
     );
@@ -183,14 +183,14 @@ describe("SheetSwap", () => {
     );
 
     const { rerender } = render(
-      <SheetSwap isShown={true} motion="rise">
+      <SheetSwap isShown={true} layer="over">
         <SwapHeightText />
       </SheetSwap>,
     );
 
     await nextFrame();
     rerender(
-      <SheetSwap isShown={false} motion="rise">
+      <SheetSwap isShown={false} layer="over">
         <SwapHeightText />
       </SheetSwap>,
     );

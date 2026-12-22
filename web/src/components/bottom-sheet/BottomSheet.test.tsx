@@ -452,7 +452,7 @@ describe("BottomSheet の出典表記の位置", () => {
 
   it("SheetSwap が隠しているシートは、段にかかわらず、前に出していたシートの高さ（`--sheet-height`）を取る", () => {
     render(
-      <SheetSwap isShown={false} motion="rise">
+      <SheetSwap isShown={false} layer="over">
         <BottomSheet
           stage="full"
           stages={SHEET_STAGES}
@@ -477,7 +477,7 @@ describe("BottomSheet の出典表記の位置", () => {
     const onTargetHeightChange = vi.fn();
 
     render(
-      <SheetSwap isShown={false} motion="fade">
+      <SheetSwap isShown={false} layer="under">
         <BottomSheet
           stage="list"
           stages={SHEET_STAGES}

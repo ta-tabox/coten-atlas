@@ -2,8 +2,8 @@
 
 /**
  * スマホの幅で一覧のシートと詳細のシートを入れ替えるときに、1 枚のシートを出し入れする枠を描く部品を置く。
- * 上に重ねるシート（`motion` が `rise`）は、前に出していたシートの高さから段の高さへ伸び縮みさせて出し、高さ 0 へ縮めて下へ戻す。
- * 下に置くシート（`motion` が `fade`）は高さを変えず、上のシートが上がるのと同じ時間で下へ下げきって消し、出すときは動かさず、上のシートの奥にすぐ出す。
+ * 上に重ねるシート（`layer` が `over`）は、前に出していたシートの高さから段の高さへ伸び縮みさせて出し、高さ 0 へ縮めて下へ戻す。
+ * 下に置くシート（`layer` が `under`）は高さを変えず、上のシートが上がるのと同じ時間で下へ下げきって消し、出すときは動かさず、上のシートの奥にすぐ出す。
  * 上のシートの高さの状態は枠の `data-sheet-swap-phase` に書き、動きの時間は `globals.css` の `[data-sheet-swap]` が持つ。
  *
  * 隠すときも中身を描き続けるので、一覧のシートは段とスクロールの位置を残したまま戻る。
@@ -57,15 +57,15 @@ export function useSheetSwapHeight(): string | null {
 
 type SheetSwapProps = {
   isShown: boolean;
-  motion: "rise" | "fade";
+  layer: "over" | "under";
   /** 出すシートで、一度も受け取っていなければ null。 */
   children: ReactNode | null;
 };
 
-/** `isShown` が true なら中身を出し、false なら `motion` の動きで隠して、操作と読み上げから外す。 */
+/** `isShown` が true なら中身を出し、false なら重なりの位置（`layer`）に応じた動きで隠して、操作と読み上げから外す。 */
 export default function SheetSwap({
   isShown,
-  motion,
+  layer,
   children,
 }: SheetSwapProps) {
   const [phase, setPhase] = useState<RisePhase>("parked");
@@ -100,11 +100,11 @@ export default function SheetSwap({
   }, [isShown]);
 
   return (
-    <SheetSwapContext value={{ isShown, height: getSwapHeight(motion, phase) }}>
+    <SheetSwapContext value={{ isShown, height: getSwapHeight(layer, phase) }}>
       <div
         data-sheet-swap={isShown ? "in" : "out"}
-        data-sheet-swap-motion={motion}
-        data-sheet-swap-phase={motion === "rise" ? phase : undefined}
+        data-sheet-swap-layer={layer}
+        data-sheet-swap-phase={layer === "over" ? phase : undefined}
         inert={!isShown}
         onTransitionEnd={(event) => {
           if (event.propertyName === "height") {
@@ -132,14 +132,14 @@ function getPhaseAfterTransition(phase: RisePhase): RisePhase {
 }
 
 /**
- * `motion` のシートへ渡す `height` の値を、高さの状態（`phase`）から返す。
- * 下に置くシート（`fade`）は高さを変えないので、常に null を返す。
+ * `layer` のシートへ渡す `height` の値を、高さの状態（`phase`）から返す。
+ * 下に置くシート（`under`）は高さを変えないので、常に null を返す。
  */
 function getSwapHeight(
-  motion: SheetSwapProps["motion"],
+  layer: SheetSwapProps["layer"],
   phase: RisePhase,
 ): string | null {
-  if (motion === "fade" || phase === "rising" || phase === "raised") {
+  if (layer === "under" || phase === "rising" || phase === "raised") {
     return null;
   }
 

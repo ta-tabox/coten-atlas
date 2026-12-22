@@ -67,7 +67,7 @@ export default function MobileMapSheet({
 
   return (
     <>
-      <SheetSwap isShown={!isDetailShown} motion="fade">
+      <SheetSwap isShown={!isDetailShown} layer="under">
         <BottomSheet
           stage={listStage}
           stages={SHEET_STAGES}
@@ -109,7 +109,7 @@ export default function MobileMapSheet({
       </SheetSwap>
 
       {/* 2 枚は同じ位置に重ね、どちらにも重なりの順位を付けないので、後に置いた詳細のシートが一覧のシートの手前に描かれる。 */}
-      <SheetSwap isShown={isDetailShown} motion="rise">
+      <SheetSwap isShown={isDetailShown} layer="over">
         {detail === null ? null : (
           <BottomSheet
             stage={detailStage}
