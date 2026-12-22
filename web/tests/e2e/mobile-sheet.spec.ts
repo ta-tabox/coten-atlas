@@ -347,6 +347,9 @@ test("全面の段で閉じた詳細のシートをもう一度開くと、詳�
     await expect(sheet).toBeVisible();
     await getRect(sheet);
 
+    // 一覧のシートは詳細のシートが下がりきるより早く出し終えるので、下がっていく詳細のシートを測らないよう、見えなくなるまで待つ。
+    await expect(detailSheet).toBeHidden();
+
     // 開き直してから動き終わるまでの間、詳細のシートの上端と出典表記の下端が最も高く上がった位置を、フレームごとに測る。
     const highest = page.evaluate(
       () =>
