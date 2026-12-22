@@ -108,6 +108,7 @@ export default function MobileMapSheet({
         </BottomSheet>
       </SheetSwap>
 
+      {/* 2 枚は同じ位置に重ね、どちらにも重なりの順位を付けないので、後に置いた詳細のシートが一覧のシートの手前に描かれる。 */}
       <SheetSwap isShown={isDetailShown} motion="rise">
         {detail === null ? null : (
           <BottomSheet
