@@ -1,5 +1,5 @@
 /**
- * 年の範囲を横棒の左端と幅に直す計算を見る。
+ * 年表の表示位置を求める計算を見る。
  */
 
 import { describe, expect, it } from "vitest";

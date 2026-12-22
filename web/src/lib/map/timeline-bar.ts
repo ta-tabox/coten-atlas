@@ -1,7 +1,8 @@
 /**
- * 年の範囲を、年表の横棒の左端と幅（どちらも枠に対する 0..1）に直す純関数を置く。
+ * シリーズを年の軸に並べる年表の、表示位置を求める純関数を置く。
  */
 
+import { clampUnit } from "@/lib/map/clamp-unit";
 import type { SeriesTimeRange } from "@/lib/schema/series";
 
 /**
@@ -12,11 +13,6 @@ export type BarSpan = {
   left: number;
   width: number;
 };
-
-/** `value` を 0..1 の範囲に切る。 */
-function clampUnit(value: number): number {
-  return Math.min(Math.max(value, 0), 1);
-}
 
 /**
  * 年の範囲（`range`）の横棒を、枠にする年の範囲（`frame`）の中での左端と幅（0..1）にして返す。
