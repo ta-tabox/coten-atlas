@@ -33,10 +33,12 @@
 
 ## 開発ハーネス（本文は `docs/HARNESS.md`）
 
-作業の区切りごとに `web/` で `pnpm check:static`（型・lint・ユニット）を回し、**緑ならコミット**する。
-画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の spec を `pnpm e2e tests/e2e/<名前>.spec.ts` で回し、その緑もコミットの条件にする。
-**赤のままコミットしない**。
-push の前に `web/` で `pnpm check` を回し、**緑なら push** する。
+`web/` で次のコマンドを回し、失敗したら、直して通るまで先へ進まない。
+
+- **コミットの前**: `pnpm check:static`（型・lint・ユニットを担保する）
+  画面の操作・配置・動きを変えたら、`pnpm build` の後に、変えた画面の spec も `pnpm e2e tests/e2e/<名前>.spec.ts` で回す
+- **push の前**: `pnpm check`（ビルドとブラウザでの動きまで、すべての段を担保する）
+
 issue を閉じてよいかを判定する入口は `pnpm check` の一本だけ。
 
 ## 文書の層（矛盾したら上位が勝つ）
