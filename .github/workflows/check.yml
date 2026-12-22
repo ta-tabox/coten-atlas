@@ -1,5 +1,6 @@
 name: Check
 
+# `pnpm check` と同じ段を、ジョブに分けて並列に回す。
 # 中身が言語とタスクランナーに依存するので、共有の雛形は無く、このリポジトリで書き下ろす。
 # 実行環境は claude.yml と同一にする（レビューする側がビルドもテストも回せないと指摘が机上になる）。
 
@@ -8,20 +9,51 @@ on:
   push:
     branches: [main]
 
-# 検査は checkout・ランタイムとブラウザの取得・pnpm check だけで、リポジトリへ書き込まないので、トークンを読み取りに絞る。
+# 検査は checkout・ランタイムとブラウザの取得・`pnpm check` の段だけで、リポジトリへ書き込まないので、トークンを読み取りに絞る。
 # 絞らないとトークンの権限はリポジトリの設定に依り、書き込みを許す設定のとき、依存のコードが書き込みの権限を持つ。
 permissions:
   contents: read
 
+# PR は連続 push で古い run を捨てる（cancel-in-progress: true）。
+# main は捨てると直近の commit が緑を持たなくなるので false。
+# ジョブに置くと、同じ group を持つ並列のジョブどうしが止め合う。
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  check:
+  # PR がコード（docs/・.claude/・md のどれでもないファイル）を変えたかを `code` に出す。
+  # main への push は配信物の元になるので、変更の中身によらず `true` にする。
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.detect.outputs.code }}
+
+    steps:
+      # PR の checkout は base との merge commit なので、2 段の履歴があれば第一の親（base）との差が PR の変更になる。
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      # git diff は差があるときも失敗したときも 0 以外を返すので、判定に失敗したら `true` になり、検査は省かれない。
+      - name: Detect code changes
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ] &&
+            git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs' ':(exclude).claude' ':(exclude)*.md'; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ユニットテストは docs/・.claude/・md の中身も読むので、コードに触れない PR でも省かない。
+  static:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # PR は連続 push で古い run を捨てる（cancel-in-progress: true）。
-    # main は捨てると直近の commit が緑を持たなくなるので false。
-    concurrency:
-      group: check-${{ github.ref }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
     # アプリは web/ の中。run: のステップだけを web/ で回す。
     # uses: のアクション（checkout / mise-action）には working-directory が効かないので、
@@ -41,6 +73,36 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm check:static
+
+  # ビルドの後に、ブラウザを立てる段を Playwright の project ごとに分けて回す。
+  # ビルドは約 9 秒で、成果物を渡すジョブの完了を待つより短いので、ジョブごとにやり直す。
+  browser:
+    needs: changes
+    if: needs.changes.outputs.code != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # 一つの端末で落ちても、ほかの端末の結果を出す。
+      fail-fast: false
+      matrix:
+        # playwright.config.ts の project をすべて覆うことは web/tests/check-workflow.test.ts が検査する。
+        project: ["smoke-*", "e2e-desktop", "e2e-iphone", "e2e-android"]
+
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: jdx/mise-action@v4
+
+      - run: pnpm install --frozen-lockfile
+
       # スモークと E2E がヘッドレスの Chromium と WebKit を立てる。
       # 回すのは Playwright で、CLI は @playwright/test が持つ。
       # バイナリは二つで 600MB を超えるので、pnpm-lock.yaml が動くまでは取り直さない。
@@ -54,5 +116,21 @@ jobs:
       # --with-deps の側は毎回要る（システムライブラリはキャッシュに載らない）。
       - run: pnpm exec playwright install --with-deps chromium webkit
 
-      # 判定の口はこの一本。型 / 静的 / ユニット / ビルド / スモーク / E2E をまとめて回す。
-      - run: pnpm check
+      - run: pnpm build
+
+      - run: pnpm exec playwright test --project='${{ matrix.project }}'
+
+  # main の ruleset が必須にしている検査で、ほかのジョブの結果を一つにまとめる。
+  # always() を外すと、先のジョブが落ちたときに飛ばされ、飛ばされた必須の検査は通った扱いになる。
+  check:
+    needs: [changes, static, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # browser の skipped は、コードに触れない PR か、changes の失敗でだけ起きる。
+      # changes の失敗は changes 自身の結果で赤になるので、skipped は赤にしない。
+      - name: Fail if any job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
