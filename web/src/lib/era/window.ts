@@ -20,6 +20,7 @@ import {
   type SeriesTimeRange,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
+import { clampUnit } from "@/lib/unit-interval";
 
 /**
  * スライダーの位置の周りに取るカレントウィンドウの幅を、era 空間の区間の数で表した値。
@@ -180,7 +181,7 @@ export function overlapRatio(
  * `ratio` が 0..1 の外なら 0 と 1 へ丸める。
  */
 export function getFade(ratio: number): number {
-  const clamped = Math.min(Math.max(ratio, 0), 1);
+  const clamped = clampUnit(ratio);
 
   return clamped * clamped * (3 - 2 * clamped);
 }

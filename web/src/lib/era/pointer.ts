@@ -7,6 +7,7 @@
  */
 
 import { FULL_VIEW, type ViewRange } from "@/lib/era/view";
+import { clampUnit } from "@/lib/unit-interval";
 
 /** `clientXToPosition` が受け取る、ポインタの座標とトラックの矩形と目盛りの数の組。 */
 export type PointerOnTrack = {
@@ -60,5 +61,5 @@ function snapToEdges(
     return 1;
   }
 
-  return Math.min(Math.max(x / trackWidth, 0), 1);
+  return clampUnit(x / trackWidth);
 }
