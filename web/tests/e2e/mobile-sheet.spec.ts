@@ -350,7 +350,7 @@ test("シートの高さは段が変わると動く", async ({ page }) => {
     });
 
     expect(transition.property).toContain("height");
-    expect(transition.duration).toBe("0.3s");
+    expect(transition.duration).toBe("0.45s");
   });
 });
 

@@ -30,7 +30,7 @@ function overlappingSurfaces(page: Page) {
  * シートの高さが動き終わるのを待つ時間（ms）。
  * `BottomSheet` の transition の長さより長くする。
  */
-const SHEET_SETTLE_MS = 500;
+const SHEET_SETTLE_MS = 700;
 
 /**
  * 要素の矩形を返す。

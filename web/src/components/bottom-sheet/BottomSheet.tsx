@@ -271,7 +271,7 @@ export default function BottomSheet({
       data-bottom-sheet
       data-stage={stage}
       style={{ height: getHeightStyle(stage, measured) }}
-      className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-300 ease-sheet motion-reduce:transition-none" : ""}`}
+      className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-(--duration-sheet) ease-sheet motion-reduce:transition-none" : ""}`}
       {...dragHandlers}
     >
       <div

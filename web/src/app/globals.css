@@ -45,6 +45,8 @@
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   /* スマホの幅のシートの段が移るときの、目標の高さを動いた距離の 4% ほど越えて戻るイージング。 */
   --ease-sheet: cubic-bezier(0.22, 1.35, 0.36, 1);
+  /* スマホの幅のシートの高さと、シートの中の領域が開閉する時間。 */
+  --duration-sheet: 450ms;
 
   /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
@@ -321,8 +323,8 @@
    隠す側は戻りきってから見えなくする。 */
 [data-sheet-swap] {
   transition:
-    translate 300ms var(--ease-out-expo),
-    visibility 0s linear 300ms;
+    translate var(--duration-sheet) var(--ease-out-expo),
+    visibility 0s linear var(--duration-sheet);
 }
 
 [data-sheet-swap="out"] {
@@ -332,16 +334,15 @@
 
 [data-sheet-swap="in"] {
   transition:
-    translate 300ms var(--ease-out-expo) 80ms,
+    translate var(--duration-sheet) var(--ease-out-expo) 80ms,
     visibility 0s linear 0s;
 }
 
 /* シートの領域は、隠れるときに、シートの高さが動き終わってから見えなくする。
-   先に見えなくすると、縮むシートの中が空になる。
-   300ms は `BottomSheet` の高さの transition の長さと揃える。 */
+   先に見えなくすると、縮むシートの中が空になる。 */
 [data-sheet-region] {
   visibility: hidden;
-  transition: visibility 0s linear 300ms;
+  transition: visibility 0s linear var(--duration-sheet);
 }
 
 [data-sheet-region][data-open="true"] {
@@ -354,8 +355,8 @@
   display: grid;
   grid-template-rows: 0fr;
   transition:
-    grid-template-rows 300ms ease-out,
-    visibility 0s linear 300ms;
+    grid-template-rows var(--duration-sheet) ease-out,
+    visibility 0s linear var(--duration-sheet);
 }
 
 [data-sheet-era][data-expanded="true"] {
@@ -364,7 +365,7 @@
 
 [data-sheet-era][data-open="true"] {
   transition:
-    grid-template-rows 300ms ease-out,
+    grid-template-rows var(--duration-sheet) ease-out,
     visibility 0s linear 0s;
 }
 
