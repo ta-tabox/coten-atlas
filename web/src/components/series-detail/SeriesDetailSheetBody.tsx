@@ -143,6 +143,31 @@ export default function SeriesDetailSheetBody({
     scrollHeaderTo(scrollRef.current, sectionRef.current, "hidden");
   }
 
+  /**
+   * スクロールが札の途中で止まったら、先頭か区画の上端のうち近い方へ動かし、題の下に切れた札を残さない。
+   * CSS の scroll snap は、一覧の末尾を行き過ぎて跳ね返るブラウザで、区画の上端まで戻してしまうので使わない。
+   */
+  function settleHeader(): void {
+    const scroll = scrollRef.current;
+    const section = sectionRef.current;
+
+    if (scroll === null || section === null) {
+      return;
+    }
+
+    const { scrollTop } = scroll;
+    const { offsetTop } = section;
+
+    // スクロールの位置は端数を持ち、動かした先に 1px 届かないことがあるので、その差では動かし直さない。
+    if (scrollTop >= 1 && scrollTop <= offsetTop - 1) {
+      scrollHeaderTo(
+        scroll,
+        section,
+        scrollTop < offsetTop / 2 ? "shown" : "hidden",
+      );
+    }
+  }
+
   return (
     <>
       <div className="flex items-start gap-3">
@@ -152,17 +177,15 @@ export default function SeriesDetailSheetBody({
         <SeriesDetailDeselectButton onDeselect={onDeselect} />
       </div>
 
-      {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
-          札の途中で止まると、題の下に切れた札が残るので、止まる位置を先頭か区画の上端より下に限る。
-          区画は枠より高ければ、その中の好きな位置で止まる。 */}
+      {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。 */}
       <div
         ref={scrollRef}
         data-sheet-scroll
-        className="relative min-h-0 flex-1 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar"
+        onScrollEnd={settleHeader}
+        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar"
       >
-        {/* 年代も地名も無いシリーズでは高さが 0 になり、`era` の段は題の下端までになる。
-            flow-root が無いと、中身の上の余白がこの要素の外へ出て、先頭で止まる位置が余白の分だけ下がる。 */}
-        <div data-sheet-era-end className="flow-root snap-start">
+        {/* 年代も地名も無いシリーズでは高さが 0 になり、`era` の段は題の下端までになる。 */}
+        <div data-sheet-era-end>
           <SeriesPeriodPlace series={series} placeName={placeName} />
         </div>
         {/* スクロールの位置は整数へ丸められて区画の上端に 1px 届かないことがあるので、下に余白を置き、隠した札の下端を見せない。 */}
@@ -174,7 +197,7 @@ export default function SeriesDetailSheetBody({
         <section
           ref={sectionRef}
           aria-label={selected.label}
-          className="min-h-full snap-start"
+          className="min-h-full"
         >
           <div className="sticky top-0 z-10 bg-paper">
             <SeriesDetailTabs

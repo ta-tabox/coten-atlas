@@ -655,7 +655,10 @@ test("list の段でエピソードのタブを押すと全面の段へ広がり
   });
 });
 
-test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中では止まる", async ({
+/** スクロールが止まった後に、位置を直す動きが起きるなら終わっている時間（ms）。 */
+const SETTLE_WAIT_MS = 1000;
+
+test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
   page,
 }) => {
   test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
@@ -684,22 +687,25 @@ test("全面の段で札の途中までスクロールしても、札が題の�
     const headerHeight = await tabsOffset();
 
     await scrollTo(headerHeight * 0.8);
-    expect(Math.abs(await tabsOffset()), "タブの行のずれ").toBeLessThanOrEqual(
-      1,
-    );
+    await expect
+      .poll(async () => Math.abs(await tabsOffset()))
+      .toBeLessThanOrEqual(1);
 
     await scrollTo(headerHeight * 0.2);
-    expect(await tabsOffset()).toBeCloseTo(headerHeight, 0);
+    await expect.poll(tabsOffset).toBeCloseTo(headerHeight, 0);
 
-    await scrollTo(headerHeight + 30);
-    await getRect(tabs);
-    expect(
-      Math.abs(
-        (await scroll.evaluate((element) => element.scrollTop)) -
-          (headerHeight + 30),
-      ),
-      "エピソードの途中のスクロールの位置のずれ",
-    ).toBeLessThanOrEqual(1);
+    const maxTop = await scroll.evaluate(
+      (element) => element.scrollHeight - element.clientHeight,
+    );
+
+    for (const top of [headerHeight + 30, maxTop]) {
+      await scrollTo(top);
+      await page.waitForTimeout(SETTLE_WAIT_MS);
+      expect(
+        Math.abs((await scroll.evaluate((el) => el.scrollTop)) - top),
+        `${top}px で止めたスクロールの位置のずれ`,
+      ).toBeLessThanOrEqual(1);
+    }
   } finally {
     server.close();
   }
