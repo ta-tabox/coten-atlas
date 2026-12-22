@@ -55,6 +55,7 @@ export default function SeriesPanelTagFilter({
     <ul
       ref={listRef}
       aria-label="タグで絞り込む"
+      data-sheet-horizontal="scroll"
       className="flex gap-1 overflow-x-auto pb-1 whitespace-nowrap"
     >
       {/* 解除は選べるタグと取り違えないよう、枠を持たない文字のボタンにし、タグの列との間を縦の罫線で区切る。 */}

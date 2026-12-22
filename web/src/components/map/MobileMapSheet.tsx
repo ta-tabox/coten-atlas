@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * スマホの幅のシートに、era スライダーと、選択が無ければ一覧の区画を切り替えるタブとシリーズの一覧を、選択があればそのシリーズの詳細を入れる部品である。
- * 横断テーマのモードの間は、era スライダーを入れない。
+ * スマホの幅で、シリーズを探す一覧と、選んだシリーズの詳細を、画面の下から引き出すシートで出す部品である。
+ * 一覧と詳細は別のシートに入れ、選んでいる間は詳細のシートを一覧のシートの上に出す。
  * シートの段と era スライダーを出すかの状態は持たず、`MapCanvas` が持つ。
  */
 
-import type { ReactNode } from "react";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
+import SheetSwap from "@/components/bottom-sheet/SheetSwap";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
 import type {
   EraSliderValues,
@@ -18,11 +18,19 @@ import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import {
+  DETAIL_SHEET_STAGES,
+  SHEET_STAGE,
+  SHEET_STAGES,
+  type SheetStage,
+} from "@/lib/map/sheet";
 
 type MobileMapSheetProps = {
-  stage: SheetStage;
-  onStageChange: (stage: SheetStage) => void;
+  /** 一覧のシートの段で、詳細を出している間も、詳細を閉じたときに戻す段として保つ。 */
+  listStage: SheetStage;
+  onListStageChange: (stage: SheetStage) => void;
+  detailStage: SheetStage;
+  onDetailStageChange: (stage: SheetStage) => void;
   isEraSliderShown: boolean;
   onEraSliderShownChange: (isShown: boolean) => void;
   onTargetHeightChange: (height: number) => void;
@@ -31,29 +39,19 @@ type MobileMapSheetProps = {
   eraWindowLabel: string;
   list: SeriesListValues;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
-  /** 選択が無ければ null で、シートに一覧を入れる。 */
+  /** 選択が無ければ null で、一覧のシートを出す。 */
   detail: SeriesDetailValues | null;
   onSelect: (seriesId: string) => void;
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
 };
 
-/** シートの名前として読み上げに使う文字を、詳細を出しているか（`isDetailShown`）と横断テーマのモードか（`isCrossThemeOpen`）から返す。 */
-function getSheetLabel(
-  isDetailShown: boolean,
-  isCrossThemeOpen: boolean,
-): string {
-  if (isDetailShown) {
-    return "シリーズの詳細";
-  }
-
-  return isCrossThemeOpen ? "横断テーマ" : "シリーズ一覧";
-}
-
-/** シートを描き、選択の有無に合わせて、タブと一覧か、詳細を中に描く。 */
+/** 一覧のシートと、選択があれば詳細のシートを描き、選択の有無でどちらを出すかを決める。 */
 export default function MobileMapSheet({
-  stage,
-  onStageChange,
+  listStage,
+  onListStageChange,
+  detailStage,
+  onDetailStageChange,
   isEraSliderShown,
   onEraSliderShownChange,
   onTargetHeightChange,
@@ -65,73 +63,77 @@ export default function MobileMapSheet({
   onSelect,
   onDeselect,
 }: MobileMapSheetProps) {
-  let content: ReactNode;
-
-  if (detail === null) {
-    content = (
-      <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
-        <SeriesPanelBody {...list} onSelect={onSelect} />
-      </div>
-    );
-  } else {
-    content = (
-      <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
-        <SeriesDetailBody
-          {...detail}
-          onSelect={onSelect}
-          navigation={
-            <SeriesDetailSheetNavigation
-              onBackToList={onDeselect}
-              // 横断テーマのモードの間はシートに era スライダーを入れないので、出し直すボタンも出させない。
-              hasRestoreEraSliderButton={
-                !isEraSliderShown && !list.isCrossThemeOpen
-              }
-              onShowEraSlider={() => onEraSliderShownChange(true)}
-              onCollapse={() => onStageChange(SHEET_STAGE.era)}
-            />
-          }
-          closeButton={null}
-        />
-      </div>
-    );
-  }
+  const isDetailShown = detail !== null;
 
   return (
-    <BottomSheet
-      stage={stage}
-      onStageChange={onStageChange}
-      label={getSheetLabel(detail !== null, list.isCrossThemeOpen)}
-      modeTabs={
-        detail === null ? (
-          <SeriesListModeTabs
-            isCrossThemeOpen={list.isCrossThemeOpen}
-            seriesOnMapCount={list.seriesOnMap.length}
-            crossThemeCount={list.crossThemeSeries.length}
-            onCrossThemeOpenChange={onCrossThemeOpenChange}
-          />
-        ) : null
-      }
-      eraSlider={
-        !list.isCrossThemeOpen && (
-          <SheetEraSlider
-            {...eraSliderValues}
-            isSelected={detail !== null}
-            onClose={
-              stage === SHEET_STAGE.list
-                ? () => onEraSliderShownChange(false)
-                : null
-            }
-          />
-        )
-      }
-      eraWindowLabel={eraWindowLabel}
-      // 横断テーマのモードの間は、era スライダーを入れない領域の余白も残さないよう、隠す設定として渡す。
-      isEraSliderShown={isEraSliderShown && !list.isCrossThemeOpen}
-      hasRestoreEraSliderButton={detail === null && !list.isCrossThemeOpen}
-      onEraSliderShownChange={onEraSliderShownChange}
-      onTargetHeightChange={onTargetHeightChange}
-    >
-      {content}
-    </BottomSheet>
+    <>
+      <SheetSwap isShown={!isDetailShown} layer="under">
+        <BottomSheet
+          stage={listStage}
+          stages={SHEET_STAGES}
+          onStageChange={onListStageChange}
+          label={list.isCrossThemeOpen ? "横断テーマ" : "シリーズ一覧"}
+          testId="bottom-sheet"
+          modeTabs={
+            <SeriesListModeTabs
+              isCrossThemeOpen={list.isCrossThemeOpen}
+              seriesOnMapCount={list.seriesOnMap.length}
+              crossThemeCount={list.crossThemeSeries.length}
+              onCrossThemeOpenChange={onCrossThemeOpenChange}
+            />
+          }
+          eraSlider={{
+            slider: !list.isCrossThemeOpen && (
+              <SheetEraSlider
+                {...eraSliderValues}
+                isSelected={isDetailShown}
+                onClose={
+                  listStage === SHEET_STAGE.list
+                    ? () => onEraSliderShownChange(false)
+                    : null
+                }
+              />
+            ),
+            windowLabel: eraWindowLabel,
+            // 横断テーマのモードの間は、era スライダーを入れない領域の余白も残さないよう、隠す設定として渡す。
+            isShown: isEraSliderShown && !list.isCrossThemeOpen,
+            hasRestoreButton: !list.isCrossThemeOpen,
+            onShownChange: onEraSliderShownChange,
+          }}
+          onTargetHeightChange={onTargetHeightChange}
+        >
+          <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
+            <SeriesPanelBody {...list} onSelect={onSelect} />
+          </div>
+        </BottomSheet>
+      </SheetSwap>
+
+      {/* 2 枚は同じ位置に重ね、どちらにも重なりの順位を付けないので、後に置いた詳細のシートが一覧のシートの手前に描かれる。 */}
+      <SheetSwap isShown={isDetailShown} layer="over">
+        {detail === null ? null : (
+          <BottomSheet
+            stage={detailStage}
+            stages={DETAIL_SHEET_STAGES}
+            onStageChange={onDetailStageChange}
+            label="シリーズの詳細"
+            testId="detail-sheet"
+            modeTabs={null}
+            eraSlider={null}
+            onTargetHeightChange={onTargetHeightChange}
+          >
+            <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
+              <SeriesDetailBody
+                {...detail}
+                onSelect={onSelect}
+                navigation={
+                  <SeriesDetailSheetNavigation onBackToList={onDeselect} />
+                }
+                closeButton={null}
+              />
+            </div>
+          </BottomSheet>
+        )}
+      </SheetSwap>
+    </>
   );
 }
