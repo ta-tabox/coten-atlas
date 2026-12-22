@@ -16,18 +16,20 @@ const workflowPath = path.join(
 );
 
 /**
- * `workflow` の matrix の `project` の行から、Playwright へ渡す project 名の指定（末尾の `*` は任意の文字列）を返す。
+ * `workflow` の matrix の各項目の `project` から、Playwright へ渡す project 名の指定（末尾の `*` は任意の文字列）を返す。
  *
- * 行が無ければ throw する。
+ * `project` を持つ項目が無ければ throw する。
  */
 function listMatrixPatterns(workflow: string): string[] {
-  const line = workflow.match(/^\s+project: \[(.+)\]$/m);
+  const patterns = [...workflow.matchAll(/^\s+- \{ project: "([^"]+)"/gm)].map(
+    (match) => match[1],
+  );
 
-  if (line === null) {
-    throw new Error(`${workflowPath} に matrix の project の行が無い`);
+  if (patterns.length === 0) {
+    throw new Error(`${workflowPath} に project を持つ matrix の項目が無い`);
   }
 
-  return [...line[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  return patterns;
 }
 
 /**
