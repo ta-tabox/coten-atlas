@@ -326,8 +326,7 @@
    入れ替えの間だけ高さの動きを段の移る動きより短くし、上側へ影を付けて、一覧のシートの上へ重なって見せる。
    下に置く一覧のシート（`fade`）は、詳細のシートが上がるのと同じ時間でシートの高さの分だけ下げきり、下げる途中で透明にする。
    詳細のシートが下がり始めると、一覧のシートは動かさず不透明のまま詳細の奥に出し、下がっていく詳細の上側に一覧が半透明で重なって見えないようにする。
-   下げる動きは keyframes で描くので、出すときは元の位置へ戻す動きを描かない。
-   一度も出していないシート（`data-sheet-swap-shown` が無い）は、最初の描画で下げる動きを描かない。 */
+   出している状態には transition を付けないので、出すときは元の位置へ戻る動きを描かない。 */
 [data-sheet-swap-motion="rise"] [data-bottom-sheet] {
   box-shadow: 0 -0.25rem 1rem
     color-mix(in srgb, var(--color-ink) 15%, transparent);
@@ -347,24 +346,13 @@
   transition: visibility 0s linear var(--duration-sheet-swap);
 }
 
-@keyframes sheet-swap-lower {
-  from {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  to {
-    opacity: 0;
-    translate: 0 100%;
-  }
-}
-
 [data-sheet-swap="out"][data-sheet-swap-motion="fade"] {
   opacity: 0;
-}
-
-[data-sheet-swap="out"][data-sheet-swap-motion="fade"][data-sheet-swap-shown] {
-  animation: sheet-swap-lower var(--duration-sheet-swap) ease-in;
+  translate: 0 100%;
+  transition:
+    opacity var(--duration-sheet-swap) ease-in,
+    translate var(--duration-sheet-swap) ease-in,
+    visibility 0s linear var(--duration-sheet-swap);
 }
 
 /* シートの領域は、隠れるときに、シートの高さが動き終わってから見えなくする。
@@ -432,9 +420,5 @@
   [data-sheet-era],
   [data-listen-popover] {
     transition: none;
-  }
-
-  [data-sheet-swap] {
-    animation: none;
   }
 }

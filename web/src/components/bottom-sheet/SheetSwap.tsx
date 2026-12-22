@@ -68,14 +68,9 @@ export default function SheetSwap({
   const [keptChildren, setKeptChildren] = useState(children);
   const [phase, setPhase] = useState<RisePhase>("parked");
   const [isRising, setIsRising] = useState(false);
-  const [hasBeenShown, setHasBeenShown] = useState(isShown);
 
   if (children !== null && children !== keptChildren) {
     setKeptChildren(children);
-  }
-
-  if (isShown && !hasBeenShown) {
-    setHasBeenShown(true);
   }
 
   // 出すと決めた描画では前のシートの高さのまま描き、次のフレームで段の高さへ動かす。
@@ -106,7 +101,6 @@ export default function SheetSwap({
         data-sheet-swap={isShown ? "in" : "out"}
         data-sheet-swap-motion={motion}
         data-sheet-rising={isRising || undefined}
-        data-sheet-swap-shown={hasBeenShown || undefined}
         data-sheet-swap-parked={
           (motion === "rise" && height === PARKED_HEIGHT) || undefined
         }
