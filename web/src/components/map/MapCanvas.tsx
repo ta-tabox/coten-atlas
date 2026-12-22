@@ -440,17 +440,16 @@ export default function MapCanvas({
       </div>
 
       {isBasemapFailed && (
-        <div className="absolute inset-0 z-10">
+        <div className="absolute inset-0 z-(--z-map-cover)">
           <BasemapErrorCover />
         </div>
       )}
 
-      {/* 地図を淡くする層は、一覧パネル・詳細カード・シートより先に置き、同じ重なりの順位の中で一覧パネル・詳細カード・シートの下に来るようにする。 */}
       {isCrossThemeOpen && (
         <div
           data-cross-theme-veil
           aria-hidden="true"
-          className="absolute inset-0 z-10 bg-paper/60 backdrop-grayscale"
+          className="absolute inset-0 z-(--z-map-cover) bg-paper/60 backdrop-grayscale"
         />
       )}
 
@@ -458,7 +457,7 @@ export default function MapCanvas({
       {!isDesktop && isCrossThemeOpen && (
         <p
           data-cross-theme-notice
-          className="absolute top-header left-1/2 z-10 mt-7 -translate-x-1/2 rounded-full border border-rule bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-sm"
+          className="absolute top-header left-1/2 z-(--z-panel) mt-7 -translate-x-1/2 rounded-full border border-rule bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-sm"
         >
           横断テーマ（地図・年表は対象外）
         </p>
@@ -510,7 +509,7 @@ export default function MapCanvas({
         />
       )}
 
-      {/* 候補の一覧は、重なった代表点の上に、どの幅でもシートの上へ重ねる。 */}
+      {/* 候補の一覧は、重なった代表点の上か下に置き、重なりの段は地図の浮き上がりなので、シート・パネル・ヘッダーより奥に描く。 */}
       {overlap.view !== null && (
         <SeriesCandidateOverlay
           key={overlap.view.id}
