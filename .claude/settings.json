@@ -13,6 +13,7 @@
       "Bash(pnpm lint)",
       "Bash(pnpm test)",
       "Bash(pnpm build)",
+      "Bash(pnpm e2e:*)",
       "Bash(mise install)",
       "Bash(mise ls:*)",
       "Bash(mise current:*)",
