@@ -88,7 +88,8 @@ function renderSheet(
       onStageChange={onStageChange}
       label="一覧"
       testId="bottom-sheet"
-      modeTabs={null}
+      modeTabs={<div data-mode-tabs>切り替え</div>}
+      tagFilter={<p>タグ</p>}
       eraSlider={{
         slider: <p>スライダー</p>,
         windowLabel: "前463年〜213年",
@@ -140,7 +141,18 @@ describe("BottomSheet の段ごとの表示", () => {
     expect(isBodyHidden()).toBe(true);
   });
 
-  it("era の段では、era スライダーだけを出す", () => {
+  it("closed の段では一覧の切り替えとタグの行を隠し、ほかの段では出す", () => {
+    for (const stage of SHEET_STAGES) {
+      renderSheet(stage);
+
+      expect(isRegionHidden("切り替え"), stage).toBe(stage === "closed");
+      expect(isRegionHidden("タグ"), stage).toBe(stage === "closed");
+
+      cleanup();
+    }
+  });
+
+  it("era の段では、中身を隠して era スライダーを出す", () => {
     renderSheet("era", { isEraSliderShown: false });
 
     expect(isEraHidden()).toBe(false);
@@ -180,7 +192,7 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
     expect(onEraSliderShownChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 
-  it("取っ手の下へ出し直すボタンを出さない設定なら、list の段で era スライダーを隠しても「時代を変える」ボタンを出さない", () => {
+  it("見出しの行へ出し直すボタンを出さない設定なら、list の段で era スライダーを隠しても「時代を変える」ボタンを出さない", () => {
     renderSheet("list", {
       isEraSliderShown: false,
       hasRestoreEraSliderButton: false,
@@ -282,6 +294,14 @@ describe("BottomSheet のタップ", () => {
 
     tap(screen.getByRole("button", { name: "行" }));
     tap(screen.getByText("スライダー"));
+
+    expect(onStageChange).not.toHaveBeenCalled();
+  });
+
+  it("一覧の切り替えの、ボタンの間の隙間をタップしても、段を移さない", () => {
+    const { onStageChange } = renderSheet("era");
+
+    tap(screen.getByText("切り替え"));
 
     expect(onStageChange).not.toHaveBeenCalled();
   });

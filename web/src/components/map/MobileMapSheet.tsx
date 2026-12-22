@@ -15,7 +15,7 @@ import type {
   SeriesListValues,
 } from "@/components/screen/layout-values";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
+import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import {
@@ -65,6 +65,18 @@ export default function MobileMapSheet({
 }: MobileMapSheetProps) {
   const isDetailShown = detail !== null;
 
+  /**
+   * 絞り込みのタグを `tags` に変え、一覧が見えない `era` の段なら、絞り込んだ一覧が見える `list` の段へ広げる。
+   * 絞り込みがすべて外れたときは、段を変えない。
+   */
+  function changeTags(tags: string[]): void {
+    list.onSelectedTagsChange(tags);
+
+    if (listStage === SHEET_STAGE.era && tags.length > 0) {
+      onListStageChange(SHEET_STAGE.list);
+    }
+  }
+
   return (
     <>
       <SheetSwap isShown={!isDetailShown} layer="under">
@@ -75,7 +87,7 @@ export default function MobileMapSheet({
           label={list.isCrossThemeOpen ? "横断テーマ" : "シリーズ一覧"}
           testId="bottom-sheet"
           modeTabs={
-            <SeriesListModeTabs
+            <SeriesListModeToggle
               isCrossThemeOpen={list.isCrossThemeOpen}
               seriesOnMapCount={list.seriesOnMap.length}
               crossThemeCount={list.crossThemeSeries.length}
@@ -100,10 +112,15 @@ export default function MobileMapSheet({
             hasRestoreButton: !list.isCrossThemeOpen,
             onShownChange: onEraSliderShownChange,
           }}
+          tagFilter={
+            <SeriesPanelTagFilterRow
+              {...list}
+              onSelectedTagsChange={changeTags}
+            />
+          }
           onTargetHeightChange={onTargetHeightChange}
         >
-          <div className="flex min-h-0 flex-1 flex-col pt-1 leading-[1.6]">
-            <SeriesPanelTagFilterRow {...list} />
+          <div className="flex min-h-0 flex-1 flex-col leading-[1.6]">
             <SeriesPanelBody {...list} onSelect={onSelect} />
           </div>
         </BottomSheet>

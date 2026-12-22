@@ -49,9 +49,11 @@ import { ERA_URL_DEBOUNCE_MS } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
+import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
+import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
+import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
@@ -1198,6 +1200,45 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
+  /** 一覧のシートのタグの行で、絞り込みのタグを `tags` に変える。 */
+  function changeSheetTags(tags: string[]): void {
+    act(() =>
+      propsOfElement(
+        bottomSheetProps().tagFilter,
+        SeriesPanelTagFilterRow,
+      ).onSelectedTagsChange(tags),
+    );
+  }
+
+  it("era の段でタグを選ぶと、絞り込んでシートを list の段へ広げる", async () => {
+    await renderMapCanvas();
+
+    changeSheetTags(["経済"]);
+
+    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual(["経済"]);
+    expect(bottomSheetProps().stage).toBe("list");
+  });
+
+  it("era の段で絞り込みをすべて外しても、シートの段を変えない", async () => {
+    await renderMapCanvas();
+
+    changeSheetTags(["経済"]);
+    act(() => bottomSheetProps().onStageChange("era"));
+    changeSheetTags([]);
+
+    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual([]);
+    expect(bottomSheetProps().stage).toBe("era");
+  });
+
+  it("full の段でタグを選んでも、シートの段を変えない", async () => {
+    await renderMapCanvas();
+
+    act(() => bottomSheetProps().onStageChange("full"));
+    changeSheetTags(["経済"]);
+
+    expect(bottomSheetProps().stage).toBe("full");
+  });
+
   it("シートの era スライダーへ、選択中かを渡す", async () => {
     await renderMapCanvas();
 
@@ -2232,12 +2273,12 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     vi.restoreAllMocks();
   });
 
-  /** シートの取っ手の下に置いたタブで、横断テーマを開くか（`isOpen`）を選ぶ。 */
+  /** シートの取っ手の下に置いたトグルで、横断テーマを開くか（`isOpen`）を選ぶ。 */
   function pressSheetModeTab(isOpen: boolean): void {
     act(() =>
       propsOfElement(
         bottomSheetProps().modeTabs,
-        SeriesListModeTabs,
+        SeriesListModeToggle,
       ).onCrossThemeOpenChange(isOpen),
     );
   }
@@ -2247,7 +2288,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     return getChildProps(SeriesPanelBody);
   }
 
-  it("タブでモードに入ると、シートを full の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
+  it("トグルでモードに入ると、シートを full の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
     await renderMapCanvas();
     pressSheetModeTab(true);
 
@@ -2262,7 +2303,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(hasChildWithData("data-cross-theme-notice")).toBe(true);
   });
 
-  it("モードの中で選んだシリーズの詳細のシートはモードのタブを置かず、× で選択が外れて full の段の横断テーマの一覧へ戻る", async () => {
+  it("モードの中で選んだシリーズの詳細のシートはモードのトグルを置かず、× で選択が外れて full の段の横断テーマの一覧へ戻る", async () => {
     await renderMapCanvas();
     pressSheetModeTab(true);
 
@@ -2295,7 +2336,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(bottomSheetProps().stage).toBe("full");
   });
 
-  it("「地図のシリーズ」のタブでモードから出ると、モードに入る前の段によらず、シートを era の段にする", async () => {
+  it("トグルの「地図」でモードから出ると、モードに入る前の段によらず、シートを era の段にする", async () => {
     await renderMapCanvas();
     act(() => bottomSheetProps().onStageChange("list"));
     pressSheetModeTab(true);
@@ -2311,7 +2352,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(bottomSheetProps().stage).toBe("full");
   });
 
-  it("「地図のシリーズ」のタブで、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {
+  it("トグルの「地図」で、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {
     await renderMapCanvas();
     pressSheetModeTab(true);
     pressSheetModeTab(false);

@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * タグの絞り込みの列を、一覧の上に罫線で区切って置く行の部品を置く。
- * タグの列そのものは `SeriesPanelTagFilter` が、行の下に並べるシリーズは `SeriesPanelBody` が描く。
+ * タグの絞り込みの列に、余白と下端の罫線を付けた行の部品を置く。
+ * タグの列そのものは `SeriesPanelTagFilter` が描く。
  */
 
 import type { SeriesListValues } from "@/components/screen/layout-values";

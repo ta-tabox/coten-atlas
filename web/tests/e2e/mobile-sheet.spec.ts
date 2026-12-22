@@ -118,7 +118,7 @@ async function swipeHandle(page: Page, distance: number) {
   await swipeFrom(page, listHandle(page), distance);
 }
 
-test("初期表示で、シートに見出しと era スライダーだけが出て、一覧の項目は画面に出ていない", async ({
+test("初期表示で、シートにトグル・era スライダー・タグの列が出て、一覧の項目は画面に出ていない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
@@ -138,6 +138,75 @@ test("era の段で、era スライダーはシートの中にある", async ({ 
     expect(slider.y + slider.height).toBeLessThanOrEqual(
       sheetRect.y + sheetRect.height,
     );
+  });
+});
+
+/**
+ * `era` と `closed` の段の間を移すときに、取っ手を縦に動かす距離（px）。
+ * 2 つの段の高さの差の半分より長くし、遅い環境で動かす速さが下限に届かなくても、離した高さに最も近い段が移る先の段になるようにする。
+ */
+const CLOSED_SWIPE_PX = 120;
+
+/** 一覧のシートの、一覧を切り替えるトグルを返す。 */
+function modeToggle(page: Page): Locator {
+  return page.getByTestId("bottom-sheet").locator("[data-mode-tabs]");
+}
+
+/** 一覧のシートの、タグの絞り込みの列を返す。 */
+function tagList(page: Page): Locator {
+  return page
+    .getByTestId("bottom-sheet")
+    .getByRole("list", { name: "タグで絞り込む" });
+}
+
+test("era の段では、取っ手の下にトグル・era スライダー・タグの列が上から並び、どれも画面の中に収まる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ size }) => {
+    const handle = await getRect(listHandle(page));
+    const toggle = await getRect(modeToggle(page));
+    const slider = await getRect(page.getByTestId("era-slider"));
+    const tags = await getRect(tagList(page));
+
+    expect(toggle.y).toBeGreaterThanOrEqual(handle.y + handle.height);
+    expect(slider.y).toBeGreaterThanOrEqual(toggle.y + toggle.height);
+    expect(tags.y).toBeGreaterThanOrEqual(slider.y + slider.height);
+    expect(tags.y + tags.height).toBeLessThanOrEqual(size.height);
+  });
+});
+
+test("closed の段では、トグルとタグの列を描かず、シートは取っ手の高さだけになる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    await swipeHandle(page, CLOSED_SWIPE_PX);
+    await expect(sheet).toHaveAttribute("data-stage", "closed");
+
+    await expect(modeToggle(page)).toBeHidden();
+    await expect(page.getByTestId("era-slider")).toBeHidden();
+    await expect(tagList(page)).toBeHidden();
+
+    const sheetRect = await getRect(sheet);
+    const handle = await getRect(listHandle(page));
+
+    expect(sheetRect.y + sheetRect.height).toBeCloseTo(
+      handle.y + handle.height,
+      0,
+    );
+  });
+});
+
+test("era の段でタグを押すと、絞り込んでシートが list の段へ広がる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, listItem }) => {
+    await tagList(page).getByRole("button").first().click();
+
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(listItem).toBeVisible();
+    await expect(
+      tagList(page).getByRole("button", { pressed: true }),
+    ).toHaveCount(1);
   });
 });
 
@@ -244,6 +313,28 @@ test("ドラッグの途中も、出典表記はシートの上端に付いて�
   });
 });
 
+test("list の段で era スライダーを閉じても、トグルの位置は変わらない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    await swipeHandle(page, -70);
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+
+    const before = await getRect(modeToggle(page));
+
+    await sheet.getByRole("button", { name: /閉じる/ }).click();
+    await expect(
+      sheet.getByRole("button", { name: /時代を変える/ }),
+    ).toBeVisible();
+
+    const after = await getRect(modeToggle(page));
+
+    expect(after.x).toBe(before.x);
+    // 出し直すボタンはトグルより背が高く、行の中央に揃えるので、その差の半分まではずれてよい。
+    expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(3);
+  });
+});
+
 test("list の段で、閉じるボタンが era スライダーを隠し、「時代を変える」ボタンが戻す", async ({
   page,
 }) => {
@@ -280,11 +371,11 @@ test("取っ手を短く下へスワイプすると隣の段へ移り、上へ�
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    await swipeHandle(page, 70);
+    await swipeHandle(page, CLOSED_SWIPE_PX);
     await expect(sheet).toHaveAttribute("data-stage", "closed");
     await expect(page.getByTestId("era-slider")).toBeHidden();
 
-    await swipeHandle(page, -70);
+    await swipeHandle(page, -CLOSED_SWIPE_PX);
     await expect(sheet).toHaveAttribute("data-stage", "era");
     await expect(page.getByTestId("era-slider")).toBeVisible();
   });
