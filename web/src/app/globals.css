@@ -324,8 +324,8 @@
 /* 一覧のシートと詳細のシートを入れ替えるとき、上に重ねる詳細のシート（`rise`）は、高さの動きで下から出して下へ戻す。
    入れ替えの間だけ高さの動きを段の移る動きより短くし、上側へ影を付けて、一覧のシートの上へ重なって見せる。
    下に置く一覧のシート（`fade`）は、詳細のシートが上がるのと同じ時間でシートの高さの分だけ下げきり、下げる途中で透明にする。
-   詳細のシートが下がり始めると、一覧のシートを少し下から戻しながら、下がりきるより早く出し終える。
-   下げる動きは keyframes で描き、終わった後は少し下の位置に置くので、出す動きは少し下から始まる。
+   詳細のシートが下がり始めると、一覧のシートは動かさず不透明のまま詳細の奥に出し、下がっていく詳細の上側に一覧が半透明で重なって見えないようにする。
+   下げる動きは keyframes で描くので、出すときは元の位置へ戻す動きを描かない。
    一度も出していないシート（`data-sheet-swap-shown` が無い）は、最初の描画で下げる動きを描かない。 */
 [data-sheet-swap-motion="rise"] [data-bottom-sheet] {
   box-shadow: 0 -0.25rem 1rem
@@ -356,18 +356,10 @@
 
 [data-sheet-swap="out"][data-sheet-swap-motion="fade"] {
   opacity: 0;
-  translate: 0 3rem;
 }
 
 [data-sheet-swap="out"][data-sheet-swap-motion="fade"][data-sheet-swap-shown] {
   animation: sheet-swap-lower var(--duration-sheet-swap) ease-in;
-}
-
-[data-sheet-swap="in"][data-sheet-swap-motion="fade"] {
-  opacity: 1;
-  transition:
-    opacity 200ms ease-out,
-    translate 200ms ease-out;
 }
 
 /* シートの領域は、隠れるときに、シートの高さが動き終わってから見えなくする。
