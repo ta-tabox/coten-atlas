@@ -46,7 +46,7 @@ export default function TimelineBar({
       />
       <span
         data-timeline-title
-        className={`block truncate px-1.5 pt-1.75 text-[0.8125rem] leading-5 ${isSelected ? "pb-1 font-bold text-heading" : "pb-0.75 font-medium text-ink"}`}
+        className={`block truncate pt-1.75 pl-1.5 text-[0.8125rem] leading-5 ${isSelected ? "pr-1.5 pb-1 font-bold text-heading" : "pr-8 pb-0.75 font-medium text-ink"}`}
       >
         {series.title}
       </span>
