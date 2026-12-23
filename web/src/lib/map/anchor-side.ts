@@ -5,6 +5,9 @@
 
 export type AnchorSide = "above" | "below";
 
+/** 枠を置いてよい水平の範囲の、左端と右端の位置（px）。 */
+export type HorizontalRange = { start: number; end: number };
+
 type AnchorSideArgs = {
   /** 代表点の垂直位置（px）。 */
   pointY: number;

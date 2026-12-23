@@ -5,21 +5,31 @@ import {
   TOOLTIP_MARGIN_PX,
 } from "@/lib/map/tooltip-position";
 
+/** 左右に隠れる幅の無い、幅 390px の画面。 */
+const PHONE = { start: 0, end: 390 };
+
 describe("getTooltipLeft", () => {
+  it("左右の端がパネルに隠れるとき、隠れない範囲の内側へずらす", () => {
+    const range = { start: 304, end: 912 };
+
+    expect(getTooltipLeft(310, 100, range)).toBe(304 + TOOLTIP_MARGIN_PX);
+    expect(getTooltipLeft(900, 100, range)).toBe(912 - 100 - TOOLTIP_MARGIN_PX);
+  });
+
   it("画面に収まるとき、代表点の水平の中央に置く", () => {
-    expect(getTooltipLeft(200, 100, 390)).toBe(150);
+    expect(getTooltipLeft(200, 100, PHONE)).toBe(150);
   });
 
   it("左の端からはみ出すとき、左の余白の位置へずらす", () => {
-    expect(getTooltipLeft(20, 100, 390)).toBe(TOOLTIP_MARGIN_PX);
+    expect(getTooltipLeft(20, 100, PHONE)).toBe(TOOLTIP_MARGIN_PX);
   });
 
   it("右の端からはみ出すとき、右の余白の内側へずらす", () => {
-    expect(getTooltipLeft(380, 100, 390)).toBe(390 - 100 - TOOLTIP_MARGIN_PX);
+    expect(getTooltipLeft(380, 100, PHONE)).toBe(390 - 100 - TOOLTIP_MARGIN_PX);
   });
 
   it("幅が画面に収まらないとき、左の余白の位置に置く", () => {
-    expect(getTooltipLeft(100, 400, 390)).toBe(TOOLTIP_MARGIN_PX);
+    expect(getTooltipLeft(100, 400, PHONE)).toBe(TOOLTIP_MARGIN_PX);
   });
 });
 

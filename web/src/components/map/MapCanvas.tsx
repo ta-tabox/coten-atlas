@@ -507,6 +507,8 @@ export default function MapCanvas({
           series={hover.view.series}
           anchor={hover.view.anchor}
           topClearance={HEADER_HEIGHT_PX}
+          leftClearance={viewPadding.left}
+          rightClearance={viewPadding.right}
         />
       )}
 
@@ -518,6 +520,8 @@ export default function MapCanvas({
           anchor={overlap.view.anchor}
           topClearance={HEADER_HEIGHT_PX}
           bottomClearance={viewPadding.bottom}
+          leftClearance={viewPadding.left}
+          rightClearance={viewPadding.right}
           onSelect={selectFromCandidates}
           onClose={overlap.close}
         />

@@ -10,6 +10,7 @@ import SeriesCandidateCard from "@/components/series-candidates/SeriesCandidateC
 import {
   CANDIDATE_CARD_WIDTH_PX,
   CANDIDATE_LIST_MAX_HEIGHT_PX,
+  getCandidateArrowLeft,
   getCandidateCardLeft,
   getCandidateCardPlacement,
 } from "@/lib/map/candidate-card";
@@ -28,6 +29,10 @@ type SeriesCandidateOverlayProps = {
   anchor: ScreenPoint;
   /** 画面の上端から、ヘッダーに隠れて使えない高さ（px）。 */
   topClearance: number;
+  /** 画面の左端から、一覧パネルに隠れて使えない幅（px）。 */
+  leftClearance: number;
+  /** 画面の右端から、詳細カードに隠れて使えない幅（px）。 */
+  rightClearance: number;
   /** 画面の下端から、シートに隠れて使えない高さ（px）。 */
   bottomClearance: number;
   onSelect: (seriesId: string) => void;
@@ -43,12 +48,17 @@ export default function SeriesCandidateOverlay({
   anchor,
   topClearance,
   bottomClearance,
+  leftClearance,
+  rightClearance,
   onSelect,
   onClose,
 }: SeriesCandidateOverlayProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [cardHeight, setCardHeight] = useState(0);
-  const left = getCandidateCardLeft(anchor.x, window.innerWidth);
+  const left = getCandidateCardLeft(anchor.x, {
+    start: leftClearance,
+    end: window.innerWidth - rightClearance,
+  });
   const { side, top, maxHeightPx } = getCandidateCardPlacement({
     pointY: anchor.y,
     cardHeight,
@@ -83,7 +93,7 @@ export default function SeriesCandidateOverlay({
     >
       <SeriesCandidateCard
         candidates={candidates}
-        arrowLeftPx={anchor.x - left}
+        arrowLeftPx={getCandidateArrowLeft(anchor.x, left)}
         side={side}
         maxHeightPx={maxHeightPx}
         onSelect={onSelect}
