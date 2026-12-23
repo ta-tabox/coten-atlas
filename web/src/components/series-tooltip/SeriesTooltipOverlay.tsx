@@ -61,7 +61,7 @@ export default function SeriesTooltipOverlay({
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute z-20 w-max"
+      className="pointer-events-none absolute z-(--z-map-floating) w-max"
       style={{
         left: getTooltipLeft(anchor.x, size.width, {
           start: leftClearance,

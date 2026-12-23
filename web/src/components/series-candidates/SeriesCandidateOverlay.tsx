@@ -88,7 +88,7 @@ export default function SeriesCandidateOverlay({
   return (
     <div
       ref={ref}
-      className={`absolute z-20 ${side === "above" ? "-translate-y-full" : ""}`}
+      className={`absolute z-(--z-map-floating) ${side === "above" ? "-translate-y-full" : ""}`}
       style={{ left, top, width: CANDIDATE_CARD_WIDTH_PX }}
     >
       <SeriesCandidateCard
