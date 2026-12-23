@@ -2,7 +2,7 @@
 
 /**
  * 画面の下から引き出す 1 枚のシートの枠を描く。
- * 枠は取っ手の行・`modeTabs` の行・era スライダーを入れる領域・`children` を入れるスクロールの領域で構成し、`modeTabs` と `children` の中身は知らない。
+ * 枠は取っ手の行・`modeSwitch` を置く見出しの行・era スライダーを入れる領域・`tagFilter` の行・`children` を入れるスクロールの領域で構成し、`modeSwitch`・`tagFilter`・`children` の中身は知らない。
  *
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
  * どちらも props で受け取り、ドラッグとタップが決めた段を `onStageChange`、era スライダーを出す操作を `eraSlider` の `onShownChange` で返す。
@@ -33,19 +33,19 @@ import {
   type SheetStage,
 } from "@/lib/map/sheet";
 
-/** シートの取っ手の下へ出す era スライダーと、`list` の段でスライダーを隠す・出し直す設定。 */
+/** シートの見出しの行の下へ出す era スライダーと、`list` と `full` の段でスライダーを隠す・出し直す設定。 */
 export type BottomSheetEraSlider = {
   slider: ReactNode;
-  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
+  /** `list` と `full` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
   windowLabel: string;
   /**
-   * `list` の段で era スライダーを出すか。
-   * `era` の段では常に出し、`closed` と `full` の段では出さない。
+   * `list` と `full` の段で era スライダーを出すか。
+   * `era` の段では常に出し、`closed` の段では出さない。
    */
   isShown: boolean;
   onShownChange: (isShown: boolean) => void;
   /**
-   * `list` の段で era スライダーを隠しているときに、取っ手の下へスライダーを出し直すボタンを出すか。
+   * `list` と `full` の段で era スライダーを隠しているときに、見出しの行の右端へスライダーを出し直すボタンを出すか。
    * 中身の側が出し直すボタンを持つときは false にする。
    */
   hasRestoreButton: boolean;
@@ -61,15 +61,20 @@ type BottomSheetProps = {
   /** シートの `data-testid` で、一覧と詳細のシートをテストが見分ける。 */
   testId: string;
   /**
-   * 取っ手の行の下に、どの段でも出す、一覧の区画を切り替えるタブ。
+   * 取っ手の行の下の見出しの行の左端に、`closed` 以外の段で出す、一覧の区画を切り替える部品。
    * null なら置かない。
    */
-  modeTabs: ReactNode;
+  modeSwitch: ReactNode;
   /**
-   * `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。
+   * `era` の段と、`list` と `full` の段で出す設定のときに、取っ手の下へ出す era スライダー。
    * null なら `era` の段の高さを、`children` の中の `data-sheet-era-end` の要素の下端までにする。
    */
   eraSlider: BottomSheetEraSlider | null;
+  /**
+   * era スライダーの下に、`closed` 以外の段で出す、タグの絞り込みの行。
+   * 省けば置かない。
+   */
+  tagFilter?: ReactNode;
   /**
    * 段が変わった後にシートが取る高さ（px）を、段が変わるたびに渡して呼ぶ。
    * 高さの動きの途中の値ではなく、動き終わった後の値を渡す。
@@ -135,8 +140,9 @@ export default function BottomSheet({
   onStageChange,
   label,
   testId,
-  modeTabs,
+  modeSwitch,
   eraSlider,
+  tagFilter,
   onTargetHeightChange,
   children,
 }: BottomSheetProps) {
@@ -146,8 +152,9 @@ export default function BottomSheet({
   const sheetRef = useRef<HTMLElement>(null);
   const handleRowRef = useRef<HTMLDivElement>(null);
   const handleButtonRef = useRef<HTMLButtonElement>(null);
-  const modeTabsRowRef = useRef<HTMLDivElement>(null);
+  const headingRowRef = useRef<HTMLDivElement>(null);
   const eraContentRef = useRef<HTMLDivElement>(null);
+  const tagFilterRowRef = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<MeasuredHeights>({
     closed: 0,
     era: 0,
@@ -157,18 +164,15 @@ export default function BottomSheet({
   // 動かすと、最初の描画で高さ 0 から伸びる。
   const [isAnimated, setIsAnimated] = useState(false);
 
+  const isListStage = stage === SHEET_STAGE.list || stage === SHEET_STAGE.full;
+
   // era スライダーを置かないシートは、`era` の段でも中身の頭を見せる。
   const isListShown =
-    stage === SHEET_STAGE.list ||
-    stage === SHEET_STAGE.full ||
-    (eraSlider === null && stage === SHEET_STAGE.era);
-  const isEraSliderShown = eraSlider?.isShown ?? false;
-  const isEraSliderHidden = stage === SHEET_STAGE.list && !isEraSliderShown;
-  const isEraShown =
-    stage === SHEET_STAGE.era ||
-    (stage === SHEET_STAGE.list && isEraSliderShown);
+    isListStage || (eraSlider === null && stage === SHEET_STAGE.era);
+  const isEraSliderHidden = isListStage && !(eraSlider?.isShown ?? false);
+  const isEraShown = stage !== SHEET_STAGE.closed && !isEraSliderHidden;
 
-  // `closed` の段は取っ手の行とタブの行の高さ、`era` の段はそれに era スライダーの高さを足した高さか、中身の `data-sheet-era-end` の要素の下端に余白を足した高さにする。
+  // `closed` の段は取っ手の行の高さ、`era` の段はそれに見出しの行・era スライダー・タグの行の高さを足した高さか、中身の `data-sheet-era-end` の要素の下端に余白を足した高さにする。
   // 枠線の太さは、シートの外形と内側の差で測る。
   function measure() {
     const sheet = sheetRef.current;
@@ -180,17 +184,17 @@ export default function BottomSheet({
     }
 
     const closed =
-      handleRow.offsetHeight +
-      (modeTabsRowRef.current?.offsetHeight ?? 0) +
-      sheet.offsetHeight -
-      sheet.clientHeight;
+      handleRow.offsetHeight + sheet.offsetHeight - sheet.clientHeight;
 
     // 中身をスクロールした後に測っても `era` の段の高さが縮まないよう、`data-sheet-scroll` の枠がスクロールした分を足す。
     const eraEnd = sheet.querySelector("[data-sheet-era-end]");
     const scrolledPx = eraEnd?.closest("[data-sheet-scroll]")?.scrollTop ?? 0;
     const era =
       eraEnd === null
-        ? closed + (eraContent?.offsetHeight ?? 0)
+        ? closed +
+          (headingRowRef.current?.offsetHeight ?? 0) +
+          (eraContent?.offsetHeight ?? 0) +
+          (tagFilterRowRef.current?.offsetHeight ?? 0)
         : eraEnd.getBoundingClientRect().bottom -
           sheet.getBoundingClientRect().top +
           scrolledPx +
@@ -256,18 +260,19 @@ export default function BottomSheet({
     onStageChange,
   });
 
-  /** `list` の段で era スライダーを隠している間だけ、取っ手の下の行に出る、スライダーを出し直すボタン。 */
-  const restoreEraSliderButton = eraSlider !== null && (
-    <button
-      type="button"
-      aria-label={`時代を変える（${eraSlider.windowLabel}）`}
-      onClick={() => eraSlider.onShownChange(true)}
-      className="flex cursor-pointer items-center gap-1.5 rounded-full bg-point/10 px-3 py-1.5 text-[0.8125rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
-    >
-      <HistoryIcon className="size-4" />
-      {eraSlider.windowLabel}
-    </button>
-  );
+  /** `list` と `full` の段で era スライダーを隠している間だけ、見出しの行の右端に出る、スライダーを出し直すボタン。 */
+  const restoreEraSliderButton = isEraSliderHidden &&
+    eraSlider?.hasRestoreButton && (
+      <button
+        type="button"
+        aria-label={`時代を変える（${eraSlider.windowLabel}）`}
+        onClick={() => eraSlider.onShownChange(true)}
+        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-point/10 px-3 py-1.5 text-[0.8125rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+      >
+        <HistoryIcon className="size-4" />
+        {eraSlider.windowLabel}
+      </button>
+    );
 
   // 囲む `SheetSwap` が高さを渡している間は、段の高さでなくその高さを取る。
   const heightStyle = swapHeight ?? getHeightStyle(stage, measured);
@@ -304,31 +309,28 @@ export default function BottomSheet({
           <span aria-hidden="true" className="h-1 w-10 rounded-full bg-rule" />
           <span className="sr-only">{label}</span>
         </button>
-
-        {isEraSliderHidden && eraSlider?.hasRestoreButton === true && (
-          <div className="flex items-center px-3 pb-2">
-            {restoreEraSliderButton}
-          </div>
-        )}
       </div>
 
-      {modeTabs !== null && (
-        <div ref={modeTabsRowRef} className="flex-none px-3 pb-2">
-          {modeTabs}
+      {/* シートの高さに収まらない領域は、ドラッグでシートを広げる途中で中身が見えるよう描いたままにし、`inert` でフォーカスと読み上げからだけ外す。 */}
+      {/* 幅が足りない端末では、era スライダーを出し直すボタンを次の行へ送る。 */}
+      {(modeSwitch !== null || restoreEraSliderButton) && (
+        <div
+          ref={headingRowRef}
+          inert={stage === SHEET_STAGE.closed}
+          className="flex flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
+        >
+          {modeSwitch}
+          {restoreEraSliderButton}
         </div>
       )}
 
-      {/* `full` の段と、`list` の段で隠す設定のときは、領域の高さを 0 にする。
+      {/* `list` と `full` の段で隠す設定のときは、領域の高さを 0 にする。
           `closed` の段は 0 にせず、シートの高さが隠す。 */}
       {eraSlider !== null && (
         <div
-          data-sheet-region
           data-sheet-era
-          data-open={isEraShown}
-          data-expanded={
-            stage !== SHEET_STAGE.full &&
-            !(stage === SHEET_STAGE.list && !isEraSliderShown)
-          }
+          inert={!isEraShown}
+          data-expanded={!isEraSliderHidden}
         >
           <div className="min-h-0 overflow-hidden">
             <div
@@ -342,11 +344,20 @@ export default function BottomSheet({
         </div>
       )}
 
-      {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定。 */}
+      {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定で、タグの行と中身の領域の両方に付ける。 */}
+      {tagFilter !== undefined && (
+        <div
+          ref={tagFilterRowRef}
+          inert={stage === SHEET_STAGE.closed}
+          className="flex-none touch-pan-y"
+        >
+          {tagFilter}
+        </div>
+      )}
+
       <div
         id={bodyId}
-        data-sheet-region
-        data-open={isListShown}
+        inert={!isListShown}
         className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden"
       >
         {children}

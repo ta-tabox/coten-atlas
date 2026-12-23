@@ -1,5 +1,5 @@
 /**
- * 公開画面で、一覧のタブから横断テーマのモードに入り、横断テーマのシリーズを選んで詳細を開き、タブでモードから戻る流れを見る。
+ * 公開画面で、一覧の切り替え（デスクトップの幅ではタブ、スマホの幅ではトグル）から横断テーマのモードに入り、横断テーマのシリーズを選んで詳細を開き、同じ切り替えでモードから戻る流れを見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  *
  * 選ぶシリーズは `catalog/series.json` の位置なしのシリーズのうち「お金の歴史」で、題を変えたらこのファイルも直す。
@@ -31,16 +31,16 @@ function isDesktopWidth(page: Page): boolean {
   return getViewport(page).width >= DESKTOP_MIN_WIDTH_PX;
 }
 
-test("タブで横断テーマのモードに入り、シリーズを選んで詳細を開き、「地図のシリーズ」のタブでモードから出る", async ({
+test("一覧の切り替えで横断テーマのモードに入り、シリーズを選んで詳細を開き、地図のシリーズへ切り替えてモードから出る", async ({
   page,
 }) => {
   const veil = page.locator("[data-cross-theme-veil]");
-  const modeTabs = page.locator("[data-mode-tabs]");
+  const modeSwitch = page.locator("[data-mode-switch]");
   const crossThemeSection = page.getByRole("region", { name: "横断テーマ" });
 
   await expect(veil).toHaveCount(0);
 
-  await modeTabs.getByRole("button", { name: /横断テーマ/ }).click();
+  await modeSwitch.getByRole("button", { name: /横断テーマ/ }).click();
 
   await expect(veil).toBeVisible();
   await expect(page.locator("[data-cross-theme-notice]")).toBeVisible();
@@ -53,12 +53,12 @@ test("タブで横断テーマのモードに入り、シリーズを選んで�
     page.getByRole("heading", { level: 2, name: CROSS_THEME_TITLE }),
   ).toBeVisible();
 
-  // スマホの幅のシートは、詳細を出している間はモードのタブを出さないので、詳細の見出しの × で一覧へ戻ってからモードのタブを押す。
+  // スマホの幅のシートは、詳細を出している間はトグルを出さないので、詳細の見出しの × で一覧へ戻ってからトグルを押す。
   if (!isDesktopWidth(page)) {
     await page.getByRole("button", { name: "選択を解除" }).click();
   }
 
-  await modeTabs.getByRole("button", { name: /地図のシリーズ/ }).click();
+  await modeSwitch.getByRole("button", { name: /^地図/ }).click();
 
   await expect(veil).toHaveCount(0);
   await expect(crossThemeSection).toHaveCount(0);

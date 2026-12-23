@@ -8,13 +8,16 @@
  * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
-import { type ComponentProps, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
+import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import CollapseButton from "@/components/shared/CollapseButton";
 
-type SeriesPanelProps = ComponentProps<typeof SeriesPanelBody> & {
+type SeriesPanelProps = SeriesListValues & {
+  onSelect: (seriesId: string) => void;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   /**
    * 一覧を開いているか。
@@ -36,7 +39,8 @@ export default function SeriesPanel({
   isOpen,
   onOpenChange,
   isCollapsible,
-  ...body
+  onSelect,
+  ...list
 }: SeriesPanelProps) {
   const titleId = useId();
   // ページを開いた直後は動かさず、開閉を操作した後だけ出る動きを付ける。
@@ -77,14 +81,15 @@ export default function SeriesPanel({
 
         <div className="shrink-0 px-4 pt-2">
           <SeriesListModeTabs
-            isCrossThemeOpen={body.isCrossThemeOpen}
-            seriesOnMapCount={body.seriesOnMap.length}
-            crossThemeCount={body.crossThemeSeries.length}
+            isCrossThemeOpen={list.isCrossThemeOpen}
+            seriesOnMapCount={list.seriesOnMap.length}
+            crossThemeCount={list.crossThemeSeries.length}
             onCrossThemeOpenChange={onCrossThemeOpenChange}
           />
         </div>
 
-        <SeriesPanelBody {...body} />
+        <SeriesPanelTagFilterRow {...list} />
+        <SeriesPanelBody {...list} onSelect={onSelect} />
       </aside>
       {!isOpen && (
         <button

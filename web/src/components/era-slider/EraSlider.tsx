@@ -17,13 +17,13 @@
  */
 
 import { type ReactNode, useRef, useState } from "react";
+import EraSliderCloseButton from "@/components/era-slider/EraSliderCloseButton";
 import EraSliderIconButton from "@/components/era-slider/EraSliderIconButton";
 import EraSliderPanButton from "@/components/era-slider/EraSliderPanButton";
 import EraSliderWindowLabel from "@/components/era-slider/EraSliderWindowLabel";
 import { useEraTrackGesture } from "@/components/era-slider/use-era-track-gesture";
 import ChevronsLeftIcon from "@/components/icons/ChevronsLeftIcon";
 import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
-import CloseIcon from "@/components/icons/CloseIcon";
 import ZoomInIcon from "@/components/icons/ZoomInIcon";
 import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
 import type { EraSliderValues } from "@/components/screen/layout-values";
@@ -55,6 +55,11 @@ type EraSliderProps = EraSliderValues & {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
+  /**
+   * `onClose` があるときに、閉じるボタンを見せるか。
+   * 省けば見せる。
+   */
+  isCloseShown?: boolean;
   /**
    * 固定している窓がどのシリーズの期間かを示す見出しで、渡すと帯の見本・「表示中」・年の範囲の代わりに見出しの左に置く。
    * 選択が無ければ null。
@@ -203,6 +208,7 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
+  isCloseShown = true,
   selectionHeading,
   selectionAction,
   lockedWindow,
@@ -311,11 +317,7 @@ export default function EraSlider({
           />
 
           {onClose !== null && (
-            <EraSliderIconButton
-              label="時代スライダーを閉じる"
-              onClick={onClose}
-              icon={<CloseIcon className="size-3.5" />}
-            />
+            <EraSliderCloseButton isShown={isCloseShown} onClose={onClose} />
           )}
         </div>
       </div>
