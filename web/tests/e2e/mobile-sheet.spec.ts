@@ -250,6 +250,31 @@ test("era から list の段へ移すと、閉じるボタンの幅が途中の�
   });
 });
 
+test("絞り込んだままシートを closed の段へ下げると、地図の上に解除のボタンが出て、押すと絞り込みが外れて消える", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const clearButton = page.locator("[data-tag-filter-clear]");
+
+    await tagList(page).getByRole("button").first().click();
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(clearButton).toBeHidden();
+
+    // `list` から `closed` の段までは、間の `era` の段を挟んで下げる。
+    await swipeHandle(page, 70);
+    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await swipeHandle(page, CLOSED_SWIPE_PX);
+    await expect(sheet).toHaveAttribute("data-stage", "closed");
+
+    await expect(clearButton).toBeInViewport();
+    await clearButton.click();
+
+    await expect(clearButton).toBeHidden();
+    await expect(tagList(page).locator('[aria-pressed="true"]')).toHaveCount(0);
+    await expect(sheet).toHaveAttribute("data-stage", "closed");
+  });
+});
+
 test("era の段でタグを押すと、絞り込んでシートが list の段へ広がる", async ({
   page,
 }) => {

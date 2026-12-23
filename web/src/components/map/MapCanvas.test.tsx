@@ -39,6 +39,7 @@ import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/pointer/use-hover-tooltip";
+import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -1228,6 +1229,33 @@ describe("MapCanvas（スマホの幅）", () => {
       ).onSelectedTagsChange(tags),
     );
   }
+
+  it("絞り込んでいて、タグの行が見えず地図が見えている間だけ、地図の上に解除のボタンを出す", async () => {
+    await renderMapCanvas();
+
+    const isClearShown = () => getChildProps(TagFilterClearButton).isShown;
+
+    act(() => bottomSheetProps().onStageChange("closed"));
+    expect(isClearShown()).toBe(false);
+
+    changeSheetTags(["集団"]);
+    expect(isClearShown()).toBe(true);
+
+    for (const stage of ["era", "list", "full"] as const) {
+      act(() => bottomSheetProps().onStageChange(stage));
+      expect(isClearShown(), stage).toBe(false);
+    }
+
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+    expect(isClearShown()).toBe(true);
+
+    act(() => detailSheetProps().onStageChange("full"));
+    expect(isClearShown()).toBe(false);
+
+    act(() => detailSheetProps().onStageChange("list"));
+    act(() => getChildProps(TagFilterClearButton).onClear());
+    expect(isClearShown()).toBe(false);
+  });
 
   it("era の段でタグを選ぶと、絞り込んでシートを list の段へ広げる", async () => {
     await renderMapCanvas();

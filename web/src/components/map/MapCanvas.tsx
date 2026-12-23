@@ -478,24 +478,22 @@ export default function MapCanvas({
           onDeselect={() => deselectAfterPress()}
         />
       ) : (
-        <div className="absolute inset-x-0 bottom-0 z-10">
-          <MobileMapSheet
-            listStage={listSheet.stage}
-            onListStageChange={listSheet.changeStage}
-            detailStage={detailSheetStage}
-            onDetailStageChange={setDetailSheetStage}
-            isEraSliderShown={listSheet.isEraSliderShown}
-            onEraSliderShownChange={listSheet.changeEraSliderShown}
-            onTargetHeightChange={setSheetTargetHeightPx}
-            eraSliderValues={eraSliderValues}
-            eraWindowLabel={formatTimeRange(eraWindow)}
-            list={list}
-            onCrossThemeOpenChange={changeCrossThemeOpen}
-            detail={detail}
-            onSelect={selectAfterPress}
-            onDeselect={() => deselectAfterPress()}
-          />
-        </div>
+        <MobileMapSheet
+          listStage={listSheet.stage}
+          onListStageChange={listSheet.changeStage}
+          detailStage={detailSheetStage}
+          onDetailStageChange={setDetailSheetStage}
+          isEraSliderShown={listSheet.isEraSliderShown}
+          onEraSliderShownChange={listSheet.changeEraSliderShown}
+          onTargetHeightChange={setSheetTargetHeightPx}
+          eraSliderValues={eraSliderValues}
+          eraWindowLabel={formatTimeRange(eraWindow)}
+          list={list}
+          onCrossThemeOpenChange={changeCrossThemeOpen}
+          detail={detail}
+          onSelect={selectAfterPress}
+          onDeselect={() => deselectAfterPress()}
+        />
       )}
 
       {/* 選択時のアニメーションのうち、飛び散る粒を描く。点の芯と輪は `usePointMotion` が動かす。 */}
