@@ -27,7 +27,8 @@ type EpisodeRowProps = {
 
 /**
  * 回の番号を題の左に小さく出し、題号は括弧を外して 2 行で切らずに全文を出す。
- * 括弧を残した全文の題号は、`title` 属性と読み上げ用の文に置く。
+ * 括弧を残した全文の題号は読み上げ用の文にだけ置き、行には `title` 属性を付けない。
+ * ブラウザの `title` の吹き出しは、出るまでの待ち時間をページから変えられない。
  *
  * 配信基盤の URL を 1 つも持たない回は、押しても開くものが無いので、鎖のアイコンを付けず押せない行にする。
  */
@@ -55,7 +56,7 @@ export default function EpisodeRow({
         {episodeNumber}
       </span>
       <span aria-hidden="true" className="min-w-0">
-        {titleWithoutBrackets}
+        <span className="episode-title">{titleWithoutBrackets}</span>
         {hasLinks && (
           <LinkIcon className="ml-1 inline size-3.5 align-[-0.125em]" />
         )}
@@ -93,11 +94,7 @@ export default function EpisodeRow({
   }
 
   if (!hasLinks) {
-    return (
-      <div title={episode.title} className="flex gap-2 py-2 pr-2 pl-1">
-        {content}
-      </div>
-    );
+    return <div className="flex gap-2 py-2 pr-2 pl-1">{content}</div>;
   }
 
   return (
@@ -107,8 +104,8 @@ export default function EpisodeRow({
         type="button"
         popoverTarget={popoverId}
         onClick={press}
-        title={episode.title}
-        className={`relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control py-2 pr-2 pl-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isOpen ? "bg-rule/60" : "hover:bg-rule/30"}`}
+        data-open={isOpen || undefined}
+        className="relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control py-2 pr-2 pl-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
       >
         {content}
         <PressRipple origin={ripple} onEnd={clearRipple} />

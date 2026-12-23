@@ -75,7 +75,7 @@ const EPISODES: Episode[] = [
   }),
 ];
 
-/** シリーズ `SPARTA` の詳細カードを、回の一覧を `episodes` にして描き、題が `title` の回の行を返す。 */
+/** シリーズ `SPARTA` の詳細カードを、回の一覧を `episodes` にして描き、全文の題号が `title` の回の行を返す。 */
 function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
   render(
     <SeriesDetailCard
@@ -90,9 +90,10 @@ function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
     />,
   );
 
-  const row = screen.getByTitle(title).closest("li");
+  // 括弧の無い題は、行に出す文と読み上げの文の両方に当たる。
+  const row = screen.getAllByText(title)[0]?.closest("li");
 
-  if (row === null) {
+  if (row === null || row === undefined) {
     throw new Error(`回の行が無い（title=${title}）`);
   }
 
@@ -289,7 +290,7 @@ describe("SeriesDetailCard", () => {
     expect(within(row).getByText("5")).toBeVisible();
   });
 
-  it("回の行は、括弧を残した全文の題号を title 属性と読み上げの名前に持つ", () => {
+  it("回の行は、title 属性を持たず、括弧を残した全文の題号を読み上げの名前に持つ", () => {
     const title = "【2-5】最強の兵士【COTEN RADIO スパルタ編5】";
 
     render(
@@ -314,13 +315,12 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: title })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: title })).not.toHaveAttribute(
       "title",
-      title,
     );
   });
 
-  it("配信リンクを持たない回の行も、全文の題号を title 属性と読み上げの文に持つ", () => {
+  it("配信リンクを持たない回の行も、title 属性を持たず、全文の題号を読み上げの文に持つ", () => {
     const row = renderEpisodeRow(
       [
         toFixtureEpisode({
@@ -332,7 +332,7 @@ describe("SeriesDetailCard", () => {
       "【2-6】最後の王",
     );
 
-    expect(row.querySelector('[title="【2-6】最後の王"]')).not.toBeNull();
+    expect(row.querySelector("[title]")).toBeNull();
     expect(within(row).getByText("【2-6】最後の王")).toBeInTheDocument();
     expect(within(row).queryByRole("button")).toBeNull();
   });
@@ -355,6 +355,31 @@ describe("SeriesDetailCard", () => {
         .getAllByRole("link", { hidden: true })
         .map((link) => link.getAttribute("href")),
     ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
+  });
+
+  it("配信リンクの並びを開いている間だけ、行のボタンは data-open を持ち、地を塗らない", () => {
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
+    const button = within(row).getByRole("button");
+    const popover = row.querySelector("[data-listen-popover]");
+
+    if (popover === null) {
+      throw new Error("行に配信リンクの並びが無い");
+    }
+
+    fireEvent(
+      popover,
+      Object.assign(new Event("toggle"), { newState: "open" }),
+    );
+
+    expect(button).toHaveAttribute("data-open");
+    expect(button.className).not.toContain("bg-rule");
+
+    fireEvent(
+      popover,
+      Object.assign(new Event("toggle"), { newState: "closed" }),
+    );
+
+    expect(button).not.toHaveAttribute("data-open");
   });
 
   it("回の URL を持つ基盤は、その回の URL を開くリンクを基盤の順に出す", () => {
