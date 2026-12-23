@@ -108,7 +108,7 @@ export default function EpisodeRow({
         popoverTarget={popoverId}
         onClick={press}
         data-open={isOpen || undefined}
-        className="group relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control border border-transparent py-2 pr-2 pl-1 text-left hover:bg-rule/35 data-open:border-rule data-open:bg-rule/35 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+        className="group relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control border border-transparent py-2 pr-2 pl-1 text-left hover:bg-fill data-open:border-rule data-open:bg-fill focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
       >
         {content}
         <PressRipple origin={ripple} onEnd={clearRipple} />
