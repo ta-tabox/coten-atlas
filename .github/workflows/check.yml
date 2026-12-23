@@ -3,7 +3,7 @@ name: Check
 # `pnpm check` と同じ段を、ジョブに分けて並列に回す。
 # 中身が言語とタスクランナーに依存するので、共有の雛形は無く、このリポジトリで書き下ろす。
 # 実行環境は claude.yml と同一にする（レビューする側がビルドもテストも回せないと指摘が机上になる）。
-# browser だけは、ブラウザ入りのイメージの中で回す。
+# ブラウザを立てる browser は、claude.yml と同じイメージの中で回す。
 
 on:
   pull_request:
@@ -86,7 +86,7 @@ jobs:
     # スモークと E2E が開くブラウザと、その OS のライブラリが入ったイメージ。
     # ランナーへ `playwright install --with-deps` で入れると、Ubuntu の配信元が遅い日に準備だけで上限に達する。
     # タグの版を web/pnpm-lock.yaml の `@playwright/test` に揃えないと、開くブラウザがイメージに無い。
-    # 一致は web/tests/check-workflow.test.ts が検査する。
+    # 揃え方は docs/HARNESS.md「Playwright の版を上げる」が持つ。
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble
       # Docker の既定の共有メモリは 64MB で、Chromium が使い切ると落ちる。

@@ -215,6 +215,17 @@ worktree ごとの設定（`extensions.worktreeConfig`）に残った値は共�
 pnpm の既定の store は OS と版で変わるので、本体と worktree が違う store から依存を張ると、`pnpm install` と `pnpm exec` の前の依存の検査が `ERR_PNPM_UNEXPECTED_STORE` で止まる。
 `.npmrc` の `store-dir` は pnpm 11 では効かず、`web/pnpm-workspace.yaml` の `storeDir` が効く。
 
+### Playwright の版を上げる
+
+`@playwright/test` の版は、CI が使うイメージの版と同じコミットで上げる。
+
+1. `web/` で `pnpm up @playwright/test@<版>` を打つ
+2. `check.yml` と `claude.yml` の `image:` のタグを `v<版>-noble` に直す
+3. `bash scripts/setup.sh` を打ち、手元のブラウザを新しい版に揃える
+4. `web/` で `pnpm check` を回す
+
+イメージのタグを直し忘れると、`web/tests/playwright-image.test.ts` が落ち、直すファイルとタグを告げる。
+
 ## 4. コンテナの外向き通信
 
 リモートのコンテナは外向き通信が許可制で、許可するドメインはクラウド環境のネットワーク設定が持つ。
