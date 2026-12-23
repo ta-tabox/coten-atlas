@@ -109,23 +109,44 @@ function listHandle(page: Page): Locator {
   return page.getByTestId("bottom-sheet").getByTestId("bottom-sheet-handle");
 }
 
+/** スワイプを始めてから離すまでにかかったことにする時間（ms）。 */
+const SWIPE_DURATION_MS = 40;
+
+/** ページの `performance.now` を、呼んだ時刻に `offsetMs` を足した値で止め、`null` なら元へ戻す。 */
+async function holdClock(page: Page, offsetMs: number | null): Promise<void> {
+  await page.evaluate((offset) => {
+    // 差し替えた関数は `performance` 自身のプロパティになるので、消すと元の関数へ戻る。
+    if (offset === null) {
+      Reflect.deleteProperty(performance, "now");
+      return;
+    }
+
+    const held = performance.now() + offset;
+
+    performance.now = () => held;
+  }, offsetMs);
+}
+
 /**
  * `locator` の中央から縦に `distance`（px、正で下）だけマウスで速く動かして離す。
  * 速く動かすので、シートは動かした向きの隣の段へ移る。
  *
- * Playwright はマウスの移動を 1 回ごとに 1 フレームかけて送るので、ドラッグを始めるだけの距離を動かした後、残りを 1 回で動かす。
- * 何回にも分けると、離したときの速さが、速く動かしたと見なす下限に届かない。
+ * シートは離したときの速さを `performance.now` で測るので、動かす間はその時計を止め、`SWIPE_DURATION_MS` で動かしたことにする。
+ * 止めないと、CPU が詰まって離すのが 100ms 遅れただけで、速く動かしたと見なされない。
  */
 async function swipeFrom(page: Page, locator: Locator, distance: number) {
   const rect = await getRect(locator);
   const x = rect.x + rect.width / 2;
   const y = rect.y + rect.height / 2;
 
+  await holdClock(page, 0);
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x, y + Math.sign(distance) * DRAG_START_PX);
   await page.mouse.move(x, y + distance);
+  await holdClock(page, SWIPE_DURATION_MS);
   await page.mouse.up();
+  await holdClock(page, null);
 }
 
 /** 取っ手の行の中央から縦に `distance`（px、正で下）だけ速く動かして離す。 */
