@@ -13,7 +13,7 @@ import type {
 import type { TimedSeries } from "@/lib/schema/series";
 
 /** ズームした era スライダーの下段に出す、重なりの割合の大きいシリーズの数。 */
-const TOP_SERIES_COUNT = 4;
+const ZOOMED_SERIES_COUNT = 4;
 
 type ContemporarySeriesSectionProps = Pick<
   SeriesDetailValues,
@@ -25,7 +25,7 @@ type ContemporarySeriesSectionProps = Pick<
   };
 
 /**
- * `contemporarySeries` の先頭の `TOP_SERIES_COUNT` 件をズームした era スライダーの下段に出し、その下に全件を並べる。
+ * `contemporarySeries` の先頭の `ZOOMED_SERIES_COUNT` 件をズームした era スライダーの下段に出し、その下に全件を並べる。
  * `contemporarySeries` が空なら、全件の代わりに、無いことを知らせる文と `adjacentSeries` の前後 2 枚のカードを出す。
  */
 export default function ContemporarySeriesSection({
@@ -37,7 +37,7 @@ export default function ContemporarySeriesSection({
   onSelect,
 }: ContemporarySeriesSectionProps) {
   const { start, end } = selectedSeries.timeRange;
-  const topSeries = contemporarySeries.slice(0, TOP_SERIES_COUNT);
+  const zoomedSeries = contemporarySeries.slice(0, ZOOMED_SERIES_COUNT);
 
   return (
     <div className="flex flex-col gap-4 pt-3">
@@ -45,13 +45,13 @@ export default function ContemporarySeriesSection({
         eras={eras}
         presentEnd={presentEnd}
         selectedSeries={selectedSeries}
-        topSeries={topSeries}
+        zoomedSeries={zoomedSeries}
       />
 
       {contemporarySeries.length > 0 ? (
         <ContemporarySeriesList
           contemporarySeries={contemporarySeries}
-          topSeries={topSeries}
+          zoomedSeries={zoomedSeries}
           frame={selectedSeries.timeRange}
           onSelect={onSelect}
         />

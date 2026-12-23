@@ -15,7 +15,7 @@ type ContemporarySeriesListProps = {
   /** 重なりの割合の大きい順に並べた、同じ時代のシリーズ。 */
   contemporarySeries: readonly TimedSeries[];
   /** `contemporarySeries` のうち、ズームした era スライダーの下段にも出ているシリーズ。 */
-  topSeries: readonly TimedSeries[];
+  zoomedSeries: readonly TimedSeries[];
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
   onSelect: (seriesId: string) => void;
@@ -23,11 +23,11 @@ type ContemporarySeriesListProps = {
 
 /**
  * `contemporarySeries` を、最初は渡された順（重なり順）に、「年代順」を押すと始まりの年の古い順に並べる。
- * `topSeries` の行には、背景に色を付ける。
+ * `zoomedSeries` の行には、背景に色を付ける。
  */
 export default function ContemporarySeriesList({
   contemporarySeries,
-  topSeries,
+  zoomedSeries,
   frame,
   onSelect,
 }: ContemporarySeriesListProps) {
@@ -64,7 +64,7 @@ export default function ContemporarySeriesList({
         className="flex flex-col gap-1.5 pb-1"
       >
         {orderedSeries.map((series) => {
-          const isInZoomedSlider = topSeries.includes(series);
+          const isInZoomedSlider = zoomedSeries.includes(series);
 
           return (
             <li

@@ -1,7 +1,7 @@
 /**
  * 選択中のシリーズの期間を、全期間の帯の上の位置と、その期間を横幅いっぱいに広げた年表の二段で描く部品を置く。
  * 時代を選ぶ操作は受けず、受けるスライダーは `EraSlider` が持つ。
- * 期間の重なるシリーズの選び方は持たず、並べるシリーズを `topSeries` で受け取る。
+ * 期間の重なるシリーズの選び方は持たず、並べるシリーズを `zoomedSeries` で受け取る。
  */
 
 import TimelineBar from "@/components/contemporary-series/TimelineBar";
@@ -16,18 +16,18 @@ import type { TimedSeries } from "@/lib/schema/series";
 type ZoomedEraSliderProps = Pick<EraSliderValues, "eras" | "presentEnd"> & {
   selectedSeries: TimedSeries;
   /** 下段の選択中のシリーズの下に、渡された順に並べるシリーズ。 */
-  topSeries: readonly TimedSeries[];
+  zoomedSeries: readonly TimedSeries[];
 };
 
 /**
- * 上段に `eras` の細い帯と `selectedSeries` の期間を、下段に年の目盛りと `selectedSeries`・`topSeries` の横棒を描き、上段の期間から下段の両端へ台形を広げる。
+ * 上段に `eras` の細い帯と `selectedSeries` の期間を、下段に年の目盛りと `selectedSeries`・`zoomedSeries` の横棒を描き、上段の期間から下段の両端へ台形を広げる。
  * 見出しの右の鍵のアイコンで、固定していて操作を受けないと示す。
  */
 export default function ZoomedEraSlider({
   eras,
   presentEnd,
   selectedSeries,
-  topSeries,
+  zoomedSeries,
 }: ZoomedEraSliderProps) {
   const frame = selectedSeries.timeRange;
   const { start, end } = getWindowPositions({
@@ -123,7 +123,7 @@ export default function ZoomedEraSlider({
             aria-label="選択中のシリーズと、重なりの大きいシリーズ"
             className="flex flex-col gap-1"
           >
-            {[selectedSeries, ...topSeries].map((series) => (
+            {[selectedSeries, ...zoomedSeries].map((series) => (
               <li key={series.id}>
                 <TimelineBar
                   series={series}
