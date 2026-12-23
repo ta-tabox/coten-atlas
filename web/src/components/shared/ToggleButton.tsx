@@ -17,6 +17,11 @@ type ToggleButtonProps = {
    */
   count: number | null;
   isSelected: boolean;
+  /**
+   * `small` は、文字と高さを一段小さくし、選んでいる間は名前も太字にする。
+   * 省くと `medium` になる。
+   */
+  size?: "small" | "medium";
   /** 選んでいないボタンを押したときだけ呼ぶ。 */
   onPress: () => void;
 };
@@ -29,6 +34,7 @@ export default function ToggleButton({
   label,
   count,
   isSelected,
+  size = "medium",
   onPress,
 }: ToggleButtonProps) {
   const { ripple, startRipple, clearRipple } = usePressRipple();
@@ -47,7 +53,7 @@ export default function ToggleButton({
       type="button"
       aria-pressed={isSelected}
       onClick={press}
-      className={`relative flex h-6.5 cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 text-[0.8125rem] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
+      className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${size === "small" ? "h-6 text-[0.75rem] aria-pressed:font-bold" : "h-6.5 text-[0.8125rem] font-medium"} ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
       {count !== null && (
