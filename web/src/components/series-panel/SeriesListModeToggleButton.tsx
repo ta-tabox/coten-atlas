@@ -47,8 +47,9 @@ export default function SeriesListModeToggleButton({
       className={`relative flex h-6.5 cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 text-[0.8125rem] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
+      {/* 件数の桁数が変わってもボタンの幅が変わらないよう、3 桁が収まる幅を常に空けておく。 */}
       <span
-        className={`text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
+        className={`min-w-6.5 text-center text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
       >
         {count}
       </span>
