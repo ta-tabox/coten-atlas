@@ -250,7 +250,7 @@ test("era から list の段へ移すと、閉じるボタンの幅が途中の�
   });
 });
 
-test("絞り込んだままシートを closed の段へ下げると、地図の上に解除のボタンが出て、押すと絞り込みが外れて消える", async ({
+test("絞り込んだままシートを closed の段へ下げると、出典表記のすぐ上に解除のボタンが出て、押すと絞り込みが外れて消える", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -260,13 +260,23 @@ test("絞り込んだままシートを closed の段へ下げると、地図の
     await expect(sheet).toHaveAttribute("data-stage", "list");
     await expect(clearButton).toBeHidden();
 
-    // `list` から `closed` の段までは、間の `era` の段を挟んで下げる。
-    await swipeHandle(page, 70);
-    await expect(sheet).toHaveAttribute("data-stage", "era");
-    await swipeHandle(page, CLOSED_SWIPE_PX);
+    // スワイプで移る段は動かす速さで変わるので、取っ手のキーボードの操作で `list` から `full`、`closed` の段へ移す。
+    const handleButton = listHandle(page).getByRole("button");
+
+    await handleButton.press("Enter");
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await handleButton.press("Enter");
     await expect(sheet).toHaveAttribute("data-stage", "closed");
 
     await expect(clearButton).toBeInViewport();
+
+    const button = await getRect(clearButton);
+    const attribution = await getRect(page.locator(".maplibregl-ctrl-attrib"));
+    const gap = attribution.y - (button.y + button.height);
+
+    expect(gap, "出典表記との間").toBeGreaterThanOrEqual(0);
+    expect(gap, "出典表記との間").toBeLessThan(24);
+
     await clearButton.click();
 
     await expect(clearButton).toBeHidden();

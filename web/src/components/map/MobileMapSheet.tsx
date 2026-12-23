@@ -89,7 +89,8 @@ export default function MobileMapSheet({
 
   return (
     <>
-      <div className="absolute top-header left-1/2 z-10 mt-3 -translate-x-1/2">
+      {/* シートを下げた指と目線の先に出るよう、シートの上端に付けて動かし、シートとの間には出典表記の一行の分を空ける。 */}
+      <div className="absolute bottom-[calc(var(--sheet-height,0px)+--spacing(9))] left-1/2 z-10 -translate-x-1/2">
         <TagFilterClearButton
           isShown={isClearButtonShown}
           onClear={() => list.onSelectedTagsChange([])}
