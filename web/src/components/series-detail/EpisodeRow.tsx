@@ -19,7 +19,7 @@ type EpisodeRowProps = {
   /**
    * 行を押してから、配信基盤のリンク（`ListenLinksPopover`）を開くまでの間に呼ぶ。
    * リンクは行の画面上の位置に合わせて開くので、呼ばれた側が行を動かすなら、動き終わると解決する Promise を返す。
-   * Promise の値が false なら、リンクを開かない。
+   * Promise の値は、最後まで動けば true、途中で打ち切られれば false で、false ならリンクを開かない。
    * 行を動かさなければ null を返し、リンクはすぐに開く。
    * 行を動かすことの無い置き場では、関数の代わりに null を渡す。
    */
@@ -67,7 +67,8 @@ export default function EpisodeRow({
 
   /**
    * 押した位置から波を出し、配信基盤のリンクを開く。
-   * 行が動かなければ、開閉をブラウザ（`popovertarget`）に任せ、動くなら止めて `openLinksAfter` で開く。
+   * 行が動かなければ、開閉をブラウザ（`popovertarget`）に任せる。
+   * 行が動くなら、ブラウザの開閉を止め、動き終わってから `openLinksAfter` で開く。
    */
   function press(event: MouseEvent<HTMLButtonElement>): void {
     startRipple(event);
