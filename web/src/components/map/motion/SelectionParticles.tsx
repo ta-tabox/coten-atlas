@@ -13,6 +13,7 @@ import { type CSSProperties, useEffect, useState } from "react";
 import { useMap } from "react-map-gl/maplibre";
 import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
+import { toNearestWorldCopy } from "@/lib/map/world-copy";
 
 /** 飛ばす粒の数。 */
 const PARTICLE_COUNT = 15;
@@ -85,7 +86,10 @@ export default function SelectionParticles({
     }
 
     const updateAnchor = () => {
-      const { x, y } = mapRef.project(origin.coordinates);
+      // 地図の中心に近い世界のコピーへ置き、隣のコピーに見えている代表点からも粒が飛ぶようにする。
+      const { x, y } = mapRef.project(
+        toNearestWorldCopy(origin.coordinates, mapRef.getCenter().lng),
+      );
 
       setAnchor({ x, y });
     };

@@ -9,10 +9,12 @@ import SelectionParticles from "@/components/map/motion/SelectionParticles";
 import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 
 let offset = 0;
+let centerLongitude = 0;
 let moveListeners: (() => void)[] = [];
 
 const fakeMap = {
   project: ([x, y]: [number, number]) => ({ x: x + offset, y: y + offset }),
+  getCenter: () => ({ lng: centerLongitude }),
   on: (_: string, listener: () => void) => {
     moveListeners.push(listener);
   },
@@ -46,6 +48,7 @@ function particlesRoot(container: HTMLElement): HTMLElement | null {
 
 beforeEach(() => {
   offset = 0;
+  centerLongitude = 0;
   moveListeners = [];
 });
 
@@ -54,6 +57,16 @@ afterEach(() => {
 });
 
 describe("SelectionParticles", () => {
+  it("地図の中心が隣の世界のコピーに近ければ、そのコピーの代表点の位置に粒を置く", () => {
+    centerLongitude = -200;
+
+    const { container } = render(
+      <SelectionParticles change={getChange(1, "perry", [139, 35])} />,
+    );
+
+    expect(particlesRoot(container)?.style.left).toBe("-221px");
+  });
+
   it("選んだシリーズの代表点の画面上の位置に、15 個の粒を置く", () => {
     const { container } = render(
       <SelectionParticles change={getChange(1, "sparta", [120, 80])} />,
