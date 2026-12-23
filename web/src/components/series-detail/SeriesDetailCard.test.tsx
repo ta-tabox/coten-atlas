@@ -357,7 +357,7 @@ describe("SeriesDetailCard", () => {
     ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
   });
 
-  it("配信リンクの並びを開いている間だけ、行のボタンは data-open を持ち、地を塗らない", () => {
+  it("配信リンクの並びを開いている間だけ、行のボタンは data-open を持つ", () => {
     const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
     const button = within(row).getByRole("button");
     const popover = row.querySelector("[data-listen-popover]");
@@ -372,7 +372,6 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(button).toHaveAttribute("data-open");
-    expect(button.className).not.toContain("bg-rule");
 
     fireEvent(
       popover,

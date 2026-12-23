@@ -417,36 +417,3 @@
     transition: none;
   }
 }
-
-/* `episode-title` は、エピソードの行のボタンの中の題号に、ホバー・キーボードのフォーカス・配信基盤のリンクを開いている間の見た目を当てる。
-   下線の伸び方とホバーをポインタ操作の端末に限る理由は `header-link` と同じである。
-   題号は複数行に折り返すので、インライン要素に当て、`box-decoration-break` で行ごとに下線を描く。 */
-@utility episode-title {
-  padding-bottom: 0.125rem;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: left bottom;
-  background-size: 0% 1px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition:
-    color 0.4s ease,
-    background-size 0.4s ease;
-
-  button:focus-visible &,
-  button[data-open] & {
-    color: var(--color-link);
-    background-size: 100% 1px;
-  }
-
-  @media (hover: hover) {
-    button:hover & {
-      color: var(--color-link);
-      background-size: 100% 1px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}

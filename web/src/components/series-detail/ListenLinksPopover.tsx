@@ -17,7 +17,7 @@ import type { Episode } from "@/lib/schema/episode";
 
 /**
  * 並びの上端を、`anchorRef` の要素の下端より上へずらす量（px）。
- * 並びの影が要素の下の罫線に掛かり、どの行に付いた並びかが離れて見えない。
+ * 並びが要素の下端に重なり、どの行に付いた並びかが離れて見えない。
  */
 const OVERLAP_PX = 4;
 

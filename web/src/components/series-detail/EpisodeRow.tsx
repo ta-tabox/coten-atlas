@@ -6,7 +6,7 @@
  */
 
 import { type MouseEvent, useId, useRef, useState } from "react";
-import LinkIcon from "@/components/icons/LinkIcon";
+import HeadphonesIcon from "@/components/icons/HeadphonesIcon";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 import ListenLinksPopover from "@/components/series-detail/ListenLinksPopover";
@@ -29,7 +29,7 @@ type EpisodeRowProps = {
  * 回の番号を題の左に小さく出し、題号は括弧を外して 2 行で切らずに全文を出す。
  * ブラウザの `title` の吹き出しは出るまでの待ち時間をページから変えられないので、行には `title` 属性を付けず、括弧を残した全文の題号は読み上げ用の文にだけ置く。
  *
- * 配信基盤の URL を 1 つも持たない回は、押しても開くものが無いので、鎖のアイコンを付けず押せない行にする。
+ * 配信基盤の URL を 1 つも持たない回は、押しても開くものが無いので、ヘッドホンのアイコンを付けず押せない行にする。
  */
 export default function EpisodeRow({
   episode,
@@ -54,12 +54,12 @@ export default function EpisodeRow({
       >
         {episodeNumber}
       </span>
-      <span aria-hidden="true" className="min-w-0">
-        <span className="episode-title">{titleWithoutBrackets}</span>
-        {hasLinks && (
-          <LinkIcon className="ml-1 inline size-3.5 align-[-0.125em]" />
-        )}
+      <span aria-hidden="true" className="min-w-0 flex-1">
+        {titleWithoutBrackets}
       </span>
+      {hasLinks && (
+        <HeadphonesIcon className="size-4 flex-none self-center text-ink-muted group-hover:text-point group-data-open:text-point" />
+      )}
       <span className="sr-only">{episode.title}</span>
     </>
   );
@@ -93,7 +93,11 @@ export default function EpisodeRow({
   }
 
   if (!hasLinks) {
-    return <div className="flex gap-2 py-2 pr-2 pl-1">{content}</div>;
+    return (
+      <div className="flex gap-2 border border-transparent py-2 pr-2 pl-1">
+        {content}
+      </div>
+    );
   }
 
   return (
@@ -104,7 +108,7 @@ export default function EpisodeRow({
         popoverTarget={popoverId}
         onClick={press}
         data-open={isOpen || undefined}
-        className="relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control py-2 pr-2 pl-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+        className="group relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control border border-transparent py-2 pr-2 pl-1 text-left hover:bg-rule/35 data-open:border-rule data-open:bg-rule/35 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
       >
         {content}
         <PressRipple origin={ripple} onEnd={clearRipple} />
