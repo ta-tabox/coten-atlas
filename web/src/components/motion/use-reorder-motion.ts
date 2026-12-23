@@ -12,13 +12,10 @@
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { EASE_TAP } from "@/lib/motion/tokens";
 
 /** 並び替えで要素が動く時間（ミリ秒）。 */
 const REORDER_MS = 400;
-
-/** CSS のトークン `--ease-tap` と同じイージング。 */
-const EASE_TAP = `cubic-bezier(${MOTION_TOKENS["ease-tap"].join(", ")})`;
 
 /** 並びの中での要素の位置（px）。 */
 type Offset = { x: number; y: number };

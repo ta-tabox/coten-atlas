@@ -7,7 +7,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { EASE_TAP, MOTION_TOKENS } from "@/lib/motion/tokens";
 
 /** 親の中での地の左端と幅（px）。 */
 type GroundSpan = { left: number; width: number };
@@ -63,7 +63,7 @@ export default function SeriesListModeGround({
       ],
       {
         duration: MOTION_TOKENS["duration-release"],
-        easing: `cubic-bezier(${MOTION_TOKENS["ease-tap"].join(", ")})`,
+        easing: EASE_TAP,
       },
     );
   }, [isCrossThemeOpen]);

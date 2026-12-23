@@ -15,3 +15,6 @@ export const MOTION_TOKENS = {
   "duration-release": 200,
   "duration-pulse": 1600,
 } as const;
+
+/** CSS のトークン `--ease-tap` と同じイージングの、Web Animations API の `easing` に渡す文字列。 */
+export const EASE_TAP = `cubic-bezier(${MOTION_TOKENS["ease-tap"].join(", ")})`;
