@@ -148,35 +148,23 @@
   }
 }
 
-/* `header-link` は、ヘッダーのリンクの見た目を当てる。
-   下線は普段は幅 0 で、ホバーとキーボードのフォーカスで左から右へ伸びる。
-   ホバーはポインタ操作の端末に限る。タッチ端末では、押した後に下線と色が次のタップまで残る。
-   `text-decoration` の下線は伸び方を動かせないので、背景の線の幅を動かす。 */
-@utility header-link {
-  padding-bottom: 0.125rem;
-  color: var(--color-link);
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: left bottom;
-  background-size: 0% 1px;
-  transition:
-    color 0.4s ease,
-    background-size 0.4s ease;
+/* `muted-link` は、ページや外部サイトへ移る文字のリンクの見た目を当てる。
+   普段は下線の無い控えめな色で、ホバーとキーボードのフォーカスで色を `point` にして下線を出す。
+   ホバーはポインタ操作の端末に限る。タッチ端末では、押した後に下線と色が次のタップまで残る。 */
+@utility muted-link {
+  color: var(--color-ink-muted);
+  text-underline-offset: 2px;
 
   &:focus-visible {
-    color: var(--color-ink);
-    background-size: 100% 1px;
+    color: var(--color-point);
+    text-decoration-line: underline;
   }
 
   @media (hover: hover) {
     &:hover {
-      color: var(--color-ink);
-      background-size: 100% 1px;
+      color: var(--color-point);
+      text-decoration-line: underline;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
   }
 }
 

@@ -8,7 +8,7 @@
  */
 
 import Link from "next/link";
-import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon";
+import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import { OFFICIAL_SITE_URL } from "@/lib/links/official-url";
 import { SITE_TITLE } from "@/lib/site/title";
 
@@ -38,14 +38,14 @@ export default function SiteHeader() {
           href={OFFICIAL_SITE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="header-link inline-flex items-center gap-1 whitespace-nowrap"
+          className="group muted-link inline-flex items-center gap-1 whitespace-nowrap"
         >
           番組公式
-          <ExternalLinkIcon className="hidden size-3 sm:block" />
+          <ArrowUpRightIcon className="hidden size-3 sm:block" />
         </a>
         <Link
           href="/about"
-          className="header-link inline-flex items-center gap-1 whitespace-nowrap"
+          className="muted-link inline-flex items-center gap-1 whitespace-nowrap"
         >
           このサイトについて
         </Link>
