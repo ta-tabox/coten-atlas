@@ -5,8 +5,6 @@
  * どのタブを選んでいるかと区画の中身は持たず、`SeriesDetailSheetBody` が持つ。
  */
 
-import type { ReactNode } from "react";
-
 /** 詳細の区画の種類。 */
 export type SeriesDetailTabId = "episodes" | "related";
 
@@ -27,19 +25,13 @@ type SeriesDetailTabsProps = {
   selectedId: SeriesDetailTabId;
   /** 選んでいるタブを押したときも呼ぶ。 */
   onPress: (id: SeriesDetailTabId) => void;
-  /**
-   * 行の右端に置く、選んでいる区画の操作。
-   * null なら置かない。
-   */
-  action: ReactNode;
 };
 
-/** `tabs` のタブを左から並べ、選んでいるタブを下線と太字で示し、右端に `action` を置く。 */
+/** `tabs` のタブを左から並べ、選んでいるタブを下線と太字で示す。 */
 export default function SeriesDetailTabs({
   tabs,
   selectedId,
   onPress,
-  action,
 }: SeriesDetailTabsProps) {
   return (
     <div data-detail-tabs className="flex gap-4 border-b border-rule">
@@ -61,9 +53,6 @@ export default function SeriesDetailTabs({
           </button>
         );
       })}
-      {action !== null && (
-        <div className="ml-auto min-w-0 self-center">{action}</div>
-      )}
     </div>
   );
 }
