@@ -294,8 +294,9 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
   `gh api` はコマンド名が一つで、前方一致では読み取りと書き込みを分けられない
   全部を ask にすると、`gh issue comment` と同じく戻せるレビューの読み取りや返信まで毎回訊かれる
   フックが訊かずに通すのは、読み取り・コメント投稿・PR と issue の作成・PR 自体の書き換え・レビュースレッドの resolve だけである
-- **`git push` と `gh api` を別の呼び出しに分け、`gh api` の宛先を直書きし、本文をファイルで渡す**
-  `guard-force-push.sh` は `push` より後ろにある `gh api` の `-f` も force push のフラグと判定し、Claude Code は変数や `$( )` を含む `gh api` を allow の規則だけでは通さないので、ほかの書き方では承認待ちになりうる
+- **`git push` の後ろに `gh api` を連ねた呼び出しと、変数や `$( )` を含む `gh api` が承認待ちになる理由**
+  `guard-force-push.sh` は `push` より後ろにある `gh api` の `-f` も force push のフラグと判定し、Claude Code は変数や `$( )` を含む `gh api` を allow の規則だけでは通さない
+  避ける書き方は `CLAUDE.md`「git」節が持つ
 - **`pnpm check` を構成する個別のスクリプトを allow に置く**
   失敗の切り分けで単体で打つ
 - **deny の `.env*` を Read と Edit で別に書く**
