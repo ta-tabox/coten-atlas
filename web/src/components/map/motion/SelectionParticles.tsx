@@ -49,8 +49,12 @@ type SelectionParticlesProps = {
   change: SelectionChange | null;
 };
 
-/** 粒を飛ばしている代表点と、粒を飛ばし直すための選択の変化の連番。 */
-type Origin = { id: number; coordinates: [number, number] };
+/** 粒を飛ばしている代表点と押した点の経度と、粒を飛ばし直すための選択の変化の連番。 */
+type Origin = {
+  id: number;
+  coordinates: [number, number];
+  pressedLongitude: number | null;
+};
 
 /**
  * 選択の変化（`change`）を受けるたびに、選んだシリーズの代表点から粒を飛び散らせる。
@@ -73,7 +77,11 @@ export default function SelectionParticles({
       return;
     }
 
-    setOrigin({ id: change.id, coordinates });
+    setOrigin({
+      id: change.id,
+      coordinates,
+      pressedLongitude: change.pressedLongitude,
+    });
 
     const timer = setTimeout(() => setOrigin(null), LONGEST_DURATION_MS);
 
@@ -85,11 +93,22 @@ export default function SelectionParticles({
       return;
     }
 
+    // 地図を縮小すると同じ代表点が世界のコピーの数だけ見えるので、押した点のコピーを選び、地図から選んでいなければ地図の中心に近いコピーを選ぶ。
+    let centerLongitude = mapRef.getCenter().lng;
+    let [longitude, latitude] = toNearestWorldCopy(
+      origin.coordinates,
+      origin.pressedLongitude ?? centerLongitude,
+    );
+
     const updateAnchor = () => {
-      // 代表点を地図の中心に近い世界のコピーの座標へ直し、隣のコピーに見えている代表点からも粒が飛ぶようにする。
-      const { x, y } = mapRef.project(
-        toNearestWorldCopy(origin.coordinates, mapRef.getCenter().lng),
-      );
+      const nextCenterLongitude = mapRef.getCenter().lng;
+
+      // 地図の中心の経度は ±180 度をまたぐと 360 度飛ぶので、粒を置くコピーも同じだけずらす。
+      longitude +=
+        360 * Math.round((nextCenterLongitude - centerLongitude) / 360);
+      centerLongitude = nextCenterLongitude;
+
+      const { x, y } = mapRef.project([longitude, latitude]);
 
       setAnchor({ x, y });
     };

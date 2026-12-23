@@ -27,7 +27,7 @@ vi.mock("react-map-gl/maplibre", () => ({
   useMap: () => ({ current: fakeMap }),
 }));
 
-/** `selectedSeriesId` を選び、代表点が `selectedAnchorCoordinates` にある選択の変化を、連番 `id` で作る。 */
+/** `selectedSeriesId` を選び、代表点が `selectedAnchorCoordinates` にある選択の変化を、連番 `id` で、地図の点を押さずに選んだものとして作る。 */
 function getChange(
   id: number,
   selectedSeriesId: string | null,
@@ -38,6 +38,7 @@ function getChange(
     selectedSeriesId,
     previousSeriesId: null,
     selectedAnchorCoordinates,
+    pressedLongitude: null,
   };
 }
 
@@ -57,6 +58,35 @@ afterEach(() => {
 });
 
 describe("SelectionParticles", () => {
+  it("地図の点を押して選んだときは、地図の中心でなく押した点に近い世界のコピーに粒を置く", () => {
+    const change = {
+      ...getChange(1, "perry", [139, 35]),
+      pressedLongitude: -220,
+    };
+
+    const { container } = render(<SelectionParticles change={change} />);
+
+    expect(particlesRoot(container)?.style.left).toBe("-221px");
+  });
+
+  it("地図の中心の経度が 360 度飛んだら、粒を置くコピーも同じだけずらす", () => {
+    centerLongitude = -179;
+    const change = {
+      ...getChange(1, "perry", [139, 35]),
+      pressedLongitude: -221,
+    };
+    const { container } = render(<SelectionParticles change={change} />);
+
+    centerLongitude = 179;
+    act(() => {
+      moveListeners.forEach((listener) => {
+        listener();
+      });
+    });
+
+    expect(particlesRoot(container)?.style.left).toBe("139px");
+  });
+
   it("地図の中心が隣の世界のコピーに近ければ、隣の世界のコピーの代表点の位置に粒を置く", () => {
     centerLongitude = -200;
 

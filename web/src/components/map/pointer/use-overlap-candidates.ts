@@ -43,6 +43,8 @@ export type OverlapView = {
   candidates: Series[];
   /** 候補の一覧が指す代表点の、画面上の位置。 */
   anchor: ScreenPoint;
+  /** 候補の一覧が指す代表点の経度で、押した位置に近い世界のコピーの値。 */
+  longitude: number;
 };
 
 type UseOverlapCandidatesArgs = {
@@ -139,6 +141,7 @@ export function useOverlapCandidates({
             return found === undefined ? [] : [found];
           }),
           anchor: overlap.anchor,
+          longitude: overlap.coordinates[0],
         };
 
   return { view, openCandidatesAt, close, closeOnUserMove, updateAnchor };
