@@ -305,8 +305,8 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
   `gh api` はコマンド名が一つで、前方一致では読み取りと書き込みを分けられない
   全部を ask にすると、`gh issue comment` と同じく戻せるレビューの読み取りや返信まで毎回訊かれる
   フックが訊かずに通すのは、読み取り・コメント投稿・PR と issue の作成・PR 自体の書き換え・レビュースレッドの resolve だけである
-  `PUT` はエンドポイントを問わず ask になるので、resolve は `POST` で書く
-  コメントの編集（`PATCH`）は、`CLAUDE.md`「git」節が訊かずに行ってよいと決めているが、フックは ask にする
+  フックは `PUT` を宛先によらず ask にするので、レビュースレッドを resolve する呼び出しには `POST` を使う
+  フックは PR 自体以外への `PATCH` も ask にするので、`CLAUDE.md`「git」節が訊かずに行ってよいと決めたコメントの編集も承認待ちになる
 - **`git push` の後ろに `gh api` を連ねた呼び出しと、変数や `$( )` を含む `gh api` が承認待ちになる理由**
   `guard-force-push.sh` は `push` より後ろにある `gh api` の `-f` も force push のフラグと判定し、Claude Code は変数や `$( )` を含む `gh api` を allow の規則だけでは通さない
   避ける書き方は `CLAUDE.md`「git」節が持つ
