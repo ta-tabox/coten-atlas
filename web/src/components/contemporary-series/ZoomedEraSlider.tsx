@@ -8,7 +8,6 @@
 
 import { type ReactNode, useRef } from "react";
 import { useStuckBar } from "@/components/contemporary-series/use-stuck-bar";
-import EraSliderPositionLabel from "@/components/era-slider/EraSliderPositionLabel";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";
@@ -59,14 +58,10 @@ export default function ZoomedEraSlider({
   return (
     <div
       data-testid="zoomed-era-slider"
-      // 窓の帯と見出しの見本は、祖先の `data-locked` を見て選択の色になる。
+      // 窓の帯は、祖先の `data-locked` を見て選択の色になる。
       data-locked="true"
       className="font-body text-ink"
     >
-      <div className="mb-1.5">
-        <EraSliderPositionLabel />
-      </div>
-
       {/* 選択中の期間は詳細の見出しの年代が文字で出すので、帯と台形と目盛りはスクリーンリーダーに読ませない。 */}
       <div aria-hidden="true">
         <div className="relative h-5 overflow-hidden rounded-t-md border border-rule">
