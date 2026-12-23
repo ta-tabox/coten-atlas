@@ -20,6 +20,7 @@ type SheetEraSliderProps = Pick<
   | "onPositionChange"
   | "lockedWindow"
   | "onClose"
+  | "isCloseShown"
 > & {
   isSelected: boolean;
 };

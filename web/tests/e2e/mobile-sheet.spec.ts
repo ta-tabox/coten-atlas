@@ -217,6 +217,39 @@ test("era の段から取っ手を上へ動かすと、離す前から一覧の�
   });
 });
 
+test("era から list の段へ移すと、閉じるボタンの幅が途中の値を通って広がる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const closeButton = page.getByTestId("era-slider-close");
+
+    // 途中の幅は一瞬しか取らないので、フレームごとの幅をブラウザの中で記録する。
+    const widths = await closeButton.evaluateHandle((element) => {
+      const recorded: number[] = [];
+
+      const record = () => {
+        recorded.push(element.getBoundingClientRect().width);
+        requestAnimationFrame(record);
+      };
+
+      record();
+
+      return recorded;
+    });
+
+    await swipeHandle(page, -70);
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect
+      .poll(() => widths.evaluate((recorded) => recorded.at(-1)))
+      .toBe(26);
+
+    const recorded = await widths.jsonValue();
+
+    expect(recorded[0]).toBe(0);
+    expect(recorded.some((width) => width > 0 && width < 26)).toBe(true);
+  });
+});
+
 test("era の段でタグを押すと、絞り込んでシートが list の段へ広がる", async ({
   page,
 }) => {

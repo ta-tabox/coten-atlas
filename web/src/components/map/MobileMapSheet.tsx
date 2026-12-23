@@ -100,10 +100,10 @@ export default function MobileMapSheet({
               <SheetEraSlider
                 {...eraSliderValues}
                 isSelected={isDetailShown}
-                onClose={
-                  listStage === SHEET_STAGE.era
-                    ? null
-                    : () => onEraSliderShownChange(false)
+                onClose={() => onEraSliderShownChange(false)}
+                isCloseShown={
+                  listStage === SHEET_STAGE.list ||
+                  listStage === SHEET_STAGE.full
                 }
               />
             ),
