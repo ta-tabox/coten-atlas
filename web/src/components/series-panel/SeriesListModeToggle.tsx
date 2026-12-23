@@ -8,7 +8,7 @@
 
 import type { ComponentProps } from "react";
 import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
-import SeriesListModeToggleButton from "@/components/series-panel/SeriesListModeToggleButton";
+import ToggleButton from "@/components/shared/ToggleButton";
 
 /** 「地図」と「横断テーマ」のボタンを、灰色の地の枠の中に、中身の幅で並べる。 */
 export default function SeriesListModeToggle({
@@ -22,13 +22,13 @@ export default function SeriesListModeToggle({
       data-mode-switch
       className="flex w-fit rounded-control bg-ink/9 p-px font-body"
     >
-      <SeriesListModeToggleButton
+      <ToggleButton
         label="地図"
         count={seriesOnMapCount}
         isSelected={!isCrossThemeOpen}
         onPress={() => onCrossThemeOpenChange(false)}
       />
-      <SeriesListModeToggleButton
+      <ToggleButton
         label="横断テーマ"
         count={crossThemeCount}
         isSelected={isCrossThemeOpen}
