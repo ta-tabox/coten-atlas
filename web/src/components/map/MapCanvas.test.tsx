@@ -47,9 +47,8 @@ import {
 } from "@/components/screen/panel-layout";
 import { ERA_URL_DEBOUNCE_MS } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
-import SeriesDetailBody from "@/components/series-detail/SeriesDetailBody";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
-import SeriesDetailSheetNavigation from "@/components/series-detail/SeriesDetailSheetNavigation";
+import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
@@ -1171,7 +1170,7 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(sheetSwapProps("detail-sheet").isShown).toBe(true);
     expect(sheetSwapProps("bottom-sheet").isShown).toBe(false);
     expect(
-      findElementOfType(detailSheetProps().children, SeriesDetailBody),
+      findElementOfType(detailSheetProps().children, SeriesDetailSheetBody),
     ).toBeDefined();
     expect(
       findElementOfType(detailSheetProps().children, SeriesPanelBody),
@@ -1215,13 +1214,13 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBe(true);
   });
 
-  it("詳細の「一覧へ」を押すと、選択が外れて一覧の中身へ戻る", async () => {
+  it("詳細の × を押すと、選択が外れて一覧の中身へ戻る", async () => {
     await renderMapCanvas();
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     vi.useFakeTimers();
     act(() => {
-      detailNavigationProps().onBackToList();
+      getChildProps(SeriesDetailSheetBody).onDeselect();
     });
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
     vi.useRealTimers();
@@ -1234,13 +1233,13 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBeDefined();
   });
 
-  it("詳細の「一覧へ」を押しても、押したボタンの波が見える間は選択を外さない", async () => {
+  it("詳細の × を押しても、押したボタンの波が見える間は選択を外さない", async () => {
     await renderMapCanvas();
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
     vi.useFakeTimers();
     act(() => {
-      detailNavigationProps().onBackToList();
+      getChildProps(SeriesDetailSheetBody).onDeselect();
     });
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS - 1));
     vi.useRealTimers();
@@ -1271,16 +1270,6 @@ function propsOfElement<P extends object>(
   }
 
   return element.props;
-}
-
-/** スマホの幅のシートに置いた詳細の、操作の行の props を返す。 */
-function detailNavigationProps(): ComponentProps<
-  typeof SeriesDetailSheetNavigation
-> {
-  return propsOfElement(
-    getChildProps(SeriesDetailBody).navigation,
-    SeriesDetailSheetNavigation,
-  );
 }
 
 /**
@@ -1354,7 +1343,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
     act(() => detailSheetProps().onStageChange("full"));
     vi.useFakeTimers();
     act(() => {
-      detailNavigationProps().onBackToList();
+      getChildProps(SeriesDetailSheetBody).onDeselect();
     });
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
     vi.useRealTimers();
@@ -1547,7 +1536,7 @@ describe("MapCanvas（スマホの幅の重なった代表点の選び分け）"
     act(() => getChildProps(SeriesCandidateOverlay).onSelect("athens"));
 
     expect(childOfType(SeriesCandidateOverlay)).toBeUndefined();
-    expect(getChildProps(SeriesDetailBody).series.id).toBe("athens");
+    expect(getChildProps(SeriesDetailSheetBody).series.id).toBe("athens");
   });
 });
 
@@ -2273,7 +2262,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(hasChildWithData("data-cross-theme-notice")).toBe(true);
   });
 
-  it("モードの中で選んだシリーズの詳細のシートはタブを置かず、「一覧へ」で選択が外れて full の段の横断テーマの一覧へ戻る", async () => {
+  it("モードの中で選んだシリーズの詳細のシートはモードのタブを置かず、× で選択が外れて full の段の横断テーマの一覧へ戻る", async () => {
     await renderMapCanvas();
     pressSheetModeTab(true);
 
@@ -2284,7 +2273,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(detailSheetProps().modeTabs).toBeNull();
 
     act(() => {
-      detailNavigationProps().onBackToList();
+      getChildProps(SeriesDetailSheetBody).onDeselect();
     });
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
     vi.useRealTimers();

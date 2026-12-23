@@ -299,7 +299,7 @@ test("一覧から 1 件選ぶと、一覧のシートが隠れ、詳細のシ�
 
     await expect(detailSheet).toHaveAttribute("data-stage", "list");
     await expect(
-      detailSheet.getByRole("button", { name: "一覧へ" }),
+      detailSheet.getByRole("button", { name: "選択を解除" }),
     ).toBeVisible();
     await expect(sheet).toBeHidden();
 
@@ -323,7 +323,7 @@ test("全面の段で一覧から選んで詳細を閉じると、一覧のシ�
 
     await expect(detailSheet).toHaveAttribute("data-stage", "list");
 
-    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await detailSheet.getByRole("button", { name: "選択を解除" }).click();
 
     await expect(sheet).toBeVisible();
     await expect(sheet).toHaveAttribute("data-stage", "full");
@@ -339,7 +339,7 @@ test("詳細を閉じた後は、詳細のシートの文字が一覧のシー�
     await listItem.click();
     await expect(detailSheet).toHaveAttribute("data-stage", "list");
 
-    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await detailSheet.getByRole("button", { name: "選択を解除" }).click();
     await expect(sheet).toBeVisible();
     await expect(detailSheet).toBeHidden();
 
@@ -420,7 +420,7 @@ test("全面の段で閉じた詳細のシートをもう一度開くと、詳�
     await expect(detailSheet).toHaveAttribute("data-stage", "full");
     await getRect(detailSheet);
 
-    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await detailSheet.getByRole("button", { name: "選択を解除" }).click();
     await expect(sheet).toBeVisible();
     await getRect(sheet);
 
@@ -542,13 +542,13 @@ test("出典表記は、ボタンに隠さず全文を一行で出し、背景�
   });
 });
 
-test("詳細の「一覧へ」を押すと、選択が外れて一覧の項目が戻る", async ({
+test("詳細の見出しの × を押すと、選択が外れて一覧の項目が戻る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
     await tapHandle(page);
     await listItem.click();
-    await detailSheet.getByRole("button", { name: "一覧へ" }).click();
+    await detailSheet.getByRole("button", { name: "選択を解除" }).click();
 
     await expect(listItem).toBeVisible();
   });
@@ -580,5 +580,198 @@ test("era の段で、押せる要素でない中身を押すと全面の段へ�
     await page.mouse.click(sheetRect.x + 4, handle.y + handle.height + 4);
 
     await expect(sheet).toHaveAttribute("data-stage", "full");
+  });
+});
+
+/** 一覧の先頭のシリーズを選び、詳細のシートが `list` の段で止まるまで待つ。 */
+async function openDetail(
+  page: Page,
+  detailSheet: Locator,
+  listItem: Locator,
+): Promise<void> {
+  await swipeHandle(page, -70);
+  await listItem.click();
+  await expect(detailSheet).toHaveAttribute("data-stage", "list");
+  await getRect(detailSheet);
+}
+
+/** `locator` の矩形が `sheet` の見える範囲の中に縦に収まっているかを返す。 */
+async function isInsideSheet(
+  locator: Locator,
+  sheet: Locator,
+): Promise<boolean> {
+  const rect = await getRect(locator);
+  const sheetRect = await getRect(sheet);
+
+  return (
+    rect.y >= sheetRect.y &&
+    rect.y + rect.height <= sheetRect.y + sheetRect.height
+  );
+}
+
+test("詳細のシートの list の段に、エピソードの 1 件目の全体と 2 件目の頭が見える", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ size, detailSheet, listItem }) => {
+    await openDetail(page, detailSheet, listItem);
+
+    const rows = detailSheet.locator("ol > li");
+
+    expect(await isInsideSheet(rows.nth(0), detailSheet)).toBe(true);
+    expect((await getRect(rows.nth(1))).y).toBeLessThan(size.height);
+  });
+});
+
+test("list の段でエピソードのタブを押すと全面の段へ広がり、題とタブの行だけが上に残り、最後のエピソードまで辿り着ける", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await openDetail(page, detailSheet, listItem);
+    await detailSheet
+      .getByRole("button", { name: "エピソード", exact: true })
+      .click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+
+    const title = await getRect(detailSheet.getByRole("heading", { level: 2 }));
+    const tabs = detailSheet.locator("[data-detail-tabs]");
+    const labels = await getRect(
+      detailSheet.getByRole("list", { name: "地域とタグ" }),
+    );
+    const tabsTop = (await getRect(tabs)).y;
+
+    expect(tabsTop - (title.y + title.height)).toBeLessThanOrEqual(
+      TOP_TOLERANCE_PX,
+    );
+    expect(labels.y + labels.height, "札の下端").toBeLessThanOrEqual(tabsTop);
+
+    const lastRow = detailSheet.locator("ol > li").last();
+
+    await lastRow.scrollIntoViewIfNeeded();
+    expect(await isInsideSheet(lastRow, detailSheet)).toBe(true);
+    expect(
+      Math.abs((await getRect(tabs)).y - tabsTop),
+      "読み進めた後のタブの行のずれ",
+    ).toBeLessThanOrEqual(1);
+  });
+});
+
+/** スクロールが止まった後に、位置を直す動きが起きるなら終わっている時間（ms）。 */
+const SETTLE_WAIT_MS = 1000;
+
+test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
+  page,
+}) => {
+  test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
+
+  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけなので、エピソードの多いシリーズを開く。
+  const server = await openExport(page, exportRoot(), {
+    pagePath: "/?series=mughal-teikoku",
+  });
+
+  try {
+    const detailSheet = page.getByTestId("detail-sheet");
+
+    await expect(detailSheet.locator("ol > li").first()).toBeVisible();
+    await detailSheet.getByTestId("bottom-sheet-handle").click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await getRect(detailSheet);
+
+    const scroll = detailSheet.locator("[data-sheet-scroll]");
+    const tabs = detailSheet.locator("[data-detail-tabs]");
+    const scrollTo = (top: number) =>
+      scroll.evaluate((element, value) => {
+        element.scrollTop = value;
+      }, top);
+    const tabsOffset = async () =>
+      (await getRect(tabs)).y - (await getRect(scroll)).y;
+    const headerHeight = await tabsOffset();
+
+    await scrollTo(headerHeight * 0.8);
+    await expect
+      .poll(async () => Math.abs(await tabsOffset()))
+      .toBeLessThanOrEqual(1);
+
+    await scrollTo(headerHeight * 0.2);
+    await expect.poll(tabsOffset).toBeCloseTo(headerHeight, 0);
+
+    const maxTop = await scroll.evaluate(
+      (element) => element.scrollHeight - element.clientHeight,
+    );
+
+    for (const top of [headerHeight + 30, maxTop]) {
+      await scrollTo(top);
+      await page.waitForTimeout(SETTLE_WAIT_MS);
+      expect(
+        Math.abs((await scroll.evaluate((el) => el.scrollTop)) - top),
+        `${top}px で止めたスクロールの位置のずれ`,
+      ).toBeLessThanOrEqual(1);
+    }
+  } finally {
+    server.close();
+  }
+});
+
+test("読み進めた詳細のシートを取っ手で list の段へ戻すと、年代と札から見え、era の段の高さも変わらない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await openDetail(page, detailSheet, listItem);
+
+    const heading = detailSheet.getByRole("heading", { level: 2 });
+
+    await swipeFrom(page, heading, 300);
+    await expect(detailSheet).toHaveAttribute("data-stage", "era");
+
+    const eraHeight = (await getRect(detailSheet)).height;
+    const handle = detailSheet.getByTestId("bottom-sheet-handle");
+
+    await handle.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await getRect(detailSheet);
+    await detailSheet.locator("ol > li").last().scrollIntoViewIfNeeded();
+    await handle.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    expect(
+      await isInsideSheet(
+        detailSheet.getByRole("list", { name: "地域とタグ" }),
+        detailSheet,
+      ),
+    ).toBe(true);
+    await expect
+      .poll(() =>
+        detailSheet
+          .locator("[data-sheet-scroll]")
+          .evaluate((element) => element.scrollTop),
+      )
+      .toBe(0);
+
+    await swipeFrom(page, heading, 300);
+    await expect(detailSheet).toHaveAttribute("data-stage", "era");
+    expect((await getRect(detailSheet)).height).toBeCloseTo(eraHeight, 0);
+  });
+});
+
+test("list の段でエピソードの行を押すと、全面の段へ広がり、その行の角に配信サービスのリンクが出る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await openDetail(page, detailSheet, listItem);
+
+    const row = detailSheet.locator("ol > li").first().getByRole("button");
+
+    await row.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+
+    const popover = detailSheet.locator("[data-listen-popover]:popover-open");
+
+    await expect(popover.getByRole("link", { name: /Spotify/ })).toBeVisible();
+
+    const rowRect = await getRect(row);
+    const popoverRect = await getRect(popover);
+
+    expect(
+      Math.abs(popoverRect.y - (rowRect.y + rowRect.height)),
+      "リンクの並びの上端と行の下端の差",
+    ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
   });
 });
