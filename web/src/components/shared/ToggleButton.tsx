@@ -22,6 +22,11 @@ type ToggleButtonProps = {
    * 省くと `medium` になる。
    */
   size?: "small" | "medium";
+  /**
+   * 選んでいる間に白い地を持つか。
+   * 省くと持ち、使う側がボタンの奥に地を描くときは false を渡す。
+   */
+  hasGround?: boolean;
   /** 選んでいないボタンを押したときだけ呼ぶ。 */
   onPress: () => void;
 };
@@ -35,6 +40,7 @@ export default function ToggleButton({
   count,
   isSelected,
   size = "medium",
+  hasGround = true,
   onPress,
 }: ToggleButtonProps) {
   const { ripple, startRipple, clearRipple } = usePressRipple();
@@ -53,7 +59,7 @@ export default function ToggleButton({
       type="button"
       aria-pressed={isSelected}
       onClick={press}
-      className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${size === "small" ? "h-6 text-[0.75rem] aria-pressed:font-bold" : "h-6.5 text-[0.8125rem] font-medium"} ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
+      className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${size === "small" ? "h-6 text-[0.75rem] aria-pressed:font-bold" : "h-6.5 text-[0.8125rem] font-medium"} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"} ${isSelected && hasGround ? "bg-paper shadow-sm" : ""}`}
     >
       {label}
       {count !== null && (
