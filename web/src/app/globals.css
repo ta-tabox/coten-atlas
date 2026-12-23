@@ -101,6 +101,9 @@
   /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
   --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
   --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
+  /* 横断テーマのモードの切り替えで、替わる要素を同じ場所で現して消す。時間とイージングは `--animate-panel-in`・`--animate-panel-out` と揃える。 */
+  --animate-fade-in: fade-in 200ms var(--ease-tap);
+  --animate-fade-out: fade-out 160ms ease-in forwards;
 
   @keyframes ripple {
     from {
@@ -153,6 +156,18 @@
     to {
       opacity: 0;
       transform: scale(0.5, 0.1);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
     }
   }
 
