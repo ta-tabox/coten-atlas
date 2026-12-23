@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・詳細カードを、ヘッダーの下の左・下の中央・ヘッダーの下の右に並べる部品である。
+ * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・詳細カードを、ヘッダーの下の左・下の中央・ヘッダーの下の右に並べ、一覧パネルを閉じている間はタグの絞り込みを解除するボタンも出す部品である。
  * どの値と操作を渡すかは持たず、`MapCanvas` が持つ。
  */
 
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
+import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -42,8 +43,23 @@ export default function DesktopMapOverlays({
   onSelect,
   onDeselect,
 }: DesktopMapOverlaysProps) {
+  // 一覧パネルを閉じるとタグの列も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
+  // 選択中は絞り込みが効かないので出さない。
+  const isClearButtonShown =
+    !isPanelOpen &&
+    detail === null &&
+    list.selectedTags.length > 0 &&
+    !list.isCrossThemeOpen;
+
   return (
     <>
+      {/* 解除のボタンは「シリーズ一覧を開く」のボタンの下に置き、開く一覧パネルが上に重なって隠すよう、一覧パネルより先に描く。 */}
+      <div className="absolute top-header left-4 z-10 mt-16">
+        <TagFilterClearButton
+          isShown={isClearButtonShown}
+          onClear={() => list.onSelectedTagsChange([])}
+        />
+      </div>
       {/* 一覧パネルはヘッダーの下の左に置き、高さを画面の下に重なる era スライダーの上端までに収める。 */}
       <div className="absolute top-header left-4 z-10 mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col">
         <SeriesPanel

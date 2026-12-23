@@ -1016,6 +1016,26 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().seriesOnMap).toEqual([]);
   });
 
+  it("絞り込んだまま一覧パネルを閉じている間だけ、地図の上に解除のボタンを出し、押すと絞り込みを外す", async () => {
+    await renderMapCanvas();
+
+    const isClearShown = () => getChildProps(TagFilterClearButton).isShown;
+
+    act(() => seriesPanelProps().onOpenChange(false));
+    expect(isClearShown()).toBe(false);
+
+    act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
+    expect(isClearShown()).toBe(true);
+
+    act(() => seriesPanelProps().onOpenChange(true));
+    expect(isClearShown()).toBe(false);
+
+    act(() => seriesPanelProps().onOpenChange(false));
+    act(() => getChildProps(TagFilterClearButton).onClear());
+    expect(isClearShown()).toBe(false);
+    expect(seriesPanelProps().selectedTags).toEqual([]);
+  });
+
   it("一覧パネルでタグを 2 つ選ぶと、両方を持つシリーズだけに絞られる", async () => {
     await renderMapCanvas();
 
@@ -1072,6 +1092,16 @@ describe("MapCanvas", () => {
     deselectFromEraSlider();
     expect(seriesPanelProps().selectedTags).toEqual(["経済"]);
     expect(seriesLayersProps().loci.features).toEqual([]);
+  });
+
+  it("絞り込んだまま一覧パネルを閉じていても、選択中は解除のボタンを出さない", async () => {
+    await renderMapCanvas();
+
+    act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
+    act(() => seriesPanelProps().onOpenChange(false));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+
+    expect(getChildProps(TagFilterClearButton).isShown).toBe(false);
   });
 });
 

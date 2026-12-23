@@ -13,7 +13,10 @@ type TagFilterClearButtonProps = {
   onClear: () => void;
 };
 
-/** 「絞り込みを解除」のボタンを、透明度を動かしながら出し入れして描く。 */
+/**
+ * 「絞り込みを解除」のボタンを、透明度を動かしながら出し入れして描く。
+ * 枠と影の付いた「シリーズ一覧を開く」のボタンと取り違えないよう、枠を持たせず、タグの列の中の解除のボタンと同じ文字色にする。
+ */
 export default function TagFilterClearButton({
   isShown,
   onClear,
@@ -24,7 +27,7 @@ export default function TagFilterClearButton({
       data-tag-filter-clear
       data-open={isShown}
       onClick={onClear}
-      className="flex cursor-pointer items-center gap-1 rounded-full border border-rule bg-paper px-3 py-1.5 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-sm transition-[opacity,visibility] duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point data-[open=false]:invisible data-[open=false]:opacity-0 motion-reduce:transition-none"
+      className="flex cursor-pointer items-center gap-1 rounded-full bg-paper/80 px-2.5 py-1 font-body text-[0.8rem] whitespace-nowrap text-link transition-[opacity,visibility,background-color] duration-200 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point data-[open=false]:invisible data-[open=false]:opacity-0 motion-reduce:transition-none"
     >
       <CloseIcon className="size-3.5" />
       絞り込みを解除
