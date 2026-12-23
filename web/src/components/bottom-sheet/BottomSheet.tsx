@@ -311,12 +311,12 @@ export default function BottomSheet({
         </button>
       </div>
 
+      {/* シートの高さに収まらない領域は、ドラッグでシートを広げる途中で中身が見えるよう描いたままにし、`inert` でフォーカスと読み上げからだけ外す。 */}
       {/* 幅が足りない端末では、era スライダーを出し直すボタンを次の行へ送る。 */}
       {(modeSwitch !== null || restoreEraSliderButton) && (
         <div
           ref={headingRowRef}
-          data-sheet-region
-          data-open={stage !== SHEET_STAGE.closed}
+          inert={stage === SHEET_STAGE.closed}
           className="flex flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
         >
           {modeSwitch}
@@ -328,9 +328,8 @@ export default function BottomSheet({
           `closed` の段は 0 にせず、シートの高さが隠す。 */}
       {eraSlider !== null && (
         <div
-          data-sheet-region
           data-sheet-era
-          data-open={isEraShown}
+          inert={!isEraShown}
           data-expanded={!isEraSliderHidden}
         >
           <div className="min-h-0 overflow-hidden">
@@ -349,8 +348,7 @@ export default function BottomSheet({
       {tagFilter !== undefined && (
         <div
           ref={tagFilterRowRef}
-          data-sheet-region
-          data-open={stage !== SHEET_STAGE.closed}
+          inert={stage === SHEET_STAGE.closed}
           className="flex-none touch-pan-y"
         >
           {tagFilter}
@@ -359,8 +357,7 @@ export default function BottomSheet({
 
       <div
         id={bodyId}
-        data-sheet-region
-        data-open={isListShown}
+        inert={!isListShown}
         className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-hidden"
       >
         {children}

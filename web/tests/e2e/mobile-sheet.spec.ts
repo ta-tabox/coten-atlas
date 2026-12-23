@@ -125,7 +125,7 @@ test("初期表示で、シートにトグル・era スライダー・タグの�
     await expect(listHandle(page)).toBeVisible();
     await expect(sheet).toHaveAttribute("data-stage", "era");
     await expect(page.getByTestId("era-slider")).toBeVisible();
-    await expect(listItem).toBeHidden();
+    await expect(listItem).not.toBeInViewport();
   });
 });
 
@@ -175,16 +175,16 @@ test("era の段では、取っ手の下にトグル・era スライダー・タ
   });
 });
 
-test("closed の段では、トグルとタグの列を描かず、シートは取っ手の高さだけになる", async ({
+test("closed の段では、トグル・era スライダー・タグの列が画面に出ず、シートは取っ手の高さだけになる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
     await swipeHandle(page, CLOSED_SWIPE_PX);
     await expect(sheet).toHaveAttribute("data-stage", "closed");
 
-    await expect(modeToggle(page)).toBeHidden();
-    await expect(page.getByTestId("era-slider")).toBeHidden();
-    await expect(tagList(page)).toBeHidden();
+    await expect(modeToggle(page)).not.toBeInViewport();
+    await expect(page.getByTestId("era-slider")).not.toBeInViewport();
+    await expect(tagList(page)).not.toBeInViewport();
 
     const sheetRect = await getRect(sheet);
     const handle = await getRect(listHandle(page));
@@ -193,6 +193,27 @@ test("closed の段では、トグルとタグの列を描かず、シートは�
       handle.y + handle.height,
       0,
     );
+  });
+});
+
+test("era の段から取っ手を上へ動かすと、離す前から一覧の項目が見える", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet, listItem }) => {
+    const handle = await getRect(listHandle(page));
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - DRAG_START_PX);
+    await page.mouse.move(x, y - 150);
+
+    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await expect(listItem).toBeVisible();
+    await expect(listItem).toBeInViewport();
+
+    await page.mouse.up();
   });
 });
 
@@ -405,11 +426,11 @@ test("取っ手を短く下へスワイプすると隣の段へ移り、上へ�
   await withSheetPage(page, async ({ sheet }) => {
     await swipeHandle(page, CLOSED_SWIPE_PX);
     await expect(sheet).toHaveAttribute("data-stage", "closed");
-    await expect(page.getByTestId("era-slider")).toBeHidden();
+    await expect(page.getByTestId("era-slider")).not.toBeInViewport();
 
     await swipeHandle(page, -CLOSED_SWIPE_PX);
     await expect(sheet).toHaveAttribute("data-stage", "era");
-    await expect(page.getByTestId("era-slider")).toBeVisible();
+    await expect(page.getByTestId("era-slider")).toBeInViewport();
   });
 });
 

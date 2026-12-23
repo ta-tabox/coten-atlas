@@ -113,14 +113,11 @@ function handleRow(): HTMLElement {
 }
 
 /**
- * `text` を持つ要素を入れたシートの領域が、隠れる設定（`data-open` が false）かを返す。
+ * `text` を持つ要素を入れたシートの領域が、操作できない設定（`inert`）かを返す。
  * jsdom は CSS を読まないので、見えるかでなく、領域の設定で見る。
  */
 function isRegionHidden(text: string): boolean {
-  return (
-    screen.getByText(text).closest<HTMLElement>("[data-sheet-region]")?.dataset
-      .open === "false"
-  );
+  return screen.getByText(text).closest("[inert]") !== null;
 }
 
 /** era スライダーを入れた領域が隠れる設定か。 */
