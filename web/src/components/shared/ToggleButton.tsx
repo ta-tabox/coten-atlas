@@ -12,7 +12,7 @@ import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 type ToggleButtonProps = {
   label: string;
   /**
-   * 名前の右に添える、ボタンを選ぶと一覧に並ぶシリーズの数。
+   * 名前の右に添える件数。
    * null なら添えない。
    */
   count: number | null;
