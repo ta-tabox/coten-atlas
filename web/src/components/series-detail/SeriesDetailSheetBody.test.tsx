@@ -433,9 +433,6 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
   /** 画面の高さ 800px とルートの文字の大きさ 16px で、`full` の段が取れる最も高い高さ（px）。 */
   const MAX_FULL_HEIGHT_PX = 712;
 
-  /** 中身の末尾の下に足す余白（px）。 */
-  const END_GAP_PX = 16;
-
   /**
    * 詳細をシートに入れて描き、中身をすべて見せる高さ（px）が、選んだ区画の名前ごとに `contentHeights` の値になるようにする。
    * jsdom は配置を計算しないので、中身の末尾の要素の矩形で高さを決める。
@@ -457,7 +454,7 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
       function (this: HTMLElement) {
         const name = this.closest("section")?.getAttribute("aria-label") ?? "";
         const bottom = this.matches("[data-sheet-content-end]")
-          ? contentHeights[name] - END_GAP_PX
+          ? contentHeights[name]
           : 0;
 
         return { top: 0, bottom, height: 0 } as DOMRect;

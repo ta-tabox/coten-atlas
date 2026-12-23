@@ -125,20 +125,24 @@ const SHEET_HEIGHT_PROPERTY = "--sheet-height";
 /** `era` の段の高さを中身の `data-sheet-era-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
 const ERA_END_GAP_PX = 12;
 
-/**
- * `data-sheet-content-end` の要素の下端の下に足す余白（rem）。
- * 中身を囲む要素の下の余白（`MobileMapSheet` の `pb-4`）より小さいと、収まる中身にもスクロールが残る。
- */
-const CONTENT_END_GAP_REM = 1;
-
-/** ルート要素の文字の大きさ（px）を返す。 */
-function getRootFontSizePx(): number {
-  return Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-}
-
 /** いまの画面の大きさで `full` の段が取れる、最も高いシートの高さ（px）を返す。 */
 function getMaxFullHeight(): number {
-  return fullHeightPx(window.innerHeight, getRootFontSizePx());
+  return fullHeightPx(
+    window.innerHeight,
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+  );
+}
+
+/**
+ * `element` を囲む `data-sheet-scroll` の枠の下に、枠の親の要素が置く余白（px）を返す。
+ * 枠か余白が無ければ 0 を返す。
+ */
+function getGapBelowScroll(element: Element): number {
+  const parent = element.closest("[data-sheet-scroll]")?.parentElement;
+
+  return parent
+    ? Number.parseFloat(getComputedStyle(parent).paddingBottom) || 0
+    : 0;
 }
 
 /**
@@ -278,7 +282,7 @@ export default function BottomSheet({
         ? null
         : Math.ceil(
             getHeightToBottom(sheet, contentEnd) +
-              CONTENT_END_GAP_REM * getRootFontSizePx(),
+              getGapBelowScroll(contentEnd),
           );
     const isContentOverflowing =
       content !== null && content > getMaxFullHeight();
