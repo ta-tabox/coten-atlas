@@ -12,6 +12,9 @@ import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
 const TOP_TOLERANCE_PX = 16;
 
+/** 最も高く広げた全面の段のシートの上端の位置（px）。 */
+const FULL_SHEET_TOP_PX = 5.5 * 16;
+
 /** 画面のどこかで、終わりのある CSS の動きが進んでいれば true を返す。 */
 function hasRunningMotion(page: Page): Promise<boolean> {
   return page.evaluate(() =>
@@ -517,7 +520,7 @@ test("era の段で取っ手を押すと全面の段になり、シートの上�
     const fullSheet = await getRect(sheet);
 
     expect(
-      Math.abs(fullSheet.y - 5.5 * 16),
+      Math.abs(fullSheet.y - FULL_SHEET_TOP_PX),
       `シートの上端 ${fullSheet.y}`,
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
     await expect(page.getByTestId("era-slider")).toBeHidden();
@@ -941,17 +944,8 @@ const SETTLE_WAIT_MS = 1000;
 test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
   page,
 }) => {
-  test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
-
-  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけなので、エピソードの多いシリーズを開く。
-  const server = await openExport(page, exportRoot(), {
-    pagePath: "/?series=mughal-teikoku",
-  });
-
-  try {
-    const detailSheet = page.getByTestId("detail-sheet");
-
-    await expect(detailSheet.locator("ol > li").first()).toBeVisible();
+  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけである。
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet.getByTestId("bottom-sheet-handle").click();
     await expect(detailSheet).toHaveAttribute("data-stage", "full");
     await getRect(detailSheet);
@@ -986,9 +980,7 @@ test("全面の段で札の途中までスクロールしても、札が題の�
         `${top}px で止めたスクロールの位置のずれ`,
       ).toBeLessThanOrEqual(1);
     }
-  } finally {
-    server.close();
-  }
+  });
 });
 
 test("年代と札を隠した詳細のシートを取っ手で list の段へ戻すと、年代と札から見え、era の段の高さも変わらない", async ({
@@ -1228,8 +1220,8 @@ function detailTab(detailSheet: Locator, name: string): Locator {
   return detailSheet.locator("[data-detail-tabs] button", { hasText: name });
 }
 
-/** 最後の行の文字からシートの下端までに空いてよい高さ（px）で、中身の下の余白 16px と、行の内側の余白が入る。 */
-const CONTENT_END_GAP_PX = 24;
+/** 最後の行の下に残ってよい高さ（px）で、中身の下の余白 16px に、行を囲むカードの内側の余白などの 8px を足す。 */
+const BLANK_TOLERANCE_PX = 24;
 
 test("中身が全面の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えると全面の段まで広がって隠れる", async ({
   page,
@@ -1247,12 +1239,12 @@ test("中身が全面の段に収まるタブを押すと、シートが中身�
       );
 
       expect(sheet.y, `${name} のシートの上端`).toBeGreaterThan(
-        5.5 * 16 + TOP_TOLERANCE_PX,
+        FULL_SHEET_TOP_PX + TOP_TOLERANCE_PX,
       );
       expect(
         sheet.y + sheet.height - (lastRow.y + lastRow.height),
         `${name} の最後の行の下の空白`,
-      ).toBeLessThanOrEqual(CONTENT_END_GAP_PX);
+      ).toBeLessThanOrEqual(BLANK_TOLERANCE_PX);
       expect(
         await scroll.evaluate((el) => el.scrollHeight - el.clientHeight),
         `${name} でスクロールできる高さ`,
@@ -1268,7 +1260,7 @@ test("中身が全面の段に収まるタブを押すと、シートが中身�
     const sheet = await getRect(detailSheet);
 
     expect(
-      Math.abs(sheet.y - 5.5 * 16),
+      Math.abs(sheet.y - FULL_SHEET_TOP_PX),
       `同じ時代のシートの上端 ${sheet.y}`,
     ).toBeLessThanOrEqual(1);
     await expect
