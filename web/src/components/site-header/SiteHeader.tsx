@@ -5,6 +5,7 @@
  * 副題 `AN UNOFFICIAL FAN ATLAS` を、どの幅でも名前と対で出す。
  * 番組名を含む名前は番組公式のサービスと取り違えられうるので、副題を省くと非公式であることが画面から消える。
  * 名前・副題・二つのリンクは、360px の幅でも省かず一行に収める。
+ * リンクの文字は、副題の文字と下端（ベースライン）を揃える。
  */
 
 import Link from "next/link";
@@ -17,10 +18,10 @@ export default function SiteHeader() {
   return (
     <header
       data-site-header
-      className="flex h-header items-center justify-between gap-2 border-b border-rule bg-paper px-3 pt-2 font-body text-ink sm:px-5"
+      className="grid h-header grid-cols-[auto_auto] content-center items-baseline-last justify-between gap-2 border-b border-rule bg-paper px-3 pt-2 font-body text-ink sm:px-5"
     >
-      <div className="flex-none">
-        <h1 className="font-heading text-base leading-tight font-bold tracking-normal text-heading sm:text-lg sm:tracking-wide">
+      <div>
+        <h1 className="font-heading text-sm leading-tight font-bold tracking-normal text-heading sm:text-lg sm:tracking-wide">
           <Link
             href="/"
             className="transition-opacity duration-300 hover:opacity-70"
@@ -33,7 +34,7 @@ export default function SiteHeader() {
         </p>
       </div>
 
-      <nav className="flex flex-none items-center gap-2 text-xs sm:gap-3 sm:text-sm">
+      <nav className="flex items-baseline gap-2 text-xs sm:gap-3 sm:text-sm">
         <a
           href={OFFICIAL_SITE_URL}
           target="_blank"
@@ -41,7 +42,7 @@ export default function SiteHeader() {
           className="group muted-link inline-flex items-center gap-1 whitespace-nowrap"
         >
           番組公式
-          <ArrowUpRightIcon className="hidden size-3 sm:block" />
+          <ArrowUpRightIcon className="size-3" />
         </a>
         <Link
           href="/about"
