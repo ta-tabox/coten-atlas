@@ -150,42 +150,6 @@
   }
 }
 
-/* `muted-link` は、ページや外部サイトへ移る文字のリンクの見た目を当てる。
-   下線は普段は幅 0 で、ホバーとキーボードのフォーカスで左から右へ伸びる。
-   リンクの要素か、その直下の要素に当てる。
-   角丸を持つリンクは下線の両端が角で欠けるので、直下の要素に当てる。
-   ホバーはポインタ操作の端末に限る。タッチ端末では、押した後に下線と色が次のタップまで残る。
-   `text-decoration` の下線は伸び方を動かせないので、背景の線の幅を動かす。 */
-@utility muted-link {
-  padding-bottom: 0.125rem;
-  color: var(--color-ink-muted);
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: left bottom;
-  background-size: 0% 1px;
-  transition:
-    color 0.4s ease,
-    background-size 0.4s ease;
-
-  &:focus-visible,
-  a:focus-visible > & {
-    color: var(--color-point);
-    background-size: 100% 1px;
-  }
-
-  @media (hover: hover) {
-    &:hover,
-    a:hover > & {
-      color: var(--color-point);
-      background-size: 100% 1px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
 /* `stable-scrollbar` は、縦にスクロールする枠に、スクロールバーの幅を常に空けておく。
    絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。 */
 @utility stable-scrollbar {
@@ -255,6 +219,42 @@
 
   [data-dragging="true"] & {
     @apply transition-none;
+  }
+}
+
+/* `muted-link` は、ページや外部サイトへ移る文字のリンクの見た目を当てる。
+   下線は普段は幅 0 で、ホバーとキーボードのフォーカスで左から右へ伸びる。
+   リンクの要素か、その直下の要素に当てる。
+   角丸を持つリンクは下線の両端が角で欠けるので、直下の要素に当てる。
+   ホバーはポインタ操作の端末に限る。タッチ端末では、押した後に下線と色が次のタップまで残る。
+   `text-decoration` の下線は伸び方を動かせないので、背景の線の幅を動かす。 */
+@utility muted-link {
+  padding-bottom: 0.125rem;
+  color: var(--color-ink-muted);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 1px;
+  transition:
+    color 0.4s ease,
+    background-size 0.4s ease;
+
+  &:focus-visible,
+  a:focus-visible > & {
+    color: var(--color-point);
+    background-size: 100% 1px;
+  }
+
+  @media (hover: hover) {
+    &:hover,
+    a:hover > & {
+      color: var(--color-point);
+      background-size: 100% 1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
