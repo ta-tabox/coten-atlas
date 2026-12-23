@@ -12,8 +12,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
-import { waitForSheetMotion } from "@/components/bottom-sheet/sheet-motion";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
+import { waitForSheetMotion } from "@/components/motion/sheet-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
