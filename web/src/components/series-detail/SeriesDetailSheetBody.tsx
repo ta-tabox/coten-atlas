@@ -235,11 +235,12 @@ export default function SeriesDetailSheetBody({
           <SeriesLabels series={series} />
         </div>
 
-        {/* 中身が短いタブでも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。 */}
+        {/* 中身が短いタブでも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。
+            `--sticky-top` はタブの行の高さで、中身の要素を上端に留めるときに、タブの行の下へ置く位置になる。 */}
         <section
           ref={sectionRef}
           aria-label={selected.label}
-          className="min-h-full"
+          className="min-h-full [--sticky-top:2.5rem]"
         >
           <div className="sticky top-0 z-10 bg-paper">
             <SeriesDetailTabs

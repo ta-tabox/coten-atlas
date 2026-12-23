@@ -62,7 +62,13 @@ export default function ContemporarySeriesList({
         className="flex flex-col gap-1.25"
       >
         {orderedSeries.map((series) => (
-          <li key={series.id} data-reorder-key={series.id}>
+          <li
+            key={series.id}
+            data-reorder-key={series.id}
+            data-timeline-row
+            // 上端に留まる横棒の下に隠れ始めた行は、次の行の横棒と紛れないよう薄くする。
+            className="transition-opacity duration-140 data-clipping:opacity-18 motion-reduce:transition-none"
+          >
             <ContemporarySeriesItem
               series={series}
               frame={frame}
