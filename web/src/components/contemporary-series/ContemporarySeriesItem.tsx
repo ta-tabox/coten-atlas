@@ -4,7 +4,7 @@
  */
 
 import TimelineBar from "@/components/contemporary-series/TimelineBar";
-import SeriesSelectButton from "@/components/shared/SeriesSelectButton";
+import SeriesSelectButton from "@/components/series/SeriesSelectButton";
 import { formatTimeRange } from "@/lib/format";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 

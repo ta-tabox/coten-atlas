@@ -7,7 +7,7 @@
  * 選択中かどうかは props で受け取り、押されたシリーズの id は `onSelect` で返す。
  */
 
-import SeriesCard from "@/components/shared/SeriesCard";
+import SeriesCard from "@/components/series/SeriesCard";
 import { formatTimeRange } from "@/lib/format";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 

@@ -5,7 +5,7 @@
  * どのシリーズを並べるかは持たず、`RelatedSeriesList` が受け取る。
  */
 
-import SeriesCard from "@/components/shared/SeriesCard";
+import SeriesCard from "@/components/series/SeriesCard";
 import { formatTimeRange } from "@/lib/format";
 import type { RelatedSeries } from "@/lib/map/related-series";
 import { TIME_RANGE_UNTIMED } from "@/lib/schema/series";

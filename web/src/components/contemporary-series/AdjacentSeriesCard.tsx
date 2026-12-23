@@ -3,7 +3,7 @@
  * どのシリーズが最も近いかと、間の年数は求めず、使う側が渡す。
  */
 
-import SeriesSelectButton from "@/components/shared/SeriesSelectButton";
+import SeriesSelectButton from "@/components/series/SeriesSelectButton";
 import { formatTimeRange } from "@/lib/format";
 import type { TimedSeries } from "@/lib/schema/series";
 

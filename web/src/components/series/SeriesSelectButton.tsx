@@ -8,7 +8,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
-import RowChevron from "@/components/shared/RowChevron";
+import RowChevron from "@/components/series/RowChevron";
 
 type SeriesSelectButtonProps = {
   seriesId: string;
