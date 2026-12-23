@@ -63,16 +63,24 @@ export default function ContemporarySeriesList({
         aria-label="同じ時代のシリーズ"
         className="flex flex-col gap-1.5 pb-1"
       >
-        {orderedSeries.map((series) => (
-          <li key={series.id} data-reorder-key={series.id}>
-            <ContemporarySeriesItem
-              series={series}
-              frame={frame}
-              isInZoomedSlider={topSeries.includes(series)}
-              onSelect={onSelect}
-            />
-          </li>
-        ))}
+        {orderedSeries.map((series) => {
+          const isInZoomedSlider = topSeries.includes(series);
+
+          return (
+            <li
+              key={series.id}
+              data-reorder-key={series.id}
+              data-in-zoomed-slider={isInZoomedSlider ? "true" : undefined}
+            >
+              <ContemporarySeriesItem
+                series={series}
+                frame={frame}
+                isInZoomedSlider={isInZoomedSlider}
+                onSelect={onSelect}
+              />
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
