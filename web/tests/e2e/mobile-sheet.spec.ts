@@ -12,9 +12,23 @@ import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
 const TOP_TOLERANCE_PX = 16;
 
+/** 画面のどこかで、終わりのある CSS の動きが進んでいれば true を返す。 */
+function hasRunningMotion(page: Page): Promise<boolean> {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .some(
+        (animation) =>
+          animation.playState === "running" &&
+          animation.effect?.getComputedTiming().endTime !== Infinity,
+      ),
+  );
+}
+
 /**
  * `locator` の矩形を、動きが止まるまで待ってから返す。
  * シートは段が変わると高さが動くので、動いている途中の矩形では位置を比べられない。
+ * シートは目標の高さを越えた所で 100ms ほど止まってから戻るので、矩形が変わらないことに加えて、終わりのある動きが残っていないことも待つ。
  * 要素が画面に無いか、動きが止まらなければ throw する。
  */
 async function getRect(locator: Locator) {
@@ -33,7 +47,8 @@ async function getRect(locator: Locator) {
       current.x === previous.x &&
       current.y === previous.y &&
       current.width === previous.width &&
-      current.height === previous.height
+      current.height === previous.height &&
+      !(await hasRunningMotion(locator.page()))
     ) {
       return current;
     }
