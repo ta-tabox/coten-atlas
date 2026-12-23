@@ -35,7 +35,7 @@ export default function SeriesDetailDeselectButton({
       type="button"
       aria-label="選択を解除"
       onClick={press}
-      className="relative -mr-1.5 grid size-8 flex-none cursor-pointer place-items-center overflow-hidden rounded-full text-ink-muted transition-colors duration-150 hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="relative -mr-1.5 grid size-8 flex-none cursor-pointer place-items-center overflow-hidden rounded-full text-ink-muted transition-colors duration-150 hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
     >
       <CloseIcon className="size-4.5" />
       <PressRipple origin={ripple} onEnd={clearRipple} />

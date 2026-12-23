@@ -29,7 +29,7 @@ export default function EraSliderIconButton({
       aria-label={label}
       aria-pressed={isPressed}
       onClick={onClick}
-      className="grid size-6.5 cursor-pointer place-items-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-pressed:text-point"
+      className="grid size-6.5 cursor-pointer place-items-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-pressed:text-point"
     >
       {icon}
     </button>

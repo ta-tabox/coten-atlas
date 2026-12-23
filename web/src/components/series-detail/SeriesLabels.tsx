@@ -28,7 +28,7 @@ export default function SeriesLabels({ series }: { series: Series }) {
         <li
           key={tag}
           data-label="tag"
-          className="rounded-full border border-rule bg-ink/6 px-2.5 py-0.5 text-[0.75rem] text-ink-muted"
+          className="rounded-full border border-rule bg-fill px-2.5 py-0.5 text-[0.75rem] text-ink-muted"
         >
           {tag}
         </li>
