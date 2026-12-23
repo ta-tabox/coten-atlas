@@ -1,0 +1,80 @@
+/**
+ * 「同じ時代」のタブの中身として、選択中のシリーズの期間の年表に同じ時代のシリーズを並べ、無ければ年表の下に前後で最も近いシリーズのカードを描く部品を置く。
+ * どのシリーズが同じ時代か、前後で最も近いかは求めず、`getSeriesDetailValues` が求めた値を受け取る。
+ */
+
+import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesCard";
+import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
+import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
+import type { EraScale } from "@/lib/era/scale";
+import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
+import type { TimedSeries } from "@/lib/schema/series";
+
+type ContemporarySeriesSectionProps = ContemporarySeriesValues &
+  EraScale & {
+    selectedSeries: TimedSeries;
+    onSelect: (seriesId: string) => void;
+  };
+
+/**
+ * `contemporarySeries` の全件を、ズームした era スライダーの年表の中に、選択中のシリーズに続けて並べる。
+ * `contemporarySeries` が空なら、年表の下に、無いことを知らせる文と `adjacentSeries` の前後 2 枚のカードを出す。
+ */
+export default function ContemporarySeriesSection({
+  selectedSeries,
+  contemporarySeries,
+  adjacentSeries: { before, after },
+  eras,
+  presentEnd,
+  onSelect,
+}: ContemporarySeriesSectionProps) {
+  const { start, end } = selectedSeries.timeRange;
+
+  return (
+    <div className="flex flex-col gap-2.5 pt-3 pb-1">
+      <ZoomedEraSlider
+        eras={eras}
+        presentEnd={presentEnd}
+        selectedSeries={selectedSeries}
+      >
+        {contemporarySeries.length > 0 && (
+          <ContemporarySeriesList
+            contemporarySeries={contemporarySeries}
+            frame={selectedSeries.timeRange}
+            onSelect={onSelect}
+          />
+        )}
+      </ZoomedEraSlider>
+
+      {contemporarySeries.length === 0 && (
+        <div>
+          <p className="mb-2 text-[0.9rem] text-ink-muted">
+            同じ時代のシリーズはありません。
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <AdjacentSeriesCard
+              heading="前の時代"
+              adjacent={
+                before && {
+                  series: before,
+                  distance: `${start - before.timeRange.end}年前`,
+                }
+              }
+              onSelect={onSelect}
+            />
+            <AdjacentSeriesCard
+              heading="後の時代"
+              adjacent={
+                after && {
+                  series: after,
+                  distance: `${after.timeRange.start - end}年後`,
+                }
+              }
+              onSelect={onSelect}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

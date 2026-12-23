@@ -19,6 +19,7 @@ import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetB
 import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import {
   DETAIL_SHEET_STAGES,
   SHEET_STAGE,
@@ -42,7 +43,7 @@ type MobileMapSheetProps = {
   list: SeriesListValues;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   /** 選択が無ければ null で、一覧のシートを出す。 */
-  detail: SeriesDetailValues | null;
+  detail: (SeriesDetailValues & ContemporarySeriesValues) | null;
   onSelect: (seriesId: string) => void;
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
@@ -163,6 +164,8 @@ export default function MobileMapSheet({
                 <SeriesDetailSheetBody
                   key={detail.series.id}
                   {...detail}
+                  eras={eraSliderValues.eras}
+                  presentEnd={eraSliderValues.presentEnd}
                   stage={detailStage}
                   onStageChange={onDetailStageChange}
                   onSelect={onSelect}

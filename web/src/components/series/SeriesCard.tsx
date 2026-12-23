@@ -8,7 +8,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
-import RowChevron from "@/components/shared/RowChevron";
+import RowChevron from "@/components/series/RowChevron";
 
 type SeriesCardProps = {
   title: string;
@@ -44,7 +44,7 @@ export default function SeriesCard({
       onClick={press}
       title={title}
       aria-current={isSelected ? "true" : undefined}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-selected bg-selected/5 pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-point"}`}
+      className={`group relative w-full cursor-pointer overflow-hidden rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-selected bg-selected-fill pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-point"}`}
     >
       {/* 選択中のカードに付ける赤い点は、名前と下の行の頭を点の右へずらして置く。 */}
       {isSelected && (

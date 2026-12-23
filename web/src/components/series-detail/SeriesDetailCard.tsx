@@ -6,25 +6,13 @@
  */
 
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import SeriesDetailBody, {
   SERIES_DETAIL_TITLE_ID,
 } from "@/components/series-detail/SeriesDetailBody";
 import CollapseButton from "@/components/shared/CollapseButton";
-import type { EpisodesState } from "@/lib/episodes";
-import type { RelatedSeries } from "@/lib/map/related-series";
-import type { Series } from "@/lib/schema/series";
 
-type SeriesDetailCardProps = {
-  series: Series;
-  /**
-   * 代表点の事物の地名。
-   * 位置なしのシリーズは null。
-   */
-  placeName: string | null;
-  /** `series` に割り当てられたエピソードと、その取得の状態。 */
-  episodes: EpisodesState;
-  /** `getRelatedSeries` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
-  relatedSeries: RelatedSeries[];
+type SeriesDetailCardProps = SeriesDetailValues & {
   onSelect: (seriesId: string) => void;
   /**
    * カードを開いているか。

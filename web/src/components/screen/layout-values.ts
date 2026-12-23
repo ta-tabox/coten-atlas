@@ -4,12 +4,16 @@
  */
 
 import { type EpisodesState, getSeriesEpisodesState } from "@/lib/episodes";
+import type { EraScale } from "@/lib/era/scale";
 import type { CurrentWindow } from "@/lib/era/window";
+import {
+  type ContemporarySeriesValues,
+  getAdjacentSeries,
+} from "@/lib/map/contemporary-series";
 import { getPlaceName, type MapLocusCollection } from "@/lib/map/loci";
 import { getRelatedSeries, type RelatedSeries } from "@/lib/map/related-series";
 import type { PanelTag } from "@/lib/map/tag-filter";
-import type { EraList } from "@/lib/schema/era";
-import type { Series, SeriesList } from "@/lib/schema/series";
+import type { Series, SeriesList, TimedSeries } from "@/lib/schema/series";
 
 /** 一覧パネルとシートの一覧に並べる、シリーズの区画とタグの絞り込み。 */
 export type SeriesListValues = {
@@ -33,7 +37,7 @@ export type SeriesListValues = {
   onSelectedTagsChange: (tags: string[]) => void;
 };
 
-/** 詳細カードとシートの詳細に出す、選択中のシリーズとその地名・エピソード・関連するシリーズ。 */
+/** 詳細カードとシートの詳細の両方に出す、選択中のシリーズとその地名・エピソード・関連するシリーズ。 */
 export type SeriesDetailValues = {
   series: Series;
   /**
@@ -48,9 +52,7 @@ export type SeriesDetailValues = {
 };
 
 /** デスクトップの幅とスマホの幅の era スライダーが、同じ値を受け取る時代・位置・固定する窓。 */
-export type EraSliderValues = {
-  eras: EraList;
-  presentEnd: number;
+export type EraSliderValues = EraScale & {
   position: number;
   onPositionChange: (position: number) => void;
   /**
@@ -61,7 +63,7 @@ export type EraSliderValues = {
 };
 
 /**
- * 選択中のシリーズ（`selectedSeries`）の地名・エピソード・関連するシリーズを、事物（`loci`）・シリーズの全件（`seriesList`）・エピソードの取得の状態（`episodes`）から求めて返す。
+ * 選択中のシリーズ（`selectedSeries`）の地名・エピソード・関連するシリーズ・前後で最も近いシリーズを、事物（`loci`）・シリーズの全件（`seriesList`）・エピソードの取得の状態（`episodes`）から求め、年が重なるシリーズ（`contemporarySeries`）を添えて返す。
  * 選択が無ければ null を返す。
  */
 export function getSeriesDetailValues({
@@ -69,12 +71,14 @@ export function getSeriesDetailValues({
   seriesList,
   episodes,
   selectedSeries,
+  contemporarySeries,
 }: {
   loci: MapLocusCollection;
   seriesList: SeriesList;
   episodes: EpisodesState;
   selectedSeries: Series | null;
-}): SeriesDetailValues | null {
+  contemporarySeries: TimedSeries[];
+}): (SeriesDetailValues & ContemporarySeriesValues) | null {
   if (selectedSeries === null) {
     return null;
   }
@@ -84,5 +88,7 @@ export function getSeriesDetailValues({
     placeName: getPlaceName(loci, selectedSeries),
     episodes: getSeriesEpisodesState(episodes, selectedSeries.id),
     relatedSeries: getRelatedSeries(seriesList, selectedSeries),
+    contemporarySeries,
+    adjacentSeries: getAdjacentSeries(seriesList, selectedSeries),
   };
 }

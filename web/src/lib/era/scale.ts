@@ -13,15 +13,17 @@ import { type Era, type EraList, getEndYear } from "@/lib/schema/era";
 import { clampUnit } from "@/lib/unit-interval";
 
 /**
- * `positionToYear` と `currentWindow` が受け取る、era 空間の位置と変換に要る値の組。
- *
- * `position` は 0..1 の位置で、`presentEnd` は `end` が `ERA_END_PRESENT` の era の右端に置く年。
+ * 西暦の年と era 空間の位置を対応させる目盛り。
+ * `eras` だけでは終わっていない era の右端が決まらないので、二つの値を組で渡す。
  */
-export type EraSpacePosition = {
-  position: number;
+export type EraScale = {
   eras: EraList;
+  /** `end` が `ERA_END_PRESENT` の era の右端に置く年。 */
   presentEnd: number;
 };
+
+/** `positionToYear` と `currentWindow` が受け取る、目盛りの上の位置（`position`、0..1）。 */
+export type EraSpacePosition = EraScale & { position: number };
 
 type EraYears = {
   start: number;
@@ -94,7 +96,7 @@ export function yearToPosition({
   year,
   eras,
   presentEnd,
-}: Omit<EraSpacePosition, "position"> & { year: number }): number {
+}: EraScale & { year: number }): number {
   const index = eras.findIndex((era) => year < getYears(era, presentEnd).end);
 
   if (index === -1) {
@@ -117,7 +119,7 @@ export function isYearInEraSpace({
   year,
   eras,
   presentEnd,
-}: Omit<EraSpacePosition, "position"> & { year: number }): boolean {
+}: EraScale & { year: number }): boolean {
   const first = getYears(eras[0], presentEnd);
   const last = getYears(eras[eras.length - 1], presentEnd);
 

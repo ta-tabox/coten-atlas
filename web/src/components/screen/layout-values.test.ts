@@ -1,6 +1,6 @@
 /**
- * `getSeriesDetailValues` が、選択中のシリーズの地名・エピソード・関連するシリーズを一つの値にまとめるかを検証する。
- * 地名・エピソードの絞り込み・関連するシリーズの選び方そのものは、`loci.test.ts`・`episodes.test.ts`・`related-series.test.ts` が検証する。
+ * `getSeriesDetailValues` が、選択中のシリーズの地名・エピソード・関連するシリーズ・同じ時代のシリーズを一つの値にまとめるかを検証する。
+ * 地名・エピソードの絞り込み・関連するシリーズと同じ時代のシリーズの選び方そのものは、`loci.test.ts`・`episodes.test.ts`・`related-series.test.ts`・`contemporary-series.test.ts` が検証する。
  */
 
 import { describe, expect, it } from "vitest";
@@ -9,16 +9,20 @@ import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
 import { toMapLoci } from "@/lib/map/loci";
 import type { Episode } from "@/lib/schema/episode";
 import { TIME_RANGE_OF_SERIES } from "@/lib/schema/locus";
-import type { Series, SeriesList } from "@/lib/schema/series";
+import type { SeriesList, TimedSeries } from "@/lib/schema/series";
 
-/** `id` と `tags` だけを変え、残りの欄をスキーマの通る値で埋めたシリーズを返す。 */
-function toSeries(id: string, tags: string[]): Series {
+/** `id`・`tags`・`timeRange` だけを変え、残りの欄をスキーマの通る値で埋めたシリーズを返す。 */
+function toSeries(
+  id: string,
+  tags: string[],
+  timeRange = { start: -500, end: -400 },
+): TimedSeries {
   return {
     id,
     title: id,
     anchor: `${id}-city`,
     season: 1,
-    timeRange: { start: -500, end: -400 },
+    timeRange,
     region: "ヨーロッパ",
     links: {},
     tags,
@@ -39,7 +43,8 @@ function toEpisode(guid: string, seriesId: string): Episode {
 
 const SPARTA = toSeries("sparta", ["集団", "ペロポネソス"]);
 const ATHENS = toSeries("athens", ["集団", "ペロポネソス"]);
-const SERIES: SeriesList = [SPARTA, ATHENS];
+const HANNIBAL = toSeries("hannibal", ["人物"], { start: -247, end: -183 });
+const SERIES: SeriesList = [SPARTA, ATHENS, HANNIBAL];
 
 const LOCI = toMapLoci(
   {
@@ -64,12 +69,13 @@ const EPISODES: EpisodesState = {
 };
 
 describe("getSeriesDetailValues", () => {
-  it("選択中のシリーズに、その代表点の地名・そのシリーズの回・関連するシリーズを添えて返す", () => {
+  it("選択中のシリーズに、その代表点の地名・そのシリーズの回・関連するシリーズ・同じ時代のシリーズ・前後で最も近いシリーズを添えて返す", () => {
     const detail = getSeriesDetailValues({
       loci: LOCI,
       seriesList: SERIES,
       episodes: EPISODES,
       selectedSeries: SPARTA,
+      contemporarySeries: [ATHENS],
     });
 
     expect(detail).toEqual({
@@ -80,6 +86,8 @@ describe("getSeriesDetailValues", () => {
         episodes: [toEpisode("sparta-1", "sparta")],
       },
       relatedSeries: [{ series: ATHENS, sharedTags: ["ペロポネソス"] }],
+      contemporarySeries: [ATHENS],
+      adjacentSeries: { before: null, after: HANNIBAL },
     });
   });
 
@@ -89,6 +97,7 @@ describe("getSeriesDetailValues", () => {
       seriesList: SERIES,
       episodes: EPISODES,
       selectedSeries: null,
+      contemporarySeries: [],
     });
 
     expect(detail).toBeNull();

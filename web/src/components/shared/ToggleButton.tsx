@@ -1,0 +1,70 @@
+"use client";
+
+/**
+ * 一つを選んで切り替えるトグルの、ボタン 1 つを描く部品を置く。
+ * ボタンを並べる灰色の枠と、どれを選んでいるかは使う側が持つ。
+ */
+
+import type { MouseEvent } from "react";
+import PressRipple from "@/components/press-ripple/PressRipple";
+import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+
+type ToggleButtonProps = {
+  label: string;
+  /**
+   * 名前の右に添える件数。
+   * null なら添えない。
+   */
+  count: number | null;
+  isSelected: boolean;
+  /**
+   * `small` は、文字と高さを一段小さくし、選んでいる間は名前も太字にする。
+   * 省くと `medium` になる。
+   */
+  size?: "small" | "medium";
+  /** 選んでいないボタンを押したときだけ呼ぶ。 */
+  onPress: () => void;
+};
+
+/**
+ * 名前と件数を並べたボタンを描き、選んでいる間は白地にして、件数があれば太字の色で示す。
+ * 選んでいないボタンを押すと、`onPress` を呼び、押した位置から波を出す。
+ */
+export default function ToggleButton({
+  label,
+  count,
+  isSelected,
+  size = "medium",
+  onPress,
+}: ToggleButtonProps) {
+  const { ripple, startRipple, clearRipple } = usePressRipple();
+
+  function press(event: MouseEvent<HTMLButtonElement>): void {
+    if (isSelected) {
+      return;
+    }
+
+    onPress();
+    startRipple(event);
+  }
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={press}
+      className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${size === "small" ? "h-6 text-[0.75rem] aria-pressed:font-bold" : "h-6.5 text-[0.8125rem] font-medium"} ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
+    >
+      {label}
+      {count !== null && (
+        // 件数の桁数が変わってもボタンの幅が変わらないよう、3 桁が収まる幅を常に空けておく。
+        <span
+          className={`min-w-6.5 text-center text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
+        >
+          {count}
+        </span>
+      )}
+      <PressRipple origin={ripple} onEnd={clearRipple} />
+    </button>
+  );
+}

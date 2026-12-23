@@ -12,6 +12,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
+import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
@@ -25,30 +26,30 @@ import SeriesDetailTabs, {
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
+import type { EraScale } from "@/lib/era/scale";
+import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { isTimedSeries } from "@/lib/schema/series";
 
 /** タブと、そのタブを選ぶと出す中身。 */
 type DetailSection = SeriesDetailTab & {
   /** false なら、タブも中身も出さない。 */
   isShown: boolean;
   content: ReactNode;
-  /**
-   * このタブを選んでいる間、タブの行の右端に置く操作。
-   * null なら置かない。
-   */
-  action: ReactNode;
 };
 
-type SeriesDetailSheetBodyProps = SeriesDetailValues & {
-  stage: SheetStage;
-  onStageChange: (stage: SheetStage) => void;
-  onSelect: (seriesId: string) => void;
-  /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
-  onDeselect: () => boolean;
-};
+type SeriesDetailSheetBodyProps = SeriesDetailValues &
+  ContemporarySeriesValues &
+  EraScale & {
+    stage: SheetStage;
+    onStageChange: (stage: SheetStage) => void;
+    onSelect: (seriesId: string) => void;
+    /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
+    onDeselect: () => boolean;
+  };
 
 /**
- * `series` の題・年代と地名・札と、エピソードと近い主題を切り替えるタブを描く。
+ * `series` の題・年代と地名・札と、エピソード・近い主題・同じ時代を切り替えるタブを描く。
  * タブを押すとシートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールする。
  * `full` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
  */
@@ -57,6 +58,10 @@ export default function SeriesDetailSheetBody({
   placeName,
   episodes,
   relatedSeries,
+  contemporarySeries,
+  adjacentSeries,
+  eras,
+  presentEnd,
   stage,
   onStageChange,
   onSelect,
@@ -83,8 +88,14 @@ export default function SeriesDetailSheetBody({
       label: "エピソード",
       count: null,
       isShown: true,
-      content: <EpisodeList state={episodes} onBeforeOpenLinks={expandSheet} />,
-      action: <YouTubeChannelLink />,
+      content: (
+        <>
+          <div className="flex justify-end pt-1">
+            <YouTubeChannelLink />
+          </div>
+          <EpisodeList state={episodes} onBeforeOpenLinks={expandSheet} />
+        </>
+      ),
     },
     {
       id: "related",
@@ -99,7 +110,22 @@ export default function SeriesDetailSheetBody({
           />
         </div>
       ),
-      action: null,
+    },
+    {
+      id: "contemporary",
+      label: "同じ時代",
+      count: contemporarySeries.length,
+      isShown: isTimedSeries(series),
+      content: isTimedSeries(series) && (
+        <ContemporarySeriesSection
+          selectedSeries={series}
+          contemporarySeries={contemporarySeries}
+          adjacentSeries={adjacentSeries}
+          eras={eras}
+          presentEnd={presentEnd}
+          onSelect={onSelect}
+        />
+      ),
     },
   ];
   const shownSections = sections.filter((section) => section.isShown);
@@ -209,18 +235,18 @@ export default function SeriesDetailSheetBody({
           <SeriesLabels series={series} />
         </div>
 
-        {/* 中身が短いタブでも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。 */}
+        {/* 中身が短いタブでも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。
+            `--sticky-top` はタブの行の高さで、中身の要素を上端に留めるときに、タブの行の下へ置く位置になる。 */}
         <section
           ref={sectionRef}
           aria-label={selected.label}
-          className="min-h-full"
+          className="min-h-full [--sticky-top:2.5rem]"
         >
           <div className="sticky top-0 z-10 bg-paper">
             <SeriesDetailTabs
               tabs={shownSections}
               selectedId={selected.id}
               onPress={pressTab}
-              action={selected.action}
             />
           </div>
           {selected.content}

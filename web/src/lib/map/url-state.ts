@@ -8,7 +8,7 @@
  */
 
 import {
-  type EraSpacePosition,
+  type EraScale,
   isYearInEraSpace,
   positionToYear,
   yearToPosition,
@@ -23,9 +23,6 @@ export type MapUrlState = {
   seriesId: string | null;
   eraPosition: number;
 };
-
-/** era の位置と年を写すのに要る、era の列と終わっていない era の右端の年。 */
-type EraScale = Omit<EraSpacePosition, "position">;
 
 /**
  * `state` をクエリ文字列（先頭の `?` を含む）にして返す。

@@ -14,6 +14,14 @@
   --color-rule: #d8e0ea;
   /* タブ・札・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  /* スマホの年表の広い地。中の白い行と横棒より目立たないよう `--color-fill` より薄くし、上端に留まる目盛りの下に行が透けないよう不透明にする。 */
+  --color-fill-subtle: color-mix(
+    in oklab,
+    var(--color-ink) 1.5%,
+    var(--color-paper)
+  );
+  /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-point` と見分ける。 */
+  --color-bar-overlap: #b86b35;
   --color-ink: #474c51;
   --color-ink-muted: #62676d;
   --color-heading: #6e4e48;
@@ -24,6 +32,22 @@
   --color-dot-mid: #ad7e6c;
   --color-dot-faint: #c8a99c;
   --color-selected: #d94826;
+  /* 選択中のシリーズの、カードの地・枠の線・期間を示す帯。 */
+  --color-selected-fill: color-mix(
+    in oklab,
+    var(--color-selected) 5%,
+    transparent
+  );
+  --color-selected-rule: color-mix(
+    in oklab,
+    var(--color-selected) 28%,
+    transparent
+  );
+  --color-selected-range: color-mix(
+    in oklab,
+    var(--color-selected) 15%,
+    transparent
+  );
   --color-particle-1: #ff6859;
   --color-particle-2: #ffa780;
   --color-particle-3: #ffbb5c;
@@ -200,7 +224,7 @@
   @apply border-x-2 border-point bg-point/15;
 
   [data-locked="true"] & {
-    @apply border-selected bg-selected/15;
+    @apply border-selected bg-selected-range;
   }
 }
 

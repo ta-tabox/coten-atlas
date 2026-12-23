@@ -11,15 +11,17 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
 import type { SheetStage } from "@/lib/map/sheet";
 import type { Episode } from "@/lib/schema/episode";
-import type { Series } from "@/lib/schema/series";
+import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
+import { TIME_RANGE_UNTIMED, type TimedSeries } from "@/lib/schema/series";
 
-const SPARTA: Series = {
+const SPARTA: TimedSeries = {
   id: "sparta",
   title: "スパルタ",
   anchor: "sparta-city",
@@ -30,7 +32,7 @@ const SPARTA: Series = {
   tags: ["集団"],
 };
 
-const OSMAN: Series = {
+const OSMAN: TimedSeries = {
   ...SPARTA,
   id: "osman-teikoku",
   title: "オスマン帝国",
@@ -47,6 +49,25 @@ const EPISODE: Episode = {
 };
 
 const RELATED = [{ series: OSMAN, sharedTags: ["帝国"] }];
+
+const ERAS: EraList = [
+  { id: "ancient", label: "古代", start: -1000, end: 550 },
+  { id: "modern", label: "近代", start: 550, end: ERA_END_PRESENT },
+];
+
+/** `id` を題名にも使い、`start` から `end` までの期間を持つシリーズを返す。 */
+function toTimedSeries(id: string, start: number, end: number): TimedSeries {
+  return { ...SPARTA, id, title: id, timeRange: { start, end } };
+}
+
+/** `SPARTA` と年が重なる 5 件を、重なりの割合の大きい順に並べたもの。 */
+const CONTEMPORARIES = [
+  toTimedSeries("重なり1", -800, -200),
+  toTimedSeries("重なり2", -900, -400),
+  toTimedSeries("重なり3", -600, -200),
+  toTimedSeries("重なり4", -850, -700),
+  toTimedSeries("重なり5", -300, -190),
+];
 
 const togglePopover = vi.fn();
 
@@ -76,6 +97,10 @@ function SheetFixture(
         placeName="スパルタ"
         episodes={{ kind: "loaded", episodes: [EPISODE] }}
         relatedSeries={RELATED}
+        contemporarySeries={CONTEMPORARIES}
+        adjacentSeries={{ before: null, after: null }}
+        eras={ERAS}
+        presentEnd={2026}
         stage={stage}
         onStageChange={setStage}
         onSelect={vi.fn()}
@@ -248,5 +273,122 @@ describe("SeriesDetailSheetBody", () => {
     fireEvent.click(screen.getByRole("button", { name: "選択を解除" }));
 
     expect(container.querySelector("[data-press-ripple]")).toBeNull();
+  });
+
+  /** 同じ時代のタブを押し、中身を出す。 */
+  function openContemporaryTab(): void {
+    fireEvent.click(screen.getByRole("button", { name: /同じ時代/ }));
+  }
+
+  /** 名前が `label` の並びの行の、題名を上から順に返す。 */
+  function getTitles(label: RegExp): string[] {
+    const list = screen.getByRole("list", { name: label });
+
+    return within(list)
+      .getAllByText(/^重なり\d$/)
+      .map((title) => title.textContent ?? "");
+  }
+
+  it("同じ時代のタブに件数を添え、押すとズームした era スライダーに、押せない選択中のシリーズと、年代が近い順に全件の行を並べる", () => {
+    render(<SheetFixture />);
+
+    expect(screen.getByRole("button", { name: /同じ時代\s*5/ })).toBeVisible();
+
+    openContemporaryTab();
+
+    const slider = within(screen.getByTestId("zoomed-era-slider"));
+
+    expect(slider.getByText("スパルタ")).toBeVisible();
+    expect(slider.queryByRole("button", { name: /スパルタ/ })).toBeNull();
+    expect(getTitles(/^同じ時代のシリーズ$/)).toEqual([
+      "重なり1",
+      "重なり2",
+      "重なり3",
+      "重なり4",
+      "重なり5",
+    ]);
+  });
+
+  it("「古い順」を押すと全件が始まりの年の古い順に並び、「年代が近い順」で元の並びへ戻る", () => {
+    render(<SheetFixture />);
+    openContemporaryTab();
+    fireEvent.click(screen.getByRole("button", { name: "古い順" }));
+
+    expect(getTitles(/^同じ時代のシリーズ$/)).toEqual([
+      "重なり2",
+      "重なり4",
+      "重なり1",
+      "重なり3",
+      "重なり5",
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "年代が近い順" }));
+
+    expect(getTitles(/^同じ時代のシリーズ$/)[0]).toBe("重なり1");
+  });
+
+  it("年表の行を押すと、そのシリーズの id で onSelect を呼ぶ", () => {
+    const onSelect = vi.fn();
+
+    render(<SheetFixture onSelect={onSelect} />);
+    openContemporaryTab();
+    fireEvent.click(screen.getByRole("button", { name: /重なり5/ }));
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("重なり5");
+  });
+
+  it("同じ時代のシリーズが無ければ、無いことを知らせ、前後の最も近いシリーズを年数を添えて押せるカードで出す", () => {
+    const onSelect = vi.fn();
+
+    render(
+      <SheetFixture
+        contemporarySeries={[]}
+        adjacentSeries={{
+          before: toTimedSeries("前", -2800, -1000),
+          after: toTimedSeries("後", -150, 100),
+        }}
+        onSelect={onSelect}
+      />,
+    );
+    openContemporaryTab();
+
+    expect(screen.getByText("同じ時代のシリーズはありません。")).toBeVisible();
+    expect(
+      within(screen.getByTestId("zoomed-era-slider")).getByText("スパルタ"),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "年代が近い順" })).toBeNull();
+    expect(screen.getByRole("button", { name: /100年前/ })).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: /50年後/ }));
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("後");
+  });
+
+  it("前か後に該当するシリーズが無い側は、押せない「なし」を出す", () => {
+    render(
+      <SheetFixture
+        contemporarySeries={[]}
+        adjacentSeries={{
+          before: null,
+          after: toTimedSeries("後", -150, 100),
+        }}
+      />,
+    );
+    openContemporaryTab();
+
+    expect(screen.getByText("なし")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /前の時代/ })).toBeNull();
+  });
+
+  it("時期なしのシリーズでは、同じ時代のタブも年表も出さない", () => {
+    render(
+      <SheetFixture
+        series={{ ...SPARTA, timeRange: TIME_RANGE_UNTIMED }}
+        contemporarySeries={[]}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /同じ時代/ })).toBeNull();
+    expect(screen.queryByTestId("zoomed-era-slider")).toBeNull();
   });
 });
