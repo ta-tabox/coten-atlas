@@ -59,10 +59,10 @@ test("13 文字までのシリーズの名前は、選択中の行でも一行�
     await row.click();
     await expect(row).toHaveAttribute("aria-current", "true");
 
-    const name = row.locator("[data-series-title]");
+    const seriesTitle = row.locator("[data-series-title]");
 
     // 全角 1 文字の描かれる幅はフォントで 1em より狭くなりうるので、名前の欄の幅は文字の大きさから確かめる。
-    const widthInEm = await name.evaluate(
+    const widthInEm = await seriesTitle.evaluate(
       (element) =>
         element.getBoundingClientRect().width /
         Number.parseFloat(getComputedStyle(element).fontSize),
@@ -71,11 +71,11 @@ test("13 文字までのシリーズの名前は、選択中の行でも一行�
     expect(widthInEm).toBeGreaterThanOrEqual(ONE_LINE_TITLE_LENGTH);
 
     // 全シリーズは一度に一覧へ並ばないので、一つの行の名前を差し替えて測る。
-    const wrapped = await name.evaluate((element, names) => {
+    const wrapped = await seriesTitle.evaluate((element, titles) => {
       element.textContent = "あ";
       const lineHeight = element.getBoundingClientRect().height;
 
-      return names.filter((title) => {
+      return titles.filter((title) => {
         element.textContent = title;
 
         return element.getBoundingClientRect().height > lineHeight;
