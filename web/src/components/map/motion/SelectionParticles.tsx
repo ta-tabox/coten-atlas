@@ -54,7 +54,10 @@ type SelectionParticlesProps = {
 type Origin = {
   id: number;
   coordinates: [number, number];
-  /** `SelectionChange` の `pressedLongitude` をそのまま持つ。 */
+  /**
+   * 画面に何か所も現れる同じ代表点のうち、押した点から粒を飛ばすための、押した点の経度。
+   * 地図の上で選んでいなければ null で、地図の中心に最も近い点から飛ばす。
+   */
   pressedLongitude: number | null;
 };
 
