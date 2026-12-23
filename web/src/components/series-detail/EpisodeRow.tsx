@@ -82,10 +82,10 @@ export default function EpisodeRow({
 
   /** 行の動き（`rowMotion`）が最後まで終わったら、配信基盤のリンクを開く。 */
   async function openLinksAfter(rowMotion: Promise<boolean>): Promise<void> {
-    const isRowSettled = await rowMotion;
+    const isRowMotionCompleted = await rowMotion;
     const source = rowRef.current;
 
-    if (isRowSettled && source !== null) {
+    if (isRowMotionCompleted && source !== null) {
       document
         .getElementById(popoverId)
         ?.togglePopover({ force: true, source });
