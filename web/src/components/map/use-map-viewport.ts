@@ -83,7 +83,7 @@ export function getViewPadding({
  * 画面の幅と、一覧パネル・詳細カード・シートの開き方から視野の余白（`viewPadding`）を求めて返す。
  * 返す `syncPadding` は、地図を読み込んだ直後に、その時点の余白を即座に地図へ渡す。
  * 返す `panToSelection` は、選んだ直後に開く詳細カードと `list` の段のシートに隠れない領域の中央へ、`center` を移す。
- * `center` の世界のコピーのうち、押した点の経度（`pressedLongitude`）に近い方を中央へ移し、null なら地図の中心に近い方を移す。
+ * 画面に何か所も現れる `center` のうち、押した点の経度（`pressedLongitude`）に最も近いものを中央へ移し、null なら地図の中心に最も近いものを移す。
  */
 export function useMapViewport({
   mapRef,
@@ -138,7 +138,7 @@ export function useMapViewport({
     const from = map.project(currentCenter);
     const to = map.project(target);
 
-    // `easeTo` の `center` に経度を渡すと、現在の中心に近い世界のコピーへ置き直されて押したコピーへ移れないので、画面上の差分で移す。
+    // `easeTo` は渡した経度を現在の中心に近い値へ置き直し、押した場所へ移れないことがあるので、画面上の差分で移す。
     map.panBy([to.x - from.x, to.y - from.y], {
       padding,
       duration: PAN_DELAY_MS + PAN_DURATION_MS,

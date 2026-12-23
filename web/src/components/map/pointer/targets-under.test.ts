@@ -1,4 +1,4 @@
-/** 経度 1 度を 1px に描く偽の地図で、当たった代表点の画面上の位置が、マウスの経度に最も近い世界のコピーの位置になることを見る。 */
+/** 経度 1 度を 1px に描く偽の地図で、当たった代表点の画面上の位置が、何か所も現れる同じ地点のうちマウスに最も近い位置になることを見る。 */
 
 import type { MapLayerMouseEvent, MapRef } from "react-map-gl/maplibre";
 import { describe, expect, it } from "vitest";

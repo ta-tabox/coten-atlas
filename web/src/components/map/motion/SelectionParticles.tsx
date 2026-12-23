@@ -96,7 +96,7 @@ export default function SelectionParticles({
       return;
     }
 
-    // 地図を縮小すると同じ代表点が世界のコピーの数だけ見えるので、押した点のコピーを選び、地図から選んでいなければ地図の中心に近いコピーを選ぶ。
+    // 地図を縮小すると同じ代表点が何か所も現れるので、押した点を選び、地図から選んでいなければ地図の中心に最も近い点を選ぶ。
     let centerLongitude = mapRef.getCenter().lng;
     let [longitude, latitude] = toNearestWorldCopy(
       origin.coordinates,
@@ -106,7 +106,7 @@ export default function SelectionParticles({
     const updateAnchor = () => {
       const nextCenterLongitude = mapRef.getCenter().lng;
 
-      // 地図の中心の経度は ±180 度をまたぐと 360 度飛ぶので、粒を置くコピーも同じだけずらす。
+      // 地図の中心の経度は ±180 度をまたぐと 360 度飛ぶので、粒を置く経度も同じだけずらす。
       longitude +=
         360 * Math.round((nextCenterLongitude - centerLongitude) / 360);
       centerLongitude = nextCenterLongitude;

@@ -39,7 +39,7 @@ export function isTouchEvent(event: MapLayerMouseEvent): boolean {
 
 /**
  * `features` の Point を、feature 1 件につき 1 件の `HitTarget` にして、並びを保って返す。
- * 位置と経度は、押した位置かマウスの位置の経度（`pointerLongitude`）に最も近い世界のコピーのものにする。
+ * 同じ地点が画面に何か所も現れるので、位置と経度は、押した位置かマウスの位置の経度（`pointerLongitude`）に最も近いものにする。
  */
 function toTargets(
   map: MapRef,

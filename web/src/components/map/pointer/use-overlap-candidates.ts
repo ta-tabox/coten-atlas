@@ -43,7 +43,7 @@ export type OverlapView = {
   candidates: Series[];
   /** 候補の一覧が指す代表点の、画面上の位置。 */
   anchor: ScreenPoint;
-  /** 候補の一覧が指す代表点の経度で、押した位置に近い世界のコピーの値。 */
+  /** 候補の一覧が指す代表点の経度で、何か所も現れる同じ代表点のうち押した位置のものを指す。 */
   longitude: number;
 };
 

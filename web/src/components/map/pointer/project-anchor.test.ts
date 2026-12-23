@@ -26,7 +26,7 @@ describe("withProjectedAnchor", () => {
     expect(overlayPoint.anchor).toEqual({ x: 60, y: 20 });
   });
 
-  it("地図の中心の経度が 360 度飛んだら、直前の位置に近い世界のコピーへ経度を替える", () => {
+  it("地図の中心の経度が 360 度飛んだら、直前の位置に近い場所を指す経度へ替える", () => {
     const result = withProjectedAnchor(overlayPoint, getMap(320));
 
     expect(result.coordinates).toEqual([370, 20]);

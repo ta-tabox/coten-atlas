@@ -139,7 +139,7 @@ export default function MapCanvas({
 
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
 
-  // 粒を、同じ代表点の世界のコピーのうち押した方から飛ばすために持つ。
+  // 画面に何か所も現れる同じ代表点のうち、押した点から粒を飛ばすために持つ。
   const [pressedLongitude, setPressedLongitude] = useState<number | null>(null);
 
   const episodes = useEpisodes();

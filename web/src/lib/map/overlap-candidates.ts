@@ -12,7 +12,7 @@ export type HitTarget = ScreenPoint & {
   seriesIds: string[];
   /**
    * 経度と緯度。
-   * 経度は押した位置かマウスの位置に最も近い世界のコピーの値なので、-180〜180 の外になりうる。
+   * 経度は、何か所も現れる同じ地点のうち押した位置かマウスの位置のものを指すので、-180〜180 の外になりうる。
    */
   coordinates: [number, number];
 };

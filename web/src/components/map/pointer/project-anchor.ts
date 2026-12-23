@@ -15,7 +15,7 @@ import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 type OverlayPoint = {
   /**
    * 代表点の経度と緯度。
-   * 経度は、地図の移動で指す世界のコピーが替わると 360 度の整数倍だけ変わる。
+   * 同じ地点が画面に何か所も現れるので、経度は指している場所に合わせて 360 度の整数倍だけ変わり、-180〜180 の外にもなる。
    */
   coordinates: [number, number];
   /**
@@ -27,9 +27,9 @@ type OverlayPoint = {
 
 /**
  * `overlayPoint` の代表点を地図の現在の表示で画面上の位置にし、`anchor` と経度を差し替えた状態を返す。
- * 世界のコピーのうち、画面上の位置が直前の `anchor` に最も近いものを選ぶ。
+ * 画面に何か所も現れる同じ地点のうち、直前の `anchor` に最も近いものを選ぶ。
  *
- * 地図の中心の経度は ±180 度をまたぐと 360 度飛ぶので、経度を固定すると、移動の途中で反対のコピーを指す。
+ * 地図の中心の経度は ±180 度をまたぐと 360 度飛ぶので、経度を固定すると、移動の途中で別の場所に現れている同じ地点を指す。
  * React の更新関数は前の状態を入力にするので、`overlayPoint` は書き換えず、新しい値を返す。
  */
 export function withProjectedAnchor<T extends OverlayPoint>(
