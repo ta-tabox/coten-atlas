@@ -838,3 +838,55 @@ test("全面の段でエピソードの行を続けて押すと、配信サー�
     await expect(popover).toHaveCount(0);
   });
 });
+
+for (const { from, swipeTarget } of [
+  { from: "押した行", swipeTarget: "ol > li:first-child button" },
+  { from: "リンクの並び", swipeTarget: "[data-listen-popover]:popover-open" },
+]) {
+  test(`全面の段で配信サービスのリンクを出したまま${from}の上から下へ動かすと、リンクが消えて list の段へ移る`, async ({
+    page,
+  }) => {
+    await withSheetPage(page, async ({ detailSheet, listItem }) => {
+      await openDetail(page, detailSheet, listItem);
+
+      const listHeight = (await getRect(detailSheet)).height;
+
+      await detailSheet.getByTestId("bottom-sheet-handle").click();
+      await expect(detailSheet).toHaveAttribute("data-stage", "full");
+
+      const fullHeight = (await getRect(detailSheet)).height;
+      const popover = detailSheet.locator("[data-listen-popover]:popover-open");
+
+      await detailSheet.locator("ol > li").first().getByRole("button").click();
+      await expect(popover).toHaveCount(1);
+
+      // 速さによらず list の段へ移るよう、list の段の高さの少し上で離す。
+      await swipeFrom(
+        page,
+        detailSheet.locator(swipeTarget),
+        (fullHeight - listHeight) * 0.8,
+      );
+      await expect(detailSheet).toHaveAttribute("data-stage", "list");
+      await expect(popover).toHaveCount(0);
+    });
+  });
+}
+
+test("配信サービスのリンクを出したまま取っ手をキーボードで押して list の段へ戻すと、リンクが消える", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await openDetail(page, detailSheet, listItem);
+    await detailSheet.locator("ol > li").first().getByRole("button").click();
+
+    const popover = detailSheet.locator("[data-listen-popover]:popover-open");
+
+    await expect(popover).toHaveCount(1);
+    await detailSheet
+      .getByTestId("bottom-sheet-handle")
+      .getByRole("button")
+      .press("Enter");
+    await expect(detailSheet).not.toHaveAttribute("data-stage", "full");
+    await expect(popover).toHaveCount(0);
+  });
+});

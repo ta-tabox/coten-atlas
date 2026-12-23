@@ -12,6 +12,7 @@
 
 import { type RefObject, type ToggleEvent, useEffect, useRef } from "react";
 import ListenLinks from "@/components/series-detail/ListenLinks";
+import { getPointerAxis } from "@/lib/gesture/axis";
 import type { Episode } from "@/lib/schema/episode";
 
 /**
@@ -28,7 +29,7 @@ type ListenLinksPopoverProps = {
   anchorRef: RefObject<HTMLElement | null>;
   /**
    * 開閉はブラウザが決め、この部品が `onOpenChange` で知らせた値を、親が持って渡す。
-   * true の間は、画面のどこかがスクロールするか画面の大きさが変わると並びを閉じる。
+   * true の間は、画面のどこかがスクロールするか、押したまま縦に動かすか、画面の大きさが変わると並びを閉じる。
    */
   isOpen: boolean;
   /** 並びが開くと true、閉じると false で呼ぶ。 */
@@ -50,15 +51,45 @@ export default function ListenLinksPopover({
       return;
     }
 
+    let pressed: { x: number; y: number } | null = null;
+
     const close = () => popoverRef.current?.hidePopover();
+
+    /** 押した位置を覚える。 */
+    function startPress(event: PointerEvent): void {
+      pressed = { x: event.clientX, y: event.clientY };
+    }
+
+    /**
+     * 押したまま縦に動かしたら閉じる。
+     * シートを動かすドラッグではスクロールが起きず、並びだけが元の位置に残る。
+     */
+    function closeOnVerticalMove(event: PointerEvent): void {
+      if (pressed === null || event.buttons === 0) {
+        return;
+      }
+
+      const axis = getPointerAxis({
+        dx: event.clientX - pressed.x,
+        dy: event.clientY - pressed.y,
+      });
+
+      if (axis === "vertical") {
+        close();
+      }
+    }
 
     // 一覧のスクロールは window まで泡立たないので、capture で受ける。
     window.addEventListener("scroll", close, { capture: true, passive: true });
     window.addEventListener("resize", close);
+    window.addEventListener("pointerdown", startPress);
+    window.addEventListener("pointermove", closeOnVerticalMove);
 
     return () => {
       window.removeEventListener("scroll", close, { capture: true });
       window.removeEventListener("resize", close);
+      window.removeEventListener("pointerdown", startPress);
+      window.removeEventListener("pointermove", closeOnVerticalMove);
     };
   }, [isOpen]);
 

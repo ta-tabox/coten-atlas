@@ -50,7 +50,7 @@ type SeriesDetailSheetBodyProps = SeriesDetailValues & {
 /**
  * `series` の題・年代と地名・札と、エピソードと近い主題を切り替えるタブを描く。
  * タブを押すとシートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールする。
- * `full` の段を離れると、年代と地名から見えるよう先頭へ戻す。
+ * `full` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
  */
 export default function SeriesDetailSheetBody({
   series,
@@ -110,6 +110,11 @@ export default function SeriesDetailSheetBody({
   useEffect(() => {
     if (stage !== SHEET_STAGE.full) {
       scrollHeaderTo(scrollRef.current, sectionRef.current, "shown");
+
+      // 配信のリンクは画面に固定した位置に出るので、閉じないと、低くなったシートの外に残る。
+      scrollRef.current
+        ?.querySelector<HTMLElement>("[data-listen-popover]:popover-open")
+        ?.hidePopover();
     }
   }, [stage]);
 
