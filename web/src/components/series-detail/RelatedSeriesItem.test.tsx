@@ -77,6 +77,17 @@ describe("RelatedSeriesItem", () => {
     expect(container.querySelectorAll("[data-series-chevron]")).toHaveLength(1);
   });
 
+  it("マウスを載せるとシリーズの名前の全文が出るように、title 属性を付ける", () => {
+    render(
+      <RelatedSeriesItem
+        related={{ series: OSMAN, sharedTags: ["帝政"] }}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button")).toHaveAttribute("title", "オスマン帝国");
+  });
+
   it("押すと、シリーズの id を渡して onSelect を呼ぶ", () => {
     const onSelect = vi.fn();
 

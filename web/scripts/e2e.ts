@@ -1,12 +1,22 @@
 /**
- * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める関数を置く。
+ * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める関数と、配信物の元になったシリーズの一覧を読む関数を置く。
  * 配信物を開く機構（配信・外部への通信の遮断・ページの遷移）は持たず、`scripts/smoke.ts` の `openExport` が持つ。
  *
  * 判定を回すのは `tests/e2e/` の spec で、このモジュールは判定しない。
  */
 
+import fs from "node:fs";
+import path from "node:path";
 import type { Page } from "@playwright/test";
 import { openExport, type Viewport } from "@scripts/smoke";
+import { parseSeries, type SeriesList } from "@/lib/schema/series";
+
+/** 配信物のディレクトリ（`root`）の元になった `catalog/series.json` を読み、スキーマを通したシリーズの一覧を返す。 */
+export function loadCatalogSeries(root: string): SeriesList {
+  const file = path.join(root, "../../catalog/series.json");
+
+  return parseSeries(JSON.parse(fs.readFileSync(file, "utf8")));
+}
 
 /** 画面上の矩形（CSS ピクセル）。 */
 export type Rect = {
