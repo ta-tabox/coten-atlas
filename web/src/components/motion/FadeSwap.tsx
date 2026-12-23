@@ -5,7 +5,7 @@
  * どの中身を表示するかは持たず、`contentKey` で受け取る。
  *
  * 例: `contentKey` が `"on-map"` から `"cross-theme"` に替わると、前の中身を `--animate-fade-out` の間だけ描き続け、`animationend` で次の中身に入れ替えて `--animate-fade-in` で現す。
- * 動きの長さは CSS だけが持ち、この部品は時間を数えない。
+ * 動きの長さは CSS だけが持ち、`FadeSwap` は時間を数えない。
  */
 
 import {
@@ -80,7 +80,7 @@ export default function FadeSwap({
     }
   });
 
-  /** 中身の要素（波など）の動きの終わりも枠へ伝わるので、枠そのものの消える動きの終わりだけで入れ替える。 */
+  /** 中身の要素（`PressRipple` など）の動きの終わりも枠へ伝わるので、枠そのものの消える動きの終わりだけで入れ替える。 */
   function finishLeaving(event: AnimationEvent<HTMLDivElement>): void {
     if (isLeaving && event.target === event.currentTarget) {
       showCurrent();
