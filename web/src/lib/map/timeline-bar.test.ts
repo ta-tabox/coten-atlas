@@ -73,6 +73,16 @@ describe("listYearTicks", () => {
     });
   });
 
+  it("枠の両端からちょうど 15% の年には置き、1 年でも端に近い年には置かない", () => {
+    // 1820 年は、1805 年から 15 年目、1806 年から 14 年目に当たる。
+    expect(getTickYears(1805, 1904)).toEqual([1820, 1840, 1860, 1880]);
+    expect(getTickYears(1806, 1905)).toEqual([1840, 1860, 1880]);
+
+    // 1880 年は、1795 年から 85 年目、1794 年から 86 年目に当たる。
+    expect(getTickYears(1795, 1894)).toEqual([1820, 1840, 1860, 1880]);
+    expect(getTickYears(1794, 1893)).toEqual([1820, 1840, 1860]);
+  });
+
   it("両端の年の間に置ける年が無ければ、空配列を返す", () => {
     expect(getTickYears(1904, 1905)).toEqual([]);
     expect(getTickYears(1904, 1904)).toEqual([]);

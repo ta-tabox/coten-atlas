@@ -58,34 +58,57 @@ const TICK_EDGE_CLEARANCE = 0.15;
 /** 切りのよい刻みの年数を、10 のべき乗との積で作るための数。 */
 const TICK_STEP_BASES = [1, 2, 5];
 
-/** 枠（`frame`）の両端の近くを除いて、刻み（`step` 年）の倍数の年の目盛りを、古い順に返す。 */
-function listTicksByStep(frame: SeriesTimeRange, step: number): YearTick[] {
-  const firstIndex = Math.ceil(frame.start / step);
-  const lastIndex = Math.floor((frame.end - 1) / step);
-
-  return Array.from({ length: Math.max(lastIndex - firstIndex + 1, 0) })
-    .map((_, index) => (firstIndex + index) * step)
-    .map((year) => ({ year, left: getYearRatio(year, frame) }))
-    .filter(
-      ({ left }) =>
-        left >= TICK_EDGE_CLEARANCE && left <= 1 - TICK_EDGE_CLEARANCE,
-    );
-}
-
 /**
  * 枠にする年の範囲（`frame`）の両端の年の間に置く、切りのよい年の目盛りを、古い順に返す。
- * 刻みは 1・2・5 と 10 のべき乗の積のうち、目盛りが `MAX_TICK_COUNT` 本以下に収まる最も細かいものにする。
+ * 1534〜1582 年の枠なら、1550・1560・1570 年の 3 本を返す。
  *
  * 枠の両端の年は返さず、間に置ける年が無ければ空配列を返す。
  */
 export function listYearTicks(frame: SeriesTimeRange): YearTick[] {
-  for (let scale = 1; ; scale *= 10) {
-    for (const base of TICK_STEP_BASES) {
-      const ticks = listTicksByStep(frame, base * scale);
+  const tickRange = getTickRange(frame);
+  const step = getFinestStep(tickRange);
 
-      if (ticks.length <= MAX_TICK_COUNT) {
-        return ticks;
-      }
+  return listMultiples(step, tickRange).map((year) => ({
+    year,
+    left: getYearRatio(year, frame),
+  }));
+}
+
+/**
+ * 枠（`frame`）のうち目盛りを置いてよい年の範囲を、両端の年の文字と重なる `TICK_EDGE_CLEARANCE` の分だけ狭めて返す。
+ * 短い枠では置ける年が無く、`start` が `end` より大きくなる。
+ */
+function getTickRange(frame: SeriesTimeRange): SeriesTimeRange {
+  const clearanceYears = (frame.end - frame.start + 1) * TICK_EDGE_CLEARANCE;
+
+  return {
+    start: Math.ceil(frame.start + clearanceYears),
+    // 枠の右端に文字を出す `frame.end` 自身は、狭める幅が 1 年に満たない短い枠でも除く。
+    end: Math.min(Math.floor(frame.end + 1 - clearanceYears), frame.end - 1),
+  };
+}
+
+/** 切りのよい刻み（1・2・5・10・20・50…年）のうち、`range` に入る目盛りが `MAX_TICK_COUNT` 本以下に収まる最も細かいものを返す。 */
+function getFinestStep(range: SeriesTimeRange): number {
+  for (let scale = 1; ; scale *= 10) {
+    const step = TICK_STEP_BASES.map((base) => base * scale).find(
+      (candidate) => listMultiples(candidate, range).length <= MAX_TICK_COUNT,
+    );
+
+    if (step !== undefined) {
+      return step;
     }
   }
+}
+
+/** `range` に入る `step` の倍数の年を、古い順に返す。 */
+function listMultiples(step: number, range: SeriesTimeRange): number[] {
+  const years: number[] = [];
+  const first = Math.ceil(range.start / step) * step;
+
+  for (let year = first; year <= range.end; year += step) {
+    years.push(year);
+  }
+
+  return years;
 }
