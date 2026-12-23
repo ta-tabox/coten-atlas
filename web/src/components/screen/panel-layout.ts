@@ -17,10 +17,10 @@ export const HEADER_HEIGHT_PX = 56;
  * デスクトップの幅で、一覧パネルの右端までの画面の左端からの距離（px）。
  * 一覧パネルが開いている間、MapLibre の `padding.left` に渡し、点を描く範囲を一覧パネルの右側に限る。
  *
- * `MapCanvas` が一覧パネルを置く位置（`left-4`）と `SeriesPanel` の幅（枠線を含めて 18rem）の和で、ルートの文字の大きさが 16px のときの値になる。
+ * `MapCanvas` が一覧パネルを置く位置（`left-4`）と `SeriesPanel` の幅（枠線を含めて 22rem）の和で、ルートの文字の大きさが 16px のときの値になる。
  * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
  */
-export const PANEL_RIGHT_EDGE_PX = 304;
+export const PANEL_RIGHT_EDGE_PX = 368;
 
 /**
  * デスクトップの幅で、詳細カードの左端までの画面の右端からの距離（px）。
