@@ -5,7 +5,7 @@
 
 /**
  * シートの段の名前。
- * `closed` は取っ手だけ、`era` は一覧の見出しと era スライダーか詳細の題と年代、`list` は画面の高さの半分、`full` は画面の上端のヘッダーの下までの高さで出す。
+ * `closed` は取っ手だけ、`era` は一覧の見出しと era スライダーか詳細の題と年代、`list` は画面の高さの半分、`full` は画面の上端のヘッダーの下までか、中身がそれより短ければ中身に合わせた高さで出す。
  */
 export const SHEET_STAGE = {
   closed: "closed",
@@ -50,6 +50,22 @@ export function fullHeightPx(
   rootFontSizePx: number,
 ): number {
   return viewportHeight - SHEET_FULL_TOP_REM * rootFontSizePx;
+}
+
+/**
+ * 中身をすべて見せるシートの高さ（`contentPx`）に合わせた、`full` の段の高さ（px）を返す。
+ * 段の高さの順が入れ替わらないよう、`list` の段の高さ（`listPx`）を下限にし、`fullHeightPx` の高さ（`maxPx`）を上限にする。
+ */
+export function fitFullHeightPx({
+  contentPx,
+  listPx,
+  maxPx,
+}: {
+  contentPx: number;
+  listPx: number;
+  maxPx: number;
+}): number {
+  return Math.max(listPx, Math.min(contentPx, maxPx));
 }
 
 /**

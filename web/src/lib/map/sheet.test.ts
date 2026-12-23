@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   addSheetDragSample,
   DETAIL_SHEET_STAGES,
+  fitFullHeightPx,
   fullHeightPx,
   getBodyTapStage,
   getDragHeightPx,
@@ -146,6 +147,23 @@ describe("fullHeightPx", () => {
 
   it("ルートの文字の大きさが変わると、上端に残す高さも比例して変わる", () => {
     expect(fullHeightPx(800, 20)).toBe(690);
+  });
+});
+
+describe("fitFullHeightPx", () => {
+  it.each([
+    { name: "上限と同じ高さの中身なら、上限", contentPx: 712, expected: 712 },
+    { name: "上限を超える中身なら、上限", contentPx: 713, expected: 712 },
+    { name: "上限より低い中身なら、中身", contentPx: 500, expected: 500 },
+    {
+      name: "list の段より低い中身なら、list の段",
+      contentPx: 300,
+      expected: 400,
+    },
+  ])("$nameの高さを返す", ({ contentPx, expected }) => {
+    expect(fitFullHeightPx({ contentPx, listPx: 400, maxPx: 712 })).toBe(
+      expected,
+    );
   });
 });
 
