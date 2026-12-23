@@ -106,7 +106,7 @@ export default function SelectionParticles({
     <div
       key={origin.id}
       data-selection-particles
-      className="pointer-events-none absolute z-10 motion-reduce:hidden"
+      className="pointer-events-none absolute z-(--z-map-decoration) motion-reduce:hidden"
       style={{ left: anchor.x, top: anchor.y }}
     >
       {Array.from({ length: PARTICLE_COUNT }, (_, index) => {
