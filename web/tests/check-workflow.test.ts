@@ -2,7 +2,7 @@
  * CI の Check（`.github/workflows/check.yml`）が、`web/` の Playwright の設定と版に合うことのテストを置く。
  *
  * CI は project を名指しして分けるので、`playwright.config.ts` に端末を足して `check.yml` へ足し忘れると、足した端末の検査が走らないまま緑になる。
- * ブラウザは版ごとのイメージに入っているので、`@playwright/test` だけを上げると、手元の検査は通り、CI だけが落ちる。
+ * ブラウザは版ごとのイメージに入っているので、`@playwright/test` だけを上げると、CI がブラウザを開けなくなる。
  */
 
 import { readFileSync } from "node:fs";
@@ -23,13 +23,15 @@ const workflowPath = path.join(
  * 行が無ければ throw する。
  */
 function listMatrixPatterns(workflow: string): string[] {
-  const line = workflow.match(/^\s+project: \[(.+)\]$/m);
+  const projectLineMatch = workflow.match(/^\s+project: \[(.+)\]$/m);
 
-  if (line === null) {
+  if (projectLineMatch === null) {
     throw new Error(`${workflowPath} に matrix の project の行が無い`);
   }
 
-  return [...line[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  return [...projectLineMatch[1].matchAll(/"([^"]+)"/g)].map(
+    (match) => match[1],
+  );
 }
 
 /**
