@@ -26,7 +26,7 @@ export default function SeriesListModeTabs({
   return (
     <div
       data-mode-switch
-      className="grid grid-cols-2 gap-0.5 rounded-control border border-rule bg-rule/35 p-0.75 font-body"
+      className="grid grid-cols-2 gap-0.5 rounded-control border border-rule bg-ink/6 p-0.75 font-body"
     >
       <SeriesListModeTab
         label="地図のシリーズ"

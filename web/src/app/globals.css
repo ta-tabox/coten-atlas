@@ -215,7 +215,7 @@
   }
 
   &[data-emphasized="true"] {
-    @apply bg-rule/50 font-bold text-ink;
+    @apply bg-ink/6 font-bold text-ink;
     box-shadow: inset 0 -2px 0 var(--color-ink-muted);
   }
 
@@ -225,7 +225,7 @@
 
   /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
   [data-locked="true"] & {
-    @apply bg-rule/40 font-medium text-ink-muted/60;
+    @apply bg-ink/6 font-medium text-ink-muted/60;
     box-shadow: none;
   }
 }
