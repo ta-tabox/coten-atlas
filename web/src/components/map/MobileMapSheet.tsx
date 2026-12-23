@@ -163,6 +163,8 @@ export default function MobileMapSheet({
                 <SeriesDetailSheetBody
                   key={detail.series.id}
                   {...detail}
+                  eras={eraSliderValues.eras}
+                  presentEnd={eraSliderValues.presentEnd}
                   stage={detailStage}
                   onStageChange={onDetailStageChange}
                   onSelect={onSelect}

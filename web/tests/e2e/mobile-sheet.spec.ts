@@ -1102,3 +1102,55 @@ test("配信サービスのリンクを出したまま取っ手をキーボー�
     await expect(popover).toHaveCount(0);
   });
 });
+
+test("同じ時代のタブを押すと、タブが一行に収まったまま年表が出て、行を押すとそのシリーズの詳細へ移る", async ({
+  page,
+}) => {
+  test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
+
+  const server = await openExport(page, exportRoot(), {
+    pagePath: "/?series=oda-nobunaga",
+  });
+
+  try {
+    const detailSheet = page.getByTestId("detail-sheet");
+    const tabs = detailSheet.locator("[data-detail-tabs]");
+    const contemporaryTab = tabs.getByRole("button", { name: /同じ時代/ });
+
+    await contemporaryTab.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+
+    const tabsRect = await getRect(tabs);
+    const lastTab = await getRect(contemporaryTab);
+
+    expect(lastTab.x + lastTab.width, "タブの右端").toBeLessThanOrEqual(
+      tabsRect.x + tabsRect.width,
+    );
+
+    const slider = detailSheet.getByTestId("zoomed-era-slider");
+
+    await expect(slider.getByRole("listitem")).toHaveCount(5);
+
+    // 選択中のシリーズの横棒は、下段の横幅いっぱいを占める。
+    const sliderRect = await getRect(slider);
+    const selectedBar = await getRect(
+      slider.locator("[data-timeline-bar]").first(),
+    );
+
+    expect(selectedBar.width).toBeCloseTo(sliderRect.width, 0);
+
+    const row = detailSheet
+      .getByRole("list", { name: "同じ時代のシリーズ", exact: true })
+      .getByRole("button")
+      .last();
+    const title = await row.locator("[data-timeline-title]").textContent();
+
+    await row.click();
+    await expect(detailSheet.getByRole("heading", { level: 2 })).toHaveText(
+      title ?? "",
+    );
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+  } finally {
+    server.close();
+  }
+});

@@ -23,7 +23,10 @@ import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
  */
 export const SERIES_DETAIL_TITLE_ID = "series-detail-title";
 
-type SeriesDetailBodyProps = SeriesDetailValues & {
+type SeriesDetailBodyProps = Pick<
+  SeriesDetailValues,
+  "series" | "placeName" | "episodes" | "relatedSeries"
+> & {
   onSelect: (seriesId: string) => void;
   /** 見出しの右端に置く、詳細を閉じるボタンで、無ければ null。 */
   closeButton: ReactNode | null;

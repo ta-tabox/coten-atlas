@@ -372,6 +372,7 @@ export default function MapCanvas({
     seriesList,
     episodes,
     selectedSeries,
+    contemporarySeries,
   });
 
   // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。

@@ -6,7 +6,7 @@
  */
 
 /** 詳細の区画の種類。 */
-export type SeriesDetailTabId = "episodes" | "related";
+export type SeriesDetailTabId = "episodes" | "related" | "contemporary";
 
 /** タブの行に並べるタブ 1 つ。 */
 export type SeriesDetailTab = {

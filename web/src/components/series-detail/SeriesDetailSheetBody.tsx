@@ -12,9 +12,13 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
+import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
-import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import type {
+  EraSliderValues,
+  SeriesDetailValues,
+} from "@/components/screen/layout-values";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
 import SeriesDetailDeselectButton from "@/components/series-detail/SeriesDetailDeselectButton";
@@ -26,6 +30,7 @@ import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { isTimedSeries } from "@/lib/schema/series";
 
 /** タブと、そのタブを選ぶと出す中身。 */
 type DetailSection = SeriesDetailTab & {
@@ -34,16 +39,17 @@ type DetailSection = SeriesDetailTab & {
   content: ReactNode;
 };
 
-type SeriesDetailSheetBodyProps = SeriesDetailValues & {
-  stage: SheetStage;
-  onStageChange: (stage: SheetStage) => void;
-  onSelect: (seriesId: string) => void;
-  /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
-  onDeselect: () => boolean;
-};
+type SeriesDetailSheetBodyProps = SeriesDetailValues &
+  Pick<EraSliderValues, "eras" | "presentEnd"> & {
+    stage: SheetStage;
+    onStageChange: (stage: SheetStage) => void;
+    onSelect: (seriesId: string) => void;
+    /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
+    onDeselect: () => boolean;
+  };
 
 /**
- * `series` の題・年代と地名・札と、エピソードと近い主題を切り替えるタブを描く。
+ * `series` の題・年代と地名・札と、エピソード・近い主題・同じ時代を切り替えるタブを描く。
  * タブを押すとシートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールする。
  * `full` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
  */
@@ -52,6 +58,10 @@ export default function SeriesDetailSheetBody({
   placeName,
   episodes,
   relatedSeries,
+  contemporarySeries,
+  adjacentSeries,
+  eras,
+  presentEnd,
   stage,
   onStageChange,
   onSelect,
@@ -99,6 +109,22 @@ export default function SeriesDetailSheetBody({
             onSelect={onSelect}
           />
         </div>
+      ),
+    },
+    {
+      id: "contemporary",
+      label: "同じ時代",
+      count: contemporarySeries.length,
+      isShown: isTimedSeries(series),
+      content: isTimedSeries(series) && (
+        <ContemporarySeriesSection
+          selectedSeries={series}
+          contemporarySeries={contemporarySeries}
+          adjacentSeries={adjacentSeries}
+          eras={eras}
+          presentEnd={presentEnd}
+          onSelect={onSelect}
+        />
       ),
     },
   ];
