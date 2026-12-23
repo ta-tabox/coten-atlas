@@ -44,6 +44,8 @@ function renderOverlay({
       anchor={anchor}
       topClearance={56}
       bottomClearance={bottomClearance}
+      leftClearance={0}
+      rightClearance={0}
       onSelect={() => {}}
       onClose={() => {}}
     />,

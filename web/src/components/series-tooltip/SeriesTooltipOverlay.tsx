@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ツールチップを、代表点の上に画面の端からはみ出さない位置へ置く枠を描く。
+ * ツールチップを、代表点の上に、左右の使える範囲からはみ出さない位置へ置く枠を描く。
  * ツールチップの中身は `SeriesTooltip` が描き、この枠は位置と大きさの測定だけを持つ。
  */
 
@@ -23,6 +23,10 @@ type SeriesTooltipOverlayProps = {
   anchor: ScreenPoint;
   /** 画面の上端から、ヘッダーに隠れて使えない高さ（px）。 */
   topClearance: number;
+  /** 画面の左端から、一覧パネルに隠れて使えない幅（px）。 */
+  leftClearance: number;
+  /** 画面の右端から、詳細カードに隠れて使えない幅（px）。 */
+  rightClearance: number;
 };
 
 /**
@@ -34,6 +38,8 @@ export default function SeriesTooltipOverlay({
   series,
   anchor,
   topClearance,
+  leftClearance,
+  rightClearance,
 }: SeriesTooltipOverlayProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -57,7 +63,10 @@ export default function SeriesTooltipOverlay({
       ref={ref}
       className="pointer-events-none absolute z-(--z-map-floating) w-max"
       style={{
-        left: getTooltipLeft(anchor.x, size.width, window.innerWidth),
+        left: getTooltipLeft(anchor.x, size.width, {
+          start: leftClearance,
+          end: window.innerWidth - rightClearance,
+        }),
         top: getTooltipTop({
           pointY: anchor.y,
           tooltipHeight: size.height,
