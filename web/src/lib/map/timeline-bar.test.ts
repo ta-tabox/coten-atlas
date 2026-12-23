@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getBarSpan } from "@/lib/map/timeline-bar";
+import { getBarSpan, listYearTicks } from "@/lib/map/timeline-bar";
 
 const FRAME = { start: 1800, end: 1899 };
 
@@ -47,5 +47,34 @@ describe("getBarSpan", () => {
 
   it("1 年だけの範囲も、幅を持つ", () => {
     expect(getBarSpan({ start: 1800, end: 1800 }, FRAME).width).toBe(0.01);
+  });
+});
+
+describe("listYearTicks", () => {
+  /** `start` から `end` までの枠に置く目盛りの年を返す。 */
+  function getTickYears(start: number, end: number): number[] {
+    return listYearTicks({ start, end }).map(({ year }) => year);
+  }
+
+  it("期間の長さに合わせて、4 本以下に収まる最も細かい刻みを選ぶ", () => {
+    expect(getTickYears(1534, 1582)).toEqual([1550, 1560, 1570]);
+    expect(getTickYears(988, 1868)).toEqual([1200, 1400, 1600]);
+    expect(getTickYears(1914, 1918)).toEqual([1915, 1916, 1917]);
+  });
+
+  it("紀元前の期間も、切りのよい年に古い順で置く", () => {
+    expect(getTickYears(-356, -323)).toEqual([-350, -340, -330]);
+  });
+
+  it("目盛りの左端は、枠の年数に対する割合で返す", () => {
+    expect(listYearTicks({ start: 1801, end: 1900 })[0]).toEqual({
+      year: 1820,
+      left: 0.19,
+    });
+  });
+
+  it("両端の年の間に置ける年が無ければ、空配列を返す", () => {
+    expect(getTickYears(1904, 1905)).toEqual([]);
+    expect(getTickYears(1904, 1904)).toEqual([]);
   });
 });

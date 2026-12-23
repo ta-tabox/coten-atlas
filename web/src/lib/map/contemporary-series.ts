@@ -9,10 +9,11 @@
 
 import { getOverlapYears } from "@/lib/era/window";
 import {
+  isTimedSeries,
   type Series,
   type SeriesList,
   type SeriesTimeRange,
-  TIME_RANGE_UNTIMED,
+  type TimedSeries,
 } from "@/lib/schema/series";
 
 /**
@@ -41,25 +42,18 @@ function getOverlapShare(a: SeriesTimeRange, b: SeriesTimeRange): number {
 export function getContemporarySeries(
   seriesList: SeriesList,
   origin: Series | null,
-): Series[] {
-  if (origin === null || origin.timeRange === TIME_RANGE_UNTIMED) {
+): TimedSeries[] {
+  if (origin === null || !isTimedSeries(origin)) {
     return [];
   }
 
-  const originRange = origin.timeRange;
-
   return seriesList
+    .filter(isTimedSeries)
     .filter((other) => other.id !== origin.id)
-    .flatMap((other) =>
-      other.timeRange === TIME_RANGE_UNTIMED
-        ? []
-        : [
-            {
-              series: other,
-              share: getOverlapShare(originRange, other.timeRange),
-            },
-          ],
-    )
+    .map((other) => ({
+      series: other,
+      share: getOverlapShare(origin.timeRange, other.timeRange),
+    }))
     .filter(({ share }) => share > 0)
     .toSorted((a, b) => b.share - a.share)
     .map(({ series }) => series);
@@ -75,12 +69,18 @@ export function getShownSeries(
   selectedSeries: Series,
   contemporarySeries: readonly Series[],
 ): Series[] {
-  if (selectedSeries.timeRange === TIME_RANGE_UNTIMED) {
+  if (!isTimedSeries(selectedSeries)) {
     return [];
   }
 
   return [selectedSeries, ...contemporarySeries];
 }
+
+/** 選択中のシリーズの前後で最も近いシリーズで、該当が無い側は null。 */
+export type AdjacentSeries = {
+  before: TimedSeries | null;
+  after: TimedSeries | null;
+};
 
 /**
  * 選択中のシリーズと年が重ならないシリーズのうち、選択中のシリーズより前に終わる最も近いもの（`before`）と、後に始まる最も近いもの（`after`）を返す。
@@ -92,19 +92,19 @@ export function getShownSeries(
 export function getAdjacentSeries(
   seriesList: SeriesList,
   origin: Series | null,
-): { before: Series | null; after: Series | null } {
-  if (origin === null || origin.timeRange === TIME_RANGE_UNTIMED) {
+): AdjacentSeries {
+  if (origin === null || !isTimedSeries(origin)) {
     return { before: null, after: null };
   }
 
   const originRange = origin.timeRange;
-  let before: Series | null = null;
-  let after: Series | null = null;
+  let before: TimedSeries | null = null;
+  let after: TimedSeries | null = null;
   let beforeEnd = Number.NEGATIVE_INFINITY;
   let afterStart = Number.POSITIVE_INFINITY;
 
   for (const other of seriesList) {
-    if (other.id === origin.id || other.timeRange === TIME_RANGE_UNTIMED) {
+    if (other.id === origin.id || !isTimedSeries(other)) {
       continue;
     }
 

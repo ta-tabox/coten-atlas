@@ -327,6 +327,17 @@ export type SeriesList = z.infer<typeof seriesListSchema>;
 export type SeriesTimeRange = z.infer<typeof seriesTimeRangeSchema>;
 
 /**
+ * 時期を持つシリーズ。
+ * 年を比べる関数と年表の部品が、`timeRange` を年の範囲として読むために受け取る。
+ */
+export type TimedSeries = Series & { timeRange: SeriesTimeRange };
+
+/** シリーズ（`series`）が時期を持つかを返す。 */
+export function isTimedSeries(series: Series): series is TimedSeries {
+  return series.timeRange !== TIME_RANGE_UNTIMED;
+}
+
+/**
  * `catalog/series.json` から読んだ値（`input`）を `seriesListSchema` に通して返す。
  * 合わなければ、どの要素のどこが合わないかを添えて投げる。
  */
