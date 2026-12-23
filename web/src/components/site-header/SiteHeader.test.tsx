@@ -11,18 +11,18 @@ describe("SiteHeader", () => {
   it("/about へのリンクを持つ", () => {
     render(<SiteHeader />);
 
-    expect(
-      screen.getByRole("link", { name: "このサイトについて" }),
-    ).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute(
+      "href",
+      "/about",
+    );
   });
 
   it("番組公式へのリンクを持つ", () => {
     render(<SiteHeader />);
 
-    expect(screen.getByRole("link", { name: "番組公式" })).toHaveAttribute(
-      "href",
-      "https://coten.co.jp/services/cotenradio/",
-    );
+    expect(
+      screen.getByRole("link", { name: "Official（新しいタブで開く）" }),
+    ).toHaveAttribute("href", "https://coten.co.jp/services/cotenradio/");
   });
 
   it("サイト名は、このサイトのトップへのリンクになる", () => {

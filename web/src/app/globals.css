@@ -148,13 +148,15 @@
   }
 }
 
-/* `header-link` は、ヘッダーのリンクの見た目を当てる。
+/* `muted-link` は、ページや外部サイトへ移る文字のリンクの見た目を当てる。
    下線は普段は幅 0 で、ホバーとキーボードのフォーカスで左から右へ伸びる。
+   リンクの要素か、その直下の要素に当てる。
+   角丸を持つリンクは下線の両端が角で欠けるので、直下の要素に当てる。
    ホバーはポインタ操作の端末に限る。タッチ端末では、押した後に下線と色が次のタップまで残る。
    `text-decoration` の下線は伸び方を動かせないので、背景の線の幅を動かす。 */
-@utility header-link {
+@utility muted-link {
   padding-bottom: 0.125rem;
-  color: var(--color-link);
+  color: var(--color-ink-muted);
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-position: left bottom;
@@ -163,14 +165,16 @@
     color 0.4s ease,
     background-size 0.4s ease;
 
-  &:focus-visible {
-    color: var(--color-ink);
+  &:focus-visible,
+  a:focus-visible > & {
+    color: var(--color-point);
     background-size: 100% 1px;
   }
 
   @media (hover: hover) {
-    &:hover {
-      color: var(--color-ink);
+    &:hover,
+    a:hover > & {
+      color: var(--color-point);
       background-size: 100% 1px;
     }
   }
