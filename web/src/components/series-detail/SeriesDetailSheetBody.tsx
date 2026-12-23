@@ -127,14 +127,10 @@ export default function SeriesDetailSheetBody({
       return false;
     }
 
-    // 区画の途中まで読み進めていれば、押した行が画面の外へ出ないよう、区画の先頭へは戻さない。
-    const shouldHideHeader =
-      stage !== SHEET_STAGE.full && scroll.scrollTop < section.offsetTop;
-
     // 段を変えた描画を終えないと、シートの高さの動きが始まらず、待つ相手を取れない。
     flushSync(() => onStageChange(SHEET_STAGE.full));
 
-    if (!shouldHideHeader) {
+    if (stage === SHEET_STAGE.full) {
       return waitForSheetMotion(scroll);
     }
 
@@ -142,7 +138,9 @@ export default function SeriesDetailSheetBody({
 
     const isExpanded = await waitForSheetMotion(scroll);
 
-    await waitForScrollStop(scroll);
+    if (isExpanded) {
+      await waitForScrollStop(scroll);
+    }
 
     return isExpanded;
   }
