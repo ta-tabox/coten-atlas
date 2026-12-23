@@ -83,7 +83,7 @@ export default function SeriesDetailSheetBody({
       label: "エピソード",
       count: null,
       isShown: true,
-      content: <EpisodeList state={episodes} waitBeforeOpen={expandSheet} />,
+      content: <EpisodeList state={episodes} onBeforeOpenLinks={expandSheet} />,
       action: (
         <div className="rounded-full border border-rule px-1">
           <YouTubeChannelLink />

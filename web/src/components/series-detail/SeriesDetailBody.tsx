@@ -70,7 +70,7 @@ export default function SeriesDetailBody({
             <YouTubeChannelLink />
           </div>
 
-          <EpisodeList state={episodes} waitBeforeOpen={null} />
+          <EpisodeList state={episodes} onBeforeOpenLinks={null} />
         </section>
 
         <RelatedSeriesSection

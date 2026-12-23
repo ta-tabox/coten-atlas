@@ -28,13 +28,13 @@ function getEpisodesNote(state: EpisodesState): string {
 type EpisodeListProps = {
   state: EpisodesState;
   /** 各行の `EpisodeRow` へそのまま渡す。 */
-  waitBeforeOpen: (() => Promise<boolean> | null) | null;
+  onBeforeOpenLinks: (() => Promise<boolean> | null) | null;
 };
 
 /** 取得したエピソードを 1 回 1 行で並べ、並べるエピソードが無ければ `state` に応じた文を出す。 */
 export default function EpisodeList({
   state,
-  waitBeforeOpen,
+  onBeforeOpenLinks,
 }: EpisodeListProps) {
   if (state.kind !== EPISODES_KIND.loaded || state.episodes.length === 0) {
     return (
@@ -48,7 +48,7 @@ export default function EpisodeList({
     <ol className="divide-y divide-rule text-[0.9rem]">
       {state.episodes.map((episode) => (
         <li key={episode.guid}>
-          <EpisodeRow episode={episode} waitBeforeOpen={waitBeforeOpen} />
+          <EpisodeRow episode={episode} onBeforeOpenLinks={onBeforeOpenLinks} />
         </li>
       ))}
     </ol>

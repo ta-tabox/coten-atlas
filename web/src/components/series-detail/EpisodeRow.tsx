@@ -17,12 +17,13 @@ import { PLATFORMS } from "@/lib/schema/link";
 type EpisodeRowProps = {
   episode: Pick<Episode, "title" | "links">;
   /**
-   * 行を押したときに呼び、待つものがあれば、終わると解決する Promise を返す。
-   * 値が true なら配信基盤のリンクを開き、false なら開かない。
-   * 待つものが無く、押してすぐ開くなら null を返す。
-   * 行の位置が動かない置き場では、関数の代わりに null を渡す。
+   * 行を押してから、配信基盤のリンク（`ListenLinksPopover`）を開くまでの間に呼ぶ。
+   * リンクは行の画面上の位置に合わせて開くので、呼ばれた側が行を動かすなら、動き終わると解決する Promise を返す。
+   * Promise の値が false なら、リンクを開かない。
+   * 行を動かさなければ null を返し、リンクはすぐに開く。
+   * 行を動かすことの無い置き場では、関数の代わりに null を渡す。
    */
-  waitBeforeOpen: (() => Promise<boolean> | null) | null;
+  onBeforeOpenLinks: (() => Promise<boolean> | null) | null;
 };
 
 /**
@@ -33,7 +34,7 @@ type EpisodeRowProps = {
  */
 export default function EpisodeRow({
   episode,
-  waitBeforeOpen,
+  onBeforeOpenLinks,
 }: EpisodeRowProps) {
   const popoverId = useId();
   const rowRef = useRef<HTMLButtonElement>(null);
@@ -65,24 +66,26 @@ export default function EpisodeRow({
   );
 
   /**
-   * 押した位置から波を出し、`waitBeforeOpen` が待つものを返せば、終わってから配信基盤のリンクを開く。
-   * 待つものが無ければ、開閉をブラウザ（`popovertarget`）に任せる。
+   * 押した位置から波を出し、配信基盤のリンクを開く。
+   * 行が動かなければ、開閉をブラウザ（`popovertarget`）に任せ、動くなら止めて `openLinksAfter` で開く。
    */
-  async function press(event: MouseEvent<HTMLButtonElement>): Promise<void> {
+  function press(event: MouseEvent<HTMLButtonElement>): void {
     startRipple(event);
 
-    const waiting = waitBeforeOpen?.() ?? null;
+    const rowMotion = onBeforeOpenLinks?.() ?? null;
 
-    if (waiting === null) {
-      return;
+    if (rowMotion !== null) {
+      event.preventDefault();
+      void openLinksAfter(rowMotion);
     }
+  }
 
-    event.preventDefault();
-
-    const canOpen = await waiting;
+  /** 行の動き（`rowMotion`）が最後まで終わったら、配信基盤のリンクを開く。 */
+  async function openLinksAfter(rowMotion: Promise<boolean>): Promise<void> {
+    const isRowSettled = await rowMotion;
     const source = rowRef.current;
 
-    if (canOpen && source !== null) {
+    if (isRowSettled && source !== null) {
       document
         .getElementById(popoverId)
         ?.togglePopover({ force: true, source });
