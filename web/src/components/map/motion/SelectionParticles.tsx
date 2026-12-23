@@ -49,10 +49,13 @@ type SelectionParticlesProps = {
   change: SelectionChange | null;
 };
 
-/** 粒を飛ばしている代表点と押した点の経度と、粒を飛ばし直すための選択の変化の連番。 */
+/** 粒を飛ばしている選択。 */
 type Origin = {
+  /** 粒を飛ばし直すための、選択の変化の連番。 */
   id: number;
+  /** 代表点の経度と緯度。 */
   coordinates: [number, number];
+  /** 地図の点か候補の一覧を押して選んでいなければ null。 */
   pressedLongitude: number | null;
 };
 
