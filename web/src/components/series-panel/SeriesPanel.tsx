@@ -59,7 +59,7 @@ export default function SeriesPanel({
         aria-labelledby={titleId}
         hidden={!isOpen}
         onAnimationEnd={finishClosing}
-        className={`min-h-0 w-[18rem] max-w-full origin-top-left flex-col overflow-hidden rounded-box border border-rule bg-paper py-3 leading-[1.6] shadow-sm motion-reduce:animate-none ${isOpen ? "flex" : "hidden"} ${isClosing ? "animate-sheet-collapse" : panelEnterMotion}`}
+        className={`min-h-0 w-[22rem] max-w-full origin-top-left flex-col overflow-hidden rounded-box border border-rule bg-paper py-3 leading-[1.6] shadow-sm motion-reduce:animate-none ${isOpen ? "flex" : "hidden"} ${isClosing ? "animate-sheet-collapse" : panelEnterMotion}`}
       >
         <header className="flex items-center gap-3 border-b border-rule px-4 pb-2">
           <h2

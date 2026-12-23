@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { observePanel, toScreenPoint } from "@scripts/e2e";
+import { loadCatalogSeries, observePanel, toScreenPoint } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -20,7 +20,6 @@ import { INITIAL_VIEW_STATE } from "@/lib/map/config";
 
 const CATALOG = path.join(exportRoot(), "../../catalog");
 
-type SeriesRow = { id: string; title: string };
 type LocusFeature = {
   geometry: { coordinates: [number, number] };
   properties: { seriesId: string };
@@ -29,9 +28,7 @@ type LocusFeature = {
 test("初期表示で、地図に描かれたどの点も一覧パネルの外にある", async ({
   page,
 }) => {
-  const series: SeriesRow[] = JSON.parse(
-    fs.readFileSync(path.join(CATALOG, "series.json"), "utf8"),
-  );
+  const series = loadCatalogSeries(exportRoot());
   const loci: { features: LocusFeature[] } = JSON.parse(
     fs.readFileSync(path.join(CATALOG, "loci.geojson"), "utf8"),
   );
