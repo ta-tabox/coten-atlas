@@ -7,13 +7,13 @@
 import type { ReactNode } from "react";
 import TimelineBar from "@/components/contemporary-series/TimelineBar";
 import EraSliderPositionLabel from "@/components/era-slider/EraSliderPositionLabel";
-import type { EraSliderValues } from "@/components/screen/layout-values";
+import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";
 import { listYearTicks } from "@/lib/map/timeline-bar";
 import type { TimedSeries } from "@/lib/schema/series";
 
-type ZoomedEraSliderProps = Pick<EraSliderValues, "eras" | "presentEnd"> & {
+type ZoomedEraSliderProps = EraScale & {
   selectedSeries: TimedSeries;
   /**
    * 下段の選択中のシリーズの下に並べる中身。

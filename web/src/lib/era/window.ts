@@ -11,6 +11,7 @@
  */
 
 import {
+  type EraScale,
   type EraSpacePosition,
   positionToYear,
   yearToPosition,
@@ -109,7 +110,7 @@ export function getWindowPositions({
   window,
   eras,
   presentEnd,
-}: Omit<EraSpacePosition, "position"> & {
+}: EraScale & {
   window: CurrentWindow;
 }): CurrentWindowPositions {
   return {

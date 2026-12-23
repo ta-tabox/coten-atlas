@@ -15,10 +15,7 @@ import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
-import type {
-  EraSliderValues,
-  SeriesDetailValues,
-} from "@/components/screen/layout-values";
+import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
 import SeriesDetailDeselectButton from "@/components/series-detail/SeriesDetailDeselectButton";
@@ -29,6 +26,8 @@ import SeriesDetailTabs, {
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
+import type { EraScale } from "@/lib/era/scale";
+import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { isTimedSeries } from "@/lib/schema/series";
 
@@ -40,7 +39,8 @@ type DetailSection = SeriesDetailTab & {
 };
 
 type SeriesDetailSheetBodyProps = SeriesDetailValues &
-  Pick<EraSliderValues, "eras" | "presentEnd"> & {
+  ContemporarySeriesValues &
+  EraScale & {
     stage: SheetStage;
     onStageChange: (stage: SheetStage) => void;
     onSelect: (seriesId: string) => void;

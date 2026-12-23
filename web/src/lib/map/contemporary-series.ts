@@ -82,6 +82,17 @@ export type AdjacentSeries = {
   after: TimedSeries | null;
 };
 
+/** 選択中のシリーズと同じ時代のシリーズと、無いときに代わりに出すシリーズ。 */
+export type ContemporarySeriesValues = {
+  /**
+   * `getContemporarySeries` が重なりの割合の大きい順に返したシリーズ。
+   * 選択中のシリーズが時期を持たなければ空配列。
+   */
+  contemporarySeries: TimedSeries[];
+  /** `contemporarySeries` が空のときに代わりに出す、前後で最も近いシリーズ。 */
+  adjacentSeries: AdjacentSeries;
+};
+
 /**
  * 選択中のシリーズと年が重ならないシリーズのうち、選択中のシリーズより前に終わる最も近いもの（`before`）と、後に始まる最も近いもの（`after`）を返す。
  * 該当が無い側は null を返し、選択中のシリーズとの間の年数が同じシリーズは `seriesList` の先のものを返す。

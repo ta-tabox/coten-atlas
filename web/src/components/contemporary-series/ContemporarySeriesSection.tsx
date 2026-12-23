@@ -6,17 +6,12 @@
 import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesCard";
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
-import type {
-  EraSliderValues,
-  SeriesDetailValues,
-} from "@/components/screen/layout-values";
+import type { EraScale } from "@/lib/era/scale";
+import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import type { TimedSeries } from "@/lib/schema/series";
 
-type ContemporarySeriesSectionProps = Pick<
-  SeriesDetailValues,
-  "contemporarySeries" | "adjacentSeries"
-> &
-  Pick<EraSliderValues, "eras" | "presentEnd"> & {
+type ContemporarySeriesSectionProps = ContemporarySeriesValues &
+  EraScale & {
     selectedSeries: TimedSeries;
     onSelect: (seriesId: string) => void;
   };
