@@ -33,19 +33,19 @@ import {
   type SheetStage,
 } from "@/lib/map/sheet";
 
-/** シートの見出しの行の下へ出す era スライダーと、`list` の段でスライダーを隠す・出し直す設定。 */
+/** シートの見出しの行の下へ出す era スライダーと、`list` と `full` の段でスライダーを隠す・出し直す設定。 */
 export type BottomSheetEraSlider = {
   slider: ReactNode;
-  /** `list` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
+  /** `list` と `full` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
   windowLabel: string;
   /**
-   * `list` の段で era スライダーを出すか。
-   * `era` の段では常に出し、`closed` と `full` の段では出さない。
+   * `list` と `full` の段で era スライダーを出すか。
+   * `era` の段では常に出し、`closed` の段では出さない。
    */
   isShown: boolean;
   onShownChange: (isShown: boolean) => void;
   /**
-   * `list` の段で era スライダーを隠しているときに、見出しの行の右端へスライダーを出し直すボタンを出すか。
+   * `list` と `full` の段で era スライダーを隠しているときに、見出しの行の右端へスライダーを出し直すボタンを出すか。
    * 中身の側が出し直すボタンを持つときは false にする。
    */
   hasRestoreButton: boolean;
@@ -66,7 +66,7 @@ type BottomSheetProps = {
    */
   modeSwitch: ReactNode;
   /**
-   * `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。
+   * `era` の段と、`list` と `full` の段で出す設定のときに、取っ手の下へ出す era スライダー。
    * null なら `era` の段の高さを、`children` の中の `data-sheet-era-end` の要素の下端までにする。
    */
   eraSlider: BottomSheetEraSlider | null;
@@ -164,16 +164,13 @@ export default function BottomSheet({
   // 動かすと、最初の描画で高さ 0 から伸びる。
   const [isAnimated, setIsAnimated] = useState(false);
 
+  const isListStage = stage === SHEET_STAGE.list || stage === SHEET_STAGE.full;
+
   // era スライダーを置かないシートは、`era` の段でも中身の頭を見せる。
   const isListShown =
-    stage === SHEET_STAGE.list ||
-    stage === SHEET_STAGE.full ||
-    (eraSlider === null && stage === SHEET_STAGE.era);
-  const isEraSliderShown = eraSlider?.isShown ?? false;
-  const isEraSliderHidden = stage === SHEET_STAGE.list && !isEraSliderShown;
-  const isEraShown =
-    stage === SHEET_STAGE.era ||
-    (stage === SHEET_STAGE.list && isEraSliderShown);
+    isListStage || (eraSlider === null && stage === SHEET_STAGE.era);
+  const isEraSliderHidden = isListStage && !(eraSlider?.isShown ?? false);
+  const isEraShown = stage !== SHEET_STAGE.closed && !isEraSliderHidden;
 
   // `closed` の段は取っ手の行の高さ、`era` の段はそれに見出しの行・era スライダー・タグの行の高さを足した高さか、中身の `data-sheet-era-end` の要素の下端に余白を足した高さにする。
   // 枠線の太さは、シートの外形と内側の差で測る。
@@ -263,7 +260,7 @@ export default function BottomSheet({
     onStageChange,
   });
 
-  /** `list` の段で era スライダーを隠している間だけ、見出しの行の右端に出る、スライダーを出し直すボタン。 */
+  /** `list` と `full` の段で era スライダーを隠している間だけ、見出しの行の右端に出る、スライダーを出し直すボタン。 */
   const restoreEraSliderButton = isEraSliderHidden &&
     eraSlider?.hasRestoreButton && (
       <button
@@ -327,17 +324,14 @@ export default function BottomSheet({
         </div>
       )}
 
-      {/* `full` の段と、`list` の段で隠す設定のときは、領域の高さを 0 にする。
+      {/* `list` と `full` の段で隠す設定のときは、領域の高さを 0 にする。
           `closed` の段は 0 にせず、シートの高さが隠す。 */}
       {eraSlider !== null && (
         <div
           data-sheet-region
           data-sheet-era
           data-open={isEraShown}
-          data-expanded={
-            stage !== SHEET_STAGE.full &&
-            !(stage === SHEET_STAGE.list && !isEraSliderShown)
-          }
+          data-expanded={!isEraSliderHidden}
         >
           <div className="min-h-0 overflow-hidden">
             <div

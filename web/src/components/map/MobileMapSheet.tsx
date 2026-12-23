@@ -31,6 +31,7 @@ type MobileMapSheetProps = {
   onListStageChange: (stage: SheetStage) => void;
   detailStage: SheetStage;
   onDetailStageChange: (stage: SheetStage) => void;
+  /** 一覧のシートのいまの段で、era スライダーを出すか。 */
   isEraSliderShown: boolean;
   onEraSliderShownChange: (isShown: boolean) => void;
   onTargetHeightChange: (height: number) => void;
@@ -100,9 +101,9 @@ export default function MobileMapSheet({
                 {...eraSliderValues}
                 isSelected={isDetailShown}
                 onClose={
-                  listStage === SHEET_STAGE.list
-                    ? () => onEraSliderShownChange(false)
-                    : null
+                  listStage === SHEET_STAGE.era
+                    ? null
+                    : () => onEraSliderShownChange(false)
                 }
               />
             ),

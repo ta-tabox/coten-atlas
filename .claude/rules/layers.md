@@ -80,10 +80,10 @@ paths:
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/layers/use-clusters.ts` | `MapCanvas` | `useClusters` |
 | 選択の変化（`change`） | `src/components/map/motion/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
 | 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`SeriesListModeTabs`・`SeriesListModeToggle` | `SeriesPanel`・`SeriesPanelTagFilterRow`・`SeriesPanelBody`・`DesktopMapOverlays`・`MobileMapSheet` |
-| 一覧のシートの段（`sheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
+| 一覧のシートの段（`listSheet.stage`） | `src/components/map/use-list-sheet.ts` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | 詳細のシートの段（`detailSheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` | `MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` |
 | 詳細のシートで選んだタブ（`selectedId`） | `src/components/series-detail/SeriesDetailSheetBody.tsx` | `SeriesDetailSheetBody`・`SeriesDetailTabs` | `SeriesDetailSheetBody`・`SeriesDetailTabs` |
-| シートで era スライダーを出すか（`isEraSliderShown`） | `src/components/map/MapCanvas.tsx` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
+| シートの `list` と `full` の段で era スライダーを出すか（`listSheet.isEraSliderShown`） | `src/components/map/use-list-sheet.ts` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートの目標の高さ（`sheetTargetHeightPx`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |
 
 ## プロジェクト固有（育てる欄）

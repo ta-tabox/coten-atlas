@@ -350,6 +350,38 @@ test("list の段で、閉じるボタンが era スライダーを隠し、「�
   });
 });
 
+test("full の段でも era スライダーを出して閉じられ、広げ直すと隠れた状態から始まる", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const slider = page.getByTestId("era-slider");
+    const restoreButton = page.getByRole("button", { name: "時代を変える" });
+
+    await tapHandle(page);
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(slider).toBeHidden();
+
+    await restoreButton.click();
+    await expect(slider).toBeVisible();
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+
+    await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
+    await expect(slider).toBeHidden();
+
+    await restoreButton.click();
+    await expect(slider).toBeVisible();
+
+    await tapHandle(page);
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(slider).toBeVisible();
+
+    await tapHandle(page);
+    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(slider).toBeHidden();
+    await expect(restoreButton).toBeVisible();
+  });
+});
+
 test("era の段で取っ手を押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
   page,
 }) => {

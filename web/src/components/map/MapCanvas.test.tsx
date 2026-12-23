@@ -1163,6 +1163,25 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBe(ERAS);
   });
 
+  it("スマホの幅では、full の段へ広げるたびに era スライダーを隠した状態から始め、list の段の出し入れとは分ける", async () => {
+    await renderMapCanvas();
+
+    act(() => bottomSheetProps().onStageChange("full"));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
+
+    act(() => bottomSheetProps().eraSlider?.onShownChange(true));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(true);
+
+    act(() => bottomSheetProps().onStageChange("list"));
+    act(() => bottomSheetProps().eraSlider?.onShownChange(false));
+    act(() => bottomSheetProps().onStageChange("full"));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
+
+    act(() => bottomSheetProps().eraSlider?.onShownChange(true));
+    act(() => bottomSheetProps().onStageChange("list"));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
+  });
+
   it("地図の点を押すと、一覧のシートを隠し、詳細の中身を入れた詳細のシートを list の段で出す", async () => {
     await renderMapCanvas();
 

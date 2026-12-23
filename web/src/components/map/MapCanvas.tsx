@@ -27,6 +27,7 @@ import { usePointPresence } from "@/components/map/motion/use-point-presence";
 import { useSelectionChange } from "@/components/map/motion/use-selection-change";
 import { useHoverTooltip } from "@/components/map/pointer/use-hover-tooltip";
 import { useOverlapCandidates } from "@/components/map/pointer/use-overlap-candidates";
+import { useListSheet } from "@/components/map/use-list-sheet";
 import { useMapViewport } from "@/components/map/use-map-viewport";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import {
@@ -127,14 +128,13 @@ export default function MapCanvas({
 
   // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅の一覧のシートを `full` の段にする。
   // 一覧のシートの段は詳細のシートを出している間も保ち、詳細を閉じたときに同じ段で戻す。
-  const [sheetStage, setSheetStage] = useState<SheetStage>(() =>
+  const listSheet = useListSheet(
     isCrossThemeOpen ? SHEET_STAGE.full : SHEET_STAGE.era,
   );
   const [detailSheetStage, setDetailSheetStage] = useState<SheetStage>(
     SHEET_STAGE.list,
   );
 
-  const [isEraSliderShown, setIsEraSliderShown] = useState(true);
   const [sheetTargetHeightPx, setSheetTargetHeightPx] = useState(0);
 
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
@@ -239,7 +239,7 @@ export default function MapCanvas({
       setDetailSheetStage(SHEET_STAGE.list);
 
       if (isUnlocated !== isCrossThemeOpen) {
-        setSheetStage(isUnlocated ? SHEET_STAGE.full : SHEET_STAGE.era);
+        listSheet.changeStage(isUnlocated ? SHEET_STAGE.full : SHEET_STAGE.era);
       }
     }
 
@@ -323,7 +323,7 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isOpen);
 
     if (!isOpen) {
-      setSheetStage(SHEET_STAGE.era);
+      listSheet.changeStage(SHEET_STAGE.era);
 
       return;
     }
@@ -332,7 +332,7 @@ export default function MapCanvas({
     hover.clear();
 
     if (!isDesktop) {
-      setSheetStage(SHEET_STAGE.full);
+      listSheet.changeStage(SHEET_STAGE.full);
     }
   }
 
@@ -480,12 +480,12 @@ export default function MapCanvas({
       ) : (
         <div className="absolute inset-x-0 bottom-0 z-10">
           <MobileMapSheet
-            listStage={sheetStage}
-            onListStageChange={setSheetStage}
+            listStage={listSheet.stage}
+            onListStageChange={listSheet.changeStage}
             detailStage={detailSheetStage}
             onDetailStageChange={setDetailSheetStage}
-            isEraSliderShown={isEraSliderShown}
-            onEraSliderShownChange={setIsEraSliderShown}
+            isEraSliderShown={listSheet.isEraSliderShown}
+            onEraSliderShownChange={listSheet.changeEraSliderShown}
             onTargetHeightChange={setSheetTargetHeightPx}
             eraSliderValues={eraSliderValues}
             eraWindowLabel={formatTimeRange(eraWindow)}
