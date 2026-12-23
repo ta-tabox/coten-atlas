@@ -38,7 +38,7 @@ export default function ContemporarySeriesList({
 
   return (
     <div>
-      <fieldset className="mb-2 flex w-fit rounded-control bg-ink/6 p-0.5 font-body">
+      <fieldset className="mb-2 flex w-fit rounded-control bg-fill p-0.5 font-body">
         <legend className="sr-only">並べる順</legend>
         <ToggleButton
           label="重なり順"

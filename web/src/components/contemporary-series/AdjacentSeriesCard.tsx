@@ -30,7 +30,7 @@ export default function AdjacentSeriesCard({
 }: AdjacentSeriesCardProps) {
   if (adjacent === null) {
     return (
-      <div className="h-full rounded-lg border border-dashed border-ink/10 px-3 py-2.5 text-ink-muted">
+      <div className="h-full rounded-lg border border-dashed border-rule px-3 py-2.5 text-ink-muted">
         <p className="text-[0.75rem]">{heading}</p>
         <p className="text-[0.9rem]">なし</p>
       </div>
