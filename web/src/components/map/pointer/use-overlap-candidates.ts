@@ -16,8 +16,8 @@ import type {
   MapRef,
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
-import { withProjectedAnchor } from "@/components/map/pointer/project-anchor";
 import { findTargetUnder } from "@/components/map/pointer/targets-under";
+import { withProjectedAnchor } from "@/components/map/project-anchor";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
@@ -43,6 +43,8 @@ export type OverlapView = {
   candidates: Series[];
   /** 候補の一覧が指す代表点の、画面上の位置。 */
   anchor: ScreenPoint;
+  /** 候補の一覧が指す代表点の経度で、何か所も現れる同じ代表点のうち押した位置のものを指す。 */
+  longitude: number;
 };
 
 type UseOverlapCandidatesArgs = {
@@ -139,6 +141,7 @@ export function useOverlapCandidates({
             return found === undefined ? [] : [found];
           }),
           anchor: overlap.anchor,
+          longitude: overlap.coordinates[0],
         };
 
   return { view, openCandidatesAt, close, closeOnUserMove, updateAnchor };

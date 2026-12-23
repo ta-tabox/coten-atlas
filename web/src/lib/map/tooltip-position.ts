@@ -2,26 +2,26 @@
  * 代表点の上か下に出すツールチップの左端と上端の位置を決める関数を置く。
  */
 
-import { getAnchorSide } from "@/lib/map/anchor-side";
+import { getAnchorSide, type HorizontalRange } from "@/lib/map/anchor-side";
 
-/** ツールチップと画面の左右の端の間に残す幅（px）。 */
+/** ツールチップと、置いてよい範囲の左右の端の間に残す幅（px）。 */
 export const TOOLTIP_MARGIN_PX = 8;
 
 /**
- * ツールチップの左端の位置（px）を、代表点の水平位置（`pointX`）・ツールチップの幅（`tooltipWidth`）・画面の幅（`viewportWidth`）から求めて返す。
- * ツールチップは代表点の水平の中央に置き、画面の端からはみ出すときだけ内側へずらす。
+ * ツールチップの左端の位置（px）を、代表点の水平位置（`pointX`）・ツールチップの幅（`tooltipWidth`）・置いてよい水平の範囲（`range`）から求めて返す。
+ * ツールチップは代表点の水平の中央に置き、範囲の端からはみ出すときだけ内側へずらす。
  *
- * 幅が画面に収まらないときは、左の余白の位置を返す。
+ * 幅が範囲に収まらないときは、左端から余白を空けた位置を返す。
  */
 export function getTooltipLeft(
   pointX: number,
   tooltipWidth: number,
-  viewportWidth: number,
+  range: HorizontalRange,
 ): number {
-  const maxLeft = viewportWidth - tooltipWidth - TOOLTIP_MARGIN_PX;
+  const maxLeft = range.end - tooltipWidth - TOOLTIP_MARGIN_PX;
 
   return Math.max(
-    TOOLTIP_MARGIN_PX,
+    range.start + TOOLTIP_MARGIN_PX,
     Math.min(pointX - tooltipWidth / 2, maxLeft),
   );
 }

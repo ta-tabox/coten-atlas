@@ -16,6 +16,7 @@ import {
 } from "@/components/screen/panel-layout";
 import { getDelayedEasing } from "@/lib/map/camera-easing";
 import { listHeightPx } from "@/lib/map/sheet";
+import { toNearestWorldCopy } from "@/lib/map/world-copy";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 /** 選んだシリーズの代表点へ、地図の中心を移すのにかける時間（ミリ秒）。 */
@@ -82,6 +83,7 @@ export function getViewPadding({
  * 画面の幅と、一覧パネル・詳細カード・シートの開き方から視野の余白（`viewPadding`）を求めて返す。
  * 返す `syncPadding` は、地図を読み込んだ直後に、その時点の余白を即座に地図へ渡す。
  * 返す `panToSelection` は、選んだ直後に開く詳細カードと `list` の段のシートに隠れない領域の中央へ、`center` を移す。
+ * 画面に何か所も現れる `center` のうち、押した点の経度（`pressedLongitude`）に最も近いものを中央へ移し、null なら地図の中心に最も近いものを移す。
  */
 export function useMapViewport({
   mapRef,
@@ -92,7 +94,10 @@ export function useMapViewport({
 }: UseMapViewportArgs): {
   viewPadding: ViewPadding;
   syncPadding: () => void;
-  panToSelection: (center: [number, number]) => void;
+  panToSelection: (
+    center: [number, number],
+    pressedLongitude: number | null,
+  ) => void;
 } {
   const viewPadding = getViewPadding({
     isDesktop,
@@ -107,7 +112,16 @@ export function useMapViewport({
   }
 
   /** `center` を、選んだ後に開く詳細カードと `list` の段のシートを除いた領域の中央へ移す。 */
-  function panToSelection(center: [number, number]): void {
+  function panToSelection(
+    center: [number, number],
+    pressedLongitude: number | null,
+  ): void {
+    const map = mapRef.current;
+
+    if (map === null) {
+      return;
+    }
+
     // 詳細カードとスマホの幅の `list` の段のシートは選択の後の描画で開くので、開いた後の余白を移動と同時に渡す。
     const padding = getViewPadding({
       isDesktop,
@@ -116,8 +130,16 @@ export function useMapViewport({
       sheetTargetHeightPx: listHeightPx(window.innerHeight),
     });
 
-    mapRef.current?.easeTo({
+    const currentCenter = map.getCenter();
+    const target = toNearestWorldCopy(
       center,
+      pressedLongitude ?? currentCenter.lng,
+    );
+    const from = map.project(currentCenter);
+    const to = map.project(target);
+
+    // `easeTo` は渡した経度を現在の中心に近い値へ置き直し、押した場所へ移れないことがあるので、画面上の差分で移す。
+    map.panBy([to.x - from.x, to.y - from.y], {
       padding,
       duration: PAN_DELAY_MS + PAN_DURATION_MS,
       easing: PAN_EASING,

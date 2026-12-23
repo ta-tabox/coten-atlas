@@ -9,10 +9,12 @@ import SelectionParticles from "@/components/map/motion/SelectionParticles";
 import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 
 let offset = 0;
+let centerLongitude = 0;
 let moveListeners: (() => void)[] = [];
 
 const fakeMap = {
   project: ([x, y]: [number, number]) => ({ x: x + offset, y: y + offset }),
+  getCenter: () => ({ lng: centerLongitude }),
   on: (_: string, listener: () => void) => {
     moveListeners.push(listener);
   },
@@ -25,7 +27,7 @@ vi.mock("react-map-gl/maplibre", () => ({
   useMap: () => ({ current: fakeMap }),
 }));
 
-/** `selectedSeriesId` を選び、代表点が `selectedAnchorCoordinates` にある選択の変化を、連番 `id` で作る。 */
+/** `selectedSeriesId` を選び、代表点が `selectedAnchorCoordinates` にある選択の変化を、連番 `id` で、地図の点を押さずに選んだものとして作る。 */
 function getChange(
   id: number,
   selectedSeriesId: string | null,
@@ -36,6 +38,7 @@ function getChange(
     selectedSeriesId,
     previousSeriesId: null,
     selectedAnchorCoordinates,
+    pressedLongitude: null,
   };
 }
 
@@ -46,6 +49,7 @@ function particlesRoot(container: HTMLElement): HTMLElement | null {
 
 beforeEach(() => {
   offset = 0;
+  centerLongitude = 0;
   moveListeners = [];
 });
 
@@ -54,6 +58,44 @@ afterEach(() => {
 });
 
 describe("SelectionParticles", () => {
+  it("地図の点を押して選んだときは、地図の中心でなく押した点に近い方の代表点に粒を置く", () => {
+    const change = {
+      ...getChange(1, "perry", [139, 35]),
+      pressedLongitude: -220,
+    };
+
+    const { container } = render(<SelectionParticles change={change} />);
+
+    expect(particlesRoot(container)?.style.left).toBe("-221px");
+  });
+
+  it("地図の中心の経度が 360 度飛んでも、粒を同じ画面の位置の代表点に置き続ける", () => {
+    const change = {
+      ...getChange(1, "perry", [139, 35]),
+      pressedLongitude: -221,
+    };
+    const { container } = render(<SelectionParticles change={change} />);
+
+    offset = -360;
+    act(() => {
+      moveListeners.forEach((listener) => {
+        listener();
+      });
+    });
+
+    expect(particlesRoot(container)?.style.left).toBe("-221px");
+  });
+
+  it("地図から選んでいなければ、地図の中心に最も近い代表点の位置に粒を置く", () => {
+    centerLongitude = -200;
+
+    const { container } = render(
+      <SelectionParticles change={getChange(1, "perry", [139, 35])} />,
+    );
+
+    expect(particlesRoot(container)?.style.left).toBe("-221px");
+  });
+
   it("選んだシリーズの代表点の画面上の位置に、15 個の粒を置く", () => {
     const { container } = render(
       <SelectionParticles change={getChange(1, "sparta", [120, 80])} />,

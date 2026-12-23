@@ -30,6 +30,7 @@ function getChange(
     selectedSeriesId,
     previousSeriesId,
     selectedAnchorCoordinates: null,
+    pressedLongitude: null,
   };
 }
 
