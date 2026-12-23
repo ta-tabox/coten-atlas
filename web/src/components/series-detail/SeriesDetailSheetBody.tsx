@@ -12,8 +12,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
-import { waitForSheetMotion } from "@/components/bottom-sheet/sheet-motion";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
+import { waitForSheetMotion } from "@/components/motion/sheet-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
@@ -50,7 +50,7 @@ type SeriesDetailSheetBodyProps = SeriesDetailValues & {
 /**
  * `series` の題・年代と地名・札と、エピソードと近い主題を切り替えるタブを描く。
  * タブを押すとシートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールする。
- * `full` の段を離れると、年代と地名から見えるよう先頭へ戻す。
+ * `full` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
  */
 export default function SeriesDetailSheetBody({
   series,
@@ -83,12 +83,8 @@ export default function SeriesDetailSheetBody({
       label: "エピソード",
       count: null,
       isShown: true,
-      content: <EpisodeList state={episodes} waitBeforeOpen={expandSheet} />,
-      action: (
-        <div className="rounded-full border border-rule px-1">
-          <YouTubeChannelLink />
-        </div>
-      ),
+      content: <EpisodeList state={episodes} onBeforeOpenLinks={expandSheet} />,
+      action: <YouTubeChannelLink />,
     },
     {
       id: "related",
@@ -114,24 +110,44 @@ export default function SeriesDetailSheetBody({
   useEffect(() => {
     if (stage !== SHEET_STAGE.full) {
       scrollHeaderTo(scrollRef.current, sectionRef.current, "shown");
+
+      // 配信のリンクは画面に固定した位置に出るので、閉じないと、低くなったシートの外に残る。
+      scrollRef.current
+        ?.querySelector<HTMLElement>("[data-listen-popover]:popover-open")
+        ?.hidePopover();
     }
   }, [stage]);
 
   /**
-   * シートを `full` の段へ広げ、広がる動きがあれば、終わると解決する Promise を返す。
-   * 動きが無ければ null を返す。
+   * シートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールし、どちらも終わると解決する Promise を返す。
+   * Promise の値は、シートが最後まで広がれば true、途中で打ち切られれば false になる。
+   *
+   * 既に `full` の段なら、読んでいる位置を変えないよう、スクロールしない。
    */
-  function expandSheet(): Promise<boolean> | null {
+  async function expandSheet(): Promise<boolean> {
     const scroll = scrollRef.current;
+    const section = sectionRef.current;
 
-    if (scroll === null) {
-      return null;
+    if (scroll === null || section === null) {
+      return false;
     }
 
     // 段を変えた描画を終えないと、シートの高さの動きが始まらず、待つ相手を取れない。
     flushSync(() => onStageChange(SHEET_STAGE.full));
 
-    return waitForSheetMotion(scroll);
+    if (stage === SHEET_STAGE.full) {
+      return waitForSheetMotion(scroll);
+    }
+
+    scrollHeaderTo(scroll, section, "hidden");
+
+    const isExpanded = await waitForSheetMotion(scroll);
+
+    if (isExpanded) {
+      await waitForScrollStop(scroll);
+    }
+
+    return isExpanded;
   }
 
   /** 押したタブ（`id`）の中身を先頭から見せ、シートを `full` の段へ広げる。 */
@@ -232,5 +248,36 @@ function scrollHeaderTo(
   scroll.scrollTo({
     top: header === "hidden" ? section.offsetTop : 0,
     behavior: readReducedMotion() ? "auto" : "smooth",
+  });
+}
+
+/**
+ * スクロールが止まったと見なすまでに、位置が変わらずに続くフレームの数。
+ * 動きの終わり際には、位置の変わらないフレームが挟まることがある。
+ */
+const STILL_FRAME_COUNT = 3;
+
+/**
+ * `scroll` のスクロールの位置が変わらなくなると解決する Promise を返す。
+ * `scrollend` を持たないブラウザでも止まったことが分かるよう、位置をフレームごとに読む。
+ */
+function waitForScrollStop(scroll: HTMLElement): Promise<void> {
+  return new Promise((resolve) => {
+    let previousTop = scroll.scrollTop;
+    let stillFrames = 0;
+
+    function check(): void {
+      stillFrames = scroll.scrollTop === previousTop ? stillFrames + 1 : 0;
+      previousTop = scroll.scrollTop;
+
+      if (stillFrames >= STILL_FRAME_COUNT) {
+        resolve();
+        return;
+      }
+
+      requestAnimationFrame(check);
+    }
+
+    requestAnimationFrame(check);
   });
 }

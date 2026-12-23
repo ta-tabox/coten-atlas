@@ -5,7 +5,13 @@
  * jsdom は配置を計算しないので、スクロールの位置と、最後のエピソードまで辿り着けることは `tests/e2e/mobile-sheet.spec.ts` が検証する。
  */
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
@@ -162,28 +168,58 @@ describe("SeriesDetailSheetBody", () => {
     expect(togglePopover).not.toHaveBeenCalled();
 
     await act(async () => finish());
-
-    expect(togglePopover).toHaveBeenCalledExactlyOnceWith({
-      force: true,
-      source: episodeRow(),
-    });
+    await waitFor(() =>
+      expect(togglePopover).toHaveBeenCalledExactlyOnceWith({
+        force: true,
+        source: episodeRow(),
+      }),
+    );
   });
 
   it("シートの広がる動きが途中で打ち切られたら、配信のリンクを開かない", async () => {
     const { cancel } = renderWithSheetMotion();
 
     fireEvent.click(episodeRow());
-    await act(async () => cancel());
+    await act(async () => {
+      cancel();
+
+      // 開く不具合があれば、スクロールが止まるのを待った後に開くので、それより長く待ってから見る。
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
 
     expect(togglePopover).not.toHaveBeenCalled();
   });
 
-  it("シートが動いていなければ、エピソードの行の開閉をブラウザに任せる", () => {
-    render(<SheetFixture />);
+  it("full の段でエピソードの行を押すと、待たずに配信のリンクを開き、スクロールしない", async () => {
+    render(<SheetFixture stage="full" />);
     Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
+
+    await act(async () => fireEvent.click(episodeRow()));
+
+    expect(togglePopover).toHaveBeenCalledExactlyOnceWith({
+      force: true,
+      source: episodeRow(),
+    });
+    expect(Element.prototype.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("配信のリンクが開いているエピソードの行を押すと、閉じるのをブラウザに任せ、リンクを開き直さない", () => {
+    const { container } = render(<SheetFixture />);
+    const popover = container.querySelector("[data-listen-popover]");
+
+    if (popover === null) {
+      throw new Error("配信のリンクの並びが描かれていない");
+    }
+
+    // jsdom は ToggleEvent を持たない。
+    fireEvent(
+      popover,
+      Object.assign(new Event("toggle"), { newState: "open" }),
+    );
 
     // fireEvent は、既定の動作が止められると false を返す。
     expect(fireEvent.click(episodeRow())).toBe(true);
+    expect(togglePopover).not.toHaveBeenCalled();
   });
 
   it("近い主題のシリーズを押すと、そのシリーズの id で onSelect を呼ぶ", () => {
