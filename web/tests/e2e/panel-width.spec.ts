@@ -1,5 +1,5 @@
 /**
- * デスクトップの幅で、一覧パネルのモードのタブの文言とシリーズの名前が一行に収まるかを見る。
+ * デスクトップの幅で、一覧パネルのモードのタブの文言とシリーズの名前が収まるかを見る。
  * パネルの位置と地図の視野の余白の一致は `panel-clearance.spec.ts` が見る。
  */
 
@@ -10,8 +10,8 @@ import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 const CATALOG = path.join(exportRoot(), "../../catalog");
 
-/** 一行に収める名前の長さの上限（文字数）で、これより長い名前は 2 行を許す。 */
-const ONE_LINE_TITLE_LENGTH = 13;
+/** 省略せずに全文を出す名前の長さの上限（文字数）。 */
+const FULL_TITLE_LENGTH = 13;
 
 test.beforeEach(({ page }) => {
   test.skip(getViewport(page).width < 768, "一覧パネルはデスクトップの幅だけ");
@@ -38,7 +38,7 @@ test("モードのタブの文言は、タブからはみ出さず一行に収�
   }
 });
 
-test("13 文字までのシリーズの名前は、選択中の行でも一行に収まる", async ({
+test(`${FULL_TITLE_LENGTH} 文字までのシリーズの名前は、選択中の行でも省略されない`, async ({
   page,
 }) => {
   const series: { title: string }[] = JSON.parse(
@@ -46,7 +46,7 @@ test("13 文字までのシリーズの名前は、選択中の行でも一行�
   );
   const titles = series
     .map((row) => row.title)
-    .filter((title) => [...title].length <= ONE_LINE_TITLE_LENGTH);
+    .filter((title) => [...title].length <= FULL_TITLE_LENGTH);
   const server = await openExport(page, exportRoot(), { pagePath: "/" });
 
   try {
@@ -68,22 +68,50 @@ test("13 文字までのシリーズの名前は、選択中の行でも一行�
         Number.parseFloat(getComputedStyle(element).fontSize),
     );
 
-    expect(widthInEm).toBeGreaterThanOrEqual(ONE_LINE_TITLE_LENGTH);
+    expect(widthInEm).toBeGreaterThanOrEqual(FULL_TITLE_LENGTH);
 
     // 全シリーズは一度に一覧へ並ばないので、一つの行の名前を差し替えて測る。
-    const wrapped = await seriesTitle.evaluate((element, titles) => {
-      element.textContent = "あ";
-      const lineHeight = element.getBoundingClientRect().height;
+    const truncated = await seriesTitle.evaluate(
+      (element, titles) =>
+        titles.filter((title) => {
+          element.textContent = title;
 
-      return titles.filter((title) => {
-        element.textContent = title;
-
-        return element.getBoundingClientRect().height > lineHeight;
-      });
-    }, titles);
+          return element.scrollWidth > element.clientWidth;
+        }),
+      titles,
+    );
 
     expect(titles.length).toBeGreaterThan(0);
-    expect(wrapped).toEqual([]);
+    expect(truncated).toEqual([]);
+  } finally {
+    server.close();
+  }
+});
+
+test("カードの幅を超えるシリーズの名前は、折り返さず末尾を省略する", async ({
+  page,
+}) => {
+  const server = await openExport(page, exportRoot(), { pagePath: "/" });
+
+  try {
+    const seriesTitle = page
+      .locator('[data-section="on-map"] [data-series-title]')
+      .first();
+
+    await expect(seriesTitle).toHaveCSS("text-overflow", "ellipsis");
+
+    // カードの幅を超える名前はカタログに無いので、長い名前へ差し替えて測る。
+    const measured = await seriesTitle.evaluate((element) => {
+      const height = element.getBoundingClientRect().height;
+      element.textContent = "あ".repeat(40);
+
+      return {
+        addedHeight: element.getBoundingClientRect().height - height,
+        isCut: element.scrollWidth > element.clientWidth,
+      };
+    });
+
+    expect(measured).toEqual({ addedHeight: 0, isCut: true });
   } finally {
     server.close();
   }
