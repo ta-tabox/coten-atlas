@@ -33,8 +33,9 @@ export default function SeriesListModeTab({
       className={`flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-control-inner px-1 text-[0.8125rem] whitespace-nowrap font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
+      {/* 件数の桁数が変わっても名前の位置が変わらないよう、3 桁が収まる幅を常に空けておく。 */}
       <span
-        className={`text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
+        className={`min-w-6.5 text-center text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
       >
         {count}
       </span>

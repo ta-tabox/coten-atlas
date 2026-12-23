@@ -1,5 +1,5 @@
 /**
- * デスクトップの幅で、一覧パネルのモードのタブの文言とシリーズの名前が収まるかを見る。
+ * デスクトップの幅で、一覧パネルのモードのタブの文言とシリーズの名前が収まるかと、タブの名前が件数の桁数で動かないかを見る。
  * パネルの位置と地図の視野の余白の一致は `panel-clearance.spec.ts` が見る。
  */
 
@@ -30,6 +30,38 @@ test("モードのタブの文言は、タブからはみ出さず一行に収�
     );
 
     expect(overflows).toEqual([0, 0]);
+  } finally {
+    server.close();
+  }
+});
+
+test("地図のシリーズの件数が 1 桁・2 桁・3 桁のどれでも、タブの名前の位置は変わらない", async ({
+  page,
+}) => {
+  const server = await openExport(page, exportRoot(), { pagePath: "/" });
+
+  try {
+    const tab = page.getByRole("button", { name: /^地図のシリーズ/ });
+
+    // 件数はカタログの中身で変わるので、描いた数字を書き換えて桁数を揃える。
+    const labelLefts = await tab.evaluate((button) => {
+      const count = button.querySelector("span");
+      const label = document.createRange();
+
+      if (count === null || button.firstChild === null) {
+        throw new Error("タブに名前か件数が無い");
+      }
+
+      label.selectNode(button.firstChild);
+
+      return ["8", "88", "888"].map((text) => {
+        count.textContent = text;
+
+        return label.getBoundingClientRect().left;
+      });
+    });
+
+    expect(labelLefts).toEqual([labelLefts[0], labelLefts[0], labelLefts[0]]);
   } finally {
     server.close();
   }

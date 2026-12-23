@@ -211,6 +211,28 @@ test("era の段では、取っ手の下にトグル・era スライダー・タ
   });
 });
 
+test("地図の件数が 1 桁・2 桁・3 桁のどれでも、トグルの幅は変わらない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async () => {
+    const toggle = modeToggle(page);
+    const count = toggle
+      .getByRole("button", { name: /^地図/ })
+      .getByText(/^\d+$/);
+    const widths: number[] = [];
+
+    // 件数はカタログの中身で変わるので、描いた数字を書き換えて桁数を揃える。
+    for (const text of ["8", "88", "888"]) {
+      await count.evaluate((element, value) => {
+        element.textContent = value;
+      }, text);
+      widths.push((await getRect(toggle)).width);
+    }
+
+    expect(widths).toEqual([widths[0], widths[0], widths[0]]);
+  });
+});
+
 test("closed の段では、トグル・era スライダー・タグの列が画面に出ず、シートは取っ手の高さだけになる", async ({
   page,
 }) => {

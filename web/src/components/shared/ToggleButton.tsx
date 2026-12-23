@@ -57,8 +57,9 @@ export default function ToggleButton({
     >
       {label}
       {count !== null && (
+        // 件数の桁数が変わってもボタンの幅が変わらないよう、3 桁が収まる幅を常に空けておく。
         <span
-          className={`text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
+          className={`min-w-6.5 text-center text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
         >
           {count}
         </span>
