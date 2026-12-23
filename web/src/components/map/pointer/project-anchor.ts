@@ -10,7 +10,7 @@ import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 
 /**
  * 地図に重ねる要素（候補の一覧・ツールチップ）が指す代表点の、経度と緯度と画面上の位置。
- * `coordinates` は代表点の経度と緯度で、地図が動いても変わらない。
+ * `coordinates` は代表点の経度と緯度で、経度は地図の移動で指す世界のコピーが替わると 360 度の整数倍だけ変わる。
  * `anchor` は `coordinates` を地図の現在の表示で画面上の位置（地図の表示領域の左上を原点とする px）にした値で、地図が動くたびに古くなる。
  * `use-overlap-candidates.ts` の `OverlapState` と `use-hover-tooltip.ts` の `HoverState` が、この形を含む。
  */
@@ -20,14 +20,29 @@ type OverlayPoint = {
 };
 
 /**
- * `overlayPoint` の経度と緯度を地図の現在の表示で画面上の位置にし、`anchor` だけを差し替えた状態を返す。
+ * `overlayPoint` の代表点を地図の現在の表示で画面上の位置にし、`anchor` と経度を差し替えた状態を返す。
+ * 世界のコピーのうち、画面上の位置が直前の `anchor` に最も近いものを選ぶ。
+ *
+ * 地図の中心の経度は ±180 度をまたぐと 360 度飛ぶので、経度を固定すると、移動の途中で反対のコピーを指す。
  * React の更新関数は前の状態を入力にするので、`overlayPoint` は書き換えず、新しい値を返す。
  */
 export function withProjectedAnchor<T extends OverlayPoint>(
   overlayPoint: T,
   map: Pick<MapRef, "project">,
 ): T {
-  const { x, y } = map.project(overlayPoint.coordinates);
+  const [longitude, latitude] = overlayPoint.coordinates;
+  const copies = [longitude, longitude - 360, longitude + 360].map((copy) => {
+    const coordinates: [number, number] = [copy, latitude];
+    const { x, y } = map.project(coordinates);
 
-  return { ...overlayPoint, anchor: { x, y } };
+    return { coordinates, anchor: { x, y } };
+  });
+  const distanceFromLast = (x: number) => Math.abs(x - overlayPoint.anchor.x);
+  const nearest = copies.reduce((best, copy) =>
+    distanceFromLast(copy.anchor.x) < distanceFromLast(best.anchor.x)
+      ? copy
+      : best,
+  );
+
+  return { ...overlayPoint, ...nearest };
 }
