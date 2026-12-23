@@ -2274,10 +2274,10 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
   });
 
   /** シートの取っ手の下に置いたトグルで、横断テーマを開くか（`isOpen`）を選ぶ。 */
-  function pressSheetModeTab(isOpen: boolean): void {
+  function pressSheetModeToggle(isOpen: boolean): void {
     act(() =>
       propsOfElement(
-        bottomSheetProps().modeTabs,
+        bottomSheetProps().modeSwitch,
         SeriesListModeToggle,
       ).onCrossThemeOpenChange(isOpen),
     );
@@ -2290,7 +2290,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
 
   it("トグルでモードに入ると、シートを full の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
+    pressSheetModeToggle(true);
 
     expect(bottomSheetProps().stage).toBe("full");
     expect(bottomSheetProps().eraSlider?.slider).toBe(false);
@@ -2305,13 +2305,13 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
 
   it("モードの中で選んだシリーズの詳細のシートはモードのトグルを置かず、× で選択が外れて full の段の横断テーマの一覧へ戻る", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
+    pressSheetModeToggle(true);
 
     vi.useFakeTimers();
     act(() => sheetListProps().onSelect("okane-no-rekishi"));
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
 
-    expect(detailSheetProps().modeTabs).toBeNull();
+    expect(detailSheetProps().modeSwitch).toBeNull();
 
     act(() => {
       getChildProps(SeriesDetailSheetBody).onDeselect();
@@ -2326,7 +2326,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
 
   it("モードの中でシリーズを選んでも、シートを full の段のまま保つ", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
+    pressSheetModeToggle(true);
 
     vi.useFakeTimers();
     act(() => sheetListProps().onSelect("okane-no-rekishi"));
@@ -2339,8 +2339,8 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
   it("トグルの「地図」でモードから出ると、モードに入る前の段によらず、シートを era の段にする", async () => {
     await renderMapCanvas();
     act(() => bottomSheetProps().onStageChange("list"));
-    pressSheetModeTab(true);
-    pressSheetModeTab(false);
+    pressSheetModeToggle(true);
+    pressSheetModeToggle(false);
 
     expect(bottomSheetProps().stage).toBe("era");
   });
@@ -2354,8 +2354,8 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
 
   it("トグルの「地図」で、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
-    pressSheetModeTab(false);
+    pressSheetModeToggle(true);
+    pressSheetModeToggle(false);
 
     expect(sheetListProps().isCrossThemeOpen).toBe(false);
     expect(hasChildWithData("data-cross-theme-notice")).toBe(false);

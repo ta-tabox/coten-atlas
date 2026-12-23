@@ -35,12 +35,12 @@ test("一覧の切り替えで横断テーマのモードに入り、シリー�
   page,
 }) => {
   const veil = page.locator("[data-cross-theme-veil]");
-  const modeTabs = page.locator("[data-mode-tabs]");
+  const modeSwitch = page.locator("[data-mode-switch]");
   const crossThemeSection = page.getByRole("region", { name: "横断テーマ" });
 
   await expect(veil).toHaveCount(0);
 
-  await modeTabs.getByRole("button", { name: /横断テーマ/ }).click();
+  await modeSwitch.getByRole("button", { name: /横断テーマ/ }).click();
 
   await expect(veil).toBeVisible();
   await expect(page.locator("[data-cross-theme-notice]")).toBeVisible();
@@ -58,7 +58,7 @@ test("一覧の切り替えで横断テーマのモードに入り、シリー�
     await page.getByRole("button", { name: "選択を解除" }).click();
   }
 
-  await modeTabs.getByRole("button", { name: /^地図/ }).click();
+  await modeSwitch.getByRole("button", { name: /^地図/ }).click();
 
   await expect(veil).toHaveCount(0);
   await expect(crossThemeSection).toHaveCount(0);

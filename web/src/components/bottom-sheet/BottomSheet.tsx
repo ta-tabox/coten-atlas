@@ -2,7 +2,7 @@
 
 /**
  * 画面の下から引き出す 1 枚のシートの枠を描く。
- * 枠は取っ手の行・`modeTabs` を置く見出しの行・era スライダーを入れる領域・`tagFilter` の行・`children` を入れるスクロールの領域で構成し、`modeTabs`・`tagFilter`・`children` の中身は知らない。
+ * 枠は取っ手の行・`modeSwitch` を置く見出しの行・era スライダーを入れる領域・`tagFilter` の行・`children` を入れるスクロールの領域で構成し、`modeSwitch`・`tagFilter`・`children` の中身は知らない。
  *
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
  * どちらも props で受け取り、ドラッグとタップが決めた段を `onStageChange`、era スライダーを出す操作を `eraSlider` の `onShownChange` で返す。
@@ -64,7 +64,7 @@ type BottomSheetProps = {
    * 取っ手の行の下の見出しの行の左端に、`closed` 以外の段で出す、一覧の区画を切り替える部品。
    * null なら置かない。
    */
-  modeTabs: ReactNode;
+  modeSwitch: ReactNode;
   /**
    * `era` の段と、`list` の段で出す設定のときに、取っ手の下へ出す era スライダー。
    * null なら `era` の段の高さを、`children` の中の `data-sheet-era-end` の要素の下端までにする。
@@ -140,7 +140,7 @@ export default function BottomSheet({
   onStageChange,
   label,
   testId,
-  modeTabs,
+  modeSwitch,
   eraSlider,
   tagFilter,
   onTargetHeightChange,
@@ -315,14 +315,14 @@ export default function BottomSheet({
       </div>
 
       {/* 幅が足りない端末では、era スライダーを出し直すボタンを次の行へ送る。 */}
-      {(modeTabs !== null || restoreEraSliderButton) && (
+      {(modeSwitch !== null || restoreEraSliderButton) && (
         <div
           ref={headingRowRef}
           data-sheet-region
           data-open={stage !== SHEET_STAGE.closed}
           className="flex flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
         >
-          {modeTabs}
+          {modeSwitch}
           {restoreEraSliderButton}
         </div>
       )}

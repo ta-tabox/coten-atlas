@@ -25,7 +25,7 @@ export default function SeriesListModeTabs({
 }: SeriesListModeTabsProps) {
   return (
     <div
-      data-mode-tabs
+      data-mode-switch
       className="grid grid-cols-2 gap-0.5 rounded-control border border-rule bg-rule/35 p-0.75 font-body"
     >
       <SeriesListModeTab

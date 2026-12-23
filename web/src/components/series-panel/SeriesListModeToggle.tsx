@@ -19,7 +19,7 @@ export default function SeriesListModeToggle({
 }: ComponentProps<typeof SeriesListModeTabs>) {
   return (
     <div
-      data-mode-tabs
+      data-mode-switch
       className="flex w-fit rounded-control bg-ink/9 p-px font-body"
     >
       <SeriesListModeToggleButton

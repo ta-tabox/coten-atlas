@@ -86,7 +86,7 @@ export default function MobileMapSheet({
           onStageChange={onListStageChange}
           label={list.isCrossThemeOpen ? "横断テーマ" : "シリーズ一覧"}
           testId="bottom-sheet"
-          modeTabs={
+          modeSwitch={
             <SeriesListModeToggle
               isCrossThemeOpen={list.isCrossThemeOpen}
               seriesOnMapCount={list.seriesOnMap.length}
@@ -135,7 +135,7 @@ export default function MobileMapSheet({
             onStageChange={onDetailStageChange}
             label="シリーズの詳細"
             testId="detail-sheet"
-            modeTabs={null}
+            modeSwitch={null}
             eraSlider={null}
             onTargetHeightChange={onTargetHeightChange}
           >

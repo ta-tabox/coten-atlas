@@ -149,7 +149,7 @@ const CLOSED_SWIPE_PX = 120;
 
 /** 一覧のシートの、一覧を切り替えるトグルを返す。 */
 function modeToggle(page: Page): Locator {
-  return page.getByTestId("bottom-sheet").locator("[data-mode-tabs]");
+  return page.getByTestId("bottom-sheet").locator("[data-mode-switch]");
 }
 
 /** 一覧のシートの、タグの絞り込みの列を返す。 */

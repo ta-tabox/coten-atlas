@@ -88,7 +88,7 @@ function renderSheet(
       onStageChange={onStageChange}
       label="一覧"
       testId="bottom-sheet"
-      modeTabs={<div data-mode-tabs>切り替え</div>}
+      modeSwitch={<div data-mode-switch>切り替え</div>}
       tagFilter={<p>タグ</p>}
       eraSlider={{
         slider: <p>スライダー</p>,
@@ -479,7 +479,7 @@ describe("BottomSheet の出典表記の位置", () => {
           onStageChange={vi.fn()}
           label="詳細"
           testId="detail-sheet"
-          modeTabs={null}
+          modeSwitch={null}
           eraSlider={null}
           onTargetHeightChange={vi.fn()}
         >
@@ -504,7 +504,7 @@ describe("BottomSheet の出典表記の位置", () => {
           onStageChange={vi.fn()}
           label="一覧"
           testId="bottom-sheet"
-          modeTabs={null}
+          modeSwitch={null}
           eraSlider={null}
           onTargetHeightChange={onTargetHeightChange}
         >
