@@ -53,9 +53,9 @@ test("タブで横断テーマのモードに入り、シリーズを選んで�
     page.getByRole("heading", { level: 2, name: CROSS_THEME_TITLE }),
   ).toBeVisible();
 
-  // スマホの幅のシートは、詳細を出している間はタブを出さないので、詳細の「一覧へ」で一覧へ戻ってからタブを押す。
+  // スマホの幅のシートは、詳細を出している間はモードのタブを出さないので、詳細の見出しの × で一覧へ戻ってからモードのタブを押す。
   if (!isDesktopWidth(page)) {
-    await page.getByRole("button", { name: "一覧へ" }).click();
+    await page.getByRole("button", { name: "選択を解除" }).click();
   }
 
   await modeTabs.getByRole("button", { name: /地図のシリーズ/ }).click();

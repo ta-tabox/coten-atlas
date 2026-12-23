@@ -185,12 +185,15 @@ export default function BottomSheet({
       sheet.offsetHeight -
       sheet.clientHeight;
 
+    // 中身をスクロールした後に測っても `era` の段の高さが縮まないよう、`data-sheet-scroll` の枠がスクロールした分を足す。
     const eraEnd = sheet.querySelector("[data-sheet-era-end]");
+    const scrolledPx = eraEnd?.closest("[data-sheet-scroll]")?.scrollTop ?? 0;
     const era =
       eraEnd === null
         ? closed + (eraContent?.offsetHeight ?? 0)
         : eraEnd.getBoundingClientRect().bottom -
           sheet.getBoundingClientRect().top +
+          scrolledPx +
           ERA_END_GAP_PX;
 
     setMeasured((previous) =>

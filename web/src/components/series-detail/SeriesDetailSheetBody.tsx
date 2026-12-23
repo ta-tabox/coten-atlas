@@ -1,0 +1,236 @@
+"use client";
+
+/**
+ * スマホの幅のシートに置く、シリーズ 1 件の詳細の中身を描く部品を置く。
+ * デスクトップの幅の詳細カードの中身は持たず、`SeriesDetailBody` が持つ。
+ *
+ * 題はスクロールの外に置き、年代と地名・札・タブの行・選んだタブの中身を一つのスクロールに並べる。
+ * タブの行はスクロールの上端に留まるので、中身を読み進めても題とタブが残る。
+ * シートの段は持たず、`stage` で受け取り、広げる操作を `onStageChange` で返す。
+ */
+
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
+import { waitForSheetMotion } from "@/components/bottom-sheet/sheet-motion";
+import { readReducedMotion } from "@/components/motion/reduced-motion";
+import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import EpisodeList from "@/components/series-detail/EpisodeList";
+import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
+import SeriesDetailDeselectButton from "@/components/series-detail/SeriesDetailDeselectButton";
+import SeriesDetailTabs, {
+  type SeriesDetailTab,
+  type SeriesDetailTabId,
+} from "@/components/series-detail/SeriesDetailTabs";
+import SeriesLabels from "@/components/series-detail/SeriesLabels";
+import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
+import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
+import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+
+/** タブと、そのタブを選ぶと出す中身。 */
+type DetailSection = SeriesDetailTab & {
+  /** false なら、タブも中身も出さない。 */
+  isShown: boolean;
+  content: ReactNode;
+  /**
+   * このタブを選んでいる間、タブの行の右端に置く操作。
+   * null なら置かない。
+   */
+  action: ReactNode;
+};
+
+type SeriesDetailSheetBodyProps = SeriesDetailValues & {
+  stage: SheetStage;
+  onStageChange: (stage: SheetStage) => void;
+  onSelect: (seriesId: string) => void;
+  /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
+  onDeselect: () => boolean;
+};
+
+/**
+ * `series` の題・年代と地名・札と、エピソードと近い主題を切り替えるタブを描く。
+ * タブを押すとシートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールする。
+ * `full` の段を離れると、年代と地名から見えるよう先頭へ戻す。
+ */
+export default function SeriesDetailSheetBody({
+  series,
+  placeName,
+  episodes,
+  relatedSeries,
+  stage,
+  onStageChange,
+  onSelect,
+  onDeselect,
+}: SeriesDetailSheetBodyProps) {
+  const isSheetShown = useIsSheetShown();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [selectedId, setSelectedId] = useState<SeriesDetailTabId>("episodes");
+  const [wasSheetShown, setWasSheetShown] = useState(isSheetShown);
+
+  // シートは閉じた後も中身を描き続けるので、同じシリーズを開き直したときに、前に選んだタブを残さない。
+  if (isSheetShown !== wasSheetShown) {
+    setWasSheetShown(isSheetShown);
+
+    if (isSheetShown) {
+      setSelectedId("episodes");
+    }
+  }
+
+  const sections: DetailSection[] = [
+    {
+      id: "episodes",
+      label: "エピソード",
+      count: null,
+      isShown: true,
+      content: <EpisodeList state={episodes} waitBeforeOpen={expandSheet} />,
+      action: (
+        <div className="rounded-full border border-rule px-1">
+          <YouTubeChannelLink />
+        </div>
+      ),
+    },
+    {
+      id: "related",
+      label: "近い主題",
+      count: relatedSeries.length,
+      isShown: relatedSeries.length > 0,
+      content: (
+        <div className="pt-3">
+          <RelatedSeriesList
+            relatedSeries={relatedSeries}
+            onSelect={onSelect}
+          />
+        </div>
+      ),
+      action: null,
+    },
+  ];
+  const shownSections = sections.filter((section) => section.isShown);
+  const selected =
+    shownSections.find((section) => section.id === selectedId) ??
+    shownSections[0];
+
+  useEffect(() => {
+    if (stage !== SHEET_STAGE.full) {
+      scrollHeaderTo(scrollRef.current, sectionRef.current, "shown");
+    }
+  }, [stage]);
+
+  /**
+   * シートを `full` の段へ広げ、広がる動きがあれば、終わると解決する Promise を返す。
+   * 動きが無ければ null を返す。
+   */
+  function expandSheet(): Promise<boolean> | null {
+    const scroll = scrollRef.current;
+
+    if (scroll === null) {
+      return null;
+    }
+
+    // 段を変えた描画を終えないと、シートの高さの動きが始まらず、待つ相手を取れない。
+    flushSync(() => onStageChange(SHEET_STAGE.full));
+
+    return waitForSheetMotion(scroll);
+  }
+
+  /** 押したタブ（`id`）の中身を先頭から見せ、シートを `full` の段へ広げる。 */
+  function pressTab(id: SeriesDetailTabId): void {
+    flushSync(() => {
+      setSelectedId(id);
+      onStageChange(SHEET_STAGE.full);
+    });
+    scrollHeaderTo(scrollRef.current, sectionRef.current, "hidden");
+  }
+
+  /**
+   * スクロールが札の途中で止まったら、先頭か区画の上端のうち近い方へ動かし、題の下に切れた札を残さない。
+   * CSS の scroll snap は、一覧の末尾を行き過ぎて跳ね返るブラウザで、区画の上端まで戻してしまうので使わない。
+   */
+  function settleHeader(): void {
+    const scroll = scrollRef.current;
+    const section = sectionRef.current;
+
+    if (scroll === null || section === null) {
+      return;
+    }
+
+    const { scrollTop } = scroll;
+    const { offsetTop } = section;
+
+    // スクロールの位置は端数を持ち、動かした先に 1px 届かないことがあるので、その差では動かし直さない。
+    if (scrollTop >= 1 && scrollTop <= offsetTop - 1) {
+      scrollHeaderTo(
+        scroll,
+        section,
+        scrollTop < offsetTop / 2 ? "shown" : "hidden",
+      );
+    }
+  }
+
+  return (
+    <>
+      <div className="flex items-start gap-3">
+        <h2 className="grow font-heading text-[1.2rem] font-bold text-heading">
+          {series.title}
+        </h2>
+        <SeriesDetailDeselectButton onDeselect={onDeselect} />
+      </div>
+
+      {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。 */}
+      <div
+        ref={scrollRef}
+        data-sheet-scroll
+        onScrollEnd={settleHeader}
+        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar"
+      >
+        {/* 年代も地名も無いシリーズでは高さが 0 になり、`era` の段は題の下端までになる。 */}
+        <div data-sheet-era-end>
+          <SeriesPeriodPlace series={series} placeName={placeName} />
+        </div>
+        {/* スクロールの位置は整数へ丸められて区画の上端に 1px 届かないことがあるので、下に余白を置き、隠した札の下端を見せない。 */}
+        <div className="pb-1">
+          <SeriesLabels series={series} />
+        </div>
+
+        {/* 中身が短いタブでも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。 */}
+        <section
+          ref={sectionRef}
+          aria-label={selected.label}
+          className="min-h-full"
+        >
+          <div className="sticky top-0 z-10 bg-paper">
+            <SeriesDetailTabs
+              tabs={shownSections}
+              selectedId={selected.id}
+              onPress={pressTab}
+              action={selected.action}
+            />
+          </div>
+          {selected.content}
+        </section>
+      </div>
+    </>
+  );
+}
+
+/**
+ * スクロールの枠（`scroll`）を、年代と地名と札が見える先頭（`shown`）か、区画（`section`）が上端に来てそれらが隠れる位置（`hidden`）へ動かす。
+ * 区画の途中まで読み進めていれば、まず動きなしで区画の先頭へ戻し、長い一覧を通り過ぎる動きを見せない。
+ * 動きを減らす設定の端末では、すべて動きなしで移す。
+ */
+function scrollHeaderTo(
+  scroll: HTMLElement | null,
+  section: HTMLElement | null,
+  header: "shown" | "hidden",
+): void {
+  if (scroll === null || section === null) {
+    return;
+  }
+
+  scroll.scrollTop = Math.min(scroll.scrollTop, section.offsetTop);
+  scroll.scrollTo({
+    top: header === "hidden" ? section.offsetTop : 0,
+    behavior: readReducedMotion() ? "auto" : "smooth",
+  });
+}

@@ -59,11 +59,23 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 入っていないと L4 と L5 だけが落ちる。
 入れるのは §3 の準備（`pnpm exec playwright install chromium webkit` と、WebKit の OS の依存の `pnpm exec playwright install-deps webkit`）である。
 
-- **赤のままコミットしない。** 回し方は「`pnpm check` → 緑ならコミット」
+コミットと push の前に、次の表のコマンドを回す。
+コマンドが一つでも失敗したら、直して通るまで、コミットも push もしない。
+
+| 時点                                   | 回すコマンド                                                           | 通ると担保すること                             | 担保しないこと                               |
+| -------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
+| コミット                               | `pnpm check:static`                                                    | 型・規約・ユニットテスト（L0〜L2）             | ビルドとブラウザでの動き（L3〜L5）           |
+| 画面の操作・配置・動きを変えたコミット | `pnpm check:static`・`pnpm build`・`pnpm e2e tests/e2e/<名前>.spec.ts` | L0〜L3 と、変えた画面の操作と配置（L5 の一部） | 配信物の自足（L4）と、ほかの画面の操作と配置 |
+| push                                   | `pnpm check`                                                           | すべての段（L0〜L5）                           | 人間の目視に任せる見た目と手触り             |
+
+- `pnpm e2e` に渡す spec は、画面を変えた人が選ぶ
+  選べなければ、引数を付けずに `pnpm e2e` で全部を回す
+- `pnpm e2e` は `out/` を開くので、先に `pnpm build` を回さないと変更の前の画面を検査する
 - 口を増やさない。切り分けのために個別スクリプトを単体で叩くのは構わないが、
   「これが緑なら閉じてよい」と言えるのは `pnpm check` だけ
-- 機械判定を `pnpm check` の一本にする理由は [ADR-20260914-pnpm-check-current-form（判定を `pnpm check` の一本にする）](adr/20260914-pnpm-check-current-form.md) が持つ
-- CI も同じ一本を回す（`.github/workflows/check.yml`）
+- 機械判定を `pnpm check` の一本にし、段ごとに回す時点を分ける理由は [ADR-20261222-pnpm-check-parallel-ci（判定の口と、段を回す時点）](adr/20261222-pnpm-check-parallel-ci.md) が持つ
+- CI は `pnpm check` と同じ段を並列のジョブに分けて回す（`.github/workflows/check.yml`）
+  連鎖へ段を足すときは、`check.yml` のジョブへも足す
 
 ランタイムの版は `mise.toml` の `[tools]` が固定する（node / pnpm）。
 固定を立てずに走らせると、手元と CI と意味が揃わない。
@@ -85,6 +97,8 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 `Check` と自動レビューは起動条件が違うので、push の後に待つものを取り違えない。
 
 - **`Check`（`check.yml`）は PR への push ごとに走る**。`pull_request` にフィルタを置いていないので、md 一枚の変更でも回る
+  main の必須の検査は、すべてのジョブの結果をまとめるジョブ `check` だけである
+  `docs/`・`.claude/`・md だけを変える PR では、ビルドとブラウザを立てる段（L3〜L5）のジョブ `browser` が skipped になる
   同期のボットが開く PR（ブランチ `sync/episodes`）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
 - **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
@@ -186,20 +200,31 @@ mise が無いときも `scripts/cloud-session.sh` は止まり、`/root/coten-a
 手元（リポジトリ本体と worktree）・リモート・CI は、次の同じものを揃えてから `pnpm check` を回す。
 手元の準備は何度走らせても同じ状態に落ち着き、人間はリポジトリのルートで `bash scripts/setup.sh` を叩けば同じものが揃う。
 
-| 揃えるもの                                 | 正                                              | 手元                                  | リモート                                        | CI            |
-| ------------------------------------------ | ----------------------------------------------- | ------------------------------------- | ----------------------------------------------- | ------------- |
-| git のフックの向き先（相対の `.githooks`） | `.githooks/`                                    | `scripts/setup.sh`                    | `scripts/setup.sh`                              | 揃えない      |
-| ランタイム                                 | `mise.toml`                                     | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `mise-action` |
-| 依存                                       | `web/pnpm-lock.yaml`                            | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml`   |
-| pnpm の store の置き場                     | `web/pnpm-workspace.yaml` の `storeDir`         | pnpm が読む                           | pnpm が読む                                     | pnpm が読む   |
-| smoke テストのブラウザ（Chromium・WebKit） | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`（§4）               | `check.yml`   |
-| WebKit の OS の依存                        | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`（root のときだけ） | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml`   |
+| 揃えるもの                                 | 正                                              | 手元                                  | リモート                                        | CI                     |
+| ------------------------------------------ | ----------------------------------------------- | ------------------------------------- | ----------------------------------------------- | ---------------------- |
+| git のフックの向き先（相対の `.githooks`） | `.githooks/`                                    | `scripts/setup.sh`                    | `scripts/setup.sh`                              | 揃えない               |
+| ランタイム                                 | `mise.toml`                                     | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `mise-action`          |
+| 依存                                       | `web/pnpm-lock.yaml`                            | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml`            |
+| pnpm の store の置き場                     | `web/pnpm-workspace.yaml` の `storeDir`         | pnpm が読む                           | pnpm が読む                                     | pnpm が読む            |
+| smoke テストのブラウザ（Chromium・WebKit） | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`（§4）               | `check.yml` のイメージ |
+| WebKit の OS の依存                        | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`（root のときだけ） | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml` のイメージ |
 
 `core.hooksPath` を絶対パスにすると、worktree の `.githooks` を直しても本体の版が走る。
 worktree ごとの設定（`extensions.worktreeConfig`）に残った値は共有の設定より優先されるので、`scripts/setup.sh` は先にそれを消す。
 
 pnpm の既定の store は OS と版で変わるので、本体と worktree が違う store から依存を張ると、`pnpm install` と `pnpm exec` の前の依存の検査が `ERR_PNPM_UNEXPECTED_STORE` で止まる。
 `.npmrc` の `store-dir` は pnpm 11 では効かず、`web/pnpm-workspace.yaml` の `storeDir` が効く。
+
+### Playwright の版を上げる
+
+`@playwright/test` の版は、CI が使うイメージの版と同じコミットで上げる。
+
+1. `web/` で `pnpm up @playwright/test@<版>` を打つ
+2. `check.yml` と `claude.yml` の `image:` のタグを `v<版>-noble` に直す
+3. `bash scripts/setup.sh` を打ち、手元のブラウザを新しい版に揃える
+4. `web/` で `pnpm check` を回す
+
+イメージのタグを直し忘れると、`web/tests/playwright-image.test.ts` が落ち、直すファイルとタグを告げる。
 
 ## 4. コンテナの外向き通信
 
@@ -242,7 +267,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 | クラウド環境のネットワーク設定         | 許可ドメイン（§4）                                                                                        |
 | `.claude/skills/`                      | 同梱の規約 skill。外部由来のものの出所は各 skill の `SOURCE.md` が持つ                                    |
 | `mise.toml`（ルート）                  | `[tools]` のみ。ランタイム版の固定。`mise-action` もルートで読む                                          |
-| `web/package.json`                     | `pnpm check` を含む scripts                                                                               |
+| `web/package.json`                     | `pnpm check` と `pnpm check:static` を含む scripts                                                        |
 | リポジトリの Actions の secrets        | 定期実行の同期が読む Spotify の認証情報（`.github/workflows/sync.yml` の job `sync` の「Sync feed」の段） |
 
 リモートで効かせたい設定はリポジトリに置く。
@@ -280,6 +305,9 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
   `gh api` はコマンド名が一つで、前方一致では読み取りと書き込みを分けられない
   全部を ask にすると、`gh issue comment` と同じく戻せるレビューの読み取りや返信まで毎回訊かれる
   フックが訊かずに通すのは、読み取り・コメント投稿・PR と issue の作成・PR 自体の書き換え・レビュースレッドの resolve だけである
+- **`git push` の後ろに `gh api` を連ねた呼び出しと、変数や `$( )` を含む `gh api` が承認待ちになる理由**
+  `guard-force-push.sh` は `push` より後ろにある `gh api` の `-f` も force push のフラグと判定し、Claude Code は変数や `$( )` を含む `gh api` を allow の規則だけでは通さない
+  避ける書き方は `CLAUDE.md`「git」節が持つ
 - **`pnpm check` を構成する個別のスクリプトを allow に置く**
   失敗の切り分けで単体で打つ
 - **deny の `.env*` を Read と Edit で別に書く**

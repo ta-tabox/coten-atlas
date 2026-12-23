@@ -28,7 +28,7 @@
 | 配信リンク      | 回ごとは Spotify と Apple Podcasts、YouTube は公式チャンネルへのリンク 1 つ（RSS の `<link>` は使わない）                                                                   | [ADR-20261109-episode-links-and-youtube-channel（配信リンクと YouTube のチャンネル）](adr/20261109-episode-links-and-youtube-channel.md)                                                                                                                                                    |
 | デプロイ        | GitHub Pages（`https://ta-tabox.github.io/coten-atlas/`、`basePath` = `/coten-atlas`）                                                                                      | [ADR-20260823-github-pages（GitHub Pages での配信）](adr/20260823-github-pages.md)                                                                                                                                                                                                          |
 | 引用の範囲      | シリーズ名とエピソードタイトルのみ                                                                                                                                          | [ADR-20261112-quote-titles-only-without-summary（引用は題号に限る）](adr/20261112-quote-titles-only-without-summary.md)                                                                                                                                                                     |
-| 判定の口        | `pnpm check` の一本                                                                                                                                                         | [ADR-20260914-pnpm-check-current-form（判定を `pnpm check` の一本にする）](adr/20260914-pnpm-check-current-form.md)                                                                                                                                                                         |
+| 判定の口        | `pnpm check` の一本                                                                                                                                                         | [ADR-20261222-pnpm-check-parallel-ci（判定の口と、段を回す時点）](adr/20261222-pnpm-check-parallel-ci.md)                                                                                                                                                                                   |
 | ツールチェーン  | mise + pnpm + Biome                                                                                                                                                         | ADR を持たない。このリポジトリの外で決めた既定をそのまま踏襲する。`mise.toml` は `[tools]` のみでランタイム版管理に徹する                                                                                                                                                                   |
 | テスト          | Vitest（+ React Testing Library）／ ブラウザを立てる層は Playwright                                                                                                         | 単体側は ADR を持たない。踏襲元の既定が JS のテストランナーを固定していない。Vite 系の事実上の既定で Biome と衝突せず、静的サイトに追加ランタイムを持ち込まない。ブラウザ側を分ける理由は [ADR-20260829-playwright-runner（ブラウザを立てる検証の担当）](adr/20260829-playwright-runner.md) |
 | エピソード取得  | RSS を正とする自動同期（ビルド前スクリプト）                                                                                                                                | ADR を持たない。手順は §5 が持つ。今後の追加に耐えるため                                                                                                                                                                                                                                    |
@@ -285,6 +285,7 @@ catalog/
 - スマホの幅（`md` 未満）では、画面の下から引き出す一覧のシートと詳細のシートの 2 枚を置き、選択の有無で入れ替える
   デスクトップの幅の一覧パネルと詳細カードは置かない
   一覧のシートは era スライダー・一覧のタブ・一覧を持ち、詳細のシートは詳細だけを持つ
+  詳細のシートは、エピソードと関連シリーズ行（「近い主題」）をタブで切り替え、デスクトップの幅の詳細カードは縦に並べる
   一覧のシートは詳細を出している間も段とスクロールの位置を保ち、詳細を閉じると同じ段で戻る
   横断テーマのモードの間は、一覧のシートに era スライダーを入れない
   出典表記は、ⓘ のボタンに隠さず全文を一行で出し、背景を持たない（利用条件で常に見える必要がある）
@@ -323,7 +324,7 @@ catalog/
 
 明示的に足すのは次の三つで、三つとも選択中のシリーズを起点にする。
 
-- **関連シリーズ行**: 詳細カードの末尾に、主題のタグを共有するシリーズを数件並べる（判定の理由は [ADR-20261126-related-series-narrow-tags（関連シリーズ行の判定）](adr/20261126-related-series-narrow-tags.md)）
+- **関連シリーズ行**: 詳細カードの末尾と、スマホの幅の詳細のシートの「近い主題」のタブに、主題のタグを共有するシリーズを数件並べる（判定の理由は [ADR-20261126-related-series-narrow-tags（関連シリーズ行の判定）](adr/20261126-related-series-narrow-tags.md)）
   クリックで選択がそのシリーズへ移る
 - **同時代ハイライト**: 選択中は、地図と一覧パネルを、選択中のシリーズと `timeRange` が重なるシリーズに絞り、era の窓を選択中のシリーズの期間に固定する（理由は [ADR-20261129-contemporary-highlight-by-filtering（同時代ハイライトの絞り込み）](adr/20261129-contemporary-highlight-by-filtering.md)）
 - **tag 絞り込み**: 一覧パネルの上の一行（横へスクロールし、折り返さない）に、パネルに並ぶシリーズ（カレントウィンドウで地図に出ているシリーズと位置なしのシリーズ）の tags を名前だけで並べ、選んだタグ（複数可）をすべて持つシリーズだけを地図とパネルに残す

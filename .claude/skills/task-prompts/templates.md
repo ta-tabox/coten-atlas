@@ -15,9 +15,11 @@ skill `task-prompts` の手順 6 が使う。
 - `CLAUDE.md`・`.claude/rules/`・`docs/ROADMAP.md` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
 - <本文の事実のうち、先に main へ入った PR が変えたもの>（あれば）
 - <本文に無く、着手のときに決めることと、決めた理由を書く先>（あれば）
-- 区切りごとに `web/` で `pnpm check` を回し、緑ならコミットする
+- 区切りごとに `web/` で `pnpm check:static` を回し、緑ならコミットする
+  画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の e2e の spec も回す
+  push の前に `pnpm check` を回し、緑なら push する
 - 書き終えたら skill `review-checklist` を当て、push して PR を作る（PR の作成はこのプロンプトで指示する）
-  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=main -f body=...` で作る
+  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=main -F body=@<本文のファイル>` で作る
   本文に `closes #<N>` を書き、`.github/pull_request_template.md` の見出しに従う
   <PR に載せるスクリーンショットや出力>（あれば）
 
@@ -105,7 +107,9 @@ issue #<N> を実装し、PR を作って止まる。
 - issue の本文と全コメントを `gh api repos/ta-tabox/coten-atlas/issues/<N>` と `.../issues/<N>/comments` で読み、本文の「作るもの」「触らないもの」「完了条件」に従う
   本文が参照する決定のコメントも読む
 - `CLAUDE.md`・`.claude/rules/`・`docs/ROADMAP.md` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
-- 区切りごとに `web/` で `pnpm check` を回し、緑ならコミットする
+- 区切りごとに `web/` で `pnpm check:static` を回し、緑ならコミットする
+  画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の e2e の spec も回す
+  push の前に `pnpm check` を回し、緑なら push する
 
 ## PR の前に自分で確かめること
 - `web/` で `pnpm check` が緑
@@ -115,7 +119,7 @@ issue #<N> を実装し、PR を作って止まる。
 
 ## PR
 - ブランチ `<ブランチ>` へ push し、base を `<PR の base>` にして PR を作る（PR の作成はこのプロンプトで指示する）
-  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=<PR の base> -f body=...` で作る
+  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=<PR の base> -F body=@<本文のファイル>` で作る
   本文に `closes #<N>` を書き、`.github/pull_request_template.md` の見出しに従う
   本文の冒頭に、<#A → #B → …> の順に積んでいることと、前の PR の後にマージすることを書く
 - PR を作ったら、PR の URL を一行書いて止まる

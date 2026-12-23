@@ -2,7 +2,7 @@
 
 /**
  * 関連するシリーズ 1 件を、シリーズの一覧の行と同じ見た目の選択のボタンとして描く部品を置く。
- * どのシリーズを並べるかは持たず、`RelatedSeriesSection` が持つ。
+ * どのシリーズを並べるかは持たず、`RelatedSeriesList` が受け取る。
  */
 
 import type { MouseEvent } from "react";

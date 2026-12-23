@@ -256,7 +256,7 @@ export default function MapCanvas({
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
   const { press: selectAfterPress } = useDelayedPress(select);
 
-  // 選択を解除すると、押した「選択を解除」と「一覧へ」のボタンも消えるので、波が見える間だけ待たせる。
+  // 選択を解除すると、押した「選択を解除」のボタンも消えるので、波が見える間だけ待たせる。
   const { press: deselectAfterPress } = useDelayedPress<void>(() =>
     setSelectedSeriesId(null),
   );

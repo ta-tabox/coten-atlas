@@ -1,6 +1,6 @@
 # 判定の口は `web/` で打つ `pnpm check` の一本で、踏襲しているツールチェーンの規約と同じ形にする（20260825-pnpm-check を supersede）
 
-- **状態**: 採用
+- **状態**: supersede 済み（→ 20261222-pnpm-check-parallel-ci）
 - **決定日**: 2026-09-14（口を `pnpm check` にした決定そのものは 20260825-pnpm-check の 2026-08-25 のまま）
 - **関係する ADR**: 20260825-pnpm-check（これを supersede する。決定は変えず帰結を現況に合わせる）、20260802-mise-run-check（20260825-pnpm-check が supersede した）、20260714-nextjs-static-export（`next build` を含める理由）、20260828-e2e-offline-smoke（スモークを口の末尾に足す）、20260829-playwright-runner（スモークを Playwright で回す）
 
