@@ -63,7 +63,7 @@ export default function ZoomedEraSlider({
                   left: `${(index / eras.length) * 100}%`,
                   width: `${100 / eras.length}%`,
                 }}
-                className="absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-ink/1.5 px-0.5 text-[0.625rem] whitespace-nowrap text-ink-muted/75 last:border-r-0"
+                className="absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-fill-subtle px-0.5 text-[0.625rem] whitespace-nowrap text-ink-muted/75 last:border-r-0"
               >
                 {era.label}
               </div>
@@ -83,14 +83,13 @@ export default function ZoomedEraSlider({
           aria-hidden="true"
           viewBox="0 0 100 10"
           preserveAspectRatio="none"
-          className="block h-3 w-full fill-selected/12"
+          className="block h-3 w-full fill-selected-range"
         >
           <polygon points={`${startPercent},0 ${endPercent},0 100,10 0,10`} />
         </svg>
       </div>
 
-      {/* 広い面に `bg-fill` を置くと、中の白い行と横棒より地が目立つので、`bg-fill` より薄くする。 */}
-      <div className="rounded-b-lg border border-t-0 border-rule bg-ink/1.5 px-2 pb-2">
+      <div className="rounded-b-lg border border-t-0 border-rule bg-fill-subtle px-2 pb-2">
         <div
           aria-hidden="true"
           data-testid="zoomed-era-years"
@@ -123,7 +122,7 @@ export default function ZoomedEraSlider({
           {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
           <div
             data-selected-timeline
-            className="relative overflow-hidden rounded-lg border border-selected/28 bg-selected/5"
+            className="relative overflow-hidden rounded-lg border border-selected-rule bg-selected-fill"
           >
             {/* 横棒の両端を目盛りと揃えるため、枠の線の分だけ左右へ広げる。 */}
             <div className="-mx-px">

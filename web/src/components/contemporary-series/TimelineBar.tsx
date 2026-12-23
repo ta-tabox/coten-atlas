@@ -32,7 +32,7 @@ export default function TimelineBar({
     <span className="relative block overflow-hidden">
       <span
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-1 ${isSelected ? "bg-selected/15" : "bg-fill"}`}
+        className={`absolute inset-x-0 top-0 h-1 ${isSelected ? "bg-selected-range" : "bg-fill"}`}
       />
       <span
         aria-hidden="true"
