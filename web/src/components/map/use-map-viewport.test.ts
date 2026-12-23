@@ -1,10 +1,15 @@
 /**
  * 視野の余白が、デスクトップの幅では一覧パネルと詳細カードの開閉から、スマホの幅ではヘッダーとシートの高さから決まることを検証する。
- * 地図を動かす時機と代表点への移動は、`MapCanvas.test.tsx` が地図の `easeTo` の呼び出しで検証する。
+ * 地図を動かす時機と代表点への移動は `MapCanvas.test.tsx` が地図の移動の呼び出しで検証し、世界のコピーの選び分けはここで検証する。
  */
 
-import { describe, expect, it } from "vitest";
-import { getViewPadding } from "@/components/map/use-map-viewport";
+import { renderHook } from "@testing-library/react";
+import type { MapRef } from "react-map-gl/maplibre";
+import { describe, expect, it, vi } from "vitest";
+import {
+  getViewPadding,
+  useMapViewport,
+} from "@/components/map/use-map-viewport";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
   HEADER_HEIGHT_PX,
@@ -45,5 +50,56 @@ describe("getViewPadding", () => {
         sheetTargetHeightPx: 400,
       }),
     ).toEqual({ top: HEADER_HEIGHT_PX, left: 0, right: 0, bottom: 400 });
+  });
+});
+
+/**
+ * 中心の経度が `centerLongitude` で、経度と緯度をそのまま画面の位置（px）にする偽の地図に、経度 139 の代表点へ移させ、動かした差分を返す。
+ */
+function panToTokyo(
+  centerLongitude: number,
+  pressedLongitude: number | null,
+): [number, number] {
+  const panBy = vi.fn<(offset: [number, number]) => void>();
+  const map = {
+    getCenter: () => ({ lng: centerLongitude, lat: 0 }),
+    project: (position: [number, number] | { lng: number; lat: number }) =>
+      Array.isArray(position)
+        ? { x: position[0], y: position[1] }
+        : { x: position.lng, y: position.lat },
+    panBy,
+  };
+  const mapRef = { current: map as unknown as MapRef };
+  const { result } = renderHook(() =>
+    useMapViewport({
+      mapRef,
+      isDesktop: true,
+      isPanelOpen: true,
+      isDetailCardOpen: false,
+      sheetTargetHeightPx: 0,
+    }),
+  );
+
+  result.current.panToSelection([139, 35], pressedLongitude);
+
+  return panBy.mock.calls[0][0];
+}
+
+describe("panToSelection", () => {
+  it.each([
+    {
+      name: "押したコピーが中心から 180 度より遠くても、押したコピーへ移す",
+      center: -60,
+      pressed: 140,
+      expected: [199, 35],
+    },
+    {
+      name: "地図の点を押さずに選んだときは、中心に近いコピーへ移す",
+      center: -200,
+      pressed: null,
+      expected: [-21, 35],
+    },
+  ])("$name", ({ center, pressed, expected }) => {
+    expect(panToTokyo(center, pressed)).toEqual(expected);
   });
 });

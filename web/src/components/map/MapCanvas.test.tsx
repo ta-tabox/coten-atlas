@@ -4,7 +4,7 @@
  * ベースマップのスタイルの取得は、グローバルの `fetch` を差し替えて応答を決める。
  *
  * モックは children を描画しないので、子コンポーネントの有無は MapLibreMap が受け取った `children` とその子孫の要素で判定する。
- * モックは受け取った `ref` に `easeTo` を持つ地図を入れるので、カメラの移動と視野のずらしは `easeTo` の呼び出しで判定する。
+ * モックは受け取った `ref` に `easeTo` と `panBy` を持つ地図を入れ、`panBy` も `easeTo` の呼び出しとして記録するので、カメラの移動と視野のずらしは `easeTo` の呼び出しで判定する。
  */
 
 import { act, render } from "@testing-library/react";
@@ -103,7 +103,11 @@ const queryRenderedFeatures = vi.hoisted(() => vi.fn(() => []));
  * 座標をそのまま画面の位置（px）として返し、テストが経度・緯度の値で画面上の距離を決められるようにする。
  */
 const project = vi.hoisted(() =>
-  vi.fn(([x, y]: [number, number]) => ({ x, y })),
+  vi.fn((position: [number, number] | { lng: number; lat: number }) =>
+    Array.isArray(position)
+      ? { x: position[0], y: position[1] }
+      : { x: position.lng, y: position.lat },
+  ),
 );
 
 /**
@@ -115,8 +119,12 @@ const map = vi.hoisted(() =>
     if (typeof props.ref === "object" && props.ref !== null) {
       props.ref.current = {
         easeTo,
+        // 中心が (0, 0) で `project` が座標をそのまま返すので、動かす差分は移動先の経度と緯度に一致する。
+        panBy: (offset: [number, number], options: object) =>
+          easeTo({ center: offset, ...options }),
         project,
         queryRenderedFeatures,
+        getCenter: () => ({ lng: 0, lat: 0 }),
         getMap: () => ({
           getLayer: () => undefined,
           getSource: () => undefined,

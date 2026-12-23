@@ -261,7 +261,7 @@ export default function MapCanvas({
       return;
     }
 
-    panToSelection(anchor.geometry.coordinates);
+    panToSelection(anchor.geometry.coordinates, longitude);
   }
 
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
