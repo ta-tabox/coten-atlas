@@ -84,11 +84,7 @@ export default function SeriesDetailSheetBody({
       count: null,
       isShown: true,
       content: <EpisodeList state={episodes} onBeforeOpenLinks={expandSheet} />,
-      action: (
-        <div className="rounded-full border border-rule px-1">
-          <YouTubeChannelLink />
-        </div>
-      ),
+      action: <YouTubeChannelLink />,
     },
     {
       id: "related",
