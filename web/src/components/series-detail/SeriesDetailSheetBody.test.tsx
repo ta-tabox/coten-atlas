@@ -289,7 +289,7 @@ describe("SeriesDetailSheetBody", () => {
       .map((title) => title.textContent ?? "");
   }
 
-  it("同じ時代のタブに件数を添え、押すとズームした era スライダーに、押せない選択中のシリーズと、重なり順に全件の行を並べる", () => {
+  it("同じ時代のタブに件数を添え、押すとズームした era スライダーに、押せない選択中のシリーズと、年代が近い順に全件の行を並べる", () => {
     render(<SheetFixture />);
 
     expect(screen.getByRole("button", { name: /同じ時代\s*5/ })).toBeVisible();
@@ -309,10 +309,10 @@ describe("SeriesDetailSheetBody", () => {
     ]);
   });
 
-  it("「年代順」を押すと全件が始まりの年の古い順に並び、「重なり順」で元の並びへ戻る", () => {
+  it("「古い順」を押すと全件が始まりの年の古い順に並び、「年代が近い順」で元の並びへ戻る", () => {
     render(<SheetFixture />);
     openContemporaryTab();
-    fireEvent.click(screen.getByRole("button", { name: "年代順" }));
+    fireEvent.click(screen.getByRole("button", { name: "古い順" }));
 
     expect(getTitles(/^同じ時代のシリーズ$/)).toEqual([
       "重なり2",
@@ -322,7 +322,7 @@ describe("SeriesDetailSheetBody", () => {
       "重なり5",
     ]);
 
-    fireEvent.click(screen.getByRole("button", { name: "重なり順" }));
+    fireEvent.click(screen.getByRole("button", { name: "年代が近い順" }));
 
     expect(getTitles(/^同じ時代のシリーズ$/)[0]).toBe("重なり1");
   });
@@ -356,7 +356,7 @@ describe("SeriesDetailSheetBody", () => {
     expect(
       within(screen.getByTestId("zoomed-era-slider")).getByText("スパルタ"),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: "重なり順" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "年代が近い順" })).toBeNull();
     expect(screen.getByRole("button", { name: /100年前/ })).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: /50年後/ }));
