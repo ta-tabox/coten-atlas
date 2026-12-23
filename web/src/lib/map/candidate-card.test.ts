@@ -3,26 +3,54 @@ import {
   CANDIDATE_CARD_MARGIN_PX,
   CANDIDATE_CARD_WIDTH_PX,
   CANDIDATE_LIST_MAX_HEIGHT_PX,
+  getCandidateArrowLeft,
   getCandidateCardLeft,
   getCandidateCardPlacement,
 } from "@/lib/map/candidate-card";
 
+/** 左右に隠れる幅の無い、幅 390px の画面。 */
+const PHONE = { start: 0, end: 390 };
+
 describe("getCandidateCardLeft", () => {
+  it("左右の端がパネルに隠れるとき、隠れない範囲の内側へずらす", () => {
+    const range = { start: 304, end: 912 };
+
+    expect(getCandidateCardLeft(310, range)).toBe(
+      304 + CANDIDATE_CARD_MARGIN_PX,
+    );
+    expect(getCandidateCardLeft(900, range)).toBe(
+      912 - CANDIDATE_CARD_WIDTH_PX - CANDIDATE_CARD_MARGIN_PX,
+    );
+  });
+
   it("画面に収まるとき、枠を代表点の水平の中央に置く", () => {
-    expect(getCandidateCardLeft(200, 390)).toBe(
+    expect(getCandidateCardLeft(200, PHONE)).toBe(
       200 - CANDIDATE_CARD_WIDTH_PX / 2,
     );
   });
 
   it("左の端からはみ出すとき、左の余白の位置へずらす", () => {
-    expect(getCandidateCardLeft(10, 390)).toBe(CANDIDATE_CARD_MARGIN_PX);
+    expect(getCandidateCardLeft(10, PHONE)).toBe(CANDIDATE_CARD_MARGIN_PX);
   });
 
   it("右の端からはみ出すとき、右の余白の内側へずらす", () => {
-    expect(getCandidateCardLeft(380, 390)).toBe(
+    expect(getCandidateCardLeft(380, PHONE)).toBe(
       390 - CANDIDATE_CARD_WIDTH_PX - CANDIDATE_CARD_MARGIN_PX,
     );
   });
+});
+
+describe("getCandidateArrowLeft", () => {
+  it.each([
+    { pointX: 250, expected: 150 },
+    { pointX: 103, expected: 26 },
+    { pointX: 385, expected: CANDIDATE_CARD_WIDTH_PX - 26 },
+  ])(
+    "枠の左端が 100 で代表点が $pointX なら、矢印を $expected に置く",
+    ({ pointX, expected }) => {
+      expect(getCandidateArrowLeft(pointX, 100)).toBe(expected);
+    },
+  );
 });
 
 describe("getCandidateCardPlacement", () => {

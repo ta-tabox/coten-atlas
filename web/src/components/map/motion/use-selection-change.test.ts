@@ -41,7 +41,12 @@ const LOCI: MapLocusCollection = {
 /** `selectedSeries` を渡してフックを描画し、`rerender` で次の選択を渡せるようにする。 */
 function renderChange(selectedSeries: Series | null) {
   return renderHook(
-    (props) => useSelectionChange({ loci: LOCI, selectedSeries: props }),
+    (props) =>
+      useSelectionChange({
+        loci: LOCI,
+        selectedSeries: props,
+        pressedLongitude: null,
+      }),
     { initialProps: selectedSeries },
   );
 }
@@ -63,6 +68,7 @@ describe("useSelectionChange", () => {
       selectedSeriesId: "sparta",
       previousSeriesId: null,
       selectedAnchorCoordinates: [22.43, 37.08],
+      pressedLongitude: null,
     });
   });
 
@@ -88,6 +94,7 @@ describe("useSelectionChange", () => {
       selectedSeriesId: null,
       previousSeriesId: "sparta",
       selectedAnchorCoordinates: null,
+      pressedLongitude: null,
     });
   });
 
@@ -99,6 +106,7 @@ describe("useSelectionChange", () => {
     expect(result.current).toMatchObject({
       selectedSeriesId: "athens",
       selectedAnchorCoordinates: null,
+      pressedLongitude: null,
     });
   });
 });

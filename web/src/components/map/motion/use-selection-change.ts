@@ -21,11 +21,17 @@ export type SelectionChange = {
   selectedSeriesId: string | null;
   previousSeriesId: string | null;
   selectedAnchorCoordinates: [number, number] | null;
+  /**
+   * 地図の上（点か、点を押して出る吹き出し）で選んだときの、押した点の経度。
+   * 地図の外（左の一覧・関連するシリーズ・ブラウザの戻る）から選んだときは、押した点が無いので null。
+   */
+  pressedLongitude: number | null;
 };
 
 type UseSelectionChangeArgs = {
   loci: MapLocusCollection;
   selectedSeries: Series | null;
+  pressedLongitude: number | null;
 };
 
 /**
@@ -35,6 +41,7 @@ type UseSelectionChangeArgs = {
 export function useSelectionChange({
   loci,
   selectedSeries,
+  pressedLongitude,
 }: UseSelectionChangeArgs): SelectionChange | null {
   const [change, setChange] = useState<SelectionChange | null>(null);
   const lastSeriesId = useRef(selectedSeries?.id ?? null);
@@ -57,8 +64,9 @@ export function useSelectionChange({
       selectedSeriesId,
       previousSeriesId,
       selectedAnchorCoordinates: anchor?.geometry.coordinates ?? null,
+      pressedLongitude,
     }));
-  }, [loci, selectedSeries]);
+  }, [loci, selectedSeries, pressedLongitude]);
 
   return change;
 }

@@ -2,7 +2,11 @@
  * 重なった代表点の候補の一覧の吹き出しが、代表点の上か下に出る位置を決める関数と、吹き出しの幅と高さの上限を置く。
  */
 
-import { type AnchorSide, getAnchorSide } from "@/lib/map/anchor-side";
+import {
+  type AnchorSide,
+  getAnchorSide,
+  type HorizontalRange,
+} from "@/lib/map/anchor-side";
 
 /** 候補の一覧の吹き出しの幅（px）。 */
 export const CANDIDATE_CARD_WIDTH_PX = 288;
@@ -13,24 +17,50 @@ export const CANDIDATE_CARD_WIDTH_PX = 288;
  */
 export const CANDIDATE_LIST_MAX_HEIGHT_PX = 192;
 
-/** 候補の一覧の吹き出しと画面の左右の端の間に残す幅（px）。 */
+/** 候補の一覧の吹き出しと、置いてよい範囲の左右の端の間に残す幅（px）。 */
 export const CANDIDATE_CARD_MARGIN_PX = 8;
 
 /**
- * 枠の左端の位置（px）を、代表点の水平位置（`pointX`）と画面の幅（`viewportWidth`）から求めて返す。
- * 枠は代表点の水平の中央に置き、画面の端からはみ出すときだけ内側へずらす。
+ * 矢印の中心を枠の左右の端から離す距離の下限（px）。
+ * 角の丸み（`--radius-box`）の上に矢印を出すと、矢印が枠から浮いて見える。
+ */
+const CANDIDATE_ARROW_INSET_PX = 26;
+
+/**
+ * 枠の左端の位置（px）を、代表点の水平位置（`pointX`）と、置いてよい水平の範囲（`range`）から求めて返す。
+ * 枠は代表点の水平の中央に置き、範囲の端からはみ出すときだけ内側へずらす。
  *
- * 枠の矢印が、ずらした後も代表点を指せるように、矢印の位置は `pointX` から枠の左端を引いた値にする。
+ * 枠が範囲に収まらないときは、左端から余白を空けた位置を返す。
  */
 export function getCandidateCardLeft(
   pointX: number,
-  viewportWidth: number,
+  range: HorizontalRange,
 ): number {
   const centered = pointX - CANDIDATE_CARD_WIDTH_PX / 2;
   const maxLeft =
-    viewportWidth - CANDIDATE_CARD_WIDTH_PX - CANDIDATE_CARD_MARGIN_PX;
+    range.end - CANDIDATE_CARD_WIDTH_PX - CANDIDATE_CARD_MARGIN_PX;
 
-  return Math.max(CANDIDATE_CARD_MARGIN_PX, Math.min(centered, maxLeft));
+  return Math.max(
+    range.start + CANDIDATE_CARD_MARGIN_PX,
+    Math.min(centered, maxLeft),
+  );
+}
+
+/**
+ * 矢印の中心の、枠の左端からの位置（px）を、代表点の水平位置（`pointX`）と枠の左端の位置（`cardLeft`）から求めて返す。
+ * 矢印は代表点を指し、代表点が枠の角より外にあるときは、角の内側で止める。
+ */
+export function getCandidateArrowLeft(
+  pointX: number,
+  cardLeft: number,
+): number {
+  return Math.max(
+    CANDIDATE_ARROW_INSET_PX,
+    Math.min(
+      pointX - cardLeft,
+      CANDIDATE_CARD_WIDTH_PX - CANDIDATE_ARROW_INSET_PX,
+    ),
+  );
 }
 
 type CandidateCardPlacementArgs = {

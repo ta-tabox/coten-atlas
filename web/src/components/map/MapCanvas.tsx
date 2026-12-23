@@ -139,6 +139,9 @@ export default function MapCanvas({
 
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
 
+  // 画面に何か所も現れる同じ代表点のうち、押した点から粒を飛ばすために持つ。
+  const [pressedLongitude, setPressedLongitude] = useState<number | null>(null);
+
   const episodes = useEpisodes();
   const isDesktop = useIsDesktop();
   const { isBasemapFailed, reportMapError } = useBasemapFailure();
@@ -160,7 +163,11 @@ export default function MapCanvas({
   // 選択時のアニメーションは、この選択の変化（`change`）を受ける二か所で描く。
   // 点の芯と輪は地図のレイヤの paint を書き換える `usePointMotion`、飛び散る粒は地図に重ねた要素の `SelectionParticles`（下の JSX）が描く。
   // 地図のクリック・候補の一覧・シリーズの一覧のどこから選んでも、どちらもこの変化だけから始める。
-  const change = useSelectionChange({ loci, selectedSeries });
+  const change = useSelectionChange({
+    loci,
+    selectedSeries,
+    pressedLongitude,
+  });
 
   usePointMotion({ mapRef, change });
 
@@ -230,11 +237,12 @@ export default function MapCanvas({
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズ・ブラウザの戻るのどこから選んでも、この関数だけを呼ぶ。
    */
-  function select(seriesId: string): void {
+  function select(seriesId: string, longitude: number | null = null): void {
     const clicked = seriesList.find((series) => series.id === seriesId);
     const isUnlocated = clicked?.anchor === ANCHOR_UNLOCATED;
 
     setSelectedSeriesId(seriesId);
+    setPressedLongitude(longitude);
     setIsDetailCardOpen(true);
     setIsCrossThemeOpen(isUnlocated);
 
@@ -253,7 +261,7 @@ export default function MapCanvas({
       return;
     }
 
-    panToSelection(anchor.geometry.coordinates);
+    panToSelection(anchor.geometry.coordinates, longitude);
   }
 
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
@@ -282,7 +290,7 @@ export default function MapCanvas({
       return;
     }
 
-    select(seriesIds[0]);
+    select(seriesIds[0], event.lngLat.lng);
   }
 
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
@@ -342,7 +350,7 @@ export default function MapCanvas({
   /** 候補の一覧の行で選んだシリーズを選択し、候補の一覧を閉じる。 */
   function selectFromCandidates(seriesId: string): void {
     overlap.close();
-    select(seriesId);
+    select(seriesId, overlap.view?.longitude ?? null);
   }
 
   if (mapStyle === null) {
@@ -508,6 +516,8 @@ export default function MapCanvas({
           series={hover.view.series}
           anchor={hover.view.anchor}
           topClearance={HEADER_HEIGHT_PX}
+          leftClearance={viewPadding.left}
+          rightClearance={viewPadding.right}
         />
       )}
 
@@ -519,6 +529,8 @@ export default function MapCanvas({
           anchor={overlap.view.anchor}
           topClearance={HEADER_HEIGHT_PX}
           bottomClearance={viewPadding.bottom}
+          leftClearance={viewPadding.left}
+          rightClearance={viewPadding.right}
           onSelect={selectFromCandidates}
           onClose={overlap.close}
         />

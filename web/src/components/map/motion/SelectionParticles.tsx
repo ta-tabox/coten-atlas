@@ -12,7 +12,9 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { useMap } from "react-map-gl/maplibre";
 import type { SelectionChange } from "@/components/map/motion/use-selection-change";
+import { withProjectedAnchor } from "@/components/map/project-anchor";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
+import { toNearestWorldCopy } from "@/lib/map/world-copy";
 
 /** 飛ばす粒の数。 */
 const PARTICLE_COUNT = 15;
@@ -48,8 +50,16 @@ type SelectionParticlesProps = {
   change: SelectionChange | null;
 };
 
-/** 粒を飛ばしている代表点と、粒を飛ばし直すための選択の変化の連番。 */
-type Origin = { id: number; coordinates: [number, number] };
+/** 粒を飛ばしている選択。 */
+type Origin = {
+  id: number;
+  coordinates: [number, number];
+  /**
+   * 画面に何か所も現れる同じ代表点のうち、押した点から粒を飛ばすための、押した点の経度。
+   * 地図の上で選んでいなければ null で、地図の中心に最も近い点から飛ばす。
+   */
+  pressedLongitude: number | null;
+};
 
 /**
  * 選択の変化（`change`）を受けるたびに、選んだシリーズの代表点から粒を飛び散らせる。
@@ -72,7 +82,11 @@ export default function SelectionParticles({
       return;
     }
 
-    setOrigin({ id: change.id, coordinates });
+    setOrigin({
+      id: change.id,
+      coordinates,
+      pressedLongitude: change.pressedLongitude,
+    });
 
     const timer = setTimeout(() => setOrigin(null), LONGEST_DURATION_MS);
 
@@ -84,8 +98,17 @@ export default function SelectionParticles({
       return;
     }
 
+    // 地図を縮小すると同じ代表点が何か所も現れるので、押した点を選び、押した点が無ければ地図の中心に最も近い点を選ぶ。
+    const coordinates = toNearestWorldCopy(
+      origin.coordinates,
+      origin.pressedLongitude ?? mapRef.getCenter().lng,
+    );
+    let followed = { coordinates, anchor: mapRef.project(coordinates) };
+
     const updateAnchor = () => {
-      const { x, y } = mapRef.project(origin.coordinates);
+      followed = withProjectedAnchor(followed, mapRef);
+
+      const { x, y } = followed.anchor;
 
       setAnchor({ x, y });
     };
