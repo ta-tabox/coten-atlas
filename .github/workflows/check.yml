@@ -3,13 +3,14 @@ name: Check
 # `pnpm check` と同じ段を、ジョブに分けて並列に回す。
 # 中身が言語とタスクランナーに依存するので、共有の雛形は無く、このリポジトリで書き下ろす。
 # 実行環境は claude.yml と同一にする（レビューする側がビルドもテストも回せないと指摘が机上になる）。
+# ブラウザを立てる browser は、claude.yml と同じイメージの中で回す。
 
 on:
   pull_request:
   push:
     branches: [main]
 
-# 検査は checkout・ランタイムとブラウザの取得・`pnpm check` の段だけで、リポジトリへ書き込まないので、トークンを読み取りに絞る。
+# 検査は checkout・ランタイムの取得・`pnpm check` の段だけで、リポジトリへ書き込まないので、トークンを読み取りに絞る。
 # 絞らないとトークンの権限はリポジトリの設定に依り、書き込みを許す設定のとき、依存のコードが書き込みの権限を持つ。
 permissions:
   contents: read
@@ -78,22 +79,24 @@ jobs:
   # ビルドの後に、ブラウザを立てる段を Playwright の project ごとに分けて回す。
   # ビルドは約 9 秒で、成果物を渡すジョブの完了を待つより短いので、ジョブごとにやり直す。
   browser:
-    name: browser (${{ matrix.project }})
     needs: changes
     if: needs.changes.outputs.code != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # スモークと E2E が開くブラウザと、その OS のライブラリが入ったイメージ。
+    # ランナーへ `playwright install --with-deps` で入れると、Ubuntu の配信元が遅い日に準備だけで上限に達する。
+    # タグの版を web/pnpm-lock.yaml の `@playwright/test` に揃えないと、開くブラウザがイメージに無い。
+    # 揃え方は docs/HARNESS.md「Playwright の版を上げる」が持つ。
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      # Docker の既定の共有メモリは 64MB で、Chromium が使い切ると落ちる。
+      options: --ipc=host
     strategy:
       # 一つの端末で落ちても、ほかの端末の結果を出す。
       fail-fast: false
       matrix:
         # playwright.config.ts の project をすべて覆うことは web/tests/check-workflow.test.ts が検査する。
-        # `browsers` は project が開くブラウザで、使わないブラウザのシステムライブラリの取得を省くために分ける。
-        include:
-          - { project: "smoke-*", browsers: "chromium webkit" }
-          - { project: "e2e-desktop", browsers: "chromium" }
-          - { project: "e2e-iphone", browsers: "webkit" }
-          - { project: "e2e-android", browsers: "chromium" }
+        project: ["smoke-*", "e2e-desktop", "e2e-iphone", "e2e-android"]
 
     defaults:
       run:
@@ -108,20 +111,6 @@ jobs:
       - uses: jdx/mise-action@v4
 
       - run: pnpm install --frozen-lockfile
-
-      # スモークと E2E がヘッドレスの Chromium と WebKit を立てる。
-      # 回すのは Playwright で、CLI は @playwright/test が持つ。
-      # バイナリは二つで 600MB を超えるので、pnpm-lock.yaml が動くまでは取り直さない。
-      # 入れたブラウザを key に含めないと、一部のブラウザだけのキャッシュを別の project のジョブが復元する。
-      - name: Cache Playwright browsers
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ matrix.browsers }}-${{ hashFiles('web/pnpm-lock.yaml') }}
-
-      # キャッシュが当たればダウンロードは playwright 自身が飛ばす。
-      # --with-deps の側は毎回要る（システムライブラリはキャッシュに載らない）。
-      - run: pnpm exec playwright install --with-deps ${{ matrix.browsers }}
 
       - run: pnpm build
 
