@@ -45,7 +45,7 @@ export default function SeriesPickerItem({
         type="button"
         onClick={() => onSelect(series.id)}
         aria-current={isSelected ? "true" : undefined}
-        className={`relative w-full py-1.5 pr-1 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "font-bold" : "hover:bg-rule/40"}`}
+        className={`relative w-full py-1.5 pr-1 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "font-bold" : "hover:bg-fill"}`}
       >
         {/* 選択中の行に付ける赤い点は名前の左の余白に置き、名前と代表点の頭をそろえたままにする。 */}
         {isSelected && (
@@ -73,7 +73,7 @@ export default function SeriesPickerItem({
           <button
             type="button"
             onClick={() => onReset(movedAnchor)}
-            className="self-start rounded-full border border-rule bg-paper px-2.5 py-0.5 hover:bg-rule/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+            className="self-start rounded-full border border-rule bg-paper px-2.5 py-0.5 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
           >
             元に戻す
           </button>

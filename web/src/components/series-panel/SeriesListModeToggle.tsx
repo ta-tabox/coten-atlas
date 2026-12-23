@@ -20,7 +20,7 @@ export default function SeriesListModeToggle({
   return (
     <div
       data-mode-switch
-      className="flex w-fit rounded-control bg-ink/9 p-px font-body"
+      className="flex w-fit rounded-control bg-fill p-px font-body"
     >
       <ToggleButton
         label="地図"
