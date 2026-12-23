@@ -2,19 +2,14 @@
  * 動きの時間とイージングの表 `MOTION_TOKENS` が、`globals.css` の `@theme` の同じ名前のトークンと同じ値を持つかを見る。
  *
  * MapLibre の paint と Web Animations API は CSS 変数を読めないので、同じ値を TypeScript と CSS の 2 箇所に持ち、食い違いをこのテストで止める。
- * jsdom では `import.meta.url` が file URL にならないので、環境を node に指定してある。
+ * `readGlobalsCss` が node の環境を要するので、環境を node に指定してある。
  *
  * @vitest-environment node
  */
 
-import fs from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { readGlobalsCss } from "@scripts/globals-css";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
-
-const GLOBALS_CSS = fileURLToPath(
-  new URL("../src/app/globals.css", import.meta.url),
-);
 
 /** `MOTION_TOKENS` の値を、`globals.css` のトークンに書く形の文字列にして返す。 */
 function toCssValue(value: number | readonly number[]): string {
@@ -26,7 +21,7 @@ function toCssValue(value: number | readonly number[]): string {
 }
 
 describe("MOTION_TOKENS", () => {
-  const css = fs.readFileSync(GLOBALS_CSS, "utf8");
+  const css = readGlobalsCss();
 
   it.each(Object.entries(MOTION_TOKENS))(
     "%s は globals.css の同じ名前のトークンと同じ値を持つ",
