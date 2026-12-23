@@ -81,7 +81,6 @@ export default function SeriesDetailCard({
         episodes={episodes}
         relatedSeries={relatedSeries}
         onSelect={onSelect}
-        navigation={null}
         closeButton={
           isCollapsible ? (
             <CollapseButton

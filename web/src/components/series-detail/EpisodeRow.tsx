@@ -5,7 +5,7 @@
  * 配信基盤のリンクは行に置かず、行を押すと `ListenLinksPopover` が行の右下に重ねて出す。
  */
 
-import { useId, useRef, useState } from "react";
+import { type MouseEvent, useId, useRef, useState } from "react";
 import LinkIcon from "@/components/icons/LinkIcon";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
@@ -13,6 +13,17 @@ import ListenLinksPopover from "@/components/series-detail/ListenLinksPopover";
 import { getEpisodeTitleParts } from "@/lib/format";
 import type { Episode } from "@/lib/schema/episode";
 import { PLATFORMS } from "@/lib/schema/link";
+
+type EpisodeRowProps = {
+  episode: Pick<Episode, "title" | "links">;
+  /**
+   * 行を押したときに呼び、待つものがあれば、終わると解決する Promise を返す。
+   * 値が true なら配信基盤のリンクを開き、false なら開かない。
+   * 待つものが無く、押してすぐ開くなら null を返す。
+   * 行の位置が動かない置き場では、関数の代わりに null を渡す。
+   */
+  waitBeforeOpen: (() => Promise<boolean> | null) | null;
+};
 
 /**
  * 回の番号を題の左に小さく出し、題号は括弧を外して 2 行で切らずに全文を出す。
@@ -22,9 +33,8 @@ import { PLATFORMS } from "@/lib/schema/link";
  */
 export default function EpisodeRow({
   episode,
-}: {
-  episode: Pick<Episode, "title" | "links">;
-}) {
+  waitBeforeOpen,
+}: EpisodeRowProps) {
   const popoverId = useId();
   const rowRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -54,6 +64,31 @@ export default function EpisodeRow({
     </>
   );
 
+  /**
+   * 押した位置から波を出し、`waitBeforeOpen` が待つものを返せば、終わってから配信基盤のリンクを開く。
+   * 待つものが無ければ、開閉をブラウザ（`popovertarget`）に任せる。
+   */
+  async function press(event: MouseEvent<HTMLButtonElement>): Promise<void> {
+    startRipple(event);
+
+    const waiting = waitBeforeOpen?.() ?? null;
+
+    if (waiting === null) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const canOpen = await waiting;
+    const source = rowRef.current;
+
+    if (canOpen && source !== null) {
+      document
+        .getElementById(popoverId)
+        ?.togglePopover({ force: true, source });
+    }
+  }
+
   if (!hasLinks) {
     return (
       <div title={episode.title} className="flex gap-2 py-2 pr-2 pl-1">
@@ -68,7 +103,7 @@ export default function EpisodeRow({
         ref={rowRef}
         type="button"
         popoverTarget={popoverId}
-        onClick={startRipple}
+        onClick={press}
         title={episode.title}
         className={`relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control py-2 pr-2 pl-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isOpen ? "bg-rule/60" : "hover:bg-rule/30"}`}
       >
