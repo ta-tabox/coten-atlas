@@ -19,11 +19,11 @@ export default function YouTubeChannelLink() {
       // noopener は開いたページに window.opener を渡さず、noreferrer は YouTube へ Referer ヘッダを送らない。
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-1.5 rounded-control px-1.5 py-1 text-[0.8rem] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+      className="group flex items-center gap-1 rounded-control px-0.5 py-1 text-[0.75rem] text-ink-muted hover:text-point focus-visible:text-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
     >
-      <YouTubeIcon className="h-5 w-5 flex-none" />
+      <YouTubeIcon className="size-3.5 flex-none" />
       <span className="truncate">@cotenradio</span>
-      <ArrowUpRightIcon className="-ml-0.5 size-3 flex-none text-ink-muted" />
+      <ArrowUpRightIcon className="-ml-0.5 size-3 flex-none" />
       <span className="sr-only">
         （YouTube の公式チャンネルを新しいタブで開く）
       </span>

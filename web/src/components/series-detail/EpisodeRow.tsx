@@ -17,12 +17,12 @@ import { PLATFORMS } from "@/lib/schema/link";
 type EpisodeRowProps = {
   episode: Pick<Episode, "title" | "links">;
   /**
-   * 行を押したときに呼び、待つものがあれば、終わると解決する Promise を返す。
-   * 値が true なら配信基盤のリンクを開き、false なら開かない。
-   * 待つものが無く、押してすぐ開くなら null を返す。
-   * 行の位置が動かない置き場では、関数の代わりに null を渡す。
+   * 押した行の配信基盤のリンク（`ListenLinksPopover`）を開く前に呼ぶ。
+   * 返した Promise が true で解決したらリンクを開き、false なら開かない。
+   * リンクは行の画面上の位置に合わせて開くので、行を動かす呼び出し元は、動き終わるまで解決を遅らせる。
+   * 渡さなければ、すぐに開く。
    */
-  waitBeforeOpen: (() => Promise<boolean> | null) | null;
+  onBeforeOpenLinks?: () => Promise<boolean>;
 };
 
 /**
@@ -33,7 +33,7 @@ type EpisodeRowProps = {
  */
 export default function EpisodeRow({
   episode,
-  waitBeforeOpen,
+  onBeforeOpenLinks,
 }: EpisodeRowProps) {
   const popoverId = useId();
   const rowRef = useRef<HTMLButtonElement>(null);
@@ -65,24 +65,27 @@ export default function EpisodeRow({
   );
 
   /**
-   * 押した位置から波を出し、`waitBeforeOpen` が待つものを返せば、終わってから配信基盤のリンクを開く。
-   * 待つものが無ければ、開閉をブラウザ（`popovertarget`）に任せる。
+   * 押した位置から波を出し、配信基盤のリンクを開閉する。
+   * 開く前に待つものが無いときと、開いているリンクを閉じるときは、開閉をブラウザ（`popovertarget`）に任せる。
    */
-  async function press(event: MouseEvent<HTMLButtonElement>): Promise<void> {
+  function press(event: MouseEvent<HTMLButtonElement>): void {
     startRipple(event);
 
-    const waiting = waitBeforeOpen?.() ?? null;
-
-    if (waiting === null) {
+    if (onBeforeOpenLinks === undefined || isOpen) {
       return;
     }
 
     event.preventDefault();
+    void openLinksAfter(onBeforeOpenLinks());
+  }
 
-    const canOpen = await waiting;
+  /** `canOpen` が true で解決したら、配信基盤のリンクを開く。 */
+  async function openLinksAfter(canOpen: Promise<boolean>): Promise<void> {
+    const shouldOpen = await canOpen;
     const source = rowRef.current;
 
-    if (canOpen && source !== null) {
+    if (shouldOpen && source !== null) {
+      // 待つ間にもう一度押されても、開いたリンクを閉じないよう、`force` を付ける。
       document
         .getElementById(popoverId)
         ?.togglePopover({ force: true, source });
