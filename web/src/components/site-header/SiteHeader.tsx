@@ -9,7 +9,7 @@
  */
 
 import Link from "next/link";
-import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
+import ExternalTextLink from "@/components/shared/ExternalTextLink";
 import { OFFICIAL_SITE_URL } from "@/lib/links/official-url";
 import { SITE_TITLE } from "@/lib/site/title";
 
@@ -21,7 +21,7 @@ export default function SiteHeader() {
       className="grid h-header grid-cols-[auto_auto] content-center items-baseline-last justify-between gap-2 border-b border-rule bg-paper px-3 pt-2 font-body text-ink sm:px-5"
     >
       <div>
-        <h1 className="font-heading text-sm leading-tight font-bold tracking-normal text-heading sm:text-lg sm:tracking-wide">
+        <h1 className="font-heading text-base leading-tight font-bold tracking-normal text-heading sm:text-lg sm:tracking-wide">
           <Link
             href="/"
             className="transition-opacity duration-300 hover:opacity-70"
@@ -35,20 +35,14 @@ export default function SiteHeader() {
       </div>
 
       <nav className="flex items-baseline gap-2 text-xs sm:gap-3 sm:text-sm">
-        <a
-          href={OFFICIAL_SITE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group muted-link inline-flex items-center gap-1 whitespace-nowrap"
-        >
-          番組公式
-          <ArrowUpRightIcon className="size-3" />
-        </a>
+        <ExternalTextLink href={OFFICIAL_SITE_URL} note="新しいタブで開く">
+          Official
+        </ExternalTextLink>
         <Link
           href="/about"
           className="muted-link inline-flex items-center gap-1 whitespace-nowrap"
         >
-          このサイトについて
+          About
         </Link>
       </nav>
     </header>
