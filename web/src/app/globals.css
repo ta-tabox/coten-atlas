@@ -16,6 +16,8 @@
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
   /* スマホの年表の広い地。中の白い行と横棒より目立たないよう、`--color-fill` より薄くする。 */
   --color-fill-subtle: color-mix(in oklab, var(--color-ink) 1.5%, transparent);
+  /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-point` と見分ける。 */
+  --color-bar-overlap: #b86b35;
   --color-ink: #474c51;
   --color-ink-muted: #62676d;
   --color-heading: #6e4e48;

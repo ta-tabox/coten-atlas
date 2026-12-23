@@ -42,7 +42,7 @@ export default function TimelineBar({
           left: `min(${left * 100}%, 100% - 0.125rem)`,
           width: `${width * 100}%`,
         }}
-        className={`absolute top-0 h-1 min-w-0.5 ${isSelected ? "bg-selected" : "bg-point"}`}
+        className={`absolute top-0 h-1 min-w-0.5 ${isSelected ? "bg-selected" : "bg-bar-overlap"}`}
       />
       <span
         data-timeline-title
