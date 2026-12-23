@@ -36,6 +36,11 @@ jobs:
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.review.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # check.yml の browser と同じイメージ。
+    # 版の揃え方は docs/HARNESS.md「Playwright の版を上げる」が持つ。
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --ipc=host
     concurrency:
       group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
       # 同じ issue/PR での連投は直列化する。走っている応答を途中で止めると中途半端なコメントが残るので cancel はしない。
@@ -67,23 +72,22 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # スモークと E2E がヘッドレスの Chromium と WebKit を立てる。
-      # 回すのは Playwright で、CLI は @playwright/test が持つ。
-      # バイナリは二つで 600MB を超えるので、pnpm-lock.yaml が動くまでは取り直さない。
-      - name: Cache Playwright browsers
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('web/pnpm-lock.yaml') }}
+      # イメージの中は root で動き、チェックアウトの持ち主と違うので、信頼を足さないと git が「dubious ownership」で止まる。
+      # アクションと pnpm check のテストが git を呼ぶ。
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
-      # キャッシュが当たればダウンロードは playwright 自身が飛ばす。
-      # --with-deps の側は毎回要る（システムライブラリはキャッシュに載らない）。
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      # イメージに無い道具を足す。
+      # jq は pnpm check のフックのテストが呼ぶ。
+      # bun は claude-code-action が自分で取得するが、展開に使う unzip がイメージに無いので、入れて場所を渡す。
+      - id: tools
+        run: |
+          mise use -g jq@1.8.1 bun@1.4.4
+          echo "bun=$(mise which bun)" >> "$GITHUB_OUTPUT"
 
       # claude-code-action の native installer は ~/.local/bin が無いと
       # 「missing or broken」と警告しつつ実体を置かないまま success 扱いになり、
       # 後続のアクション実行が ENOENT で落ちる（実測: このワークフローの初回実行で再現、rerun でも再現）。
-      # ubuntu-latest ランナーにこのディレクトリは既定で無いので、先に作っておく。
+      # このディレクトリは既定で無いので、先に作っておく。
       - run: mkdir -p "$HOME/.local/bin"
 
       - name: Run Claude Code
@@ -91,6 +95,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          path_to_bun_executable: ${{ steps.tools.outputs.bun }}
 
           # Claude に PR 上の CI 結果を読ませる
           additional_permissions: |

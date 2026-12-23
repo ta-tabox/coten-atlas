@@ -200,20 +200,31 @@ mise が無いときも `scripts/cloud-session.sh` は止まり、`/root/coten-a
 手元（リポジトリ本体と worktree）・リモート・CI は、次の同じものを揃えてから `pnpm check` を回す。
 手元の準備は何度走らせても同じ状態に落ち着き、人間はリポジトリのルートで `bash scripts/setup.sh` を叩けば同じものが揃う。
 
-| 揃えるもの                                 | 正                                              | 手元                                  | リモート                                        | CI            |
-| ------------------------------------------ | ----------------------------------------------- | ------------------------------------- | ----------------------------------------------- | ------------- |
-| git のフックの向き先（相対の `.githooks`） | `.githooks/`                                    | `scripts/setup.sh`                    | `scripts/setup.sh`                              | 揃えない      |
-| ランタイム                                 | `mise.toml`                                     | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `mise-action` |
-| 依存                                       | `web/pnpm-lock.yaml`                            | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml`   |
-| pnpm の store の置き場                     | `web/pnpm-workspace.yaml` の `storeDir`         | pnpm が読む                           | pnpm が読む                                     | pnpm が読む   |
-| smoke テストのブラウザ（Chromium・WebKit） | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`（§4）               | `check.yml`   |
-| WebKit の OS の依存                        | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`（root のときだけ） | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml`   |
+| 揃えるもの                                 | 正                                              | 手元                                  | リモート                                        | CI                     |
+| ------------------------------------------ | ----------------------------------------------- | ------------------------------------- | ----------------------------------------------- | ---------------------- |
+| git のフックの向き先（相対の `.githooks`） | `.githooks/`                                    | `scripts/setup.sh`                    | `scripts/setup.sh`                              | 揃えない               |
+| ランタイム                                 | `mise.toml`                                     | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `mise-action`          |
+| 依存                                       | `web/pnpm-lock.yaml`                            | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml`            |
+| pnpm の store の置き場                     | `web/pnpm-workspace.yaml` の `storeDir`         | pnpm が読む                           | pnpm が読む                                     | pnpm が読む            |
+| smoke テストのブラウザ（Chromium・WebKit） | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`                    | `scripts/cloud-snapshot.sh`（§4）               | `check.yml` のイメージ |
+| WebKit の OS の依存                        | `web/pnpm-lock.yaml` の `@playwright/test` の版 | `scripts/setup.sh`（root のときだけ） | `scripts/cloud-snapshot.sh`・`scripts/setup.sh` | `check.yml` のイメージ |
 
 `core.hooksPath` を絶対パスにすると、worktree の `.githooks` を直しても本体の版が走る。
 worktree ごとの設定（`extensions.worktreeConfig`）に残った値は共有の設定より優先されるので、`scripts/setup.sh` は先にそれを消す。
 
 pnpm の既定の store は OS と版で変わるので、本体と worktree が違う store から依存を張ると、`pnpm install` と `pnpm exec` の前の依存の検査が `ERR_PNPM_UNEXPECTED_STORE` で止まる。
 `.npmrc` の `store-dir` は pnpm 11 では効かず、`web/pnpm-workspace.yaml` の `storeDir` が効く。
+
+### Playwright の版を上げる
+
+`@playwright/test` の版は、CI が使うイメージの版と同じコミットで上げる。
+
+1. `web/` で `pnpm up @playwright/test@<版>` を打つ
+2. `check.yml` と `claude.yml` の `image:` のタグを `v<版>-noble` に直す
+3. `bash scripts/setup.sh` を打ち、手元のブラウザを新しい版に揃える
+4. `web/` で `pnpm check` を回す
+
+イメージのタグを直し忘れると、`web/tests/playwright-image.test.ts` が落ち、直すファイルとタグを告げる。
 
 ## 4. コンテナの外向き通信
 
