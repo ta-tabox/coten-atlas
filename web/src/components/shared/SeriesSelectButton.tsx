@@ -43,7 +43,7 @@ export default function SeriesSelectButton({
     <button
       type="button"
       onClick={press}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-ink/14 bg-paper text-left transition-colors duration-150 hover:border-point hover:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
+      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-ink/10 bg-paper text-left transition-colors duration-150 hover:border-point hover:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
     >
       {children}
       <RowChevron position={chevronPosition} isPressed={ripple !== null} />

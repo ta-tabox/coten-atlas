@@ -54,7 +54,7 @@ export default function ZoomedEraSlider({
 
       {/* 選択中の期間は詳細の見出しの年代が文字で出すので、帯と台形と目盛りはスクリーンリーダーに読ませない。 */}
       <div aria-hidden="true">
-        <div className="relative h-5 overflow-hidden rounded-t-md border border-ink/16">
+        <div className="relative h-5 overflow-hidden rounded-t-md border border-ink/10">
           <div className="absolute inset-0">
             {eras.map((era, index) => (
               <div
@@ -63,7 +63,7 @@ export default function ZoomedEraSlider({
                   left: `${(index / eras.length) * 100}%`,
                   width: `${100 / eras.length}%`,
                 }}
-                className="absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-ink/12 bg-ink/3 px-0.5 text-[0.625rem] whitespace-nowrap text-ink-muted/75 last:border-r-0"
+                className="absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-ink/8 bg-ink/1.5 px-0.5 text-[0.625rem] whitespace-nowrap text-ink-muted/75 last:border-r-0"
               >
                 {era.label}
               </div>
@@ -89,7 +89,7 @@ export default function ZoomedEraSlider({
         </svg>
       </div>
 
-      <div className="rounded-b-lg border border-t-0 border-ink/16 bg-ink/3 px-2 pb-2">
+      <div className="rounded-b-lg border border-t-0 border-ink/10 bg-ink/1.5 px-2 pb-2">
         <div
           aria-hidden="true"
           data-testid="zoomed-era-years"
@@ -116,7 +116,7 @@ export default function ZoomedEraSlider({
               key={year}
               aria-hidden="true"
               style={{ left: `${left * 100}%` }}
-              className="absolute inset-y-0 w-px bg-ink-muted/15"
+              className="absolute inset-y-0 w-px bg-ink/10"
             />
           ))}
           {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
