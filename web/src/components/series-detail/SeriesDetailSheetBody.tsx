@@ -114,20 +114,37 @@ export default function SeriesDetailSheetBody({
   }, [stage]);
 
   /**
-   * シートを `full` の段へ広げ、広がり終わると解決する Promise を返す。
-   * Promise の値は、最後まで広がれば true、途中で打ち切られれば false になる。
+   * シートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールし、どちらも終わると解決する Promise を返す。
+   * Promise の値は、シートが最後まで広がれば true、途中で打ち切られれば false になる。
+   *
+   * 既に `full` の段なら、読んでいる位置を変えないよう、スクロールしない。
    */
   async function expandSheet(): Promise<boolean> {
     const scroll = scrollRef.current;
+    const section = sectionRef.current;
 
-    if (scroll === null) {
+    if (scroll === null || section === null) {
       return false;
     }
+
+    // 区画の途中まで読み進めていれば、押した行が画面の外へ出ないよう、区画の先頭へは戻さない。
+    const shouldHideHeader =
+      stage !== SHEET_STAGE.full && scroll.scrollTop < section.offsetTop;
 
     // 段を変えた描画を終えないと、シートの高さの動きが始まらず、待つ相手を取れない。
     flushSync(() => onStageChange(SHEET_STAGE.full));
 
-    return waitForSheetMotion(scroll);
+    if (!shouldHideHeader) {
+      return waitForSheetMotion(scroll);
+    }
+
+    scrollHeaderTo(scroll, section, "hidden");
+
+    const isExpanded = await waitForSheetMotion(scroll);
+
+    await waitForScrollStop(scroll);
+
+    return isExpanded;
   }
 
   /** 押したタブ（`id`）の中身を先頭から見せ、シートを `full` の段へ広げる。 */
@@ -228,5 +245,36 @@ function scrollHeaderTo(
   scroll.scrollTo({
     top: header === "hidden" ? section.offsetTop : 0,
     behavior: readReducedMotion() ? "auto" : "smooth",
+  });
+}
+
+/**
+ * スクロールが止まったと見なすまでに、位置が変わらずに続くフレームの数。
+ * 動きの終わり際には、位置の変わらないフレームが挟まることがある。
+ */
+const STILL_FRAME_COUNT = 3;
+
+/**
+ * `scroll` のスクロールの位置が変わらなくなると解決する Promise を返す。
+ * `scrollend` を持たないブラウザでも止まったことが分かるよう、位置をフレームごとに読む。
+ */
+function waitForScrollStop(scroll: HTMLElement): Promise<void> {
+  return new Promise((resolve) => {
+    let previousTop = scroll.scrollTop;
+    let stillFrames = 0;
+
+    function check(): void {
+      stillFrames = scroll.scrollTop === previousTop ? stillFrames + 1 : 0;
+      previousTop = scroll.scrollTop;
+
+      if (stillFrames >= STILL_FRAME_COUNT) {
+        resolve();
+        return;
+      }
+
+      requestAnimationFrame(check);
+    }
+
+    requestAnimationFrame(check);
   });
 }

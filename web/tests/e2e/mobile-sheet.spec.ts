@@ -751,7 +751,7 @@ test("読み進めた詳細のシートを取っ手で list の段へ戻すと�
   });
 });
 
-test("list の段でエピソードの行を押すと、全面の段へ広がり、その行の角に配信サービスのリンクが出る", async ({
+test("list の段でエピソードの行を押すと、全面の段へ広がって題とタブの行だけが上に残り、その行の角に配信サービスのリンクが出る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -773,6 +773,45 @@ test("list の段でエピソードの行を押すと、全面の段へ広がり
       Math.abs(popoverRect.y - (rowRect.y + rowRect.height)),
       "リンクの並びの上端と行の下端の差",
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
+
+    const scrollRect = await getRect(
+      detailSheet.locator("[data-sheet-scroll]"),
+    );
+    const tabRect = await getRect(
+      detailSheet.getByRole("button", { name: "エピソード", exact: true }),
+    );
+    const labelsRect = await getRect(
+      detailSheet.getByRole("list", { name: "地域とタグ" }),
+    );
+
+    expect(
+      tabRect.y - scrollRect.y,
+      "スクロールの枠の上端とタブの差",
+    ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
+    expect(labelsRect.y + labelsRect.height, "札の下端").toBeLessThanOrEqual(
+      scrollRect.y + 1,
+    );
+  });
+});
+
+test("全面の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信サービスのリンクが出る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await openDetail(page, detailSheet, listItem);
+    await detailSheet.getByTestId("bottom-sheet-handle").click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await getRect(detailSheet);
+
+    await detailSheet.locator("ol > li").first().getByRole("button").click();
+    await expect(
+      detailSheet.locator("[data-listen-popover]:popover-open"),
+    ).toHaveCount(1);
+    expect(
+      await detailSheet
+        .locator("[data-sheet-scroll]")
+        .evaluate((element) => element.scrollTop),
+    ).toBe(0);
   });
 });
 
