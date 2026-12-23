@@ -3,12 +3,9 @@
  * パネルの位置と地図の視野の余白の一致は `panel-clearance.spec.ts` が見る。
  */
 
-import fs from "node:fs";
-import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { loadCatalogSeries } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
-
-const CATALOG = path.join(exportRoot(), "../../catalog");
 
 /** 省略せずに全文を出す名前の長さの上限（文字数）。 */
 const FULL_TITLE_LENGTH = 13;
@@ -41,10 +38,7 @@ test("モードのタブの文言は、タブからはみ出さず一行に収�
 test(`${FULL_TITLE_LENGTH} 文字までのシリーズの名前は、選択中の行でも省略されない`, async ({
   page,
 }) => {
-  const series: { title: string }[] = JSON.parse(
-    fs.readFileSync(path.join(CATALOG, "series.json"), "utf8"),
-  );
-  const titles = series
+  const titles = loadCatalogSeries(exportRoot())
     .map((row) => row.title)
     .filter((title) => [...title].length <= FULL_TITLE_LENGTH);
   const server = await openExport(page, exportRoot(), { pagePath: "/" });
