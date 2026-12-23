@@ -88,7 +88,8 @@ function renderSheet(
       onStageChange={onStageChange}
       label="一覧"
       testId="bottom-sheet"
-      modeTabs={null}
+      modeSwitch={<div data-mode-switch>切り替え</div>}
+      tagFilter={<p>タグ</p>}
       eraSlider={{
         slider: <p>スライダー</p>,
         windowLabel: "前463年〜213年",
@@ -112,14 +113,11 @@ function handleRow(): HTMLElement {
 }
 
 /**
- * `text` を持つ要素を入れたシートの領域が、隠れる設定（`data-open` が false）かを返す。
+ * `text` を持つ要素を入れたシートの領域が、操作できない設定（`inert`）かを返す。
  * jsdom は CSS を読まないので、見えるかでなく、領域の設定で見る。
  */
 function isRegionHidden(text: string): boolean {
-  return (
-    screen.getByText(text).closest<HTMLElement>("[data-sheet-region]")?.dataset
-      .open === "false"
-  );
+  return screen.getByText(text).closest("[inert]") !== null;
 }
 
 /** era スライダーを入れた領域が隠れる設定か。 */
@@ -140,47 +138,54 @@ describe("BottomSheet の段ごとの表示", () => {
     expect(isBodyHidden()).toBe(true);
   });
 
-  it("era の段では、era スライダーだけを出す", () => {
+  it("closed の段では一覧の切り替えとタグの行を隠し、ほかの段では出す", () => {
+    for (const stage of SHEET_STAGES) {
+      renderSheet(stage);
+
+      expect(isRegionHidden("切り替え"), stage).toBe(stage === "closed");
+      expect(isRegionHidden("タグ"), stage).toBe(stage === "closed");
+
+      cleanup();
+    }
+  });
+
+  it("era の段では、中身を隠して era スライダーを出す", () => {
     renderSheet("era", { isEraSliderShown: false });
 
     expect(isEraHidden()).toBe(false);
     expect(isBodyHidden()).toBe(true);
   });
 
-  it("list の段では、中身を出し、era スライダーは出す設定のときだけ出す", () => {
-    renderSheet("list");
+  it.each(["list", "full"] as const)(
+    "%s の段では、中身を出し、era スライダーは出す設定のときだけ出す",
+    (stage) => {
+      for (const isEraSliderShown of [true, false]) {
+        renderSheet(stage, { isEraSliderShown });
 
-    expect(isBodyHidden()).toBe(false);
-    expect(isEraHidden()).toBe(false);
-  });
+        expect(isBodyHidden()).toBe(false);
+        expect(isEraHidden()).toBe(!isEraSliderShown);
 
-  it("list の段で era スライダーを出さない設定なら、era スライダーを隠す", () => {
-    renderSheet("list", { isEraSliderShown: false });
-
-    expect(isBodyHidden()).toBe(false);
-    expect(isEraHidden()).toBe(true);
-  });
-
-  it("full の段では、中身だけを出す", () => {
-    renderSheet("full");
-
-    expect(isBodyHidden()).toBe(false);
-    expect(isEraHidden()).toBe(true);
-  });
+        cleanup();
+      }
+    },
+  );
 });
 
 describe("BottomSheet の era スライダーの出し入れ", () => {
-  it("list の段で era スライダーを出していないとき、「時代を変える」ボタンを押すと、出す設定を返す", () => {
-    const { onEraSliderShownChange } = renderSheet("list", {
-      isEraSliderShown: false,
-    });
+  it.each(["list", "full"] as const)(
+    "%s の段で era スライダーを出していないとき、「時代を変える」ボタンを押すと、出す設定を返す",
+    (stage) => {
+      const { onEraSliderShownChange } = renderSheet(stage, {
+        isEraSliderShown: false,
+      });
 
-    fireEvent.click(screen.getByRole("button", { name: /時代を変える/ }));
+      fireEvent.click(screen.getByRole("button", { name: /時代を変える/ }));
 
-    expect(onEraSliderShownChange).toHaveBeenCalledExactlyOnceWith(true);
-  });
+      expect(onEraSliderShownChange).toHaveBeenCalledExactlyOnceWith(true);
+    },
+  );
 
-  it("取っ手の下へ出し直すボタンを出さない設定なら、list の段で era スライダーを隠しても「時代を変える」ボタンを出さない", () => {
+  it("見出しの行へ出し直すボタンを出さない設定なら、list の段で era スライダーを隠しても「時代を変える」ボタンを出さない", () => {
     renderSheet("list", {
       isEraSliderShown: false,
       hasRestoreEraSliderButton: false,
@@ -213,7 +218,7 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
     expect(onStageChange).not.toHaveBeenCalled();
   });
 
-  it("list 以外の段では、「時代を変える」ボタンを出さない", () => {
+  it("era の段では、「時代を変える」ボタンを出さない", () => {
     renderSheet("era", { isEraSliderShown: false });
 
     expect(screen.queryByRole("button", { name: /時代を変える/ })).toBeNull();
@@ -282,6 +287,14 @@ describe("BottomSheet のタップ", () => {
 
     tap(screen.getByRole("button", { name: "行" }));
     tap(screen.getByText("スライダー"));
+
+    expect(onStageChange).not.toHaveBeenCalled();
+  });
+
+  it("一覧の切り替えの、ボタンの間の隙間をタップしても、段を移さない", () => {
+    const { onStageChange } = renderSheet("era");
+
+    tap(screen.getByText("切り替え"));
 
     expect(onStageChange).not.toHaveBeenCalled();
   });
@@ -459,7 +472,7 @@ describe("BottomSheet の出典表記の位置", () => {
           onStageChange={vi.fn()}
           label="詳細"
           testId="detail-sheet"
-          modeTabs={null}
+          modeSwitch={null}
           eraSlider={null}
           onTargetHeightChange={vi.fn()}
         >
@@ -484,7 +497,7 @@ describe("BottomSheet の出典表記の位置", () => {
           onStageChange={vi.fn()}
           label="一覧"
           testId="bottom-sheet"
-          modeTabs={null}
+          modeSwitch={null}
           eraSlider={null}
           onTargetHeightChange={onTargetHeightChange}
         >

@@ -15,7 +15,7 @@ import type { Series, SeriesList } from "@/lib/schema/series";
 export type SeriesListValues = {
   /** `listSelectionPanelSeries` が並べた、地図に出ているシリーズ。 */
   seriesOnMap: Series[];
-  /** `listCrossThemeSeries` が返した、位置なしのシリーズを `selectedTags` で絞ったもの。 */
+  /** `listCrossThemeSeries` が返した、位置なしのシリーズで、選択が無ければ `selectedTags` で絞ったもの。 */
   crossThemeSeries: Series[];
   /** true なら `crossThemeSeries`、false なら `seriesOnMap` の区画を出す。 */
   isCrossThemeOpen: boolean;
@@ -24,7 +24,8 @@ export type SeriesListValues = {
   /** 帯に並べる順は配列の順。 */
   tags: PanelTag[];
   /**
-   * 絞り込みに使っているタグ。
+   * 絞り込みに使うタグ。
+   * 選択中（`selectedSeriesId` が null でない間）は保つだけで、シリーズを絞らない。
    * 絞り込んでいなければ空配列。
    */
   selectedTags: string[];

@@ -39,6 +39,7 @@ import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/pointer/use-hover-tooltip";
+import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -49,9 +50,11 @@ import { ERA_URL_DEBOUNCE_MS } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
+import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
+import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
+import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
@@ -1015,6 +1018,26 @@ describe("MapCanvas", () => {
     expect(seriesPanelProps().seriesOnMap).toEqual([]);
   });
 
+  it("絞り込んだまま一覧パネルを閉じている間だけ、地図の上に解除のボタンを出し、押すと絞り込みを外す", async () => {
+    await renderMapCanvas();
+
+    const isClearShown = () => getChildProps(TagFilterClearButton).isShown;
+
+    act(() => seriesPanelProps().onOpenChange(false));
+    expect(isClearShown()).toBe(false);
+
+    act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
+    expect(isClearShown()).toBe(true);
+
+    act(() => seriesPanelProps().onOpenChange(true));
+    expect(isClearShown()).toBe(false);
+
+    act(() => seriesPanelProps().onOpenChange(false));
+    act(() => getChildProps(TagFilterClearButton).onClear());
+    expect(isClearShown()).toBe(false);
+    expect(seriesPanelProps().selectedTags).toEqual([]);
+  });
+
   it("一覧パネルでタグを 2 つ選ぶと、両方を持つシリーズだけに絞られる", async () => {
     await renderMapCanvas();
 
@@ -1053,26 +1076,34 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("選択中のシリーズが絞り込みで一覧パネルと地図から消えても、選択は外れず詳細カードを開いたままにする", async () => {
+  it("選択中は絞り込みを効かせず、選択を外すと元の絞り込みへ戻す", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
+    const unfilteredLoci = seriesLayersProps().loci;
+    const unfilteredSeries = seriesPanelProps().seriesOnMap;
+    deselectFromEraSlider();
 
-    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
-    expect(seriesLayersProps().selectedSeries?.id).toBe("sparta");
-    expect(childOfType(SeriesDetailCard)).toMatchObject({
-      props: { series: SPARTA },
-    });
+    act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
+    expect(seriesLayersProps().loci.features).toEqual([]);
+
+    selectFromPanel("sparta");
+    expect(seriesLayersProps().loci).toEqual(unfilteredLoci);
+    expect(seriesPanelProps().seriesOnMap).toEqual(unfilteredSeries);
+
+    deselectFromEraSlider();
+    expect(seriesPanelProps().selectedTags).toEqual(["経済"]);
+    expect(seriesLayersProps().loci.features).toEqual([]);
   });
 
-  it("絞り込み中に選択を移しても、絞り込みは外れない", async () => {
+  it("絞り込んだまま一覧パネルを閉じていても、選択中は解除のボタンを出さない", async () => {
     await renderMapCanvas();
 
-    act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
-    selectFromPanel("sparta");
+    act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
+    act(() => seriesPanelProps().onOpenChange(false));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
-    expect(seriesPanelProps().selectedTags).toEqual(["経済"]);
+    expect(getChildProps(TagFilterClearButton).isShown).toBe(false);
   });
 });
 
@@ -1163,6 +1194,25 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBe(ERAS);
   });
 
+  it("スマホの幅では、full の段へ広げるたびに era スライダーを隠した状態から始め、list の段の出し入れとは分ける", async () => {
+    await renderMapCanvas();
+
+    act(() => bottomSheetProps().onStageChange("full"));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
+
+    act(() => bottomSheetProps().eraSlider?.onShownChange(true));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(true);
+
+    act(() => bottomSheetProps().onStageChange("list"));
+    act(() => bottomSheetProps().eraSlider?.onShownChange(false));
+    act(() => bottomSheetProps().onStageChange("full"));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
+
+    act(() => bottomSheetProps().eraSlider?.onShownChange(true));
+    act(() => bottomSheetProps().onStageChange("list"));
+    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
+  });
+
   it("地図の点を押すと、一覧のシートを隠し、詳細の中身を入れた詳細のシートを list の段で出す", async () => {
     await renderMapCanvas();
 
@@ -1198,6 +1248,66 @@ describe("MapCanvas（スマホの幅）", () => {
     vi.useRealTimers();
 
     expect(bottomSheetProps().stage).toBe(stage);
+  });
+
+  /** 一覧のシートのタグの行で、絞り込みのタグを `tags` に変える。 */
+  function changeSheetTags(tags: string[]): void {
+    act(() =>
+      propsOfElement(
+        bottomSheetProps().tagFilter,
+        SeriesPanelTagFilterRow,
+      ).onSelectedTagsChange(tags),
+    );
+  }
+
+  it("絞り込んだままシートを closed の段にしている間だけ、地図の上に解除のボタンを出し、選択中は出さない", async () => {
+    await renderMapCanvas();
+
+    const isClearShown = () => getChildProps(TagFilterClearButton).isShown;
+
+    act(() => bottomSheetProps().onStageChange("closed"));
+    expect(isClearShown()).toBe(false);
+
+    changeSheetTags(["集団"]);
+    expect(isClearShown()).toBe(true);
+
+    for (const stage of ["era", "list", "full"] as const) {
+      act(() => bottomSheetProps().onStageChange(stage));
+      expect(isClearShown(), stage).toBe(false);
+    }
+
+    act(() => bottomSheetProps().onStageChange("closed"));
+    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
+    expect(isClearShown()).toBe(false);
+  });
+
+  it("era の段でタグを選ぶと、絞り込んでシートを list の段へ広げる", async () => {
+    await renderMapCanvas();
+
+    changeSheetTags(["経済"]);
+
+    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual(["経済"]);
+    expect(bottomSheetProps().stage).toBe("list");
+  });
+
+  it("era の段で絞り込みをすべて外しても、シートの段を変えない", async () => {
+    await renderMapCanvas();
+
+    changeSheetTags(["経済"]);
+    act(() => bottomSheetProps().onStageChange("era"));
+    changeSheetTags([]);
+
+    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual([]);
+    expect(bottomSheetProps().stage).toBe("era");
+  });
+
+  it("full の段でタグを選んでも、シートの段を変えない", async () => {
+    await renderMapCanvas();
+
+    act(() => bottomSheetProps().onStageChange("full"));
+    changeSheetTags(["経済"]);
+
+    expect(bottomSheetProps().stage).toBe("full");
   });
 
   it("シートの era スライダーへ、選択中かを渡す", async () => {
@@ -2234,12 +2344,12 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     vi.restoreAllMocks();
   });
 
-  /** シートの取っ手の下に置いたタブで、横断テーマを開くか（`isOpen`）を選ぶ。 */
-  function pressSheetModeTab(isOpen: boolean): void {
+  /** シートの取っ手の下に置いたトグルで、横断テーマを開くか（`isOpen`）を選ぶ。 */
+  function pressSheetModeToggle(isOpen: boolean): void {
     act(() =>
       propsOfElement(
-        bottomSheetProps().modeTabs,
-        SeriesListModeTabs,
+        bottomSheetProps().modeSwitch,
+        SeriesListModeToggle,
       ).onCrossThemeOpenChange(isOpen),
     );
   }
@@ -2249,9 +2359,9 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     return getChildProps(SeriesPanelBody);
   }
 
-  it("タブでモードに入ると、シートを full の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
+  it("トグルでモードに入ると、シートを full の段にして横断テーマの一覧を入れ、era スライダーを入れず領域も隠させ、上の中央に対象外の知らせを置く", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
+    pressSheetModeToggle(true);
 
     expect(bottomSheetProps().stage).toBe("full");
     expect(bottomSheetProps().eraSlider?.slider).toBe(false);
@@ -2264,15 +2374,15 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(hasChildWithData("data-cross-theme-notice")).toBe(true);
   });
 
-  it("モードの中で選んだシリーズの詳細のシートはモードのタブを置かず、× で選択が外れて full の段の横断テーマの一覧へ戻る", async () => {
+  it("モードの中で選んだシリーズの詳細のシートはモードのトグルを置かず、× で選択が外れて full の段の横断テーマの一覧へ戻る", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
+    pressSheetModeToggle(true);
 
     vi.useFakeTimers();
     act(() => sheetListProps().onSelect("okane-no-rekishi"));
     act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
 
-    expect(detailSheetProps().modeTabs).toBeNull();
+    expect(detailSheetProps().modeSwitch).toBeNull();
 
     act(() => {
       getChildProps(SeriesDetailSheetBody).onDeselect();
@@ -2287,7 +2397,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
 
   it("モードの中でシリーズを選んでも、シートを full の段のまま保つ", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
+    pressSheetModeToggle(true);
 
     vi.useFakeTimers();
     act(() => sheetListProps().onSelect("okane-no-rekishi"));
@@ -2297,11 +2407,11 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(bottomSheetProps().stage).toBe("full");
   });
 
-  it("「地図のシリーズ」のタブでモードから出ると、モードに入る前の段によらず、シートを era の段にする", async () => {
+  it("トグルの「地図」でモードから出ると、モードに入る前の段によらず、シートを era の段にする", async () => {
     await renderMapCanvas();
     act(() => bottomSheetProps().onStageChange("list"));
-    pressSheetModeTab(true);
-    pressSheetModeTab(false);
+    pressSheetModeToggle(true);
+    pressSheetModeToggle(false);
 
     expect(bottomSheetProps().stage).toBe("era");
   });
@@ -2313,10 +2423,10 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(bottomSheetProps().stage).toBe("full");
   });
 
-  it("「地図のシリーズ」のタブで、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {
+  it("トグルの「地図」で、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {
     await renderMapCanvas();
-    pressSheetModeTab(true);
-    pressSheetModeTab(false);
+    pressSheetModeToggle(true);
+    pressSheetModeToggle(false);
 
     expect(sheetListProps().isCrossThemeOpen).toBe(false);
     expect(hasChildWithData("data-cross-theme-notice")).toBe(false);

@@ -32,10 +32,10 @@ import {
 
 /**
  * タップしても段を移さない要素。
- * 押せる要素と、横へ動かす部品（`data-sheet-horizontal`）の上のタップは、その要素の操作に任せる。
+ * 押せる要素と、押せる要素の間に隙間がある一覧の切り替え（`data-mode-switch`）と、横へ動かす部品（`data-sheet-horizontal`）の上のタップは、その要素の操作に任せる。
  */
 const INTERACTIVE_SELECTOR =
-  'a, button, input, select, textarea, label, summary, [role="button"], [role="slider"], [role="tab"], [data-sheet-horizontal]';
+  'a, button, input, select, textarea, label, summary, [role="button"], [role="slider"], [role="tab"], [data-mode-switch], [data-sheet-horizontal]';
 
 /**
  * 押してから離すまでの間に覚えておく値。

@@ -477,6 +477,25 @@ describe("EraSlider", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("閉じるボタンを見せない設定なら、ボタンを操作できなくする", () => {
+    render(
+      <EraSlider
+        lockedWindow={null}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={() => {}}
+        isCloseShown={false}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(screen.getByTestId("era-slider-close")).toHaveAttribute("inert");
+  });
+
   it("閉じる操作を渡さなければ、閉じるボタンを出さない", () => {
     renderAt(0);
 
