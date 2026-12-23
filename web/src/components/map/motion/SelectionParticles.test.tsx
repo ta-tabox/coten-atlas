@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("SelectionParticles", () => {
-  it("地図の中心が隣の世界のコピーに近ければ、そのコピーの代表点の位置に粒を置く", () => {
+  it("地図の中心が隣の世界のコピーに近ければ、隣の世界のコピーの代表点の位置に粒を置く", () => {
     centerLongitude = -200;
 
     const { container } = render(
