@@ -2,14 +2,14 @@
  * 地図に重ねる要素が指す代表点の、画面上の位置を取り直す関数を置く。
  * 地図が動くと同じ経度と緯度でも画面上の位置が変わるので、地図が動くたびに、保持している状態の位置を今の位置へ置き換えるために呼ぶ。
  * React の更新関数（`setState` に渡す関数）の中で、前の状態を渡して呼ぶ。
- * 呼ぶ時機と、要素を出す・閉じる判断は持たず、各フックが持つ。
+ * 呼ぶ時機と、要素を出す・閉じる判断は持たず、呼ぶ部品とフックが持つ。
  */
 
 import type { MapRef } from "react-map-gl/maplibre";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 
 /**
- * 地図に重ねる要素（候補の一覧・ツールチップ）が指す代表点。
+ * 地図に重ねる要素（候補の一覧・ツールチップ・選択の粒）が指す代表点。
  * `use-overlap-candidates.ts` の `OverlapState` と `use-hover-tooltip.ts` の `HoverState` が、この形を含む。
  */
 type OverlayPoint = {

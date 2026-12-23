@@ -21,7 +21,10 @@ export type SelectionChange = {
   selectedSeriesId: string | null;
   previousSeriesId: string | null;
   selectedAnchorCoordinates: [number, number] | null;
-  /** 地図の点か候補の一覧を押して選んだときの、押した点の経度で、ほかの場所から選んだときは null。 */
+  /**
+   * 地図の上（点か、点を押して出る吹き出し）で選んだときの、押した点の経度。
+   * 地図の外（左の一覧・関連するシリーズ・ブラウザの戻る）から選んだときは、押した点が無いので null。
+   */
   pressedLongitude: number | null;
 };
 

@@ -69,22 +69,21 @@ describe("SelectionParticles", () => {
     expect(particlesRoot(container)?.style.left).toBe("-221px");
   });
 
-  it("地図の中心の経度が 360 度飛んだら、粒を置く経度も同じだけずらす", () => {
-    centerLongitude = -179;
+  it("地図の中心の経度が 360 度飛んでも、粒を同じ画面の位置の代表点に置き続ける", () => {
     const change = {
       ...getChange(1, "perry", [139, 35]),
       pressedLongitude: -221,
     };
     const { container } = render(<SelectionParticles change={change} />);
 
-    centerLongitude = 179;
+    offset = -360;
     act(() => {
       moveListeners.forEach((listener) => {
         listener();
       });
     });
 
-    expect(particlesRoot(container)?.style.left).toBe("139px");
+    expect(particlesRoot(container)?.style.left).toBe("-221px");
   });
 
   it("地図から選んでいなければ、地図の中心に最も近い代表点の位置に粒を置く", () => {

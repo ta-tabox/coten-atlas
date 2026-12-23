@@ -12,6 +12,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { useMap } from "react-map-gl/maplibre";
 import type { SelectionChange } from "@/components/map/motion/use-selection-change";
+import { withProjectedAnchor } from "@/components/map/project-anchor";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import { toNearestWorldCopy } from "@/lib/map/world-copy";
 
@@ -51,11 +52,9 @@ type SelectionParticlesProps = {
 
 /** 粒を飛ばしている選択。 */
 type Origin = {
-  /** 粒を飛ばし直すための、選択の変化の連番。 */
   id: number;
-  /** 代表点の経度と緯度。 */
   coordinates: [number, number];
-  /** 地図の点か候補の一覧を押して選んでいなければ null。 */
+  /** `SelectionChange` の `pressedLongitude` をそのまま持つ。 */
   pressedLongitude: number | null;
 };
 
@@ -96,22 +95,17 @@ export default function SelectionParticles({
       return;
     }
 
-    // 地図を縮小すると同じ代表点が何か所も現れるので、押した点を選び、地図から選んでいなければ地図の中心に最も近い点を選ぶ。
-    let centerLongitude = mapRef.getCenter().lng;
-    let [longitude, latitude] = toNearestWorldCopy(
+    // 地図を縮小すると同じ代表点が何か所も現れるので、押した点を選び、押した点が無ければ地図の中心に最も近い点を選ぶ。
+    const coordinates = toNearestWorldCopy(
       origin.coordinates,
-      origin.pressedLongitude ?? centerLongitude,
+      origin.pressedLongitude ?? mapRef.getCenter().lng,
     );
+    let followed = { coordinates, anchor: mapRef.project(coordinates) };
 
     const updateAnchor = () => {
-      const nextCenterLongitude = mapRef.getCenter().lng;
+      followed = withProjectedAnchor(followed, mapRef);
 
-      // 地図の中心の経度は ±180 度をまたぐと 360 度飛ぶので、粒を置く経度も同じだけずらす。
-      longitude +=
-        360 * Math.round((nextCenterLongitude - centerLongitude) / 360);
-      centerLongitude = nextCenterLongitude;
-
-      const { x, y } = mapRef.project([longitude, latitude]);
+      const { x, y } = followed.anchor;
 
       setAnchor({ x, y });
     };

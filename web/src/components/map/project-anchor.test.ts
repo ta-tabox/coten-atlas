@@ -1,6 +1,6 @@
 import type { MapRef } from "react-map-gl/maplibre";
 import { describe, expect, it, vi } from "vitest";
-import { withProjectedAnchor } from "@/components/map/pointer/project-anchor";
+import { withProjectedAnchor } from "@/components/map/project-anchor";
 
 /** 経度 1 度を 1px に描き、経度 `originLongitude` を画面の左端に置く偽の地図を作る。 */
 function getMap(originLongitude: number): MapRef {
