@@ -205,6 +205,43 @@ describe("SeriesPanel", () => {
     ).toBeNull();
   });
 
+  it.each([
+    { from: false, leaving: "地図に出ているシリーズ", entering: "横断テーマ" },
+    { from: true, leaving: "横断テーマ", entering: "地図に出ているシリーズ" },
+  ])(
+    "$leaving の区画から切り替えると、消える動きが終わるまで前の区画とタグを描き、終わると $entering の区画に入れ替える",
+    ({ from, leaving, entering }) => {
+      /** 横断テーマを開いているか（`isCrossThemeOpen`）と、モードごとに 1 つ違うタグ（`tag`）でパネルを描く。 */
+      const panel = (isCrossThemeOpen: boolean, tag: string) => (
+        <OpenableSeriesPanel
+          seriesOnMap={SERIES_ON_MAP}
+          isCrossThemeOpen={isCrossThemeOpen}
+          selectedSeriesId={null}
+          {...TAG_FILTER_PROPS}
+          tags={[{ tag, seriesCount: 1 }]}
+          onSelect={vi.fn()}
+        />
+      );
+      const { container, rerender } = render(panel(from, "前のタグ"));
+
+      rerender(panel(!from, "次のタグ"));
+
+      expect(screen.getByRole("region", { name: leaving })).toBeInTheDocument();
+      expect(screen.queryByRole("region", { name: entering })).toBeNull();
+      expect(screen.getByText("前のタグ")).toBeInTheDocument();
+
+      for (const frame of container.querySelectorAll("[inert]")) {
+        fireEvent.animationEnd(frame);
+      }
+
+      expect(screen.queryByRole("region", { name: leaving })).toBeNull();
+      expect(
+        screen.getByRole("region", { name: entering }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("次のタグ")).toBeInTheDocument();
+    },
+  );
+
   it("パネルの見出しで、並べているのがコテンラジオのシリーズだと言う", () => {
     render(
       <OpenableSeriesPanel

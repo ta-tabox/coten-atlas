@@ -29,6 +29,7 @@ import { useHoverTooltip } from "@/components/map/pointer/use-hover-tooltip";
 import { useOverlapCandidates } from "@/components/map/pointer/use-overlap-candidates";
 import { useListSheet } from "@/components/map/use-list-sheet";
 import { useMapViewport } from "@/components/map/use-map-viewport";
+import FadeSwap from "@/components/motion/FadeSwap";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import {
   type EraSliderValues,
@@ -457,22 +458,22 @@ export default function MapCanvas({
         </div>
       )}
 
-      {isCrossThemeOpen && (
-        <div
-          data-cross-theme-veil
-          aria-hidden="true"
-          className="absolute inset-0 z-(--z-map-cover) bg-paper/60 backdrop-grayscale"
-        />
-      )}
+      <FadeSwap
+        contentKey={isCrossThemeOpen ? "cross-theme" : null}
+        data-cross-theme-veil
+        aria-hidden="true"
+        className="absolute inset-0 z-(--z-map-cover) bg-paper/60 backdrop-grayscale"
+      />
 
       {/* スマホの幅では era スライダーの代わりに、ヘッダーの下の中央へ、地図と年表がモードの対象外だと知らせる文を置く。 */}
-      {!isDesktop && isCrossThemeOpen && (
-        <p
+      {!isDesktop && (
+        <FadeSwap
+          contentKey={isCrossThemeOpen ? "cross-theme" : null}
           data-cross-theme-notice
           className="absolute top-header left-1/2 z-(--z-panel) mt-7 -translate-x-1/2 rounded-full border border-rule bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-sm"
         >
           横断テーマ（地図・年表は対象外）
-        </p>
+        </FadeSwap>
       )}
 
       {isDesktop ? (
