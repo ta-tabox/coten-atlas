@@ -32,7 +32,7 @@ type SeriesLayersProps = {
    * 選択中のシリーズ。
    * 選択が無ければ null。
    *
-   * id でなくシリーズを受け取るのは、位置なしのシリーズやタグの絞り込みで外れたシリーズの年が `loci` から読めないため。
+   * id でなくシリーズを受け取るのは、位置なしのシリーズの年が `loci` から読めないため。
    */
   selectedSeries: Series | null;
   /** 地図に描く事物と、各事物の濃さの段か選択中かを表す色で、`@/lib/map/layers/series-circle` の `getLocusColors` が返した値を渡す。 */

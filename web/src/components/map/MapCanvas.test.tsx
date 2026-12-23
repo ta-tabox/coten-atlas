@@ -1054,26 +1054,24 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("選択中のシリーズが絞り込みで一覧パネルと地図から消えても、選択は外れず詳細カードを開いたままにする", async () => {
+  it("選択中は絞り込みを効かせず、選択を外すと元の絞り込みへ戻す", async () => {
     await renderMapCanvas();
 
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
-
-    expect(seriesPanelProps().selectedSeriesId).toBe("sparta");
-    expect(seriesLayersProps().selectedSeries?.id).toBe("sparta");
-    expect(childOfType(SeriesDetailCard)).toMatchObject({
-      props: { series: SPARTA },
-    });
-  });
-
-  it("絞り込み中に選択を移しても、絞り込みは外れない", async () => {
-    await renderMapCanvas();
+    const unfilteredLoci = seriesLayersProps().loci;
+    const unfilteredSeries = seriesPanelProps().seriesOnMap;
+    deselectFromEraSlider();
 
     act(() => seriesPanelProps().onSelectedTagsChange(["経済"]));
+    expect(seriesLayersProps().loci.features).toEqual([]);
+
     selectFromPanel("sparta");
+    expect(seriesLayersProps().loci).toEqual(unfilteredLoci);
+    expect(seriesPanelProps().seriesOnMap).toEqual(unfilteredSeries);
 
+    deselectFromEraSlider();
     expect(seriesPanelProps().selectedTags).toEqual(["経済"]);
+    expect(seriesLayersProps().loci.features).toEqual([]);
   });
 });
 
@@ -1230,7 +1228,7 @@ describe("MapCanvas（スマホの幅）", () => {
     );
   }
 
-  it("絞り込んでいて、タグの行が見えず地図が見えている間だけ、地図の上に解除のボタンを出す", async () => {
+  it("絞り込んだままシートを closed の段にしている間だけ、地図の上に解除のボタンを出し、選択中は出さない", async () => {
     await renderMapCanvas();
 
     const isClearShown = () => getChildProps(TagFilterClearButton).isShown;
@@ -1246,14 +1244,8 @@ describe("MapCanvas（スマホの幅）", () => {
       expect(isClearShown(), stage).toBe(false);
     }
 
+    act(() => bottomSheetProps().onStageChange("closed"));
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    expect(isClearShown()).toBe(true);
-
-    act(() => detailSheetProps().onStageChange("full"));
-    expect(isClearShown()).toBe(false);
-
-    act(() => detailSheetProps().onStageChange("list"));
-    act(() => getChildProps(TagFilterClearButton).onClear());
     expect(isClearShown()).toBe(false);
   });
 

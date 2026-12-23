@@ -67,12 +67,11 @@ export default function MobileMapSheet({
 }: MobileMapSheetProps) {
   const isDetailShown = detail !== null;
 
-  // 絞り込みのタグの行が見えず、地図は見えている間だけ、地図から消えたシリーズがある理由を地図の上で知らせる。
-  const isTagFilterOutOfSight = isDetailShown
-    ? detailStage !== SHEET_STAGE.full
-    : listStage === SHEET_STAGE.closed;
+  // `closed` の段ではタグの行も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
+  // 選択中は絞り込みが効かないので出さない。
   const isClearButtonShown =
-    isTagFilterOutOfSight &&
+    listStage === SHEET_STAGE.closed &&
+    !isDetailShown &&
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 

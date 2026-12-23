@@ -109,7 +109,7 @@ export default function MapCanvas({
     });
 
   // 絞り込みに使うタグは、選択中のシリーズと別の state に持ち、どちらを変えてももう片方は変えない。
-  // 絞り込みで選択中のシリーズが地図と一覧パネルから消えても選択は外さず詳細カードも開いたままなので、選択を移す操作は、移す先のシリーズが `selectedTags` のタグを持つかを確かめなくてよい。
+  // 選択中は、選択中のシリーズと同じ時代のシリーズをすべて見せるので絞り込みを効かせず、選択を外すと元の絞り込みへ戻す。
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   const [isPanelOpen, setIsPanelOpen] = useState(true);
@@ -174,8 +174,11 @@ export default function MapCanvas({
 
   // era の位置が変わるたびに、`<Source>` が事物の GeoJSON 全件を深く比べずに済むよう、絞り込んだ事物はタグが変わるまで同じ参照を保つ。
   const taggedSeries = useMemo(
-    () => getTaggedSeries(seriesList, selectedTags),
-    [seriesList, selectedTags],
+    () =>
+      selectedSeries === null
+        ? getTaggedSeries(seriesList, selectedTags)
+        : seriesList,
+    [seriesList, selectedTags, selectedSeries],
   );
   const taggedLoci = useMemo(
     () => lociForSeries(loci, taggedSeries),
