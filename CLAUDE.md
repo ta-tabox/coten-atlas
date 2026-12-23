@@ -15,11 +15,12 @@
 - **`Co-authored-by: Claude <noreply@anthropic.com>` を付ける**（文言は `.claude/settings.json` の `attribution`）
 - **prefix は変更の型**（`feat:` `fix:` `docs:` `refactor:` `chore:` `test:`、部位を添えるなら `feat(web):`）
   プロジェクト名は名乗らない
-- **push・issue の起票・コメント・close は Claude が叩いてよい**（どれも追記か、reopen で戻る）
+- **push・issue の起票・コメントの投稿と編集・close は Claude が叩いてよい**（どれも追記か、編集履歴か reopen で戻る）
   PR の作成と本文・base の書き換えは、クラウドセッションでは push した後に Claude が訊かずに行う（戻せる。close で消え、本文は編集履歴が残る）
   マージは、人間がそう指示したときだけ
 - **`git push` と `gh api` は、同じ呼び出しに書かない**
   `gh api` の宛先は変数を使わずに直書きし、本文はファイルに書いて `-F body=@<ファイル>` で渡す
+  レビュースレッドの resolve は `-X POST` で書く
 - **issue を起こすときは、担当のラベルと成果物の種類のラベルを 1 つ以上ずつ付ける**
   担当は `claude`・`human` で、本文の 1 行目の「**担当**」と一致させ、両方が本体なら両方を付ける
   成果物の種類は `ui`・`lib`・`tooling`・`harness`・`design`・`documentation` で、`catalog/` の値だけを見直す issue は `history-review` で代える
