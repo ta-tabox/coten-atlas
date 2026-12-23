@@ -1258,15 +1258,28 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  /** 一覧のシートのタグの行で、絞り込みのタグを `tags` に変える。 */
-  function changeSheetTags(tags: string[]): void {
-    act(() =>
-      propsOfElement(
-        bottomSheetProps().tagFilter,
-        SeriesPanelTagFilterRow,
-      ).onSelectedTagsChange(tags),
+  /** 一覧のシートのタグの行の props を返す。 */
+  function tagRowProps(): ComponentProps<typeof SeriesPanelTagFilterRow> {
+    return propsOfElement(
+      bottomSheetProps().tagFilter,
+      SeriesPanelTagFilterRow,
     );
   }
+
+  /** 一覧のシートのタグの行で、絞り込みのタグを `tags` に変える。 */
+  function changeSheetTags(tags: string[]): void {
+    act(() => tagRowProps().onSelectedTagsChange(tags));
+  }
+
+  it("タグの列は閉じた状態から始まり、era の段で開いてもシートの段を変えない", async () => {
+    await renderMapCanvas();
+    expect(tagRowProps().isTagFilterOpen).toBe(false);
+
+    act(() => tagRowProps().onTagFilterOpenChange(true));
+
+    expect(tagRowProps().isTagFilterOpen).toBe(true);
+    expect(bottomSheetProps().stage).toBe("era");
+  });
 
   it("絞り込んだままシートを closed の段にしている間だけ、地図の上に解除のボタンを出し、選択中は出さない", async () => {
     await renderMapCanvas();
@@ -2229,6 +2242,20 @@ describe("MapCanvas（横断テーマのモード）", () => {
     pressPanelModeTab(false);
 
     expect(easeTo).not.toHaveBeenCalled();
+  });
+
+  it("タグの列は閉じた状態から始まり、開いたままモードに出入りしても開いたままにする", async () => {
+    await renderMapCanvas();
+    expect(seriesPanelProps().isTagFilterOpen).toBe(false);
+
+    act(() => seriesPanelProps().onTagFilterOpenChange(true));
+    expect(seriesPanelProps().isTagFilterOpen).toBe(true);
+
+    pressPanelModeTab(true);
+    expect(seriesPanelProps().isTagFilterOpen).toBe(true);
+
+    pressPanelModeTab(false);
+    expect(seriesPanelProps().isTagFilterOpen).toBe(true);
   });
 
   it("モードの間は、一覧パネルのタグを横断テーマのシリーズのタグから並べさせる", async () => {

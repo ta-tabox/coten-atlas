@@ -20,6 +20,8 @@ test("絞り込んだまま一覧パネルを閉じると、開くボタンの�
     const openButton = page.getByRole("button", { name: "シリーズ一覧を開く" });
     const tags = page.getByRole("list", { name: "タグで絞り込む" });
 
+    await expect(tags).toHaveCount(0);
+    await page.locator("[data-tag-filter-toggle]").click();
     await tags.getByRole("button").first().click();
     await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
     await expect(clearButton).toBeHidden();

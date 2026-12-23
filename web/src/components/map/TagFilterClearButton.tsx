@@ -2,7 +2,7 @@
 
 /**
  * 地図の上に置く、タグの絞り込みを解除するボタンを描く部品を置く。
- * タグを選ぶ列の中に並ぶ解除のボタンは `SeriesPanelTagFilter` が描き、この部品は、その列が見えない間に絞り込み中だと知らせる役を持つ。
+ * タグを選ぶ列の中に並ぶ解除のボタンは `SeriesPanelTagFilter` が描き、この部品は、`SeriesPanelTagFilterRow` の行が隠れている間に絞り込み中だと知らせる役を持つ。
  */
 
 import CloseIcon from "@/components/icons/CloseIcon";

@@ -1,0 +1,80 @@
+/**
+ * 検証するのは、タグの列の開閉と、ボタンに添える数と、選択中に行を操作できなくすることである。
+ * 開いた列の中の表示は `SeriesPanelTagFilter.test.tsx`、画面の幅ごとの配線は `MapCanvas.test.tsx` が検証する。
+ */
+
+import { fireEvent, render, screen } from "@testing-library/react";
+import { type ComponentProps, useState } from "react";
+import { describe, expect, it } from "vitest";
+import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+
+/** 開閉を親の代わりに持ち、閉じた状態から始めて、`props` で上書きした行を描く。 */
+function OpenableTagFilterRow(
+  props: Partial<ComponentProps<typeof SeriesPanelTagFilterRow>>,
+) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <SeriesPanelTagFilterRow
+      tags={[
+        { tag: "戦争", seriesCount: 2 },
+        { tag: "人物", seriesCount: 1 },
+      ]}
+      selectedTags={[]}
+      onSelectedTagsChange={() => {}}
+      isTagFilterOpen={isOpen}
+      onTagFilterOpenChange={setIsOpen}
+      isCrossThemeOpen={false}
+      selectedSeriesId={null}
+      {...props}
+    />
+  );
+}
+
+/** タグの列を開閉するボタンを返す。 */
+function toggle(): HTMLElement {
+  return screen.getByRole("button", { name: /^タグで絞り込む/ });
+}
+
+/** タグの列を返し、閉じていれば null を返す。 */
+function tagList(): HTMLElement | null {
+  return screen.queryByRole("list", { name: "タグで絞り込む" });
+}
+
+describe("SeriesPanelTagFilterRow", () => {
+  it("閉じている間はボタンだけを出し、押すとタグの列が開き、もう一度押すと閉じる", () => {
+    render(<OpenableTagFilterRow />);
+
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    expect(tagList()).toBeNull();
+
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+    expect(tagList()).toBeVisible();
+
+    fireEvent.click(toggle());
+    expect(tagList()).toBeNull();
+  });
+
+  it("タグを選んだまま閉じると、ボタンに選んだタグの数を添え、開いている間は添えない", () => {
+    render(<OpenableTagFilterRow selectedTags={["戦争", "人物"]} />);
+
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAccessibleName("タグで絞り込む");
+
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAccessibleName("タグで絞り込む 2");
+  });
+
+  it("タグを選んでいなければ、閉じたボタンに数を添えない", () => {
+    render(<OpenableTagFilterRow />);
+
+    expect(toggle()).toHaveAccessibleName("タグで絞り込む");
+  });
+
+  it("選択中は、開閉するボタンも含めて操作できなくする", () => {
+    render(<OpenableTagFilterRow selectedSeriesId="sparta" />);
+
+    expect(toggle().closest("[inert]")).not.toBeNull();
+  });
+});
