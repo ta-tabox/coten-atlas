@@ -90,14 +90,14 @@ export default function MobileMapSheet({
   return (
     <>
       {/* シートを下げた指と目線の先に出るよう、シートの上端に付けて動かし、シートとの間には出典表記の一行の分を空ける。 */}
-      <div className="absolute bottom-[calc(var(--sheet-height,0px)+--spacing(9))] left-1/2 z-10 -translate-x-1/2">
+      <div className="absolute bottom-[calc(var(--sheet-height,0px)+--spacing(9))] left-1/2 z-(--z-panel) -translate-x-1/2">
         <TagFilterClearButton
           isShown={isClearButtonShown}
           onClear={() => list.onSelectedTagsChange([])}
         />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10">
+      <div className="absolute inset-x-0 bottom-0 z-(--z-panel)">
         <SheetSwap isShown={!isDetailShown} layer="under">
           <BottomSheet
             stage={listStage}

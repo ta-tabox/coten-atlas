@@ -58,6 +58,13 @@
   --duration-release: 200ms;
   --duration-pulse: 1600ms;
 
+  /* 地図に重ねる要素の重なりの段で、どの要素をどの段に置くかは `.claude/rules/design.md` が持つ。 */
+  --z-map-decoration: 100;
+  --z-map-floating: 200;
+  --z-map-cover: 300;
+  --z-panel: 400;
+  --z-header: 500;
+
   --animate-ripple: ripple 550ms ease-out forwards;
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
   --animate-panel-in: panel-in 200ms var(--ease-tap) both;
