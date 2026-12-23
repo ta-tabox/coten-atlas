@@ -159,6 +159,7 @@ export default function MobileMapSheet({
               eraSlider={null}
               onTargetHeightChange={onTargetHeightChange}
             >
+              {/* 下の余白（`pb-4`）を変えるときは、`BottomSheet` の `CONTENT_END_GAP_REM` も同じ値に直す。 */}
               <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
                 {/* 別のシリーズへ選択を移したら、選んだタブとスクロールの位置を引き継がずに描き直す。 */}
                 <SeriesDetailSheetBody

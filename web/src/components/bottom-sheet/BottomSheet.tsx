@@ -85,8 +85,8 @@ type BottomSheetProps = {
    */
   onTargetHeightChange: (height: number) => void;
   /**
-   * `data-sheet-content-end` の要素を持てば、その要素の下端までが収まるとき、`full` の段の高さを中身に合わせて低くする。
-   * その要素より上の中身を、囲むシートを描き直さずに変える部品は、`useMeasureSheet` の関数で測り直す。
+   * `data-sheet-content-end` の要素を持てば、`data-sheet-content-end` の要素の下端までが収まるとき、`full` の段の高さを中身に合わせて低くする。
+   * `data-sheet-content-end` の要素より上の中身を、囲むシートを描き直さずに変える部品は、`useMeasureSheet` の関数で測り直す。
    */
   children: ReactNode;
 };
@@ -141,9 +141,18 @@ function getMaxFullHeight(): number {
   return fullHeightPx(window.innerHeight, getRootFontSizePx());
 }
 
-/** 中身をスクロールした後に測っても高さが縮まないよう足す、`element` を囲む `data-sheet-scroll` の枠がスクロールした分（px）を返す。 */
-function getScrolledPx(element: Element): number {
-  return element.closest("[data-sheet-scroll]")?.scrollTop ?? 0;
+/**
+ * `sheet` の上端から `element` の下端までの、中身をスクロールしていないときの高さ（px）を返す。
+ * 中身をスクロールした後に測っても高さが縮まないよう、`element` を囲む `data-sheet-scroll` の枠がスクロールした分を足す。
+ */
+function getHeightToBottom(sheet: Element, element: Element): number {
+  const scrolledPx = element.closest("[data-sheet-scroll]")?.scrollTop ?? 0;
+
+  return (
+    element.getBoundingClientRect().bottom -
+    sheet.getBoundingClientRect().top +
+    scrolledPx
+  );
 }
 
 /**
@@ -259,10 +268,7 @@ export default function BottomSheet({
           (headingRowRef.current?.offsetHeight ?? 0) +
           (eraContent?.offsetHeight ?? 0) +
           (tagFilterRowRef.current?.offsetHeight ?? 0)
-        : eraEnd.getBoundingClientRect().bottom -
-          sheet.getBoundingClientRect().top +
-          getScrolledPx(eraEnd) +
-          ERA_END_GAP_PX;
+        : getHeightToBottom(sheet, eraEnd) + ERA_END_GAP_PX;
 
     const contentEnd = sheet.querySelector("[data-sheet-content-end]");
 
@@ -271,9 +277,7 @@ export default function BottomSheet({
       contentEnd === null
         ? null
         : Math.ceil(
-            contentEnd.getBoundingClientRect().bottom -
-              sheet.getBoundingClientRect().top +
-              getScrolledPx(contentEnd) +
+            getHeightToBottom(sheet, contentEnd) +
               CONTENT_END_GAP_REM * getRootFontSizePx(),
           );
     const isContentOverflowing =
