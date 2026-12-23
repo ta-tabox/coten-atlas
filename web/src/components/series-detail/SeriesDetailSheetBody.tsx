@@ -9,8 +9,18 @@
  * シートの段は持たず、`stage` で受け取り、広げる操作を `onStageChange` で返す。
  */
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
+import {
+  isSheetContentOverflowing,
+  useMeasureSheet,
+} from "@/components/bottom-sheet/BottomSheet";
 import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
@@ -50,7 +60,7 @@ type SeriesDetailSheetBodyProps = SeriesDetailValues &
 
 /**
  * `series` の題・年代と地名・札と、エピソード・近い主題・同じ時代を切り替えるタブを描く。
- * タブを押すとシートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールする。
+ * タブを押すとシートを `full` の段へ広げ、中身が収まらなければ、題とタブの行だけが上に残る位置までスクロールする。
  * `full` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
  */
 export default function SeriesDetailSheetBody({
@@ -68,6 +78,7 @@ export default function SeriesDetailSheetBody({
   onDeselect,
 }: SeriesDetailSheetBodyProps) {
   const isSheetShown = useIsSheetShown();
+  const measureSheet = useMeasureSheet();
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [selectedId, setSelectedId] = useState<SeriesDetailTabId>("episodes");
@@ -133,6 +144,9 @@ export default function SeriesDetailSheetBody({
     shownSections.find((section) => section.id === selectedId) ??
     shownSections[0];
 
+  // タブの選択はシートを描き直さずに変わるので、描くたびに、中身に合わせるシートの高さを測り直す。
+  useLayoutEffect(measureSheet);
+
   useEffect(() => {
     if (stage !== SHEET_STAGE.full) {
       scrollHeaderTo(scrollRef.current, sectionRef.current, "shown");
@@ -145,7 +159,7 @@ export default function SeriesDetailSheetBody({
   }, [stage]);
 
   /**
-   * シートを `full` の段へ広げ、題とタブの行だけが上に残る位置までスクロールし、どちらも終わると解決する Promise を返す。
+   * シートを `full` の段へ広げ、中身が収まらなければ題とタブの行だけが上に残る位置までスクロールし、どちらも終わると解決する Promise を返す。
    * Promise の値は、シートが最後まで広がれば true、途中で打ち切られれば false になる。
    *
    * 既に `full` の段なら、読んでいる位置を変えないよう、スクロールしない。
@@ -165,7 +179,7 @@ export default function SeriesDetailSheetBody({
       return waitForSheetMotion(scroll);
     }
 
-    scrollHeaderTo(scroll, section, "hidden");
+    scrollHeaderForReading(scroll, section);
 
     const isExpanded = await waitForSheetMotion(scroll);
 
@@ -182,7 +196,7 @@ export default function SeriesDetailSheetBody({
       setSelectedId(id);
       onStageChange(SHEET_STAGE.full);
     });
-    scrollHeaderTo(scrollRef.current, sectionRef.current, "hidden");
+    scrollHeaderForReading(scrollRef.current, sectionRef.current);
   }
 
   /**
@@ -235,11 +249,12 @@ export default function SeriesDetailSheetBody({
           <SeriesLabels series={series} />
         </div>
 
-        {/* 中身が短いタブでも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。 */}
+        {/* シートにわずかに収まらない中身でも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。
+            収まる中身に下限を置くと、年代と札の高さの分だけ余計にスクロールできてしまう。 */}
         <section
           ref={sectionRef}
           aria-label={selected.label}
-          className="min-h-full"
+          className="in-data-sheet-content-overflow:min-h-full"
         >
           <div className="sticky top-0 z-10 bg-paper">
             <SeriesDetailTabs
@@ -249,10 +264,28 @@ export default function SeriesDetailSheetBody({
             />
           </div>
           {selected.content}
+          <div data-sheet-content-end />
         </section>
       </div>
     </>
   );
+}
+
+/**
+ * `full` の段で中身を読む位置へ、スクロールの枠（`scroll`）を動かす。
+ * 中身がシートに収まらなければ、読む場所を広げるよう年代と地名と札を隠し、収まれば、すべてが見える先頭へ動かす。
+ */
+function scrollHeaderForReading(
+  scroll: HTMLElement | null,
+  section: HTMLElement | null,
+): void {
+  if (scroll !== null) {
+    scrollHeaderTo(
+      scroll,
+      section,
+      isSheetContentOverflowing(scroll) ? "hidden" : "shown",
+    );
+  }
 }
 
 /**
