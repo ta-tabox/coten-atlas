@@ -412,6 +412,7 @@ function mouseEventOver(
 
   return {
     point: { x: 0, y: 0 },
+    lngLat: { lng: 0, lat: 0 },
     features: [feature],
   } as unknown as MapLayerMouseEvent;
 }
@@ -430,6 +431,7 @@ function mouseEventOnCluster(...seriesIds: string[]): MapLayerMouseEvent {
 function mouseEventOnBlank(): MapLayerMouseEvent {
   return {
     point: { x: 0, y: 0 },
+    lngLat: { lng: 0, lat: 0 },
     features: [],
   } as unknown as MapLayerMouseEvent;
 }

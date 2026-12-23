@@ -15,6 +15,7 @@ import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import { getNearestTarget, type HitTarget } from "@/lib/map/overlap-candidates";
+import { toNearestWorldCopy } from "@/lib/map/world-copy";
 
 /**
  * タッチの入力で、押した位置の周りの判定の範囲の一辺の半分（px）。
@@ -36,10 +37,14 @@ export function isTouchEvent(event: MapLayerMouseEvent): boolean {
   );
 }
 
-/** `features` の Point を、feature 1 件につき 1 件の `HitTarget` にして、並びを保って返す。 */
+/**
+ * `features` の Point を、feature 1 件につき 1 件の `HitTarget` にして、並びを保って返す。
+ * 位置と経度は、押した位置かマウスの位置の経度（`pointerLongitude`）に最も近い世界のコピーのものにする。
+ */
 function toTargets(
   map: MapRef,
   features: readonly MapGeoJSONFeature[],
+  pointerLongitude: number,
 ): HitTarget[] {
   return features.flatMap((feature) => {
     if (feature.geometry.type !== "Point") {
@@ -48,7 +53,11 @@ function toTargets(
 
     const { seriesId, seriesIds } = feature.properties;
     const [longitude, latitude] = feature.geometry.coordinates;
-    const screen = map.project([longitude, latitude]);
+    const coordinates = toNearestWorldCopy(
+      [longitude, latitude],
+      pointerLongitude,
+    );
+    const screen = map.project(coordinates);
 
     return [
       {
@@ -58,7 +67,7 @@ function toTargets(
           typeof seriesId === "string"
             ? [seriesId]
             : parseClusterSeriesIds(seriesIds),
-        coordinates: [longitude, latitude],
+        coordinates,
       },
     ];
   });
@@ -73,7 +82,7 @@ function findTargetUnderMouse(
   map: MapRef,
   event: MapLayerMouseEvent,
 ): HitTarget | null {
-  return toTargets(map, event.features ?? [])[0] ?? null;
+  return toTargets(map, event.features ?? [], event.lngLat.lng)[0] ?? null;
 }
 
 /**
@@ -100,7 +109,10 @@ function findTargetUnderTouch(
     },
   );
 
-  return getNearestTarget(event.point, toTargets(map, features));
+  return getNearestTarget(
+    event.point,
+    toTargets(map, features, event.lngLat.lng),
+  );
 }
 
 /**

@@ -67,6 +67,7 @@ function clickAt(
 
   return {
     point: { x, y },
+    lngLat: { lng: x, lat: y },
     features,
     originalEvent: pointerType === undefined ? undefined : { pointerType },
   } as unknown as MapLayerMouseEvent;
