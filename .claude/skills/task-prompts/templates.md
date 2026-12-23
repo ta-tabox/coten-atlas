@@ -19,7 +19,7 @@ skill `task-prompts` の手順 6 が使う。
   画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の e2e の spec も回す
   push の前に `pnpm check` を回し、緑なら push する
 - 書き終えたら skill `review-checklist` を当て、push して PR を作る（PR の作成はこのプロンプトで指示する）
-  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=main -f body=...` で作る
+  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=main -F body=@<本文のファイル>` で作る
   本文に `closes #<N>` を書き、`.github/pull_request_template.md` の見出しに従う
   <PR に載せるスクリーンショットや出力>（あれば）
 
@@ -119,7 +119,7 @@ issue #<N> を実装し、PR を作って止まる。
 
 ## PR
 - ブランチ `<ブランチ>` へ push し、base を `<PR の base>` にして PR を作る（PR の作成はこのプロンプトで指示する）
-  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=<PR の base> -f body=...` で作る
+  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=<PR の base> -F body=@<本文のファイル>` で作る
   本文に `closes #<N>` を書き、`.github/pull_request_template.md` の見出しに従う
   本文の冒頭に、<#A → #B → …> の順に積んでいることと、前の PR の後にマージすることを書く
 - PR を作ったら、PR の URL を一行書いて止まる
