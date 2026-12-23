@@ -144,7 +144,7 @@ export default function ZoomedEraSlider({
             className="group/bar sticky top-[calc(var(--sticky-top,0rem)+1.375rem)] z-3 -mb-3 h-1 overflow-hidden"
           >
             {/* 角の丸みがカードの角と揃うよう、横棒より高い要素の上端だけを見せる。 */}
-            <div className="h-2 rounded-t-lg bg-selected group-data-stuck/bar:rounded-none" />
+            <div className="h-2 rounded-t-lg bg-selected transition-[border-radius] duration-200 ease-out group-data-stuck/bar:rounded-t-none motion-reduce:transition-none" />
           </div>
           {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
           <div
