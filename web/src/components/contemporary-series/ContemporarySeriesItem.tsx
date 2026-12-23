@@ -12,35 +12,32 @@ type ContemporarySeriesItemProps = {
   series: TimedSeries;
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
-  /** ズームした era スライダーの下段にも出ているシリーズか。 */
-  isInZoomedSlider: boolean;
   onSelect: (seriesId: string) => void;
 };
 
 /**
- * 1 行目に題名を重ねた横棒、2 行目に年代を並べ、右端に山形を出す。
- * `isInZoomedSlider` なら、行の背景に色を付ける。
+ * 上端に横棒、その下に題名、最後の行に年代と右端の山形を並べる。
  * 押すと `onSelect` を呼ぶ。
  */
 export default function ContemporarySeriesItem({
   series,
   frame,
-  isInZoomedSlider,
   onSelect,
 }: ContemporarySeriesItemProps) {
   return (
     <SeriesSelectButton
       seriesId={series.id}
       onSelect={onSelect}
-      className={`block py-2 pr-9 pl-3 ${isInZoomedSlider ? "bg-rule/40" : "bg-paper"}`}
+      className="block min-h-11 pb-1.25"
+      chevronPosition="right-1.5 bottom-1"
     >
-      <TimelineBar series={series} frame={frame} isSelected={false} />
-      <span className="block px-1.5 text-[0.75rem] text-ink-muted tabular-nums">
-        {formatTimeRange(series.timeRange)}
+      {/* 横棒の両端を目盛りと揃えるため、ボタンの枠の線の分だけ左右へ広げる。 */}
+      <span className="-mx-px block">
+        <TimelineBar series={series} frame={frame} isSelected={false} />
+        <span className="block px-1.5 pt-0.25 text-[0.6875rem] leading-tight text-ink-muted tabular-nums">
+          {formatTimeRange(series.timeRange)}
+        </span>
       </span>
-      {isInZoomedSlider && (
-        <span className="sr-only">重なりの大きいシリーズ</span>
-      )}
     </SeriesSelectButton>
   );
 }

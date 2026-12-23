@@ -30,7 +30,7 @@ export default function AdjacentSeriesCard({
 }: AdjacentSeriesCardProps) {
   if (adjacent === null) {
     return (
-      <div className="h-full rounded-control border border-dashed border-rule px-3 py-2.5 text-ink-muted">
+      <div className="h-full rounded-lg border border-dashed border-ink/14 px-3 py-2.5 text-ink-muted">
         <p className="text-[0.75rem]">{heading}</p>
         <p className="text-[0.9rem]">なし</p>
       </div>
@@ -43,7 +43,8 @@ export default function AdjacentSeriesCard({
     <SeriesSelectButton
       seriesId={series.id}
       onSelect={onSelect}
-      className="flex h-full flex-col bg-paper py-2.5 pr-8 pl-3"
+      className="flex h-full flex-col py-2.5 pr-8 pl-3"
+      chevronPosition="top-1/2 right-3 -translate-y-1/2"
     >
       <span className="text-[0.75rem] text-ink-muted">
         {heading} <span className="tabular-nums">{distance}</span>

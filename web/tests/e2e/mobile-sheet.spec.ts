@@ -1129,15 +1129,21 @@ test("同じ時代のタブを押すと、タブが一行に収まったまま�
 
     const slider = detailSheet.getByTestId("zoomed-era-slider");
 
-    await expect(slider.getByRole("listitem")).toHaveCount(5);
-
-    // 選択中のシリーズの横棒は、下段の横幅いっぱいを占める。
-    const sliderRect = await getRect(slider);
+    // 選択中のシリーズの横棒は期間の全体を占めるので、全期間が重なる行の横棒と両端が揃い、どちらも目盛りの両端と揃う。
+    const yearsRect = await getRect(slider.getByTestId("zoomed-era-years"));
     const selectedBar = await getRect(
-      slider.locator("[data-timeline-bar]").first(),
+      slider.locator("[data-selected-timeline] [data-timeline-bar]"),
+    );
+    const fullOverlapBar = await getRect(
+      slider
+        .getByRole("button", { name: /エリザベス1世/ })
+        .locator("[data-timeline-bar]"),
     );
 
-    expect(selectedBar.width).toBeCloseTo(sliderRect.width, 0);
+    for (const bar of [selectedBar, fullOverlapBar]) {
+      expect(bar.x, "横棒の左端").toBeCloseTo(yearsRect.x, 0);
+      expect(bar.width, "横棒の幅").toBeCloseTo(yearsRect.width, 0);
+    }
 
     const row = detailSheet
       .getByRole("list", { name: "同じ時代のシリーズ", exact: true })

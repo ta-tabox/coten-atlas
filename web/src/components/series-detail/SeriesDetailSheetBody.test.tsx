@@ -285,24 +285,21 @@ describe("SeriesDetailSheetBody", () => {
     const list = screen.getByRole("list", { name: label });
 
     return within(list)
-      .getAllByText(/^(スパルタ|重なり\d)$/)
+      .getAllByText(/^重なり\d$/)
       .map((title) => title.textContent ?? "");
   }
 
-  it("同じ時代のタブに件数を添え、押すとズームした era スライダーの下段に選択中のシリーズと上位 4 件だけを、その下に全件を並べる", () => {
+  it("同じ時代のタブに件数を添え、押すとズームした era スライダーに、押せない選択中のシリーズと、重なり順に全件の行を並べる", () => {
     render(<SheetFixture />);
 
     expect(screen.getByRole("button", { name: /同じ時代\s*5/ })).toBeVisible();
 
     openContemporaryTab();
 
-    expect(getTitles(/重なりの大きいシリーズ/)).toEqual([
-      "スパルタ",
-      "重なり1",
-      "重なり2",
-      "重なり3",
-      "重なり4",
-    ]);
+    const slider = within(screen.getByTestId("zoomed-era-slider"));
+
+    expect(slider.getByText("スパルタ")).toBeVisible();
+    expect(slider.queryByRole("button", { name: /スパルタ/ })).toBeNull();
     expect(getTitles(/^同じ時代のシリーズ$/)).toEqual([
       "重なり1",
       "重なり2",
@@ -328,16 +325,6 @@ describe("SeriesDetailSheetBody", () => {
     fireEvent.click(screen.getByRole("button", { name: "重なり順" }));
 
     expect(getTitles(/^同じ時代のシリーズ$/)[0]).toBe("重なり1");
-  });
-
-  it("全件の行のうち、ズームした era スライダーに出ている 4 件だけに背景の色の指定を付ける", () => {
-    const { container } = render(<SheetFixture />);
-
-    openContemporaryTab();
-
-    expect(container.querySelectorAll("[data-in-zoomed-slider]")).toHaveLength(
-      4,
-    );
   });
 
   it("年表の行を押すと、そのシリーズの id で onSelect を呼ぶ", () => {
@@ -366,7 +353,10 @@ describe("SeriesDetailSheetBody", () => {
     openContemporaryTab();
 
     expect(screen.getByText("同じ時代のシリーズはありません。")).toBeVisible();
-    expect(getTitles(/重なりの大きいシリーズ/)).toEqual(["スパルタ"]);
+    expect(
+      within(screen.getByTestId("zoomed-era-slider")).getByText("スパルタ"),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "重なり順" })).toBeNull();
     expect(screen.getByRole("button", { name: /100年前/ })).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: /50年後/ }));

@@ -14,10 +14,12 @@ type SeriesSelectButtonProps = {
   seriesId: string;
   onSelect: (seriesId: string) => void;
   /**
-   * 地の色・余白・中の並べ方のユーティリティ。
-   * 右の余白は、右端の山形と重ならない幅にする。
+   * 余白と中の並べ方のユーティリティ。
+   * 中身が山形と重ならない余白にする。
    */
   className: string;
+  /** 山形を置く位置のユーティリティ。 */
+  chevronPosition: string;
   /** ボタンの中に置くので、`span` などの文中の要素だけで組む。 */
   children: ReactNode;
 };
@@ -27,6 +29,7 @@ export default function SeriesSelectButton({
   seriesId,
   onSelect,
   className,
+  chevronPosition,
   children,
 }: SeriesSelectButtonProps) {
   const { ripple, startRipple, clearRipple } = usePressRipple();
@@ -40,10 +43,10 @@ export default function SeriesSelectButton({
     <button
       type="button"
       onClick={press}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-control border border-rule text-left hover:border-point focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
+      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-ink/14 bg-paper text-left transition-colors duration-150 hover:border-point hover:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
     >
       {children}
-      <RowChevron isPressed={ripple !== null} />
+      <RowChevron position={chevronPosition} isPressed={ripple !== null} />
       <PressRipple origin={ripple} onEnd={clearRipple} />
     </button>
   );

@@ -14,8 +14,6 @@ import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 type ContemporarySeriesListProps = {
   /** 重なりの割合の大きい順に並べた、同じ時代のシリーズ。 */
   contemporarySeries: readonly TimedSeries[];
-  /** `contemporarySeries` のうち、ズームした era スライダーの下段にも出ているシリーズ。 */
-  zoomedSeries: readonly TimedSeries[];
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
   onSelect: (seriesId: string) => void;
@@ -23,11 +21,9 @@ type ContemporarySeriesListProps = {
 
 /**
  * `contemporarySeries` を、最初は渡された順（重なり順）に、「年代順」を押すと始まりの年の古い順に並べる。
- * `zoomedSeries` の行には、背景に色を付ける。
  */
 export default function ContemporarySeriesList({
   contemporarySeries,
-  zoomedSeries,
   frame,
   onSelect,
 }: ContemporarySeriesListProps) {
@@ -42,17 +38,19 @@ export default function ContemporarySeriesList({
 
   return (
     <div>
-      <fieldset className="mb-2 flex w-fit rounded-control bg-ink/9 p-px font-body">
+      <fieldset className="mb-2 flex w-fit rounded-control bg-ink/9 p-0.5 font-body">
         <legend className="sr-only">並べる順</legend>
         <ToggleButton
           label="重なり順"
           count={null}
+          size="small"
           isSelected={!isByStartYear}
           onPress={() => setIsByStartYear(false)}
         />
         <ToggleButton
           label="年代順"
           count={null}
+          size="small"
           isSelected={isByStartYear}
           onPress={() => setIsByStartYear(true)}
         />
@@ -61,26 +59,17 @@ export default function ContemporarySeriesList({
       <ul
         ref={listRef}
         aria-label="同じ時代のシリーズ"
-        className="flex flex-col gap-1.5 pb-1"
+        className="flex flex-col gap-1.25"
       >
-        {orderedSeries.map((series) => {
-          const isInZoomedSlider = zoomedSeries.includes(series);
-
-          return (
-            <li
-              key={series.id}
-              data-reorder-key={series.id}
-              data-in-zoomed-slider={isInZoomedSlider ? "true" : undefined}
-            >
-              <ContemporarySeriesItem
-                series={series}
-                frame={frame}
-                isInZoomedSlider={isInZoomedSlider}
-                onSelect={onSelect}
-              />
-            </li>
-          );
-        })}
+        {orderedSeries.map((series) => (
+          <li key={series.id} data-reorder-key={series.id}>
+            <ContemporarySeriesItem
+              series={series}
+              frame={frame}
+              onSelect={onSelect}
+            />
+          </li>
+        ))}
       </ul>
     </div>
   );
