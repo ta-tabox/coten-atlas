@@ -775,3 +775,27 @@ test("list の段でエピソードの行を押すと、全面の段へ広がり
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
   });
 });
+
+test("全面の段でエピソードの行を続けて押すと、配信サービスのリンクが押すたびに開閉する", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await openDetail(page, detailSheet, listItem);
+
+    const row = detailSheet.locator("ol > li").first().getByRole("button");
+    const popover = detailSheet.locator("[data-listen-popover]:popover-open");
+
+    await row.click();
+    await expect(popover).toHaveCount(1);
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+
+    await row.click();
+    await expect(popover).toHaveCount(0);
+
+    await row.click();
+    await expect(popover).toHaveCount(1);
+
+    await row.click();
+    await expect(popover).toHaveCount(0);
+  });
+});

@@ -17,13 +17,12 @@ import { PLATFORMS } from "@/lib/schema/link";
 type EpisodeRowProps = {
   episode: Pick<Episode, "title" | "links">;
   /**
-   * 行を押してから、配信基盤のリンク（`ListenLinksPopover`）を開くまでの間に呼ぶ。
-   * リンクは行の画面上の位置に合わせて開くので、呼ばれた側が行を動かすなら、動き終わると解決する Promise を返す。
-   * Promise の値は、最後まで動けば true、途中で打ち切られれば false で、false ならリンクを開かない。
-   * 行を動かさなければ null を返し、リンクはすぐに開く。
-   * 行を動かすことの無い置き場では、関数の代わりに null を渡す。
+   * 押した行の配信基盤のリンク（`ListenLinksPopover`）を開く前に呼ぶ。
+   * 返した Promise が true で解決したらリンクを開き、false なら開かない。
+   * リンクは行の画面上の位置に合わせて開くので、行を動かす呼び出し元は、動き終わるまで解決を遅らせる。
+   * 渡さなければ、すぐに開く。
    */
-  onBeforeOpenLinks: (() => Promise<boolean> | null) | null;
+  onBeforeOpenLinks?: () => Promise<boolean>;
 };
 
 /**
@@ -66,27 +65,27 @@ export default function EpisodeRow({
   );
 
   /**
-   * 押した位置から波を出し、配信基盤のリンクを開く。
-   * 行が動かなければ、開閉をブラウザ（`popovertarget`）に任せる。
-   * 行が動くなら、ブラウザの開閉を止め、動き終わってから `openLinksAfter` で開く。
+   * 押した位置から波を出し、配信基盤のリンクを開閉する。
+   * 開く前に待つものが無いときと、開いているリンクを閉じるときは、開閉をブラウザ（`popovertarget`）に任せる。
    */
   function press(event: MouseEvent<HTMLButtonElement>): void {
     startRipple(event);
 
-    const rowMotion = onBeforeOpenLinks?.() ?? null;
-
-    if (rowMotion !== null) {
-      event.preventDefault();
-      void openLinksAfter(rowMotion);
+    if (onBeforeOpenLinks === undefined || isOpen) {
+      return;
     }
+
+    event.preventDefault();
+    void openLinksAfter(onBeforeOpenLinks());
   }
 
-  /** 行の動き（`rowMotion`）が最後まで終わったら、配信基盤のリンクを開く。 */
-  async function openLinksAfter(rowMotion: Promise<boolean>): Promise<void> {
-    const isRowMotionCompleted = await rowMotion;
+  /** `canOpen` が true で解決したら、配信基盤のリンクを開く。 */
+  async function openLinksAfter(canOpen: Promise<boolean>): Promise<void> {
+    const shouldOpen = await canOpen;
     const source = rowRef.current;
 
-    if (isRowMotionCompleted && source !== null) {
+    if (shouldOpen && source !== null) {
+      // 待つ間にもう一度押されても、開いたリンクを閉じないよう、`force` を付ける。
       document
         .getElementById(popoverId)
         ?.togglePopover({ force: true, source });

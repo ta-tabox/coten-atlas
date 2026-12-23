@@ -114,14 +114,14 @@ export default function SeriesDetailSheetBody({
   }, [stage]);
 
   /**
-   * シートを `full` の段へ広げ、広がる動きがあれば、終わると解決する Promise を返す。
-   * 動きが無ければ null を返す。
+   * シートを `full` の段へ広げ、広がり終わると解決する Promise を返す。
+   * Promise の値は、最後まで広がれば true、途中で打ち切られれば false になる。
    */
-  function expandSheet(): Promise<boolean> | null {
+  async function expandSheet(): Promise<boolean> {
     const scroll = scrollRef.current;
 
     if (scroll === null) {
-      return null;
+      return false;
     }
 
     // 段を変えた描画を終えないと、シートの高さの動きが始まらず、待つ相手を取れない。

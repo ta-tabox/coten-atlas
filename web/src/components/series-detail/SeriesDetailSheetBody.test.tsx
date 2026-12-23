@@ -178,12 +178,35 @@ describe("SeriesDetailSheetBody", () => {
     expect(togglePopover).not.toHaveBeenCalled();
   });
 
-  it("シートが動いていなければ、エピソードの行の開閉をブラウザに任せる", () => {
+  it("シートが動いていなければ、エピソードの行を押すと、待たずに配信のリンクを開く", async () => {
     render(<SheetFixture />);
     Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
 
+    await act(async () => fireEvent.click(episodeRow()));
+
+    expect(togglePopover).toHaveBeenCalledExactlyOnceWith({
+      force: true,
+      source: episodeRow(),
+    });
+  });
+
+  it("配信のリンクが開いているエピソードの行を押すと、閉じるのをブラウザに任せ、リンクを開き直さない", () => {
+    const { container } = render(<SheetFixture />);
+    const popover = container.querySelector("[data-listen-popover]");
+
+    if (popover === null) {
+      throw new Error("配信のリンクの並びが描かれていない");
+    }
+
+    // jsdom は ToggleEvent を持たない。
+    fireEvent(
+      popover,
+      Object.assign(new Event("toggle"), { newState: "open" }),
+    );
+
     // fireEvent は、既定の動作が止められると false を返す。
     expect(fireEvent.click(episodeRow())).toBe(true);
+    expect(togglePopover).not.toHaveBeenCalled();
   });
 
   it("近い主題のシリーズを押すと、そのシリーズの id で onSelect を呼ぶ", () => {

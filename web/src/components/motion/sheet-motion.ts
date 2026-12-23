@@ -4,20 +4,18 @@
  */
 
 /**
- * `element` を囲むシートの高さが動いていれば、動き終わると解決する Promise を返し、動いていなければ null を返す。
- * Promise の値は、最後まで動けば true、途中でドラッグや段の変更に打ち切られれば false になる。
+ * `element` を囲むシートの高さの動きが終わると解決する Promise を返し、動いていなければすぐに解決する。
+ * Promise の値は、途中でドラッグや段の変更に打ち切られれば false、それ以外は true になる。
  *
  * 画面上の位置に合わせて開くものを、シートと一緒に動いている途中の位置で開かないために呼ぶ。
  */
-export function waitForSheetMotion(element: Element): Promise<boolean> | null {
+export async function waitForSheetMotion(element: Element): Promise<boolean> {
   const motions = element.closest("[data-bottom-sheet]")?.getAnimations() ?? [];
 
-  if (motions.length === 0) {
-    return null;
-  }
-
   // 打ち切られた動きの `finished` は reject するので、結果を値で受ける。
-  return Promise.allSettled(motions.map((motion) => motion.finished)).then(
-    (results) => results.every(({ status }) => status === "fulfilled"),
+  const results = await Promise.allSettled(
+    motions.map((motion) => motion.finished),
   );
+
+  return results.every(({ status }) => status === "fulfilled");
 }

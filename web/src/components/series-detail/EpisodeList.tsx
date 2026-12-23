@@ -28,7 +28,7 @@ function getEpisodesNote(state: EpisodesState): string {
 type EpisodeListProps = {
   state: EpisodesState;
   /** 各行の `EpisodeRow` へそのまま渡す。 */
-  onBeforeOpenLinks: (() => Promise<boolean> | null) | null;
+  onBeforeOpenLinks?: () => Promise<boolean>;
 };
 
 /** 取得したエピソードを 1 回 1 行で並べ、並べるエピソードが無ければ `state` に応じた文を出す。 */
