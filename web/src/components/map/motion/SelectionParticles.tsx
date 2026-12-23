@@ -86,7 +86,7 @@ export default function SelectionParticles({
     }
 
     const updateAnchor = () => {
-      // 地図の中心に近い世界のコピーへ置き、隣のコピーに見えている代表点からも粒が飛ぶようにする。
+      // 代表点を地図の中心に近い世界のコピーの座標へ直し、隣のコピーに見えている代表点からも粒が飛ぶようにする。
       const { x, y } = mapRef.project(
         toNearestWorldCopy(origin.coordinates, mapRef.getCenter().lng),
       );
