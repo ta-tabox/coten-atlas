@@ -20,7 +20,7 @@ type ContemporarySeriesListProps = {
 };
 
 /**
- * `contemporarySeries` を、最初は渡された順（重なり順）に、「年代順」を押すと始まりの年の古い順に並べる。
+ * `contemporarySeries` を、最初は渡された順（年代が近い順）に、「古い順」を押すと始まりの年の古い順に並べる。
  */
 export default function ContemporarySeriesList({
   contemporarySeries,
@@ -41,14 +41,14 @@ export default function ContemporarySeriesList({
       <fieldset className="mb-2 flex w-fit rounded-control bg-fill p-0.5 font-body">
         <legend className="sr-only">並べる順</legend>
         <ToggleButton
-          label="重なり順"
+          label="年代が近い順"
           count={null}
           size="small"
           isSelected={!isByStartYear}
           onPress={() => setIsByStartYear(false)}
         />
         <ToggleButton
-          label="年代順"
+          label="古い順"
           count={null}
           size="small"
           isSelected={isByStartYear}
@@ -62,7 +62,13 @@ export default function ContemporarySeriesList({
         className="flex flex-col gap-1.25"
       >
         {orderedSeries.map((series) => (
-          <li key={series.id} data-reorder-key={series.id}>
+          <li
+            key={series.id}
+            data-reorder-key={series.id}
+            data-timeline-row
+            // 上端に留まる横棒の下に隠れ始めた行は、次の行の横棒と紛れないよう薄くする。
+            className="transition-opacity duration-140 data-clipping:opacity-18 motion-reduce:transition-none"
+          >
             <ContemporarySeriesItem
               series={series}
               frame={frame}

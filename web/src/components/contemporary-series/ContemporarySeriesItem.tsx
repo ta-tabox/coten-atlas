@@ -16,7 +16,7 @@ type ContemporarySeriesItemProps = {
 };
 
 /**
- * 上端に横棒、その下に題名、最後の行に年代と右端の山形を並べる。
+ * 上端に横棒、その下に題名、その下に年代を並べ、右端の上下の中央に山形を置く。
  * 押すと `onSelect` を呼ぶ。
  */
 export default function ContemporarySeriesItem({
@@ -28,13 +28,14 @@ export default function ContemporarySeriesItem({
     <SeriesSelectButton
       seriesId={series.id}
       onSelect={onSelect}
-      className="block min-h-11 pb-1.25"
-      chevronPosition="right-1.5 bottom-1"
+      // キーボードで移ったときに、上端に留まるタブ・目盛り・横棒の下へ行が隠れない余白を取る。
+      className="block min-h-11 scroll-mt-[calc(var(--sticky-top,0rem)+2rem)] pb-1.25"
+      chevronPosition="top-1/2 right-2.5 -translate-y-1/2"
     >
       {/* 横棒の両端を目盛りと揃えるため、ボタンの枠の線の分だけ左右へ広げる。 */}
       <span className="-mx-px block">
-        <TimelineBar series={series} frame={frame} isSelected={false} />
-        <span className="block px-1.5 pt-0.25 text-[0.6875rem] leading-tight text-ink-muted tabular-nums">
+        <TimelineBar series={series} frame={frame} />
+        <span className="block pt-0.25 pr-8 pl-1.5 text-[0.6875rem] leading-tight text-ink-muted tabular-nums">
           {formatTimeRange(series.timeRange)}
         </span>
       </span>

@@ -214,6 +214,28 @@ test("era の段では、取っ手の下にトグル・era スライダー・タ
   });
 });
 
+test("地図の件数が 1 桁・2 桁・3 桁のどれでも、トグルの幅は変わらない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async () => {
+    const toggle = modeToggle(page);
+    const count = toggle
+      .getByRole("button", { name: /^地図/ })
+      .getByText(/^\d+$/);
+    const widths: number[] = [];
+
+    // 件数はカタログの中身で変わるので、描いた数字を書き換えて桁数を揃える。
+    for (const text of ["8", "88", "888"]) {
+      await count.evaluate((element, value) => {
+        element.textContent = value;
+      }, text);
+      widths.push((await getRect(toggle)).width);
+    }
+
+    expect(widths).toEqual([widths[0], widths[0], widths[0]]);
+  });
+});
+
 test("closed の段では、トグル・era スライダー・タグの列が画面に出ず、シートは取っ手の高さだけになる", async ({
   page,
 }) => {
@@ -1185,9 +1207,7 @@ test("同じ時代のタブを押すと、タブが一行に収まったまま�
 
     // 選択中のシリーズの横棒は期間の全体を占めるので、全期間が重なる行の横棒と両端が揃い、どちらも目盛りの両端と揃う。
     const yearsRect = await getRect(slider.getByTestId("zoomed-era-years"));
-    const selectedBar = await getRect(
-      slider.locator("[data-selected-timeline] [data-timeline-bar]"),
-    );
+    const selectedBar = await getRect(slider.locator("[data-selected-bar]"));
     const fullOverlapBar = await getRect(
       slider
         .getByRole("button", { name: /エリザベス1世/ })
@@ -1290,4 +1310,67 @@ test("詳細のタブを指でタップしても、キーボードの操作の�
       ).toBe(false);
     }
   });
+});
+
+test("同じ時代の年表を 2 行目の途中まで読み進めると、目盛りと選択中の横棒がタブの行の下に留まり、隠れ始めた行だけが薄くなる", async ({
+  page,
+}) => {
+  const { width } = getViewport(page);
+
+  test.skip(width >= 768, "シートはスマホの幅だけに置く");
+
+  // 端末の高さでは年表の全体が収まり、2 行目まで読み進められないので、低い画面にする。
+  await page.setViewportSize({ width, height: 480 });
+
+  const server = await openExport(page, exportRoot(), {
+    pagePath: "/?series=oda-nobunaga",
+  });
+
+  try {
+    const detailSheet = page.getByTestId("detail-sheet");
+    const tabs = detailSheet.locator("[data-detail-tabs]");
+
+    await tabs.getByRole("button", { name: /同じ時代/ }).click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+
+    const years = detailSheet.getByTestId("zoomed-era-years");
+    const bar = detailSheet.locator("[data-selected-bar]");
+    const rows = detailSheet.locator("[data-timeline-row]");
+
+    await expect(bar).not.toHaveAttribute("data-stuck");
+
+    // タブを押した後のスクロールの動きが残っている間は位置を上書きされるので、2 行目が横棒に掛かるまで繰り返す。
+    await expect(async () => {
+      const barRect = await getRect(bar);
+      const rowRect = await getRect(rows.nth(1));
+
+      await detailSheet
+        .locator("[data-sheet-scroll]")
+        .evaluate(
+          (scroll, distance) => scroll.scrollBy({ top: distance }),
+          rowRect.y - barRect.y + 10,
+        );
+      await expect(rows.nth(1)).toHaveAttribute("data-clipping", "", {
+        timeout: 300,
+      });
+    }).toPass();
+
+    await expect(bar).toHaveAttribute("data-stuck");
+    await expect(rows.nth(2)).not.toHaveAttribute("data-clipping");
+
+    const tabsRect = await getRect(tabs);
+    const yearsRect = await getRect(years);
+    const barRect = await getRect(bar);
+
+    expect(yearsRect.y, "留まった目盛りの上端").toBeCloseTo(
+      tabsRect.y + tabsRect.height,
+      0,
+    );
+    expect(barRect.y, "留まった横棒の上端").toBeCloseTo(
+      yearsRect.y + yearsRect.height,
+      0,
+    );
+  } finally {
+    server.close();
+  }
 });

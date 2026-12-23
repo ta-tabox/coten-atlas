@@ -250,11 +250,12 @@ export default function SeriesDetailSheetBody({
         </div>
 
         {/* シートにわずかに収まらない中身でも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。
-            収まる中身に下限を置くと、年代と札の高さの分だけ余計にスクロールできてしまう。 */}
+            収まる中身に下限を置くと、年代と札の高さの分だけ余計にスクロールできてしまう。
+            `--sticky-top` はタブの行の高さで、中身の要素を上端に留めるときに、タブの行の下へ置く位置になる。 */}
         <section
           ref={sectionRef}
           aria-label={selected.label}
-          className="in-data-sheet-content-overflow:min-h-full"
+          className="[--sticky-top:2.5rem] in-data-sheet-content-overflow:min-h-full"
         >
           <div className="sticky top-0 z-10 bg-paper">
             <SeriesDetailTabs

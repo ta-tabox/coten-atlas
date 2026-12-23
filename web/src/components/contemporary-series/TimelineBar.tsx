@@ -10,29 +10,24 @@ type TimelineBarProps = {
   series: TimedSeries;
   /** 行の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
-  isSelected: boolean;
 };
 
 /**
  * `series` の期間を、`frame` を横幅いっぱいに取った行の上端の横棒にし、その下に題名を左寄せで置く。
- * 選択中なら、横棒を選択の色に、題名を太字にする。
+ * 題名の右には、使う側が山形を置く余白を空ける。
  *
  * 使う側は、横幅を年の目盛りと揃え、枠の線の分だけ狭めない。
  *
  * ボタンの中にも置けるよう、要素はすべて `span` にする。
  */
-export default function TimelineBar({
-  series,
-  frame,
-  isSelected,
-}: TimelineBarProps) {
+export default function TimelineBar({ series, frame }: TimelineBarProps) {
   const { left, width } = getBarSpan(series.timeRange, frame);
 
   return (
     <span className="relative block overflow-hidden">
       <span
         aria-hidden="true"
-        className={`absolute inset-x-0 top-0 h-1 ${isSelected ? "bg-selected-range" : "bg-fill"}`}
+        className="absolute inset-x-0 top-0 h-1 bg-fill"
       />
       <span
         aria-hidden="true"
@@ -42,11 +37,11 @@ export default function TimelineBar({
           left: `min(${left * 100}%, 100% - 0.125rem)`,
           width: `${width * 100}%`,
         }}
-        className={`absolute top-0 h-1 min-w-0.5 ${isSelected ? "bg-selected" : "bg-point"}`}
+        className="absolute top-0 h-1 min-w-0.5 bg-bar-overlap"
       />
       <span
         data-timeline-title
-        className={`block truncate px-1.5 pt-1.75 text-[0.8125rem] leading-5 ${isSelected ? "pb-1 font-bold text-heading" : "pb-0.75 font-medium text-ink"}`}
+        className="block truncate pt-1.75 pr-8 pb-0.75 pl-1.5 text-[0.8125rem] leading-5 font-medium text-ink"
       >
         {series.title}
       </span>

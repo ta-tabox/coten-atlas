@@ -14,8 +14,14 @@
   --color-rule: #d8e0ea;
   /* タブ・札・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
-  /* スマホの年表の広い地。中の白い行と横棒より目立たないよう、`--color-fill` より薄くする。 */
-  --color-fill-subtle: color-mix(in oklab, var(--color-ink) 1.5%, transparent);
+  /* スマホの年表の広い地。中の白い行と横棒より目立たないよう `--color-fill` より薄くし、上端に留まる目盛りの下に行が透けないよう不透明にする。 */
+  --color-fill-subtle: color-mix(
+    in oklab,
+    var(--color-ink) 1.5%,
+    var(--color-paper)
+  );
+  /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-point` と見分ける。 */
+  --color-bar-overlap: #b86b35;
   --color-ink: #474c51;
   --color-ink-muted: #62676d;
   --color-heading: #6e4e48;
@@ -168,6 +174,78 @@
   }
 }
 
+/* `stable-scrollbar` は、縦にスクロールする枠に、スクロールバーの幅を常に空けておく。
+   絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。 */
+@utility stable-scrollbar {
+  scrollbar-gutter: stable;
+}
+
+/* era スライダーの 3 つの部品は、拡大・強調・ドラッグ中・つまみの表示の組み合わせで見た目が変わり、className に並べると一行で読めないので、状態を `data-*` 属性で指す規則として持つ。
+   `data-zoomed` と `data-dragging` は、スライダーの根の要素が持つ。
+   ドラッグ中は、指に合わせて動く要素の transition を外し、動きが指に遅れないようにする。 */
+@utility era-slider-shell {
+  @apply relative flex h-11.5 items-stretch overflow-hidden rounded-md border border-rule bg-paper transition-[border-color,box-shadow] duration-200;
+  @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-point;
+
+  [data-zoomed="true"] & {
+    @apply border-point/40 ring-2 ring-point/10;
+  }
+}
+
+@utility era-slider-cell {
+  @apply absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-point/5 px-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-ink-muted transition-[left,width,background-color,color] duration-250 ease-out-expo;
+
+  /* 最後の era の右には、トラックの枠の罫線があるので、セルの罫線を重ねて二重にしない。 */
+  &:last-child {
+    @apply border-r-0;
+  }
+
+  [data-zoomed="true"] & {
+    @apply text-[0.75rem];
+  }
+
+  &[data-emphasized="true"] {
+    @apply font-bold text-ink;
+  }
+
+  [data-dragging="true"] & {
+    @apply transition-none;
+  }
+
+  /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
+  [data-locked="true"] & {
+    @apply bg-fill font-medium text-ink-muted/60;
+  }
+}
+
+/* `era-slider-window` は、トラックの上の窓の帯と、見出しの横の帯の見本に、窓の色を当てる。
+   窓を固定している間は、選択中のシリーズに合わせた窓であることを示すため、選択の色にする。 */
+@utility era-slider-window {
+  @apply border-x-2 border-point bg-point/15;
+
+  [data-locked="true"] & {
+    @apply border-selected bg-selected-range;
+  }
+}
+
+@utility era-slider-thumb {
+  @apply absolute -bottom-1 h-4 w-2.5 -translate-x-1/2 touch-none rounded-full border-2 border-paper bg-point opacity-0 shadow-sm transition-[left,opacity] duration-200 ease-out-expo;
+
+  /* つまみは小さいので、見える範囲より広く押せるようにする。 */
+  &::before {
+    @apply absolute -inset-2;
+    content: "";
+  }
+
+  &[data-visible="true"] {
+    @apply pointer-events-auto cursor-pointer opacity-100;
+  }
+
+  [data-dragging="true"] & {
+    @apply transition-none;
+  }
+}
+
 /* `muted-link` は、ページや外部サイトへ移る文字のリンクの見た目を当てる。
    下線は普段は幅 0 で、ホバーとキーボードのフォーカスで左から右へ伸びる。
    リンクの要素か、その直下の要素に当てる。
@@ -201,80 +279,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-  }
-}
-
-/* `stable-scrollbar` は、縦にスクロールする枠に、スクロールバーの幅を常に空けておく。
-   絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。 */
-@utility stable-scrollbar {
-  scrollbar-gutter: stable;
-}
-
-/* era スライダーの 3 つの部品は、拡大・強調・ドラッグ中・つまみの表示の組み合わせで見た目が変わり、className に並べると一行で読めないので、状態を `data-*` 属性で指す規則として持つ。
-   `data-zoomed` と `data-dragging` は、スライダーの根の要素が持つ。
-   ドラッグ中は、指に合わせて動く要素の transition を外し、動きが指に遅れないようにする。 */
-@utility era-slider-shell {
-  @apply relative flex h-11.5 items-stretch overflow-hidden rounded-md border border-rule bg-paper transition-[border-color,box-shadow] duration-200;
-  @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-point;
-
-  [data-zoomed="true"] & {
-    @apply border-point/40 ring-2 ring-point/10;
-  }
-}
-
-@utility era-slider-cell {
-  @apply absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule px-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-ink-muted transition-[left,width,background-color,color] duration-250 ease-out-expo;
-
-  /* 最後の era の右には、トラックの枠の罫線があるので、セルの罫線を重ねて二重にしない。 */
-  &:last-child {
-    @apply border-r-0;
-  }
-
-  [data-zoomed="true"] & {
-    @apply text-[0.75rem];
-  }
-
-  &[data-emphasized="true"] {
-    @apply bg-fill font-bold text-ink;
-    box-shadow: inset 0 -2px 0 var(--color-ink-muted);
-  }
-
-  [data-dragging="true"] & {
-    @apply transition-none;
-  }
-
-  /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
-  [data-locked="true"] & {
-    @apply bg-fill font-medium text-ink-muted/60;
-    box-shadow: none;
-  }
-}
-
-/* `era-slider-window` は、トラックの上の窓の帯と、見出しの横の帯の見本に、窓の色を当てる。
-   窓を固定している間は、選択中のシリーズに合わせた窓であることを示すため、選択の色にする。 */
-@utility era-slider-window {
-  @apply border-x-2 border-point bg-point/15;
-
-  [data-locked="true"] & {
-    @apply border-selected bg-selected-range;
-  }
-}
-
-@utility era-slider-thumb {
-  @apply absolute -bottom-1 h-4 w-2.5 -translate-x-1/2 touch-none rounded-full border-2 border-paper bg-point opacity-0 shadow-sm transition-[left,opacity] duration-200 ease-out-expo;
-
-  /* つまみは小さいので、見える範囲より広く押せるようにする。 */
-  &::before {
-    @apply absolute -inset-2;
-    content: "";
-  }
-
-  &[data-visible="true"] {
-    @apply pointer-events-auto cursor-pointer opacity-100;
-  }
-
-  [data-dragging="true"] & {
-    @apply transition-none;
   }
 }
 
