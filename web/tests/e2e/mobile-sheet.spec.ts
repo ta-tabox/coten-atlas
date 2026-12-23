@@ -1240,7 +1240,7 @@ function detailTab(detailSheet: Locator, name: string): Locator {
   return detailSheet.locator("[data-detail-tabs] button", { hasText: name });
 }
 
-/** 最後の行の下に残ってよい高さ（px）で、中身の下の余白 16px に、行を囲むカードの内側の余白などの 8px を足す。 */
+/** 中身がシートに収まるとき、最後の行の下端とシートの下端の間に空白が無いと見なす高さの上限（px）。 */
 const BLANK_TOLERANCE_PX = 24;
 
 test("中身が全面の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えると全面の段まで広がって隠れる", async ({
