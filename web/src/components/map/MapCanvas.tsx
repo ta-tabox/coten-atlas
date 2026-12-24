@@ -113,7 +113,7 @@ export default function MapCanvas({
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   // タグの絞り込みの列を開いているか。
-  // 開閉のたびに `BottomSheet` も描き直して段の高さを測らせるため、`BottomSheet` の親であるこの部品が持つ。
+  // 画面の幅が変わって一覧の部品が入れ替わっても開閉を保つため、両方の幅の部品の親であるこの部品が持つ。
   const [isTagFilterOpen, setIsTagFilterOpen] = useState(false);
 
   const [isPanelOpen, setIsPanelOpen] = useState(true);

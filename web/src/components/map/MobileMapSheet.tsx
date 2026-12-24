@@ -18,7 +18,8 @@ import type {
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
 import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterDrawer from "@/components/series-panel/SeriesPanelTagFilterDrawer";
+import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import {
   DETAIL_SHEET_STAGES,
@@ -68,7 +69,7 @@ export default function MobileMapSheet({
 }: MobileMapSheetProps) {
   const isDetailShown = detail !== null;
 
-  // `closed` の段ではタグの行も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
+  // `closed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
   // 選択中は絞り込みが効かないので出さない。
   const isClearButtonShown =
     listStage === SHEET_STAGE.closed &&
@@ -76,14 +77,16 @@ export default function MobileMapSheet({
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 
-  /**
-   * 絞り込みのタグを `tags` に変え、一覧が見えない `era` の段なら、絞り込んだ一覧が見える `list` の段へ広げる。
-   * 絞り込みがすべて外れたときは、段を変えない。
-   */
-  function changeTags(tags: string[]): void {
-    list.onSelectedTagsChange(tags);
+  // 一覧の見えない段は低く保つので、開いた設定のままでも、タグの列は一覧の見える段だけで開く。
+  const isTagFilterOpen =
+    list.isTagFilterOpen &&
+    (listStage === SHEET_STAGE.list || listStage === SHEET_STAGE.full);
 
-    if (listStage === SHEET_STAGE.era && tags.length > 0) {
+  /** タグの列を開閉し、`era` の段で開くときは、タグの列と絞り込んだ一覧が一緒に見える `list` の段へ広げる。 */
+  function changeTagFilterOpen(isOpen: boolean): void {
+    list.onTagFilterOpenChange(isOpen);
+
+    if (isOpen && listStage === SHEET_STAGE.era) {
       onListStageChange(SHEET_STAGE.list);
     }
   }
@@ -114,6 +117,14 @@ export default function MobileMapSheet({
                 onCrossThemeOpenChange={onCrossThemeOpenChange}
               />
             }
+            headingAction={
+              <SeriesPanelTagFilterToggle
+                size="small"
+                isOpen={isTagFilterOpen}
+                onOpenChange={changeTagFilterOpen}
+                selectedCount={list.selectedTags.length}
+              />
+            }
             eraSlider={{
               slider: !list.isCrossThemeOpen && (
                 <SheetEraSlider
@@ -133,9 +144,12 @@ export default function MobileMapSheet({
               onShownChange: onEraSliderShownChange,
             }}
             tagFilter={
-              <SeriesPanelTagFilterRow
-                {...list}
-                onSelectedTagsChange={changeTags}
+              <SeriesPanelTagFilterDrawer
+                isOpen={isTagFilterOpen}
+                tags={list.tags}
+                selectedTags={list.selectedTags}
+                onSelectedTagsChange={list.onSelectedTagsChange}
+                isCrossThemeOpen={list.isCrossThemeOpen}
               />
             }
             onTargetHeightChange={onTargetHeightChange}

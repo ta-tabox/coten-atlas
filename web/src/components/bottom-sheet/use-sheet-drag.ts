@@ -5,7 +5,7 @@
  * 段ごとのシートの高さと、離した後にどの段へ移すかの計算は持たず、高さは呼び出し側の `getStops`、行き先は `@/lib/map/sheet` が持つ。
  *
  * 押した指が最初に動いた向き（`getPointerAxis`）で、シートを動かすか、中身の操作に任せるかを一度だけ決める。
- * 横なら中身（タグの帯のスクロール・era スライダー）に任せ、縦ならシートを動かす。
+ * 横なら中身（era スライダー）に任せ、縦ならシートを動かす。
  * ただし `full` の段では、中身が先頭までスクロールしているときの下向きの動きだけをシートの移動に使い、それ以外は中身のスクロールに任せる。
  * ドラッグの間の高さは React の描画を通さずシートの `style.height` へ直に書き、離したときに行き先の段の高さへ書き戻してから `onStageChange` を呼ぶ。
  */
@@ -32,10 +32,10 @@ import {
 
 /**
  * タップしても段を移さない要素。
- * 押せる要素と、押せる要素の間に隙間がある一覧の切り替え（`data-mode-switch`）と、横へ動かす部品（`data-sheet-horizontal`）の上のタップは、その要素の操作に任せる。
+ * 押せる要素と、押せる要素の間に隙間がある一覧の切り替え（`data-mode-switch`）とタグの列（`data-tag-filter-drawer`）と、横へ動かす部品（`data-sheet-horizontal`）の上のタップは、その要素の操作に任せる。
  */
 const INTERACTIVE_SELECTOR =
-  'a, button, input, select, textarea, label, summary, [role="button"], [role="slider"], [role="tab"], [data-mode-switch], [data-sheet-horizontal]';
+  'a, button, input, select, textarea, label, summary, [role="button"], [role="slider"], [role="tab"], [data-mode-switch], [data-tag-filter-drawer], [data-sheet-horizontal]';
 
 /**
  * 押してから離すまでの間に覚えておく値。

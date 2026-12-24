@@ -36,24 +36,30 @@ function toggle(): HTMLElement {
   return screen.getByRole("button", { name: /^タグで絞り込む/ });
 }
 
-/** タグの列を返し、閉じていれば null を返す。 */
-function tagList(): HTMLElement | null {
-  return screen.queryByRole("list", { name: "タグで絞り込む" });
+/**
+ * タグの列が閉じているかを返す。
+ * jsdom は `globals.css` を読まないので、見えるかでなく、操作できない設定（`inert`）で見る。
+ */
+function isTagListClosed(): boolean {
+  return (
+    screen.getByRole("list", { name: "タグで絞り込む" }).closest("[inert]") !==
+    null
+  );
 }
 
 describe("SeriesPanelTagFilterRow", () => {
-  it("閉じている間はボタンだけを出し、押すとタグの列が開き、もう一度押すと閉じる", () => {
+  it("初めはタグの列を閉じていて、ボタンを押すとタグの列が開き、もう一度押すと閉じる", () => {
     render(<OpenableTagFilterRow />);
 
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
-    expect(tagList()).toBeNull();
+    expect(isTagListClosed()).toBe(true);
 
     fireEvent.click(toggle());
     expect(toggle()).toHaveAttribute("aria-expanded", "true");
-    expect(tagList()).toBeVisible();
+    expect(isTagListClosed()).toBe(false);
 
     fireEvent.click(toggle());
-    expect(tagList()).toBeNull();
+    expect(isTagListClosed()).toBe(true);
   });
 
   it("タグを選んだまま閉じると、ボタンに選んだタグの数を添え、開いている間は添えない", () => {

@@ -16,17 +16,25 @@ type SeriesPanelTagFilterToggleProps = {
   onOpenChange: (isOpen: boolean) => void;
   /** 絞り込みに使っているタグの数。 */
   selectedCount: number;
+  /**
+   * `small` は、文言を「タグ」に縮めて山形を省き、開いている間も絞り込み中と同じ色にする。
+   * 省くと `medium` になる。
+   */
+  size?: "small" | "medium";
 };
 
 /**
  * 「タグで絞り込む」のボタンを描き、押すと開閉を反転して `onOpenChange` を呼び、押した位置から波を出す。
- * 閉じている間に選んだタグがあれば、絞り込み中だと分かるよう、その数を文言の右に添える。
+ * 選んだタグがあれば、絞り込み中だと分かるよう色を変え、閉じている間はその数を文言の右に添える。
  */
 export default function SeriesPanelTagFilterToggle({
   isOpen,
   onOpenChange,
   selectedCount,
+  size = "medium",
 }: SeriesPanelTagFilterToggleProps) {
+  const isSmall = size === "small";
+  const isActive = selectedCount > 0 || (isSmall && isOpen);
   const { ripple, startRipple, clearRipple } = usePressRipple();
 
   function press(event: MouseEvent<HTMLButtonElement>): void {
@@ -40,10 +48,13 @@ export default function SeriesPanelTagFilterToggle({
       data-tag-filter-toggle
       aria-expanded={isOpen}
       onClick={press}
-      className="group relative flex cursor-pointer items-center gap-1.5 overflow-hidden rounded-full border border-rule bg-paper px-3 py-1 text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-150 hover:border-point hover:bg-point/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+      className={`group relative flex flex-none cursor-pointer items-center overflow-hidden rounded-full border whitespace-nowrap transition-colors duration-150 hover:border-point hover:bg-point/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isSmall ? "h-7.5 gap-1.25 px-2.75 text-[0.75rem]" : "gap-1.5 px-3 py-1 text-[0.8125rem] font-medium"} ${isActive ? "border-point bg-point/6 text-point" : "border-rule bg-paper"}`}
     >
-      <FilterIcon className="size-3.5 text-point" />
-      タグで絞り込む
+      <FilterIcon className={`size-3.5 ${isSmall ? "" : "text-point"}`} />
+      {/* 読み上げの名前は、縮めた文言でも何の操作か分かるよう「タグで絞り込む」のままにする。 */}
+      <span>
+        タグ<span className={isSmall ? "sr-only" : ""}>で絞り込む</span>
+      </span>
       {!isOpen && selectedCount > 0 && (
         <>
           {" "}
@@ -52,7 +63,9 @@ export default function SeriesPanelTagFilterToggle({
           </span>
         </>
       )}
-      <ChevronDownIcon className="size-4 text-ink-muted transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+      {!isSmall && (
+        <ChevronDownIcon className="size-4 text-ink-muted transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+      )}
       <PressRipple origin={ripple} onEnd={clearRipple} />
     </button>
   );

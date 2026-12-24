@@ -54,7 +54,8 @@ import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTab
 import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterDrawer from "@/components/series-panel/SeriesPanelTagFilterDrawer";
+import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
@@ -1258,27 +1259,62 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  /** 一覧のシートのタグの行の props を返す。 */
-  function tagRowProps(): ComponentProps<typeof SeriesPanelTagFilterRow> {
+  /** 一覧のシートの、タグの列を開閉するボタンの props を返す。 */
+  function tagToggleProps(): ComponentProps<typeof SeriesPanelTagFilterToggle> {
     return propsOfElement(
-      bottomSheetProps().tagFilter,
-      SeriesPanelTagFilterRow,
+      bottomSheetProps().headingAction,
+      SeriesPanelTagFilterToggle,
     );
   }
 
-  /** 一覧のシートのタグの行で、絞り込みのタグを `tags` に変える。 */
-  function changeSheetTags(tags: string[]): void {
-    act(() => tagRowProps().onSelectedTagsChange(tags));
+  /** 一覧のシートの、タグの列の props を返す。 */
+  function tagDrawerProps(): ComponentProps<typeof SeriesPanelTagFilterDrawer> {
+    return propsOfElement(
+      bottomSheetProps().tagFilter,
+      SeriesPanelTagFilterDrawer,
+    );
   }
 
-  it("タグの列は閉じた状態から始まり、era の段で開いてもシートの段を変えない", async () => {
+  /** 一覧のシートのタグの列で、絞り込みのタグを `tags` に変える。 */
+  function changeSheetTags(tags: string[]): void {
+    act(() => tagDrawerProps().onSelectedTagsChange(tags));
+  }
+
+  it("タグの列は閉じた状態から始まり、era の段で開くとシートを list の段へ広げて開き、閉じても段を変えない", async () => {
     await renderMapCanvas();
-    expect(tagRowProps().isTagFilterOpen).toBe(false);
+    expect(tagToggleProps().isOpen).toBe(false);
+    expect(tagDrawerProps().isOpen).toBe(false);
 
-    act(() => tagRowProps().onTagFilterOpenChange(true));
+    act(() => tagToggleProps().onOpenChange(true));
+    expect(bottomSheetProps().stage).toBe("list");
+    expect(tagToggleProps().isOpen).toBe(true);
+    expect(tagDrawerProps().isOpen).toBe(true);
 
-    expect(tagRowProps().isTagFilterOpen).toBe(true);
-    expect(bottomSheetProps().stage).toBe("era");
+    act(() => tagToggleProps().onOpenChange(false));
+    expect(bottomSheetProps().stage).toBe("list");
+    expect(tagDrawerProps().isOpen).toBe(false);
+  });
+
+  it("full の段でタグの列を開いても、シートの段を変えない", async () => {
+    await renderMapCanvas();
+
+    act(() => bottomSheetProps().onStageChange("full"));
+    act(() => tagToggleProps().onOpenChange(true));
+
+    expect(bottomSheetProps().stage).toBe("full");
+    expect(tagDrawerProps().isOpen).toBe(true);
+  });
+
+  it("タグの列を開いたまま era の段へ下げると列を閉じ、list の段へ戻すと開き直す", async () => {
+    await renderMapCanvas();
+
+    act(() => tagToggleProps().onOpenChange(true));
+    act(() => bottomSheetProps().onStageChange("era"));
+    expect(tagToggleProps().isOpen).toBe(false);
+    expect(tagDrawerProps().isOpen).toBe(false);
+
+    act(() => bottomSheetProps().onStageChange("list"));
+    expect(tagDrawerProps().isOpen).toBe(true);
   });
 
   it("絞り込んだままシートを closed の段にしている間だけ、地図の上に解除のボタンを出し、選択中は出さない", async () => {
@@ -1300,35 +1336,6 @@ describe("MapCanvas（スマホの幅）", () => {
     act(() => bottomSheetProps().onStageChange("closed"));
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     expect(isClearShown()).toBe(false);
-  });
-
-  it("era の段でタグを選ぶと、絞り込んでシートを list の段へ広げる", async () => {
-    await renderMapCanvas();
-
-    changeSheetTags(["経済"]);
-
-    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual(["経済"]);
-    expect(bottomSheetProps().stage).toBe("list");
-  });
-
-  it("era の段で絞り込みをすべて外しても、シートの段を変えない", async () => {
-    await renderMapCanvas();
-
-    changeSheetTags(["経済"]);
-    act(() => bottomSheetProps().onStageChange("era"));
-    changeSheetTags([]);
-
-    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual([]);
-    expect(bottomSheetProps().stage).toBe("era");
-  });
-
-  it("full の段でタグを選んでも、シートの段を変えない", async () => {
-    await renderMapCanvas();
-
-    act(() => bottomSheetProps().onStageChange("full"));
-    changeSheetTags(["経済"]);
-
-    expect(bottomSheetProps().stage).toBe("full");
   });
 
   it("シートの era スライダーへ、選択中かを渡す", async () => {

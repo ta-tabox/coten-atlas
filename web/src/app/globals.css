@@ -340,16 +340,10 @@
   }
 }
 
-/* シートの上の縦のドラッグは `BottomSheet` がシートの移動に使うので、`full` 以外の段では中身のスクロールを含むタッチの既定の動作を止める。
-   横へスクロールする帯（`data-sheet-horizontal="scroll"`）は、横のスクロールだけを残す。 */
+/* シートの上の縦のドラッグは `BottomSheet` がシートの移動に使うので、`full` 以外の段では中身のスクロールを含むタッチの既定の動作を止める。 */
 [data-bottom-sheet]:not([data-stage="full"]),
 [data-bottom-sheet]:not([data-stage="full"]) * {
   touch-action: none;
-}
-
-[data-bottom-sheet] [data-sheet-horizontal="scroll"],
-[data-bottom-sheet] [data-sheet-horizontal="scroll"] * {
-  touch-action: pan-x;
 }
 
 /* ドラッグの間は高さを指の位置へ直に合わせるので、高さの動きを止め、マウスで動かしたときに文字を選ばない。 */
@@ -411,6 +405,28 @@
     visibility 0s linear 0s;
 }
 
+/* タグの絞り込みの列（`SeriesPanelTagFilterDrawer`）は、中身の高さまで開きながら現れ、閉じると高さを 0 にして、動き終わってから見えなくする。 */
+[data-tag-filter-drawer] {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms ease,
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
+}
+
+[data-tag-filter-drawer][data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: inherit;
+  opacity: 1;
+  transition:
+    grid-template-rows 200ms ease,
+    opacity 200ms ease,
+    visibility 0s linear 0s;
+}
+
 /* 配信のボタンの並び（`ListenLinksPopover`）は、開くときに角から広がって現れ、閉じるときに同じ角へ縮んで消える。
    時間とイージングは、一覧パネルと詳細カードの出入り（`--animate-panel-in`・`--animate-panel-out`）と揃える。
    `display` と `overlay` を離散的に遷移させ、閉じる動きが終わるまで並びを最前面に残す。 */
@@ -441,6 +457,7 @@
 @media (prefers-reduced-motion: reduce) {
   [data-sheet-swap],
   [data-sheet-era],
+  [data-tag-filter-drawer],
   [data-listen-popover] {
     transition: none;
   }

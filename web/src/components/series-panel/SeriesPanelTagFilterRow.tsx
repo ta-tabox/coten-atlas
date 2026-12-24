@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * タグの絞り込みの列と、列を開閉するボタンに、余白と下端の罫線を付けた行の部品を置く。
- * タグの列そのものは `SeriesPanelTagFilter`、ボタンは `SeriesPanelTagFilterToggle` が描き、この部品は、開いている間だけ列を描き、絞り込みが効かない選択中に行を操作できなくする。
+ * タグの絞り込みの列を開閉するボタンの下に列を並べ、下端に罫線を付けた部品を置く。
+ * 列は `SeriesPanelTagFilterDrawer`、ボタンは `SeriesPanelTagFilterToggle` が描き、この部品は、絞り込みが効かない選択中にどちらも操作できなくする。
  */
 
 import type { SeriesListValues } from "@/components/screen/layout-values";
-import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
+import SeriesPanelTagFilterDrawer from "@/components/series-panel/SeriesPanelTagFilterDrawer";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 
 type SeriesPanelTagFilterRowProps = Pick<
@@ -20,7 +20,7 @@ type SeriesPanelTagFilterRowProps = Pick<
   | "selectedSeriesId"
 >;
 
-/** 余白と下端の罫線の付いた行に、開閉するボタンと、開いていればその下にタグの絞り込みの列を置き、選択中は薄くして押せなくする。 */
+/** 開閉するボタンと、その下に開くタグの絞り込みの列を置き、選択中は薄くして押せなくする。 */
 export default function SeriesPanelTagFilterRow({
   tags,
   selectedTags,
@@ -31,27 +31,25 @@ export default function SeriesPanelTagFilterRow({
   selectedSeriesId,
 }: SeriesPanelTagFilterRowProps) {
   return (
-    <div className="shrink-0 border-b border-rule px-4 py-2">
+    <div className="shrink-0 border-b border-rule">
       <div
         inert={selectedSeriesId !== null}
         className="transition-opacity duration-200 motion-reduce:transition-none inert:opacity-40"
       >
-        <SeriesPanelTagFilterToggle
+        <div className="px-4 py-2">
+          <SeriesPanelTagFilterToggle
+            isOpen={isTagFilterOpen}
+            onOpenChange={onTagFilterOpenChange}
+            selectedCount={selectedTags.length}
+          />
+        </div>
+        <SeriesPanelTagFilterDrawer
           isOpen={isTagFilterOpen}
-          onOpenChange={onTagFilterOpenChange}
-          selectedCount={selectedTags.length}
+          tags={tags}
+          selectedTags={selectedTags}
+          onSelectedTagsChange={onSelectedTagsChange}
+          isCrossThemeOpen={isCrossThemeOpen}
         />
-        {isTagFilterOpen && (
-          <div className="animate-panel-in pt-2 motion-reduce:animate-none">
-            {/* モードの切り替えはタグの並び替えでないので、モードごとに描き直し、前のモードのタグの位置から滑らせない。 */}
-            <SeriesPanelTagFilter
-              key={isCrossThemeOpen ? "cross-theme" : "on-map"}
-              tags={tags}
-              selectedTags={selectedTags}
-              onSelectedTagsChange={onSelectedTagsChange}
-            />
-          </div>
-        )}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * タグの絞り込みを、横へスクロールする一行のボタンの列で表示する部品を置く。
+ * タグの絞り込みを、折り返して並べるボタンの列で表示する部品を置く。
  *
  * 選んだタグを保持しない。
  * 選んだタグは props で受け取り、押したタグを足し引きした選択と解除は `onSelectedTagsChange` で返す。
@@ -33,8 +33,6 @@ type SeriesPanelTagFilterProps = {
  * `selectedTags` が空でなければ、列の先頭に解除のボタンを出す。
  * タグの並びが変わると、各タグを前の位置から今の位置へ滑らせる。
  * 押したタグを足し引きした選択は、押したときの動きが見えるよう `PRESS_WAIT_MS` 待ってから `onSelectedTagsChange` へ渡す。
- *
- * 列は折り返さず横へスクロールするので、タグが増えても高さは変わらない。
  */
 export default function SeriesPanelTagFilter({
   tags,
@@ -55,8 +53,7 @@ export default function SeriesPanelTagFilter({
     <ul
       ref={listRef}
       aria-label="タグで絞り込む"
-      data-sheet-horizontal="scroll"
-      className="flex gap-1 overflow-x-auto pb-1 whitespace-nowrap"
+      className="flex flex-wrap gap-1.5 whitespace-nowrap"
     >
       {/* 解除は選べるタグと取り違えないよう、枠を持たない文字のボタンにし、タグの列との間を縦の罫線で区切る。 */}
       {selectedTags.length > 0 && (

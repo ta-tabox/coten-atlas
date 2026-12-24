@@ -89,7 +89,8 @@ function renderSheet(
       label="一覧"
       testId="bottom-sheet"
       modeSwitch={<div data-mode-switch>切り替え</div>}
-      tagFilter={<p>タグ</p>}
+      headingAction={<button type="button">絞り込む</button>}
+      tagFilter={<div data-tag-filter-drawer>タグ</div>}
       eraSlider={{
         slider: <p>スライダー</p>,
         windowLabel: "前463年〜213年",
@@ -138,12 +139,12 @@ describe("BottomSheet の段ごとの表示", () => {
     expect(isBodyHidden()).toBe(true);
   });
 
-  it("closed の段では一覧の切り替えとタグの行を隠し、ほかの段では出す", () => {
+  it("closed の段では見出しの行の一覧の切り替えとボタンを隠し、ほかの段では出す", () => {
     for (const stage of SHEET_STAGES) {
       renderSheet(stage);
 
       expect(isRegionHidden("切り替え"), stage).toBe(stage === "closed");
-      expect(isRegionHidden("タグ"), stage).toBe(stage === "closed");
+      expect(isRegionHidden("絞り込む"), stage).toBe(stage === "closed");
 
       cleanup();
     }
@@ -291,10 +292,11 @@ describe("BottomSheet のタップ", () => {
     expect(onStageChange).not.toHaveBeenCalled();
   });
 
-  it("一覧の切り替えの、ボタンの間の隙間をタップしても、段を移さない", () => {
+  it("一覧の切り替えとタグの列の、ボタンの間の隙間をタップしても、段を移さない", () => {
     const { onStageChange } = renderSheet("era");
 
     tap(screen.getByText("切り替え"));
+    tap(screen.getByText("タグ"));
 
     expect(onStageChange).not.toHaveBeenCalled();
   });

@@ -154,7 +154,7 @@ async function swipeHandle(page: Page, distance: number) {
   await swipeFrom(page, listHandle(page), distance);
 }
 
-test("初期表示で、シートに era スライダーとタグの列を開くボタンが出て、タグの列と一覧の項目は出ていない", async ({
+test("初期表示で、シートに era スライダーとタグのボタンが出て、タグの列と一覧の項目は出ていない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
@@ -162,7 +162,7 @@ test("初期表示で、シートに era スライダーとタグの列を開く
     await expect(sheet).toHaveAttribute("data-stage", "era");
     await expect(page.getByTestId("era-slider")).toBeVisible();
     await expect(tagToggle(page)).toBeInViewport();
-    await expect(tagList(page)).toHaveCount(0);
+    await expect(tagList(page)).toBeHidden();
     await expect(listItem).not.toBeInViewport();
   });
 });
@@ -202,12 +202,13 @@ function tagList(page: Page): Locator {
     .getByRole("list", { name: "タグで絞り込む" });
 }
 
-test("era の段で「タグで絞り込む」を押すと、段を変えずに、トグル・era スライダー・ボタン・タグの列が上から並び、どれも画面の中に収まる", async ({
+test("era の段で「タグ」を押すと、シートが list の段へ広がり、トグルとボタンの行・タグの列・era スライダー・一覧が上から並び、折り返したタグがどれも画面の中に収まる", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ size, sheet }) => {
+  await withSheetPage(page, async ({ size, sheet, listItem }) => {
     await tagToggle(page).click();
-    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(listItem).toBeInViewport();
 
     const handle = await getRect(listHandle(page));
     const toggle = await getRect(modeToggle(page));
@@ -216,10 +217,18 @@ test("era の段で「タグで絞り込む」を押すと、段を変えずに�
     const tags = await getRect(tagList(page));
 
     expect(toggle.y).toBeGreaterThanOrEqual(handle.y + handle.height);
-    expect(slider.y).toBeGreaterThanOrEqual(toggle.y + toggle.height);
-    expect(tagButton.y).toBeGreaterThanOrEqual(slider.y + slider.height);
+    expect(tagButton.x).toBeGreaterThanOrEqual(toggle.x + toggle.width);
+    expect(tagButton.y).toBeLessThan(toggle.y + toggle.height);
     expect(tags.y).toBeGreaterThanOrEqual(tagButton.y + tagButton.height);
-    expect(tags.y + tags.height).toBeLessThanOrEqual(size.height);
+    expect(slider.y).toBeGreaterThanOrEqual(tags.y + tags.height);
+    expect(slider.y + slider.height).toBeLessThanOrEqual(size.height);
+
+    // 横へはみ出して隠れるタグが無いことを、列の中身の幅が枠の幅を超えないことで見る。
+    expect(
+      await tagList(page).evaluate(
+        (list) => list.scrollWidth <= list.clientWidth,
+      ),
+    ).toBe(true);
   });
 });
 
@@ -245,18 +254,16 @@ test("地図の件数が 1 桁・2 桁・3 桁のどれでも、トグルの幅�
   });
 });
 
-test("タグの列を開いたまま closed の段へ下げると、トグル・era スライダー・タグの行が画面に出ず、シートは取っ手の高さだけになる", async ({
+test("closed の段では、トグル・era スライダー・タグのボタンが画面に出ず、シートは取っ手の高さだけになる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    await tagToggle(page).click();
     await swipeHandle(page, CLOSED_SWIPE_PX);
     await expect(sheet).toHaveAttribute("data-stage", "closed");
 
     await expect(modeToggle(page)).not.toBeInViewport();
     await expect(page.getByTestId("era-slider")).not.toBeInViewport();
     await expect(tagToggle(page)).not.toBeInViewport();
-    await expect(tagList(page)).not.toBeInViewport();
 
     const sheetRect = await getRect(sheet);
     const handle = await getRect(listHandle(page));
@@ -358,13 +365,13 @@ test("絞り込んだままシートを closed の段へ下げると、出典表
   });
 });
 
-test("era の段でタグの列を開いてタグを押すと、絞り込んでシートが list の段へ広がる", async ({
+test("era の段で「タグ」を押すとシートが list の段へ広がってタグの列が開き、タグを押すと絞り込む", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
     await tagToggle(page).click();
     await expect(tagList(page)).toBeInViewport();
-    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await expect(sheet).toHaveAttribute("data-stage", "list");
 
     await tagList(page).getByRole("button").first().click();
 
