@@ -698,6 +698,33 @@ describe("SeriesDetailCard", () => {
     expect(screen.getByRole("button", { name: "詳細を開く" })).toBeVisible();
   });
 
+  it("別のシリーズを受け取ると、前のシリーズでスクロールした位置を引き継がず、先頭から見せる", () => {
+    const card = (series: Series) => (
+      <SeriesDetailCard
+        series={series}
+        placeName={null}
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
+        isCollapsible={true}
+      />
+    );
+    const { container, rerender } = render(card(SPARTA));
+    const scrollArea = () =>
+      container.querySelector(".overflow-y-auto") as HTMLElement;
+
+    scrollArea().scrollTop = 60;
+    rerender(card(SPARTA));
+
+    expect(scrollArea().scrollTop).toBe(60);
+
+    rerender(card(OSMAN));
+
+    expect(scrollArea().scrollTop).toBe(0);
+  });
+
   it("閉じている間は、詳細の代わりに「詳細を開く」のボタンだけを出し、押すと onOpenChange に true を渡して呼ぶ", () => {
     const onOpenChange = vi.fn();
 
