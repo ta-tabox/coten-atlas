@@ -5,7 +5,6 @@
  * タグの列そのものは `SeriesPanelTagFilter` が描き、この部品は、絞り込みが効かない選択中に列を操作できなくする。
  */
 
-import FadeSwap from "@/components/motion/FadeSwap";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
 
@@ -33,13 +32,12 @@ export default function SeriesPanelTagFilterRow({
         className="transition-opacity duration-200 motion-reduce:transition-none inert:opacity-40"
       >
         {/* モードの切り替えはタグの並び替えでないので、モードごとに描き直し、前のモードのタグの位置から滑らせない。 */}
-        <FadeSwap contentKey={isCrossThemeOpen ? "cross-theme" : "on-map"}>
-          <SeriesPanelTagFilter
-            tags={tags}
-            selectedTags={selectedTags}
-            onSelectedTagsChange={onSelectedTagsChange}
-          />
-        </FadeSwap>
+        <SeriesPanelTagFilter
+          key={isCrossThemeOpen ? "cross-theme" : "on-map"}
+          tags={tags}
+          selectedTags={selectedTags}
+          onSelectedTagsChange={onSelectedTagsChange}
+        />
       </div>
     </div>
   );
