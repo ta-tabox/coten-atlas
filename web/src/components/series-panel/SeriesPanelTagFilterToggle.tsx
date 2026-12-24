@@ -44,10 +44,9 @@ export default function SeriesPanelTagFilterToggle({
     <button
       type="button"
       data-tag-filter-toggle={isCompact ? "compact" : "text"}
-      data-filtering={isFiltering}
       aria-expanded={isOpen}
       onClick={press}
-      className={`group relative flex flex-none cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border border-rule bg-paper text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-expanded:bg-point/6 not-hover:aria-expanded:border-point/35 not-hover:data-[filtering=true]:border-point/35 ${isCompact ? "size-8" : "h-7.5 px-2.75"}`}
+      className={`group relative flex flex-none cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border bg-paper text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-expanded:bg-point/6 ${isOpen || isFiltering ? "border-point/35" : "border-rule"} ${isCompact ? "size-8" : "h-7.5 px-2.75"}`}
     >
       {/* 点の有無でボタンの幅と山形の位置が変わらないよう、点は幅を取らずにアイコンの角へ重ねる。 */}
       <span className="relative flex-none">
