@@ -72,7 +72,7 @@ function stopMotion(
  * 動きの途中で高さがまた変わると、そのとき見えている高さから動かし直す。
  * 一覧の行の並び替えと同時に終わるよう、時間とイージングは並び替えの動きに揃える。
  *
- * 最初の描画・非表示から戻った描画・画面の大きさが変わった描画と、動きを減らす設定（`prefers-reduced-motion`）の端末では動かさない。
+ * 最初の描画・要素を取り除くか非表示にした後に戻した描画・画面の大きさが変わった描画と、動きを減らす設定（`prefers-reduced-motion`）の端末では動かさない。
  */
 export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
   const elementRef = useRef<T>(null);
@@ -83,7 +83,10 @@ export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
   useLayoutEffect(() => {
     const element = elementRef.current;
 
+    // 要素を取り除いている間に中身が替わっても、描き直したときに取り除く前の高さから動かさない。
     if (element === null) {
+      lastMeasurement.current = null;
+
       return;
     }
 

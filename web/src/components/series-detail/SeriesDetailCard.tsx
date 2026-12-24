@@ -5,6 +5,7 @@
  * 中身は `SeriesDetailBody` が描く。
  */
 
+import { useHeightMotion } from "@/components/motion/use-height-motion";
 import { usePresenceMotion } from "@/components/motion/use-presence-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import SeriesDetailBody, {
@@ -29,6 +30,7 @@ type SeriesDetailCardProps = SeriesDetailValues & {
  * 閉じている間は、枠の代わりに開くボタンだけを出す。
  * 枠は開くと右上の角から広がって現れ、閉じると同じ角へ縮んで消えてから、開くボタンに替わる。
  * 枠の高さは中身の高さで、親の要素が縦の flex コンテナで高さの上限を持つなら、その上限まで縮む。
+ * 開いたまま別のシリーズへ選び直して中身の高さが変わると、枠の高さも合わせて動かす。
  */
 export default function SeriesDetailCard({
   series,
@@ -40,6 +42,7 @@ export default function SeriesDetailCard({
   onOpenChange,
   isCollapsible,
 }: SeriesDetailCardProps) {
+  const cardRef = useHeightMotion<HTMLElement>();
   const { isPresent, motionClassName, motionProps } = usePresenceMotion(isOpen);
 
   if (!isPresent) {
@@ -57,6 +60,7 @@ export default function SeriesDetailCard({
 
   return (
     <aside
+      ref={cardRef}
       aria-labelledby={SERIES_DETAIL_TITLE_ID}
       {...motionProps}
       className={`flex min-h-0 w-[22rem] max-w-full origin-top-right flex-col overflow-hidden rounded-box border border-rule bg-paper px-5 py-4 font-body leading-[1.7] text-ink shadow-sm ${motionClassName}`}
