@@ -499,7 +499,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-sheet-swap],
-  [data-sheet-era],
+  [data-sheet-era][data-expanded],
   [data-sheet-tag-filter],
   [data-tag-filter-drawer][data-open],
   [data-scroll-edge],
