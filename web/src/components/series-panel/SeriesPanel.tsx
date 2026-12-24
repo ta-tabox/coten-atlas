@@ -10,6 +10,7 @@
 
 import { useId, useState } from "react";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import { useHeightMotion } from "@/components/motion/use-height-motion";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
@@ -32,6 +33,7 @@ type SeriesPanelProps = SeriesListValues & {
 /**
  * 区画を切り替えるタブとタグの絞り込みと区画を並べた一覧パネルを表示する。
  * 閉じている間は、一覧の代わりに開くボタンだけを出す。
+ * 区画やタグを切り替えて中身の高さが変わると、パネルの高さも合わせて動かす。
  * 開閉を操作した後は、一覧が左上の角から広がって現れ、閉じるときに同じ角へ縮んで消えてから閉じる。
  */
 export default function SeriesPanel({
@@ -43,6 +45,7 @@ export default function SeriesPanel({
   ...list
 }: SeriesPanelProps) {
   const titleId = useId();
+  const panelRef = useHeightMotion<HTMLElement>();
   // ページを開いた直後は動かさず、開閉を操作した後だけ出る動きを付ける。
   const [hasToggled, setHasToggled] = useState(false);
   const { isClosing, close, finishClosing } = useClosingMotion(() => {
@@ -56,6 +59,7 @@ export default function SeriesPanel({
     <div data-series-panel className="flex min-h-0 flex-col font-body text-ink">
       {/* 枠は一覧と開くボタンがそれぞれ持ち、開閉を操作した後は表示が切り替わるたびに、一覧は左上の角から広がり、開くボタンは薄い色から現れる。 */}
       <aside
+        ref={panelRef}
         aria-labelledby={titleId}
         hidden={!isOpen}
         onAnimationEnd={finishClosing}

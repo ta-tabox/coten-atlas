@@ -15,7 +15,7 @@ import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { EASE_TAP } from "@/lib/motion/tokens";
 
 /** 並び替えで要素が動く時間（ミリ秒）。 */
-const REORDER_MS = 400;
+export const REORDER_MS = 400;
 
 /** 並びの中での要素の位置（px）。 */
 type Offset = { x: number; y: number };
