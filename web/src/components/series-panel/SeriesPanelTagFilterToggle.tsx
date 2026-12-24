@@ -24,7 +24,8 @@ type SeriesPanelTagFilterToggleProps = {
 };
 
 /**
- * 「タグで絞り込む」のボタンを描き、押すと開閉を反転して `onOpenChange` を呼び、押した位置から波を出す。
+ * 「タグで絞り込む」のボタンを描き、押すと開閉を反転して `onOpenChange` を呼ぶ。
+ * 文言のある形だけ押した位置から波を出し、押すと使う側が消すアイコンだけの形では出さない。
  * 絞り込んでいて列を閉じている間は漏斗の右上に点を付け、列が開けば選んだタグが見えるので点を外す。
  */
 export default function SeriesPanelTagFilterToggle({
@@ -37,7 +38,10 @@ export default function SeriesPanelTagFilterToggle({
 
   function press(event: MouseEvent<HTMLButtonElement>): void {
     onOpenChange(!isOpen);
-    startRipple(event);
+
+    if (!isCompact) {
+      startRipple(event);
+    }
   }
 
   return (
