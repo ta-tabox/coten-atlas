@@ -17,10 +17,10 @@ type SeriesPanelTagFilterToggleProps = {
   /** 絞り込みに使っているタグの数。 */
   selectedCount: number;
   /**
-   * `pill` は丸い枠の中に、`text` は枠を付けずに、「タグで絞り込む」と開閉を示す山形を出す。
-   * `compact` は小さい丸い枠の中に「タグ」だけを出し、山形を省く。
+   * true なら、常に見える丸い枠の中に「タグ」だけを出し、山形を省く。
+   * 省けば、枠を付けずに「タグで絞り込む」と、開閉を示す山形を出す。
    */
-  variant: "pill" | "text" | "compact";
+  isCompact?: boolean;
 };
 
 /**
@@ -31,9 +31,8 @@ export default function SeriesPanelTagFilterToggle({
   isOpen,
   onOpenChange,
   selectedCount,
-  variant,
+  isCompact = false,
 }: SeriesPanelTagFilterToggleProps) {
-  const isCompact = variant === "compact";
   const isActive = selectedCount > 0;
   const { ripple, startRipple, clearRipple } = usePressRipple();
 
@@ -45,14 +44,12 @@ export default function SeriesPanelTagFilterToggle({
   return (
     <button
       type="button"
-      data-tag-filter-toggle={variant}
+      data-tag-filter-toggle={isCompact ? "compact" : "text"}
       aria-expanded={isOpen}
       onClick={press}
-      className={`group relative flex flex-none cursor-pointer items-center overflow-hidden rounded-full whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${variant === "text" ? "hover:text-point" : "border hover:border-point hover:bg-point/6"} ${isCompact ? "h-7.5 gap-1.25 px-2.75 text-[0.75rem]" : `gap-1.5 py-1 text-[0.8125rem] font-medium ${variant === "pill" ? "px-3" : ""}`} ${isActive ? "border-point text-point" : "border-rule"} ${isActive && variant !== "text" ? "bg-point/6" : "bg-paper"}`}
+      className={`group relative flex flex-none cursor-pointer items-center overflow-hidden rounded-full whitespace-nowrap transition-colors duration-150 hover:bg-point/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isCompact ? "h-7.5 gap-1.25 border px-2.75 text-[0.75rem] hover:border-point" : "gap-1.5 px-3 py-1 text-[0.8125rem] font-medium"} ${isActive ? "border-point text-point" : "border-rule"} ${isCompact && isActive ? "bg-point/6" : ""}`}
     >
-      <FilterIcon
-        className={`size-3.5 ${variant === "pill" ? "text-point" : ""}`}
-      />
+      <FilterIcon className="size-3.5" />
       {/* 読み上げの名前は、縮めた文言でも何の操作か分かるよう「タグで絞り込む」のままにする。 */}
       <span>
         タグ<span className={isCompact ? "sr-only" : ""}>で絞り込む</span>

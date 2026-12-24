@@ -111,7 +111,7 @@ export default function MobileMapSheet({
             }
             lowStageAction={
               <SeriesPanelTagFilterToggle
-                variant="compact"
+                isCompact
                 isOpen={false}
                 onOpenChange={openTagFilter}
                 selectedCount={list.selectedTags.length}
@@ -135,9 +135,7 @@ export default function MobileMapSheet({
               hasRestoreButton: !list.isCrossThemeOpen,
               onShownChange: onEraSliderShownChange,
             }}
-            tagFilter={
-              <SeriesPanelTagFilterRow {...list} toggleVariant="text" />
-            }
+            tagFilter={<SeriesPanelTagFilterRow {...list} />}
             onTargetHeightChange={onTargetHeightChange}
           >
             <div className="flex min-h-0 flex-1 flex-col leading-[1.6]">

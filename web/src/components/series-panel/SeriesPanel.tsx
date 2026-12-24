@@ -79,7 +79,7 @@ export default function SeriesPanel({
           )}
         </header>
 
-        <div className="shrink-0 px-4 pt-2">
+        <div className="shrink-0 px-4 py-2">
           <SeriesListModeTabs
             isCrossThemeOpen={list.isCrossThemeOpen}
             seriesOnMapCount={list.seriesOnMap.length}
@@ -88,7 +88,7 @@ export default function SeriesPanel({
           />
         </div>
 
-        <SeriesPanelTagFilterRow {...list} toggleVariant="pill" />
+        <SeriesPanelTagFilterRow {...list} />
         <SeriesPanelBody {...list} onSelect={onSelect} />
       </aside>
       {!isOpen && (

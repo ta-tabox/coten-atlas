@@ -5,7 +5,6 @@
  * 列は `SeriesPanelTagFilterDrawer`、ボタンは `SeriesPanelTagFilterToggle` が描き、この部品は、絞り込みが効かない選択中にどちらも操作できなくする。
  */
 
-import type { ComponentProps } from "react";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesPanelTagFilterDrawer from "@/components/series-panel/SeriesPanelTagFilterDrawer";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
@@ -19,9 +18,7 @@ type SeriesPanelTagFilterRowProps = Pick<
   | "onTagFilterOpenChange"
   | "isCrossThemeOpen"
   | "selectedSeriesId"
-> & {
-  toggleVariant: ComponentProps<typeof SeriesPanelTagFilterToggle>["variant"];
-};
+>;
 
 /** 開閉するボタンと、その下に開くタグの絞り込みの列を置き、選択中は薄くして押せなくする。 */
 export default function SeriesPanelTagFilterRow({
@@ -32,7 +29,6 @@ export default function SeriesPanelTagFilterRow({
   onTagFilterOpenChange,
   isCrossThemeOpen,
   selectedSeriesId,
-  toggleVariant,
 }: SeriesPanelTagFilterRowProps) {
   return (
     <div className="shrink-0 border-b border-rule">
@@ -40,9 +36,9 @@ export default function SeriesPanelTagFilterRow({
         inert={selectedSeriesId !== null}
         className="transition-opacity duration-200 motion-reduce:transition-none inert:opacity-40"
       >
-        <div className={`px-4 pb-2 ${toggleVariant === "pill" ? "pt-2" : ""}`}>
+        {/* 押したときに色が付く範囲はボタンの左の余白まで広がるので、その余白の分だけ左へ出し、文言をタグの列の左端に揃える。 */}
+        <div className="px-1 pb-2">
           <SeriesPanelTagFilterToggle
-            variant={toggleVariant}
             isOpen={isTagFilterOpen}
             onOpenChange={onTagFilterOpenChange}
             selectedCount={selectedTags.length}
