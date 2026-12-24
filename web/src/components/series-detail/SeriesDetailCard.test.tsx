@@ -668,28 +668,34 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByRole("button", { name: "詳細を閉じる" })).toBeNull();
   });
 
-  it("閉じるボタンを押すと、閉じる動きが終わってから onOpenChange に false を渡して呼ぶ", () => {
+  it("閉じるボタンを押すと onOpenChange に false を渡して呼び、閉じると、縮む動きが終わってから「詳細を開く」のボタンに替わる", () => {
     const onOpenChange = vi.fn();
-
-    render(
+    const card = (isOpen: boolean) => (
       <SeriesDetailCard
         series={SPARTA}
         placeName="スパルタ"
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}
         onSelect={vi.fn()}
-        isOpen={true}
+        isOpen={isOpen}
         onOpenChange={onOpenChange}
         isCollapsible={true}
-      />,
+      />
     );
+    const { rerender } = render(card(true));
+
     fireEvent.click(screen.getByRole("button", { name: "詳細を閉じる" }));
 
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+
+    rerender(card(false));
+
+    expect(screen.queryByRole("button", { name: "詳細を開く" })).toBeNull();
 
     fireEvent.animationEnd(screen.getByRole("complementary"));
 
-    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(screen.getByRole("button", { name: "詳細を開く" })).toBeVisible();
   });
 
   it("閉じている間は、詳細の代わりに「詳細を開く」のボタンだけを出し、押すと onOpenChange に true を渡して呼ぶ", () => {

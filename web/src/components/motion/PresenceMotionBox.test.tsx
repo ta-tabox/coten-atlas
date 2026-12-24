@@ -1,18 +1,18 @@
 /**
- * 検証するのは、中身が無くなったときに、最後の中身をいつまで描くかである。
+ * 検証するのは、中身が無くなったときに、最後の中身をいつまで描くかと、現れる動きをいつ付けるかである。
  * jsdom は CSS の動きを走らせないので、動きの終わりは `animationend` を送って知らせる。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import LeaveMotionBox from "@/components/motion/LeaveMotionBox";
+import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
 
 /** 中身を描いた枠を描き、中身を渡して描き直す関数を返す。 */
 function renderBox() {
   const box = (text: string | null) => (
-    <LeaveMotionBox className="">
+    <PresenceMotionBox className="">
       {text === null ? null : <p>{text}</p>}
-    </LeaveMotionBox>
+    </PresenceMotionBox>
   );
   const { container, rerender } = render(box("カード"));
 
@@ -22,7 +22,7 @@ function renderBox() {
   };
 }
 
-describe("LeaveMotionBox", () => {
+describe("PresenceMotionBox", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -54,6 +54,18 @@ describe("LeaveMotionBox", () => {
     expect(screen.queryByText("カード")).toBeNull();
     expect(screen.getByText("次のカード")).toBeInTheDocument();
     expect(frame()).not.toHaveAttribute("inert");
+  });
+
+  it("最初の描画では現れる動きを付けず、中身が無い所へ中身が来たときに付ける", () => {
+    const { frame, redraw } = renderBox();
+
+    expect(frame()).not.toHaveClass("animate-sheet-expand");
+
+    redraw(null);
+    fireEvent.animationEnd(frame());
+    redraw("次のカード");
+
+    expect(frame()).toHaveClass("animate-sheet-expand");
   });
 
   it("動きを減らす設定の端末では、すぐに取り除く", () => {
