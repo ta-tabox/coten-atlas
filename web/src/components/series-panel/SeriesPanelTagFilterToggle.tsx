@@ -25,7 +25,7 @@ type SeriesPanelTagFilterToggleProps = {
 
 /**
  * 「タグで絞り込む」のボタンを描き、押すと開閉を反転して `onOpenChange` を呼び、押した位置から波を出す。
- * 絞り込んでいて列を閉じている間は点を付け、列が開けば選んだタグが見えるので点を外す。
+ * 絞り込んでいて列を閉じている間は漏斗の右上に点を付け、列が開けば選んだタグが見えるので点を外す。
  */
 export default function SeriesPanelTagFilterToggle({
   isOpen,
@@ -49,16 +49,19 @@ export default function SeriesPanelTagFilterToggle({
       onClick={press}
       className={`group relative flex flex-none cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border border-rule bg-paper text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-expanded:bg-point/6 not-hover:aria-expanded:border-point/35 not-hover:data-[filtering=true]:border-point/35 ${isCompact ? "size-8" : "h-7.5 px-2.75"}`}
     >
-      <FilterIcon className="size-3.5" />
+      {/* 点の有無でボタンの幅と山形の位置が変わらないよう、点は幅を取らずにアイコンの角へ重ねる。 */}
+      <span className="relative flex-none">
+        <FilterIcon className="size-3.5" />
+        {isFiltering && !isOpen && (
+          <span
+            aria-hidden="true"
+            data-tag-filter-dot
+            className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-point ring-[1.5px] ring-paper"
+          />
+        )}
+      </span>
       <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
       {isFiltering && <span className="sr-only">（絞り込み中）</span>}
-      {isFiltering && !isOpen && (
-        <span
-          aria-hidden="true"
-          data-tag-filter-dot
-          className={`size-1.5 flex-none rounded-full bg-point ${isCompact ? "absolute top-1.5 right-1.5 ring-[1.5px] ring-paper" : ""}`}
-        />
-      )}
       {!isCompact && (
         <ChevronDownIcon className="size-4 transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       )}
