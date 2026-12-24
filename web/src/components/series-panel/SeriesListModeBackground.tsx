@@ -30,12 +30,12 @@ export default function SeriesListModeBackground({
 }: SeriesListModeBackgroundProps) {
   const backgroundRef = useRef<HTMLSpanElement>(null);
   const lastSpan = useRef<BackgroundSpan | null>(null);
-  const slide = useRef<Animation | null>(null);
+  const animation = useRef<Animation | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: 背景の位置は、選んでいる側が変わったときだけ変わる。
   useLayoutEffect(() => {
     // 滑っている途中の背景は幅も動いているので、動きを止めてから測る。
-    slide.current?.cancel();
+    animation.current?.cancel();
 
     const background = backgroundRef.current;
 
@@ -53,7 +53,7 @@ export default function SeriesListModeBackground({
       return;
     }
 
-    slide.current = background.animate(
+    animation.current = background.animate(
       [
         {
           transform: `translateX(${before.left - span.left}px)`,
