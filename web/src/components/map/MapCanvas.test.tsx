@@ -7,7 +7,7 @@
  * モックは受け取った `ref` に `easeTo` と `panBy` を持つ地図を入れ、`panBy` も `easeTo` の呼び出しとして記録するので、カメラの移動と視野のずらしは `easeTo` の呼び出しで判定する。
  */
 
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import {
   Children,
   type ComponentProps,
@@ -349,15 +349,12 @@ function findElementOfType(
   return findElement(children, (element) => element.type === type);
 }
 
-/**
- * 地図の children とその子孫に、`data-*` の属性 `attribute` を持つ要素があるかを返す。
- * 中身の無い `FadeSwap`（`contentKey` が null）は何も描かないので、無いとみなす。
- */
+/** 地図の children とその子孫に、`data-*` の属性 `attribute` を持つ要素があるかを返す。 */
 function hasChildWithData(attribute: string): boolean {
   return (
     findElement(
       lastProps().children,
-      ({ props }) => attribute in props && props.contentKey !== null,
+      (element) => attribute in element.props,
     ) !== undefined
   );
 }
@@ -2442,40 +2439,4 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(sheetListProps().isCrossThemeOpen).toBe(false);
     expect(hasChildWithData("data-cross-theme-notice")).toBe(false);
   });
-
-  it.each(["data-cross-theme-veil", "data-cross-theme-notice"])(
-    "モードに入るとすぐに %s の要素を描き、出ると消える動きが終わるまで描き続ける",
-    async (attribute) => {
-      /** 地図の children にある `attribute` の要素を返す。 */
-      const fadeElement = () =>
-        findElement(
-          lastProps().children,
-          ({ props }) => attribute in props,
-        ) as ReactElement;
-
-      await renderMapCanvas();
-
-      // 地図のモックは children を描画しないので、`attribute` の要素だけを取り出して描く。
-      const { container, rerender } = render(fadeElement());
-      const queryFade = () => container.querySelector(`[${attribute}]`);
-
-      expect(queryFade()).toBeNull();
-
-      pressSheetModeToggle(true);
-      rerender(fadeElement());
-
-      expect(queryFade()).toBeInTheDocument();
-
-      pressSheetModeToggle(false);
-      rerender(fadeElement());
-
-      const leaving = queryFade();
-
-      expect(leaving).toBeInTheDocument();
-
-      fireEvent.animationEnd(leaving as Element);
-
-      expect(queryFade()).toBeNull();
-    },
-  );
 });

@@ -9,8 +9,9 @@
  */
 
 import { type ComponentProps, useId, useState } from "react";
-import FadeSwap from "@/components/motion/FadeSwap";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import { useHeightMotion } from "@/components/motion/use-height-motion";
+import { useReorderMotion } from "@/components/motion/use-reorder-motion";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
@@ -38,8 +39,9 @@ type SeriesPanelProps = SeriesListValues & {
 
 /**
  * 区画を切り替えるタブとタグの絞り込みと区画を並べた一覧パネルを表示する。
- * `contemporary` が null でなければ、区画の代わりに同じ時代のシリーズの年表を出し、出入りのときは、タグの行ごと前の中身を消してから次の中身を現す。
+ * `contemporary` が null でなければ、区画の代わりに同じ時代のシリーズの年表を出し、一覧の行と同じ現れる動きで替える。
  * 閉じている間は、一覧の代わりに開くボタンだけを出す。
+ * 区画やタグを切り替えて中身の高さが変わると、パネルの高さも合わせて動かす。
  * 開閉を操作した後は、一覧が左上の角から広がって現れ、閉じるときに同じ角へ縮んで消えてから閉じる。
  */
 export default function SeriesPanel({
@@ -52,6 +54,10 @@ export default function SeriesPanel({
   ...list
 }: SeriesPanelProps) {
   const titleId = useId();
+  const panelRef = useHeightMotion<HTMLElement>();
+  const bodyFrameRef = useReorderMotion<HTMLDivElement>();
+  // 年表の中で別のシリーズへ選択を移したときも、スクロールの位置を引き継がずに描き直す。
+  const bodyKey = contemporary?.selectedSeries.id ?? "list";
   // ページを開いた直後は動かさず、開閉を操作した後だけ出る動きを付ける。
   const [hasToggled, setHasToggled] = useState(false);
   const { isClosing, close, finishClosing } = useClosingMotion(() => {
@@ -65,6 +71,7 @@ export default function SeriesPanel({
     <div data-series-panel className="flex min-h-0 flex-col font-body text-ink">
       {/* 枠は一覧と開くボタンがそれぞれ持ち、開閉を操作した後は表示が切り替わるたびに、一覧は左上の角から広がり、開くボタンは薄い色から現れる。 */}
       <aside
+        ref={panelRef}
         aria-labelledby={titleId}
         hidden={!isOpen}
         onAnimationEnd={finishClosing}
@@ -97,21 +104,23 @@ export default function SeriesPanel({
           />
         </div>
 
-        <FadeSwap
-          // 年表の中で別のシリーズへ選択を移したときも、スクロールの位置を引き継がずに描き直す。
-          contentKey={contemporary?.selectedSeries.id ?? "list"}
-          className="flex min-h-0 flex-col"
-        >
-          <SeriesPanelTagFilterSwitch {...list} />
-          {contemporary === null ? (
-            <SeriesPanelBody {...list} onSelect={onSelect} />
-          ) : (
-            <ContemporarySeriesPanelBody
-              {...contemporary}
-              onSelect={onSelect}
-            />
-          )}
-        </FadeSwap>
+        <SeriesPanelTagFilterSwitch {...list} />
+        <div ref={bodyFrameRef} className="flex min-h-0 flex-col">
+          <div
+            key={bodyKey}
+            data-reorder-key={bodyKey}
+            className="flex min-h-0 flex-col"
+          >
+            {contemporary === null ? (
+              <SeriesPanelBody {...list} onSelect={onSelect} />
+            ) : (
+              <ContemporarySeriesPanelBody
+                {...contemporary}
+                onSelect={onSelect}
+              />
+            )}
+          </div>
+        </div>
       </aside>
       {!isOpen && (
         <button

@@ -6,7 +6,6 @@
  */
 
 import type { ComponentProps } from "react";
-import FadeSwap from "@/components/motion/FadeSwap";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 
 /**
@@ -16,18 +15,17 @@ import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFil
 export default function SeriesPanelTagFilterSwitch(
   props: ComponentProps<typeof SeriesPanelTagFilterRow>,
 ) {
-  const isSelected = props.selectedSeriesId !== null;
-  const noteKey = props.selectedTags.length > 0 ? "paused-note" : null;
+  if (props.selectedSeriesId === null) {
+    return <SeriesPanelTagFilterRow {...props} />;
+  }
+
+  if (props.selectedTags.length === 0) {
+    return null;
+  }
 
   return (
-    <FadeSwap contentKey={isSelected ? noteKey : "filter"} className="shrink-0">
-      {isSelected ? (
-        <p className="border-b border-rule px-4 py-2 text-[0.8125rem] text-ink-muted">
-          タグの絞り込みは、選択を解除すると戻ります。
-        </p>
-      ) : (
-        <SeriesPanelTagFilterRow {...props} />
-      )}
-    </FadeSwap>
+    <p className="shrink-0 border-b border-rule px-4 py-2 text-[0.8125rem] text-ink-muted">
+      タグの絞り込みは、選択を解除すると戻ります。
+    </p>
   );
 }

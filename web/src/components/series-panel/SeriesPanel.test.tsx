@@ -223,42 +223,26 @@ describe("SeriesPanel", () => {
     ).toBeNull();
   });
 
-  it.each([
-    { from: false, leaving: "地図に出ているシリーズ", entering: "横断テーマ" },
-    { from: true, leaving: "横断テーマ", entering: "地図に出ているシリーズ" },
-  ])(
-    "$leaving の区画から切り替えると、消える動きが終わるまで前の区画とタグを描き、終わると $entering の区画に入れ替える",
-    ({ from, leaving, entering }) => {
-      /** 横断テーマを開いているか（`isCrossThemeOpen`）と、モードごとに 1 つ違うタグ（`tag`）でパネルを描く。 */
-      const panel = (isCrossThemeOpen: boolean, tag: string) => (
-        <OpenableSeriesPanel
-          seriesOnMap={SERIES_ON_MAP}
-          isCrossThemeOpen={isCrossThemeOpen}
-          selectedSeriesId={null}
-          {...TAG_FILTER_PROPS}
-          tags={[{ tag, seriesCount: 1 }]}
-          onSelect={vi.fn()}
-        />
-      );
-      const { container, rerender } = render(panel(from, "前のタグ"));
+  it("モードを切り替えても、行の現れる動きが付くよう、シリーズの列を作り直さずに中身を替える", () => {
+    const panel = (isCrossThemeOpen: boolean) => (
+      <OpenableSeriesPanel
+        seriesOnMap={SERIES_ON_MAP}
+        crossThemeSeries={[ROUSHI]}
+        isCrossThemeOpen={isCrossThemeOpen}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />
+    );
+    const getList = (name: string) =>
+      within(screen.getByRole("region", { name })).getByRole("list");
+    const { rerender } = render(panel(false));
+    const list = getList("地図に出ているシリーズ");
 
-      rerender(panel(!from, "次のタグ"));
+    rerender(panel(true));
 
-      expect(screen.getByRole("region", { name: leaving })).toBeInTheDocument();
-      expect(screen.queryByRole("region", { name: entering })).toBeNull();
-      expect(screen.getByText("前のタグ")).toBeInTheDocument();
-
-      for (const frame of container.querySelectorAll("[inert]")) {
-        fireEvent.animationEnd(frame);
-      }
-
-      expect(screen.queryByRole("region", { name: leaving })).toBeNull();
-      expect(
-        screen.getByRole("region", { name: entering }),
-      ).toBeInTheDocument();
-      expect(screen.getByText("次のタグ")).toBeInTheDocument();
-    },
-  );
+    expect(getList("横断テーマ")).toBe(list);
+  });
 
   it("同じ時代の年表を渡すと、モードのタブを残したまま、地図の区画の代わりに年表を出す", () => {
     render(
@@ -303,7 +287,7 @@ describe("SeriesPanel", () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(ROUSHI.id);
   });
 
-  it("選択を外すと、消える動きが終わるまで年表を描き、終わると地図の区画とタグの列に入れ替える", () => {
+  it("選択を外すと、年表と一文を、地図の区画とタグの列に入れ替える", () => {
     /** 同じ時代の年表の値（`contemporary`）で、選択中か選択なしのパネルを描く。 */
     const panel = (contemporary: typeof CONTEMPORARY | null) => (
       <OpenableSeriesPanel
@@ -315,18 +299,9 @@ describe("SeriesPanel", () => {
         onSelect={vi.fn()}
       />
     );
-    const { container, rerender } = render(panel(CONTEMPORARY));
+    const { rerender } = render(panel(CONTEMPORARY));
 
     rerender(panel(null));
-
-    expect(screen.getByText(PAUSED_NOTE)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("region", { name: "地図に出ているシリーズ" }),
-    ).toBeNull();
-
-    for (const frame of container.querySelectorAll("[inert]")) {
-      fireEvent.animationEnd(frame);
-    }
 
     expect(screen.queryByText(PAUSED_NOTE)).toBeNull();
     expect(

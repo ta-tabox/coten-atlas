@@ -7,7 +7,7 @@
 
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import TagFilterClearButton from "@/components/map/TagFilterClearButton";
-import FadeSwap from "@/components/motion/FadeSwap";
+import HeightMotionBox from "@/components/motion/HeightMotionBox";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -89,29 +89,25 @@ export default function DesktopMapOverlays({
         />
       </div>
       {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
-      <div className="absolute bottom-10 left-1/2 z-(--z-panel) w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
+      <HeightMotionBox className="absolute bottom-10 left-1/2 z-(--z-panel) w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
         {/* 横断テーマのモードの間は、era スライダーの代わりに、地図と年表がモードの対象外だと知らせる文を置く。 */}
-        <FadeSwap
-          contentKey={list.isCrossThemeOpen ? "cross-theme" : "era-slider"}
-        >
-          {list.isCrossThemeOpen ? (
-            <div data-cross-theme-notice className="py-1 text-center font-body">
-              <p className="text-[0.9rem] font-bold text-heading">
-                横断テーマを表示中
-              </p>
-              <p className="text-[0.8125rem] text-ink-muted">
-                時代や地域をまたぐため、地図の点・年表は対象外です
-              </p>
-            </div>
-          ) : (
-            <DesktopEraSlider
-              {...eraSliderValues}
-              selectedSeries={detail?.series ?? null}
-              onDeselect={onDeselect}
-            />
-          )}
-        </FadeSwap>
-      </div>
+        {list.isCrossThemeOpen ? (
+          <div data-cross-theme-notice className="py-1 text-center font-body">
+            <p className="text-[0.9rem] font-bold text-heading">
+              横断テーマを表示中
+            </p>
+            <p className="text-[0.8125rem] text-ink-muted">
+              時代や地域をまたぐため、地図の点・年表は対象外です
+            </p>
+          </div>
+        ) : (
+          <DesktopEraSlider
+            {...eraSliderValues}
+            selectedSeries={detail?.series ?? null}
+            onDeselect={onDeselect}
+          />
+        )}
+      </HeightMotionBox>
       {detail !== null && (
         // 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。
         <div className="absolute top-header right-4 z-(--z-panel) mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">
