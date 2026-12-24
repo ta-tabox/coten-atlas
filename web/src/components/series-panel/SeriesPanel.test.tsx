@@ -205,6 +205,27 @@ describe("SeriesPanel", () => {
     ).toBeNull();
   });
 
+  it("モードを切り替えても、行の現れる動きが付くよう、シリーズの列を作り直さずに中身を替える", () => {
+    const panel = (isCrossThemeOpen: boolean) => (
+      <OpenableSeriesPanel
+        seriesOnMap={SERIES_ON_MAP}
+        crossThemeSeries={[ROUSHI]}
+        isCrossThemeOpen={isCrossThemeOpen}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />
+    );
+    const getList = (name: string) =>
+      within(screen.getByRole("region", { name })).getByRole("list");
+    const { rerender } = render(panel(false));
+    const list = getList("地図に出ているシリーズ");
+
+    rerender(panel(true));
+
+    expect(getList("横断テーマ")).toBe(list);
+  });
+
   it("パネルの見出しで、並べているのがコテンラジオのシリーズだと言う", () => {
     render(
       <OpenableSeriesPanel
