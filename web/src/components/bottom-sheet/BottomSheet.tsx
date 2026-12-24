@@ -271,7 +271,11 @@ export default function BottomSheet({
 
       {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定で、タグの行と中身の領域の両方に付ける。 */}
       {tagFilter !== undefined && (
-        <div inert={!isListShown} className="flex-none touch-pan-y">
+        <div
+          data-sheet-tag-filter
+          inert={!isListShown}
+          className="flex-none touch-pan-y"
+        >
           {tagFilter}
         </div>
       )}

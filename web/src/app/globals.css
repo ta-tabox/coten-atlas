@@ -406,6 +406,18 @@
     visibility 0s linear 0s;
 }
 
+/* era スライダーの下の余白は、`era` の段でシートの下端の余白を兼ねる。
+   スライダーの下にタグの絞り込みの行が並ぶ段では、行をその余白へ重ねて詰める。 */
+[data-sheet-tag-filter] {
+  transition: margin-top var(--duration-sheet) var(--ease-sheet);
+}
+
+[data-bottom-sheet]:is([data-stage="list"], [data-stage="full"])
+  [data-sheet-era][data-expanded="true"]
+  + [data-sheet-tag-filter] {
+  margin-top: -0.75rem;
+}
+
 /* タグの絞り込みの列（`SeriesPanelTagFilterDrawer`）は、中身の高さまで開きながら現れ、閉じると高さを 0 にして、動き終わってから見えなくする。
    シートの中では、段が移るのと同時に開くので、時間とイージングをシートの高さと揃える。 */
 [data-tag-filter-drawer] {
@@ -487,6 +499,7 @@
 @media (prefers-reduced-motion: reduce) {
   [data-sheet-swap],
   [data-sheet-era],
+  [data-sheet-tag-filter],
   [data-tag-filter-drawer][data-open],
   [data-scroll-edge],
   [data-listen-popover] {
