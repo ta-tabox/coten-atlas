@@ -1,5 +1,6 @@
 /**
  * スマホの幅のシートが取る 4 つの段と、段の移り方を決める計算を置く。
+ * 段ごとの高さの計算は `@/lib/map/sheet-height` が持つ。
  * シートの描画と指の操作の受け取りは `@/components/bottom-sheet/BottomSheet` が持つ。
  */
 
@@ -33,47 +34,6 @@ export const SHEET_STAGES: readonly SheetStage[] = [
   SHEET_STAGE.list,
   SHEET_STAGE.full,
 ];
-
-/** `list` の段のシートの高さが、画面の高さ（`dvh`）に占める割合。 */
-export const SHEET_LIST_RATIO = 0.5;
-
-/**
- * `full` の段で、画面の上端に残す高さ（rem）。
- * 上端のヘッダー（`--spacing-header`）と、その下に出る出典表記が、シートに隠れない高さにする。
- */
-export const SHEET_FULL_TOP_REM = 5.5;
-
-/** `list` の段のシートの高さ（px）を、画面の高さ（`viewportHeight`、px）から求めて返す。 */
-export function listHeightPx(viewportHeight: number): number {
-  return viewportHeight * SHEET_LIST_RATIO;
-}
-
-/**
- * `full` の段のシートの高さ（px）を、画面の高さ（`viewportHeight`、px）とルート要素の文字の大きさ（`rootFontSizePx`、px）から求めて返す。
- * 画面の高さから `SHEET_FULL_TOP_REM` を差し引いた高さで、画面が低くてもヘッダーの下まで届く。
- */
-export function fullHeightPx(
-  viewportHeight: number,
-  rootFontSizePx: number,
-): number {
-  return viewportHeight - SHEET_FULL_TOP_REM * rootFontSizePx;
-}
-
-/**
- * 中身をすべて見せるシートの高さ（`contentPx`）に合わせた、`full` の段の高さ（px）を返す。
- * 段の高さの順が入れ替わらないよう、`list` の段の高さ（`listPx`）を下限にし、`fullHeightPx` の高さ（`maxPx`）を上限にする。
- */
-export function fitFullHeightPx({
-  contentPx,
-  listPx,
-  maxPx,
-}: {
-  contentPx: number;
-  listPx: number;
-  maxPx: number;
-}): number {
-  return Math.max(listPx, Math.min(contentPx, maxPx));
-}
 
 /**
  * 詳細のシートが取る段を低い順に並べたもの。

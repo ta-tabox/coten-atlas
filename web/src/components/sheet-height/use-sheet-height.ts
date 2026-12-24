@@ -3,7 +3,7 @@
 /**
  * シートの段ごとの高さを、描いた要素を測って返すフックと、シートの中の部品が測り直しを頼むフックを置く。
  * 段は持たず、使う側が渡す。
- * 要素の測り方と高さの求め方は `stage-heights.ts` が持つ。
+ * 要素の測り方は `measure-sheet.ts`、測った値から高さを求める計算は `@/lib/map/sheet-height` が持つ。
  */
 
 import {
@@ -16,12 +16,16 @@ import {
   useState,
 } from "react";
 import {
-  getHeightStyle,
-  getTargetHeight,
-  type MeasuredHeights,
   measureSheetHeights,
-} from "@/components/sheet-height/stage-heights";
+  readSheetViewport,
+} from "@/components/sheet-height/measure-sheet";
 import type { SheetStage } from "@/lib/map/sheet";
+import {
+  getSheetHeightPx,
+  getSheetHeightStyle,
+  isSheetScrollNeeded,
+  type MeasuredSheetHeights,
+} from "@/lib/map/sheet-height";
 
 /** シートの中の部品へ、囲むシートを測り直す関数を渡す context で、シートの枠の部品が値を入れる。 */
 export const MeasureSheetContext = createContext<() => void>(() => {});
@@ -62,7 +66,9 @@ export function useSheetHeight({
   eraContentRef,
   tagFilterRowRef,
 }: UseSheetHeightArgs) {
-  const [measured, setMeasured] = useState<MeasuredHeights>({
+  const [measured, setMeasured] = useState<
+    MeasuredSheetHeights & { isContentOverflowing: boolean }
+  >({
     closed: 0,
     era: 0,
     content: null,
@@ -77,7 +83,7 @@ export function useSheetHeight({
       return;
     }
 
-    const next = measureSheetHeights({
+    const heights = measureSheetHeights({
       sheet,
       handleRow,
       eraStageRows: [
@@ -86,6 +92,11 @@ export function useSheetHeight({
         tagFilterRowRef.current,
       ],
     });
+
+    const next = {
+      ...heights,
+      isContentOverflowing: isSheetScrollNeeded(heights, readSheetViewport()),
+    };
 
     setMeasured((previous) =>
       previous.closed === next.closed &&
@@ -110,9 +121,10 @@ export function useSheetHeight({
     measure,
     isContentOverflowing: measured.isContentOverflowing,
     getTargetHeight: useCallback(
-      (stage: SheetStage) => getTargetHeight(stage, measured),
+      (stage: SheetStage) =>
+        getSheetHeightPx(stage, measured, readSheetViewport()),
       [measured],
     ),
-    getHeightStyle: (stage: SheetStage) => getHeightStyle(stage, measured),
+    getHeightStyle: (stage: SheetStage) => getSheetHeightStyle(stage, measured),
   };
 }
