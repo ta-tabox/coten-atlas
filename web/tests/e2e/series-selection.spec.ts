@@ -169,7 +169,7 @@ test("詳細カードを閉じると「詳細を開く」のボタンが残り�
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(title);
 });
 
-test("年表の行にマウスを載せると、その行は白い地のまま、ほかの行だけが薄くなる", async ({
+test("年表の行にマウスを載せると、行の横棒と同じ位置に縦の帯が出て、ほかの行は横棒だけが薄くなり、離すと帯が消える", async ({
   page,
 }) => {
   await page
@@ -179,13 +179,31 @@ test("年表の行にマウスを載せると、その行は白い地のまま�
     .getByRole("button")
     .click();
 
-  const rows = contemporarySection(page)
-    .getByRole("listitem")
-    .getByRole("button");
+  const section = contemporarySection(page);
+  const rows = section.getByRole("listitem").getByRole("button");
+  const band = section.getByTestId("timeline-hover-band");
+
+  await expect(band).toHaveCount(0);
 
   await rows.nth(1).hover();
 
-  await expect(rows.nth(0)).toHaveCSS("opacity", "0.6");
-  await expect(rows.nth(1)).toHaveCSS("opacity", "1");
-  await expect(rows.nth(1)).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(band).toHaveCSS("opacity", "1");
+  await expect(rows.nth(0)).toHaveCSS("opacity", "1");
+  await expect(rows.nth(0).locator("[data-timeline-bar]")).toHaveCSS(
+    "opacity",
+    "0.45",
+  );
+  await expect(rows.nth(1).locator("[data-timeline-bar]")).toHaveCSS(
+    "opacity",
+    "1",
+  );
+
+  const bandBox = await band.boundingBox();
+  const barBox = await rows.nth(1).locator("[data-timeline-bar]").boundingBox();
+
+  expect(bandBox?.x).toBeCloseTo(barBox?.x ?? Number.NaN, 0);
+
+  await page.mouse.move(0, 0);
+
+  await expect(band).toHaveCSS("opacity", "0");
 });

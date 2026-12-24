@@ -14,7 +14,7 @@ type SeriesSelectButtonProps = {
   seriesId: string;
   onSelect: (seriesId: string) => void;
   /**
-   * 余白と中の並べ方のユーティリティ。
+   * 余白と中の並べ方と、地の色・ホバーの見た目のユーティリティ。
    * 中身が山形と重ならない余白にする。
    */
   className: string;
@@ -43,7 +43,7 @@ export default function SeriesSelectButton({
     <button
       type="button"
       onClick={press}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-rule bg-paper text-left hover:border-point focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
+      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-rule text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
     >
       {children}
       <RowChevron position={chevronPosition} isPressed={ripple !== null} />

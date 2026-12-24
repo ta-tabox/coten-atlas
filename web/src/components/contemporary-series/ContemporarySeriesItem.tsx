@@ -19,7 +19,7 @@ type ContemporarySeriesItemProps = {
  * 上端に横棒、その下に題名、その下に年代を並べ、右端の上下の中央に山形を置く。
  * 押すと `onSelect` を呼ぶ。
  *
- * マウスを載せた行は白い地のまま影を付け、`group/rows` を持つ祖先の中のほかの行は薄くして、後ろの年の縦線を見せる。
+ * 地をわずかに透かし、行の後ろの年の縦線と、マウスを載せた行の期間の帯（`TimelineHoverBand`）を見せる。
  */
 export default function ContemporarySeriesItem({
   series,
@@ -31,8 +31,7 @@ export default function ContemporarySeriesItem({
       seriesId={series.id}
       onSelect={onSelect}
       // キーボードで移ったときに、上端に留まるタブ・目盛り・横棒の下へ行が隠れない余白を取る。
-      // 載せた行はすぐに目立たせるので、動きは薄くするときにだけ付ける。
-      className="block scroll-mt-[calc(var(--sticky-top,0rem)+2rem)] pb-2 hover:shadow-md group-hover/rows:not-hover:opacity-60 motion-safe:group-hover/rows:not-hover:transition-opacity motion-safe:group-hover/rows:not-hover:duration-150"
+      className="block scroll-mt-[calc(var(--sticky-top,0rem)+2rem)] bg-paper/78 pb-2 hover:border-bar-overlap/55 hover:bg-bar-overlap-fill hover:shadow-bar-overlap"
       chevronPosition="top-1/2 right-3 -translate-y-1/2"
     >
       {/* 横棒の両端を目盛りと揃えるため、ボタンの枠の線の分だけ左右へ広げる。 */}

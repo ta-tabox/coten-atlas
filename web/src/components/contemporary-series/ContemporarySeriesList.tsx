@@ -17,6 +17,8 @@ type ContemporarySeriesListProps = {
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
   onSelect: (seriesId: string) => void;
+  /** マウスを載せた行のシリーズを渡し、マウスが行の並びから離れると null を渡す。 */
+  onHoverChange: (series: TimedSeries | null) => void;
 };
 
 /**
@@ -26,6 +28,7 @@ export default function ContemporarySeriesList({
   contemporarySeries,
   frame,
   onSelect,
+  onHoverChange,
 }: ContemporarySeriesListProps) {
   const [isByStartYear, setIsByStartYear] = useState(false);
   const listRef = useReorderMotion<HTMLUListElement>();
@@ -59,6 +62,8 @@ export default function ContemporarySeriesList({
       <ul
         ref={listRef}
         aria-label="同じ時代のシリーズ"
+        // 行の間のすき間を通るたびに外れないよう、離れたことは行でなく並びで受ける。
+        onPointerLeave={() => onHoverChange(null)}
         className="group/rows flex flex-col gap-1.5"
       >
         {orderedSeries.map((series) => (
@@ -66,6 +71,12 @@ export default function ContemporarySeriesList({
             key={series.id}
             data-reorder-key={series.id}
             data-timeline-row
+            // タッチでは指を離した後も載ったままになるので、マウスだけを受ける。
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") {
+                onHoverChange(series);
+              }
+            }}
             // 上端に留まる横棒の下に隠れ始めた行は、次の行の横棒と紛れないよう薄くする。
             className="transition-opacity duration-140 data-clipping:opacity-18 motion-reduce:transition-none"
           >

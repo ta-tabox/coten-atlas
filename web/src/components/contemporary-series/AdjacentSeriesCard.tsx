@@ -43,7 +43,7 @@ export default function AdjacentSeriesCard({
     <SeriesSelectButton
       seriesId={series.id}
       onSelect={onSelect}
-      className="flex h-full flex-col py-2.5 pr-8 pl-3"
+      className="flex h-full flex-col bg-paper py-2.5 pr-8 pl-3 hover:border-point"
       chevronPosition="top-1/2 right-3 -translate-y-1/2"
     >
       <span className="text-[0.75rem] text-ink-muted">

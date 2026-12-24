@@ -22,6 +22,8 @@
   );
   /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-point` と見分ける。 */
   --color-bar-overlap: #b86b35;
+  /* マウスを載せた年表の行の地で、後ろの縦の帯が透けて見える薄さにする。 */
+  --color-bar-overlap-fill: rgb(255 252 249 / 88%);
   --color-ink: #474c51;
   --color-ink-muted: #62676d;
   --color-heading: #6e4e48;
@@ -59,6 +61,10 @@
   --font-body:
     "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic,
     "Noto Sans JP", sans-serif;
+
+  /* マウスを載せた年表の行の影。 */
+  --shadow-bar-overlap: 0 2px 10px
+    color-mix(in oklab, var(--color-bar-overlap) 10%, transparent);
 
   --spacing: 0.25rem;
   --spacing-header: 3.5rem;
@@ -215,6 +221,20 @@
   /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
   [data-locked="true"] & {
     @apply bg-fill font-medium text-ink-muted/60;
+  }
+}
+
+/* `timeline-hover-band` は、年表の行の後ろに敷く、マウスを載せた行の期間の縦の帯に当てる。
+   細い帯は見失いやすいので、最小の幅を取って色を濃くする。 */
+@utility timeline-hover-band {
+  @apply pointer-events-none absolute inset-y-0 min-w-1.5 bg-bar-overlap/11 opacity-0 transition-[opacity,left,width,background-color] duration-140 motion-reduce:transition-none;
+
+  &[data-narrow="true"] {
+    @apply bg-bar-overlap/18;
+  }
+
+  &[data-visible="true"] {
+    @apply opacity-100 starting:opacity-0;
   }
 }
 

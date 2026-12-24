@@ -1,8 +1,11 @@
+"use client";
+
 /**
  * 選択中のシリーズの期間の年表に同じ時代のシリーズを並べ、無ければ年表の下に前後で最も近いシリーズのカードを描く部品を置く。
  * どのシリーズが同じ時代か、前後で最も近いかは求めず、`getSeriesDetailValues` が求めた値を受け取る。
  */
 
+import { useState } from "react";
 import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesCard";
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
@@ -19,6 +22,7 @@ type ContemporarySeriesSectionProps = ContemporarySeriesValues &
 /**
  * `contemporarySeries` の全件を、ズームした era スライダーの年表の中に、選択中のシリーズに続けて並べる。
  * `contemporarySeries` が空なら、年表の下に、無いことを知らせる文と `adjacentSeries` の前後 2 枚のカードを出す。
+ * マウスを載せた行のシリーズの期間を、年表の行の後ろに縦の帯で示す。
  */
 export default function ContemporarySeriesSection({
   selectedSeries,
@@ -28,6 +32,7 @@ export default function ContemporarySeriesSection({
   presentEnd,
   onSelect,
 }: ContemporarySeriesSectionProps) {
+  const [hoveredSeries, setHoveredSeries] = useState<TimedSeries | null>(null);
   const { start, end } = selectedSeries.timeRange;
 
   return (
@@ -36,12 +41,14 @@ export default function ContemporarySeriesSection({
         eras={eras}
         presentEnd={presentEnd}
         selectedSeries={selectedSeries}
+        hoveredRange={hoveredSeries?.timeRange ?? null}
       >
         {contemporarySeries.length > 0 && (
           <ContemporarySeriesList
             contemporarySeries={contemporarySeries}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}
+            onHoverChange={setHoveredSeries}
           />
         )}
       </ZoomedEraSlider>
