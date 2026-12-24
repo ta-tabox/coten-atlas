@@ -7,7 +7,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
 
-/** 中身を描いた枠を描き、中身を渡して描き直す関数を返す。 */
+/** 中身の入った枠を描き、枠の要素を返す `frame` と、渡した中身で描き直す `redraw` を返す。 */
 function renderBox() {
   const box = (text: string | null) => (
     <PresenceMotionBox className="">

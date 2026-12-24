@@ -32,7 +32,7 @@ type ToggleButtonProps = {
 };
 
 /**
- * 名前と件数を並べたボタンを描き、選んでいる間は白地にして、件数があれば太字の色で示す。
+ * 名前と件数を並べたボタンを描き、選んでいる間は、文字と件数の色を変え、`hasBackground` なら白い背景も付ける。
  * 選んでいないボタンを押すと、`onPress` を呼び、押した位置から波を出す。
  */
 export default function ToggleButton({
