@@ -448,11 +448,12 @@
     visibility 0s linear 0s;
 }
 
-/* 一覧（`SeriesPanelBody`）をスクロールしている間、上の見出しの下に行が隠れていると分かるよう、枠の上端に薄い線と影を出す。
-   影が上の見出しへ掛からないよう、要素を枠の上端より上に置き、枠の内側へ出た分だけを描く。 */
+/* 縦にスクロールする枠（`ScrollFrame`）を先頭から動かしている間、上の見出しの下に行が隠れていると分かるよう、枠の上端に薄い線と影を出す。
+   影が上の見出しへ掛からないよう、要素を枠の上端より上に置き、枠の内側へ出た分だけを描く。
+   枠を左右に余白のあるカードへ入れるときは、カードが余白の幅を `--scroll-edge-bleed` に渡し、線をカードの端まで伸ばす。 */
 [data-scroll-edge] {
   position: absolute;
-  inset-inline: 0;
+  inset-inline: calc(-1 * var(--scroll-edge-bleed, 0px));
   top: -1rem;
   z-index: 20;
   height: calc(1rem + 1px);

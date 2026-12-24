@@ -295,27 +295,6 @@ describe("SeriesPanel", () => {
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["経済"]);
   });
 
-  it("一覧をスクロールしている間だけ、上端の境界を出す", () => {
-    const { container } = render(
-      <OpenableSeriesPanel
-        {...TAG_FILTER_PROPS}
-        seriesOnMap={SERIES_ON_MAP}
-        selectedSeriesId={null}
-        onSelect={() => {}}
-      />,
-    );
-    const edge = container.querySelector("[data-scroll-edge]");
-    const scroller = edge?.nextElementSibling as HTMLElement;
-
-    expect(edge).toHaveAttribute("data-scrolled", "false");
-
-    fireEvent.scroll(scroller, { target: { scrollTop: 10 } });
-    expect(edge).toHaveAttribute("data-scrolled", "true");
-
-    fireEvent.scroll(scroller, { target: { scrollTop: 0 } });
-    expect(edge).toHaveAttribute("data-scrolled", "false");
-  });
-
   it("区画の説明文を描かない", () => {
     render(
       <OpenableSeriesPanel
