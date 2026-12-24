@@ -2,7 +2,7 @@
 
 /**
  * 地図の上に置く、タグの絞り込みを解除するボタンを描く部品を置く。
- * タグを選ぶ列の中に並ぶ解除のボタンは `SeriesPanelTagFilter` が描き、この部品は、`SeriesPanelTagFilterToggle` のボタンも隠れている間に絞り込み中だと知らせる役を持つ。
+ * タグの列を開閉するボタンと同じ行の解除のボタンは `SeriesPanelTagFilterRow` が描き、この部品は、`SeriesPanelTagFilterToggle` のボタンも隠れている間に絞り込み中だと知らせる役を持つ。
  */
 
 import CloseIcon from "@/components/icons/CloseIcon";
@@ -15,7 +15,7 @@ type TagFilterClearButtonProps = {
 
 /**
  * 「絞り込みを解除」のボタンを、透明度を動かしながら出し入れして描く。
- * 枠と影の付いた「シリーズ一覧を開く」のボタンと取り違えないよう、枠を持たせず、タグの列の中の解除のボタンと同じ文字色にする。
+ * 枠と影の付いた「シリーズ一覧を開く」のボタンと取り違えないよう、枠を持たせず、`SeriesPanelTagFilterRow` の解除のボタンと同じ文字色にする。
  */
 export default function TagFilterClearButton({
   isShown,

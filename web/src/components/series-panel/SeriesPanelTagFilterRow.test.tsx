@@ -1,11 +1,12 @@
 /**
- * 検証するのは、タグの列の開閉と、絞り込み中を示す点と、選択中に行を操作できなくすることである。
+ * 検証するのは、タグの列の開閉と、絞り込み中を示す点と、タグと解除の押下を待ってから返すことと、選択中に行を操作できなくすることである。
  * 開いた列の中の表示は `SeriesPanelTagFilter.test.tsx`、画面の幅ごとの配線は `MapCanvas.test.tsx` が検証する。
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 
 /** 開閉を親の代わりに持ち、閉じた状態から始めて、`props` で上書きした行を描く。 */
@@ -47,6 +48,14 @@ function isTagListClosed(): boolean {
   );
 }
 
+/** 名前が `name` のボタンを押し、押した結果を反映するまで待つ時間を進める。 */
+function pressButton(name: string): void {
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByRole("button", { name }));
+  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+  vi.useRealTimers();
+}
+
 describe("SeriesPanelTagFilterRow", () => {
   it("初めはタグの列を閉じていて、ボタンを押すとタグの列が開き、もう一度押すと閉じる", () => {
     render(<OpenableTagFilterRow />);
@@ -74,6 +83,46 @@ describe("SeriesPanelTagFilterRow", () => {
 
     fireEvent.click(toggle());
     expect(container.querySelector("[data-tag-filter-dot]")).not.toBeNull();
+  });
+
+  it("絞り込んでいなければ、解除のボタンを出さない", () => {
+    render(<OpenableTagFilterRow />);
+
+    expect(screen.queryByRole("button", { name: "絞り込みを解除" })).toBeNull();
+  });
+
+  it("タグの列を閉じたまま解除のボタンを押すと、空配列を渡して onSelectedTagsChange を呼ぶ", () => {
+    const onSelectedTagsChange = vi.fn();
+
+    render(
+      <OpenableTagFilterRow
+        selectedTags={["戦争", "人物"]}
+        onSelectedTagsChange={onSelectedTagsChange}
+      />,
+    );
+    expect(isTagListClosed()).toBe(true);
+    pressButton("絞り込みを解除");
+
+    expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([]);
+  });
+
+  it("解除を待っている間にタグを押しても、解除だけを返す", () => {
+    const onSelectedTagsChange = vi.fn();
+
+    render(
+      <OpenableTagFilterRow
+        selectedTags={["戦争"]}
+        onSelectedTagsChange={onSelectedTagsChange}
+      />,
+    );
+    fireEvent.click(toggle());
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole("button", { name: "絞り込みを解除" }));
+    fireEvent.click(screen.getByRole("button", { name: "人物" }));
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
+    vi.useRealTimers();
+
+    expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([]);
   });
 
   it("選択中は、開閉するボタンも含めて操作できなくする", () => {
