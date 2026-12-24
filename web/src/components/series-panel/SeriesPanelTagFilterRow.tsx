@@ -2,14 +2,14 @@
 
 /**
  * タグの絞り込みの列を開閉するボタンと絞り込みを解除するボタンを一行に並べ、その下に列を置く部品を置く。
- * 列は `SeriesPanelTagFilterDrawer`、開閉するボタンは `SeriesPanelTagFilterToggle` が描き、この部品は、絞り込みが効かない選択中にすべてを操作できなくする。
+ * 列は `SeriesPanelTagFilterDrawer`、開閉するボタンは `SeriesPanelTagFilterToggle`、解除のボタンは `TagFilterClearButton` が描き、この部品は、絞り込みが効かない選択中にすべてを操作できなくする。
  */
 
-import CloseIcon from "@/components/icons/CloseIcon";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesPanelTagFilterDrawer from "@/components/series-panel/SeriesPanelTagFilterDrawer";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
+import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 
 type SeriesPanelTagFilterRowProps = Pick<
   SeriesListValues,
@@ -41,36 +41,28 @@ export default function SeriesPanelTagFilterRow({
   const { press: changeTagsAfterPress } = useDelayedPress(onSelectedTagsChange);
 
   return (
-    <div className="shrink-0">
-      <div
-        inert={selectedSeriesId !== null}
-        className={`transition-opacity duration-200 motion-reduce:transition-none ${selectedSeriesId === null ? "" : "opacity-40"}`}
-      >
-        <div className="flex items-center justify-between gap-2 px-4 pb-1">
-          <SeriesPanelTagFilterToggle
-            isOpen={isTagFilterOpen}
-            onOpenChange={onTagFilterOpenChange}
-            isFiltering={isFiltering}
-          />
-          {isFiltering && (
-            <button
-              type="button"
-              onClick={() => changeTagsAfterPress([])}
-              className="flex flex-none cursor-pointer items-center gap-0.5 rounded-full py-0.5 text-[0.8rem] whitespace-nowrap text-link transition-transform duration-200 ease-tap active:scale-92 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
-            >
-              <CloseIcon className="size-3.5" />
-              絞り込みを解除
-            </button>
-          )}
-        </div>
-        <SeriesPanelTagFilterDrawer
+    <div
+      inert={selectedSeriesId !== null}
+      className={`shrink-0 transition-opacity duration-200 motion-reduce:transition-none ${selectedSeriesId === null ? "" : "opacity-40"}`}
+    >
+      <div className="flex items-center justify-between gap-2 px-4 pb-1">
+        <SeriesPanelTagFilterToggle
           isOpen={isTagFilterOpen}
-          tags={tags}
-          selectedTags={selectedTags}
-          onSelectedTagsChange={changeTagsAfterPress}
-          isCrossThemeOpen={isCrossThemeOpen}
+          onOpenChange={onTagFilterOpenChange}
+          isFiltering={isFiltering}
+        />
+        <TagFilterClearButton
+          isShown={isFiltering}
+          onClear={() => changeTagsAfterPress([])}
         />
       </div>
+      <SeriesPanelTagFilterDrawer
+        isOpen={isTagFilterOpen}
+        tags={tags}
+        selectedTags={selectedTags}
+        onSelectedTagsChange={changeTagsAfterPress}
+        isCrossThemeOpen={isCrossThemeOpen}
+      />
     </div>
   );
 }

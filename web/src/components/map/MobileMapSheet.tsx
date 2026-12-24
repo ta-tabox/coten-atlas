@@ -9,7 +9,6 @@
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SheetSwap from "@/components/bottom-sheet/SheetSwap";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
-import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -20,6 +19,7 @@ import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
+import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import {
   DETAIL_SHEET_STAGES,
@@ -88,6 +88,7 @@ export default function MobileMapSheet({
       {/* シートを下げた指と目線の先に出るよう、シートの上端に付けて動かし、シートとの間には出典表記の一行の分を空ける。 */}
       <div className="absolute bottom-[calc(var(--sheet-height,0px)+--spacing(9))] left-1/2 z-(--z-panel) -translate-x-1/2">
         <TagFilterClearButton
+          hasBackdrop
           isShown={isClearButtonShown}
           onClear={() => list.onSelectedTagsChange([])}
         />

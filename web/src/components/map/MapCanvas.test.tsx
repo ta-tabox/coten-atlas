@@ -39,7 +39,6 @@ import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/pointer/use-hover-tooltip";
-import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -56,6 +55,7 @@ import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
+import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";

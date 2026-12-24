@@ -87,10 +87,15 @@ describe("SeriesPanelTagFilterRow", () => {
     expect(toggle()).toHaveAccessibleName("タグで絞り込む（絞り込み中）");
   });
 
-  it("絞り込んでいなければ、解除のボタンを出さない", () => {
-    render(<OpenableTagFilterRow />);
+  it("絞り込んでいる間だけ、解除のボタンを出す", () => {
+    const { rerender } = render(<OpenableTagFilterRow />);
+    // jsdom は Tailwind の CSS を読まないので、見えるかでなく、出し入れを決める属性で見る。
+    const clearButton = screen.getByRole("button", { name: "絞り込みを解除" });
 
-    expect(screen.queryByRole("button", { name: "絞り込みを解除" })).toBeNull();
+    expect(clearButton).toHaveAttribute("data-open", "false");
+
+    rerender(<OpenableTagFilterRow selectedTags={["戦争"]} />);
+    expect(clearButton).toHaveAttribute("data-open", "true");
   });
 
   it("タグの列を閉じたまま解除のボタンを押すと、空配列を渡して onSelectedTagsChange を呼ぶ", () => {

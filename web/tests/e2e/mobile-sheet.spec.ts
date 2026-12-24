@@ -429,7 +429,7 @@ test("絞り込んだままシートを closed の段へ下げると、出典表
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    const clearButton = page.locator("[data-tag-filter-clear]");
+    const clearButton = page.locator('[data-tag-filter-clear="backdrop"]');
 
     await tagButton(page).click();
     await tagList(page).getByRole("button").first().click();

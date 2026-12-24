@@ -16,7 +16,7 @@ test("絞り込んだまま一覧パネルを閉じると、開くボタンの�
   const server = await openExport(page, exportRoot(), { pagePath: "/" });
 
   try {
-    const clearButton = page.locator("[data-tag-filter-clear]");
+    const clearButton = page.locator('[data-tag-filter-clear="backdrop"]');
     const openButton = page.getByRole("button", { name: "シリーズ一覧を開く" });
     const tags = page.getByRole("list", { name: "タグで絞り込む" });
 
