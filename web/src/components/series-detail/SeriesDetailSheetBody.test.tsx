@@ -1,8 +1,8 @@
 /**
  * スマホの幅のシートに置いた詳細の中身（`SeriesDetailSheetBody`）の単体テストを置く。
- * どのタブを出してどの中身を見せるかと、タブ・エピソードの行・× の押下がどの段と操作になるかを検証する。
+ * 関心は、受け取ったシリーズに応じた表示と、利用者の操作に対する応答と、囲むシートとの連携である。
  *
- * jsdom は配置を計算しないので、スクロールの位置と、最後のエピソードまで辿り着けることは `tests/e2e/mobile-sheet.spec.ts` が検証する。
+ * jsdom は配置を計算しないので、実際の配置で決まる見え方は `tests/e2e/mobile-sheet.spec.ts` が検証する。
  */
 
 import {
@@ -15,8 +15,9 @@ import {
 } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import type { SheetStage } from "@/lib/map/sheet";
+import { DETAIL_SHEET_STAGES, type SheetStage } from "@/lib/map/sheet";
 import type { Episode } from "@/lib/schema/episode";
 import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
 import { TIME_RANGE_UNTIMED, type TimedSeries } from "@/lib/schema/series";
@@ -84,6 +85,20 @@ afterEach(() => {
   Reflect.deleteProperty(HTMLElement.prototype, "togglePopover");
 });
 
+/** 段のほかに、詳細の中身へ渡す値。 */
+const DETAIL_PROPS = {
+  series: SPARTA,
+  placeName: "スパルタ",
+  episodes: { kind: "loaded", episodes: [EPISODE] },
+  relatedSeries: RELATED,
+  contemporarySeries: CONTEMPORARIES,
+  adjacentSeries: { before: null, after: null },
+  eras: ERAS,
+  presentEnd: 2026,
+  onSelect: () => {},
+  onDeselect: () => true,
+} satisfies Partial<ComponentProps<typeof SeriesDetailSheetBody>>;
+
 /** `list` の段のシートの枠に入れた詳細を、段を state に持つ親と一緒に描く。 */
 function SheetFixture(
   props: Partial<ComponentProps<typeof SeriesDetailSheetBody>>,
@@ -93,20 +108,38 @@ function SheetFixture(
   return (
     <div data-bottom-sheet data-testid="sheet" data-stage={stage}>
       <SeriesDetailSheetBody
-        series={SPARTA}
-        placeName="スパルタ"
-        episodes={{ kind: "loaded", episodes: [EPISODE] }}
-        relatedSeries={RELATED}
-        contemporarySeries={CONTEMPORARIES}
-        adjacentSeries={{ before: null, after: null }}
-        eras={ERAS}
-        presentEnd={2026}
+        {...DETAIL_PROPS}
         stage={stage}
         onStageChange={setStage}
-        onSelect={vi.fn()}
-        onDeselect={() => true}
         {...props}
       />
+    </div>
+  );
+}
+
+/** 本物の `BottomSheet` に入れた詳細を、段と、シートが動いた後に取る高さを state に持つ親と一緒に描く。 */
+function BottomSheetFixture() {
+  const [stage, setStage] = useState<SheetStage>("list");
+  const [targetHeight, setTargetHeight] = useState(0);
+
+  return (
+    <div data-testid="target-height" data-height={targetHeight}>
+      <BottomSheet
+        stage={stage}
+        stages={DETAIL_SHEET_STAGES}
+        onStageChange={setStage}
+        label="詳細"
+        testId="sheet"
+        modeSwitch={null}
+        eraSlider={null}
+        onTargetHeightChange={setTargetHeight}
+      >
+        <SeriesDetailSheetBody
+          {...DETAIL_PROPS}
+          stage={stage}
+          onStageChange={setStage}
+        />
+      </BottomSheet>
     </div>
   );
 }
@@ -390,5 +423,115 @@ describe("SeriesDetailSheetBody", () => {
 
     expect(screen.queryByRole("button", { name: /同じ時代/ })).toBeNull();
     expect(screen.queryByTestId("zoomed-era-slider")).toBeNull();
+  });
+});
+
+describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => {
+  /** 年代と地名と札が占める、区画の上端までの高さ（px）。 */
+  const HEADER_HEIGHT_PX = 60;
+
+  /** 画面の高さ 800px とルートの文字の大きさ 16px で、`full` の段が取れる最も高い高さ（px）。 */
+  const MAX_FULL_HEIGHT_PX = 712;
+
+  /**
+   * 詳細をシートに入れて描き、中身をすべて見せる高さ（px）が、選んだ区画の名前ごとに `contentHeights` の値になるようにする。
+   * jsdom は配置を計算しないので、中身の末尾の要素の矩形で高さを決める。
+   */
+  function renderInBottomSheet(contentHeights: Record<string, number>): void {
+    vi.stubGlobal("innerHeight", 800);
+    document.documentElement.style.fontSize = "16px";
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(
+      HEADER_HEIGHT_PX,
+    );
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const name = this.closest("section")?.getAttribute("aria-label") ?? "";
+        const bottom = this.matches("[data-sheet-content-end]")
+          ? contentHeights[name]
+          : 0;
+
+        return { top: 0, bottom, height: 0 } as DOMRect;
+      },
+    );
+    render(<BottomSheetFixture />);
+  }
+
+  /** 名前に `label` を含むタブを押す。 */
+  function pressTab(label: RegExp): void {
+    fireEvent.click(screen.getByRole("button", { name: label }));
+  }
+
+  /** シートが動いた後に取る高さ（px）を返す。 */
+  function getSheetHeight(): number {
+    return Number(screen.getByTestId("target-height").dataset.height);
+  }
+
+  /** 最後に動かしたスクロールの行き先（px）を返す。 */
+  function getLastScrollTop(): number {
+    const [options] = vi.mocked(Element.prototype.scrollTo).mock.lastCall ?? [];
+
+    return (options as ScrollToOptions).top ?? Number.NaN;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    document.documentElement.style.fontSize = "";
+  });
+
+  it("中身が大の段に収まるタブを押すと、シートは中身の高さまで広がり、年代と札を隠すスクロールをしない", () => {
+    renderInBottomSheet({ エピソード: 500 });
+    pressTab(/エピソード/);
+
+    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(getSheetHeight()).toBe(500);
+    expect(getLastScrollTop()).toBe(0);
+  });
+
+  it("中身が大の段に収まらないタブを押すと、シートは最も高い高さまで広がり、年代と札を隠す位置までスクロールする", () => {
+    renderInBottomSheet({ エピソード: MAX_FULL_HEIGHT_PX + 1 });
+    pressTab(/エピソード/);
+
+    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
+  });
+
+  it("中身の高さが大の段とちょうど同じなら、年代と札を隠すスクロールをしない", () => {
+    renderInBottomSheet({ エピソード: MAX_FULL_HEIGHT_PX });
+    pressTab(/エピソード/);
+
+    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getLastScrollTop()).toBe(0);
+  });
+
+  it("大の段のままタブを替えると、シートの高さとスクロールの位置が、替えた先の中身の長さに合わせて変わる", () => {
+    renderInBottomSheet({ エピソード: 1200, 近い主題: 450, 同じ時代: 1000 });
+    pressTab(/エピソード/);
+    pressTab(/近い主題/);
+
+    expect(getSheetHeight()).toBe(450);
+    expect(getLastScrollTop()).toBe(0);
+
+    pressTab(/同じ時代/);
+
+    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
+  });
+
+  it("中身が収まるシリーズでエピソードの行を押しても、年代と札を隠すスクロールをしない", async () => {
+    renderInBottomSheet({ エピソード: 500 });
+    Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
+
+    await act(async () => fireEvent.click(episodeRow()));
+
+    expect(getSheetHeight()).toBe(500);
+    expect(getLastScrollTop()).toBe(0);
   });
 });

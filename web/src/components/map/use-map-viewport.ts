@@ -15,7 +15,7 @@ import {
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
 import { getDelayedEasing } from "@/lib/map/camera-easing";
-import { listHeightPx } from "@/lib/map/sheet";
+import { listHeightPx } from "@/lib/map/sheet-height";
 import { toNearestWorldCopy } from "@/lib/map/world-copy";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
