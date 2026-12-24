@@ -73,16 +73,17 @@ describe("SeriesPanelTagFilterRow", () => {
 
   it("絞り込んだまま列を閉じている間だけ開閉するボタンに点を付け、絞り込み中だとは列を開いても読み上げる", () => {
     const { container, rerender } = render(<OpenableTagFilterRow />);
+    const dot = () => container.querySelector("[data-tag-filter-dot]");
 
-    expect(container.querySelector("[data-tag-filter-dot]")).toBeNull();
+    expect(dot()).toHaveAttribute("data-shown", "false");
     expect(toggle()).toHaveAccessibleName("タグで絞り込む");
 
     rerender(<OpenableTagFilterRow selectedTags={["戦争", "人物"]} />);
-    expect(container.querySelector("[data-tag-filter-dot]")).not.toBeNull();
+    expect(dot()).toHaveAttribute("data-shown", "true");
     expect(toggle()).toHaveAccessibleName("タグで絞り込む（絞り込み中）");
 
     fireEvent.click(toggle());
-    expect(container.querySelector("[data-tag-filter-dot]")).toBeNull();
+    expect(dot()).toHaveAttribute("data-shown", "false");
     expect(toggle()).toHaveAccessibleName("タグで絞り込む（絞り込み中）");
   });
 

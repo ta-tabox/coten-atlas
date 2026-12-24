@@ -52,13 +52,13 @@ export default function SeriesPanelTagFilterToggle({
       {/* 点の有無でボタンの幅と山形の位置が変わらないよう、点は幅を取らずにアイコンの角へ重ねる。 */}
       <span className="relative flex-none">
         <FilterIcon className="size-3.5" />
-        {isFiltering && !isOpen && (
-          <span
-            aria-hidden="true"
-            data-tag-filter-dot
-            className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-point ring-[1.5px] ring-paper"
-          />
-        )}
+        {/* 消えるときも縮む動きを見せるため、隠している間も描いたままにする。 */}
+        <span
+          aria-hidden="true"
+          data-tag-filter-dot
+          data-shown={isFiltering && !isOpen}
+          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-point ring-[1.5px] ring-paper transition-[opacity,scale] duration-200 ease-tap data-[shown=false]:scale-0 data-[shown=false]:opacity-0 motion-reduce:transition-none"
+        />
       </span>
       <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
       {isFiltering && <span className="sr-only">（絞り込み中）</span>}
