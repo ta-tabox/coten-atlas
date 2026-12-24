@@ -59,7 +59,7 @@ export default function ContemporarySeriesList({
       <ul
         ref={listRef}
         aria-label="同じ時代のシリーズ"
-        className="flex flex-col gap-1.5"
+        className="group/rows flex flex-col gap-1.5"
       >
         {orderedSeries.map((series) => (
           <li

@@ -168,3 +168,24 @@ test("詳細カードを閉じると「詳細を開く」のボタンが残り�
 
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(title);
 });
+
+test("年表の行にマウスを載せると、その行は白い地のまま、ほかの行だけが薄くなる", async ({
+  page,
+}) => {
+  await page
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem")
+    .first()
+    .getByRole("button")
+    .click();
+
+  const rows = contemporarySection(page)
+    .getByRole("listitem")
+    .getByRole("button");
+
+  await rows.nth(1).hover();
+
+  await expect(rows.nth(0)).toHaveCSS("opacity", "0.6");
+  await expect(rows.nth(1)).toHaveCSS("opacity", "1");
+  await expect(rows.nth(1)).toHaveCSS("background-color", "rgb(255, 255, 255)");
+});
