@@ -123,9 +123,11 @@ export default function MobileMapSheet({
                   {...eraSliderValues}
                   isSelected={isDetailShown}
                   onClose={() => onEraSliderShownChange(false)}
+                  // 隠す設定のままシートを広げるときに、縮んでいくスライダーの中で閉じるボタンが広がらないよう、出す設定のときだけ出す。
                   isCloseShown={
-                    listStage === SHEET_STAGE.list ||
-                    listStage === SHEET_STAGE.full
+                    isEraSliderShown &&
+                    (listStage === SHEET_STAGE.list ||
+                      listStage === SHEET_STAGE.full)
                   }
                 />
               ),

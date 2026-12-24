@@ -185,7 +185,7 @@ export default function BottomSheet({
         type="button"
         aria-label={`時代を変える（${eraSlider.windowLabel}）`}
         onClick={() => eraSlider.onShownChange(true)}
-        className="ml-auto flex h-7.5 cursor-pointer items-center gap-1 rounded-full bg-point/10 px-2.5 text-[0.75rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+        className="ml-auto flex h-7.5 animate-panel-in cursor-pointer items-center gap-1 rounded-full bg-point/10 px-2.5 text-[0.75rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:animate-none"
       >
         <HistoryIcon className="size-3.5" />
         {eraSlider.windowLabel}
@@ -231,15 +231,20 @@ export default function BottomSheet({
       </div>
 
       {/* シートの高さに収まらない領域は、ドラッグでシートを広げる途中で中身が見えるよう描いたままにし、`inert` でフォーカスと読み上げからだけ外す。 */}
-      {/* 幅が足りない端末では、右端のボタンを次の行へ送る。 */}
+      {/* 幅が足りない端末では、右端のボタンを次の行へ送る。
+          右端のボタンが入れ替わっても下の領域が上下に跳ねないよう、ボタンの高さの分を常に空ける。 */}
       {(modeSwitch !== null || restoreEraSliderButton) && (
         <div
           ref={headingRowRef}
           inert={stage === SHEET_STAGE.closed}
-          className="flex flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
+          className="flex min-h-9.5 flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
         >
           {modeSwitch}
-          {!isListStage && lowStageAction}
+          {!isListStage && lowStageAction && (
+            <div className="animate-panel-in motion-reduce:animate-none">
+              {lowStageAction}
+            </div>
+          )}
           {restoreEraSliderButton}
         </div>
       )}

@@ -282,6 +282,52 @@ for (const { reducedMotion, isAnimated } of [
   });
 }
 
+test("era スライダーを閉じたまま era の段から「タグ」を押すと、シートの高さ・era スライダー・タグの列が、同じ時間と同じイージングで動く", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    await swipeHandle(page, -70);
+    await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
+    await swipeHandle(page, CLOSED_SWIPE_PX);
+    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await getRect(sheet);
+
+    const timings = await sheet.evaluate(async (element) => {
+      element
+        .querySelector<HTMLButtonElement>('[data-tag-filter-toggle="compact"]')
+        ?.click();
+      await new Promise(requestAnimationFrame);
+
+      return [
+        { target: element, property: "height" },
+        {
+          target: element.querySelector("[data-sheet-era]"),
+          property: "grid-template-rows",
+        },
+        {
+          target: element.querySelector("[data-tag-filter-drawer]"),
+          property: "grid-template-rows",
+        },
+      ].map(({ target, property }) => {
+        const timing = target
+          ?.getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === property,
+          )
+          ?.effect?.getTiming();
+
+        return { duration: timing?.duration, easing: timing?.easing };
+      });
+    });
+
+    expect(timings[0]?.duration).toBeGreaterThan(0);
+    expect(timings[1]).toEqual(timings[0]);
+    expect(timings[2]).toEqual(timings[0]);
+  });
+});
+
 test("地図の件数が 1 桁・2 桁・3 桁のどれでも、トグルの幅は変わらない", async ({
   page,
 }) => {

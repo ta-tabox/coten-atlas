@@ -387,13 +387,14 @@
 }
 
 /* era スライダーの領域は、中身の高さまで開き、閉じると高さを 0 にして、動き終わってから見えなくする。
+   段が移るときにシートの高さと一緒に動くので、時間とイージングをシートの高さと揃え、中身がシートの端とずれて動かないようにする。
    開いた領域は `visible` でなく親の値を取り、シートを隠す枠（`[data-sheet-swap="out"]`）の中では見えなくする。 */
 [data-sheet-era] {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows var(--duration-sheet) ease-out,
+    grid-template-rows var(--duration-sheet) var(--ease-sheet),
     visibility 0s linear var(--duration-sheet);
 }
 
@@ -401,20 +402,28 @@
   grid-template-rows: 1fr;
   visibility: inherit;
   transition:
-    grid-template-rows var(--duration-sheet) ease-out,
+    grid-template-rows var(--duration-sheet) var(--ease-sheet),
     visibility 0s linear 0s;
 }
 
-/* タグの絞り込みの列（`SeriesPanelTagFilterDrawer`）は、中身の高さまで開きながら現れ、閉じると高さを 0 にして、動き終わってから見えなくする。 */
+/* タグの絞り込みの列（`SeriesPanelTagFilterDrawer`）は、中身の高さまで開きながら現れ、閉じると高さを 0 にして、動き終わってから見えなくする。
+   シートの中では、段が移るのと同時に開くので、時間とイージングをシートの高さと揃える。 */
 [data-tag-filter-drawer] {
+  --drawer-duration: 200ms;
+  --drawer-ease: ease;
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
   opacity: 0;
   transition:
-    grid-template-rows 200ms ease,
-    opacity 180ms ease,
-    visibility 0s linear 200ms;
+    grid-template-rows var(--drawer-duration) var(--drawer-ease),
+    opacity var(--drawer-duration) var(--drawer-ease),
+    visibility 0s linear var(--drawer-duration);
+}
+
+[data-bottom-sheet] [data-tag-filter-drawer] {
+  --drawer-duration: var(--duration-sheet);
+  --drawer-ease: var(--ease-sheet);
 }
 
 [data-tag-filter-drawer][data-open="true"] {
@@ -422,8 +431,8 @@
   visibility: inherit;
   opacity: 1;
   transition:
-    grid-template-rows 200ms ease,
-    opacity 180ms ease,
+    grid-template-rows var(--drawer-duration) var(--drawer-ease),
+    opacity var(--drawer-duration) var(--drawer-ease),
     visibility 0s linear 0s;
 }
 
