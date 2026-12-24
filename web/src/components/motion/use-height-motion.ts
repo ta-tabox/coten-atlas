@@ -42,7 +42,7 @@ function isSameViewport(before: Measurement, current: Measurement): boolean {
 }
 
 /**
- * `motion` が動きの途中なら止めて、止める前に見えていた高さ（px）と、止めた所から動かし直す関数を返す。
+ * `motion` が動きの途中なら止めて、止める前に見えていた高さ（px）と、止めなかったときと同じ進み具合で動かし直す関数を返す。
  * 動きの途中でなければ null を返す。
  */
 function stopMotion(
@@ -54,7 +54,7 @@ function stopMotion(
   }
 
   const visibleHeight = element.offsetHeight;
-  const elapsed = motion.currentTime;
+  const { startTime } = motion;
 
   motion.cancel();
 
@@ -62,7 +62,12 @@ function stopMotion(
     visibleHeight,
     resume: () => {
       motion.play();
-      motion.currentTime = elapsed;
+
+      // `currentTime` を戻すと再生が次のフレームから始まり、地図の移動中のように毎フレーム描き直す間は動きが進まない。
+      // 始まる前に止めた動きは、始まった時刻を持たない。
+      if (startTime !== null) {
+        motion.startTime = startTime;
+      }
     },
   };
 }
@@ -104,7 +109,7 @@ export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
     }
 
     if (before.height === current.height) {
-      // 高さに関わらない描画では、止めた動きを続きから再生する。
+      // 高さに関わらない描画では、止めた動きを、始まった時刻を変えずに再生する。
       stopped?.resume();
 
       return;
