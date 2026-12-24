@@ -3,7 +3,7 @@
 /**
  * 一覧の切り替えのタブ 1 つを、名前と件数で描く部品を置く。
  * 2 つのタブを並べる枠は `SeriesListModeTabs` が持つ。
- * 選んでいる側の白い地は持たず、`SeriesListModeGround` が描く。
+ * 選んでいる側の白い背景は持たず、`SeriesListModeBackground` が描く。
  */
 
 type SeriesListModeTabProps = {

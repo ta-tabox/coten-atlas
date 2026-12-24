@@ -1,13 +1,13 @@
 /**
- * 検証するのは、選び直したときに地を前の側の位置と幅から滑らせるかである。
+ * 検証するのは、選び直したときに背景を前の側の位置と幅から滑らせるかである。
  * jsdom は要素の位置を測れず `animate` も持たないので、選んだ列ごとの左端と幅を返す値と、呼び出しを記録するモックに差し替える。
  */
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import SeriesListModeGround from "@/components/series-panel/SeriesListModeGround";
+import SeriesListModeBackground from "@/components/series-panel/SeriesListModeBackground";
 
-/** 列ごとの、地の左端と幅（px）。 */
+/** 列ごとの、背景の左端と幅（px）。 */
 const COLUMN_SPANS = {
   onMap: { left: 1, width: 80 },
   crossTheme: { left: 81, width: 110 },
@@ -15,14 +15,14 @@ const COLUMN_SPANS = {
 
 const animate = vi.fn();
 
-/** 地が居る列の位置と幅を返す。 */
+/** 背景が居る列の位置と幅を返す。 */
 function getColumnSpan(element: HTMLElement) {
   return element.classList.contains("col-start-2")
     ? COLUMN_SPANS.crossTheme
     : COLUMN_SPANS.onMap;
 }
 
-/** 地の位置と幅を、`getSpan` が返す値として測らせる。 */
+/** 背景の位置と幅を、`getSpan` が返す値として測らせる。 */
 function stubSpan(
   getSpan: (element: HTMLElement) => { left: number; width: number },
 ): void {
@@ -38,17 +38,20 @@ function stubSpan(
   );
 }
 
-/** 地図の側を選んだ地を描き、`isCrossThemeOpen` を渡して描き直す関数を返す。 */
-function renderGround() {
-  const ground = (isCrossThemeOpen: boolean) => (
-    <SeriesListModeGround isCrossThemeOpen={isCrossThemeOpen} className="" />
+/** 地図の側を選んだ背景を描き、`isCrossThemeOpen` を渡して描き直す関数を返す。 */
+function renderBackground() {
+  const background = (isCrossThemeOpen: boolean) => (
+    <SeriesListModeBackground
+      isCrossThemeOpen={isCrossThemeOpen}
+      className=""
+    />
   );
-  const { rerender } = render(ground(false));
+  const { rerender } = render(background(false));
 
-  return (isCrossThemeOpen: boolean) => rerender(ground(isCrossThemeOpen));
+  return (isCrossThemeOpen: boolean) => rerender(background(isCrossThemeOpen));
 }
 
-describe("SeriesListModeGround", () => {
+describe("SeriesListModeBackground", () => {
   beforeEach(() => {
     animate.mockReset();
     HTMLElement.prototype.animate = animate;
@@ -62,7 +65,7 @@ describe("SeriesListModeGround", () => {
   });
 
   it("選び直すと、前の側の位置と幅から、選んだ側の位置と幅へ滑らせる", () => {
-    const select = renderGround();
+    const select = renderBackground();
 
     expect(animate).not.toHaveBeenCalled();
 
@@ -78,7 +81,7 @@ describe("SeriesListModeGround", () => {
   });
 
   it("選んでいる側が変わらなければ、描き直しても動かさない", () => {
-    const select = renderGround();
+    const select = renderBackground();
 
     select(false);
 
@@ -91,7 +94,7 @@ describe("SeriesListModeGround", () => {
       vi.fn(() => ({ matches: true })),
     );
 
-    const select = renderGround();
+    const select = renderBackground();
 
     select(true);
 
@@ -99,7 +102,7 @@ describe("SeriesListModeGround", () => {
   });
 
   it("滑っている途中で選び直すと、前の動きを止めてから位置と幅を測る", () => {
-    const select = renderGround();
+    const select = renderBackground();
     const cancel = vi.fn(() => stubSpan(getColumnSpan));
 
     animate.mockReturnValue({ cancel });
@@ -120,7 +123,7 @@ describe("SeriesListModeGround", () => {
   });
 
   it("非表示の間に選び直しても、動かさない", () => {
-    const select = renderGround();
+    const select = renderBackground();
 
     stubSpan(() => ({ left: 0, width: 0 }));
     select(true);

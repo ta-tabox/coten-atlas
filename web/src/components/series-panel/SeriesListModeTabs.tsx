@@ -5,7 +5,7 @@
  * どちらのタブを選んでいるかは保持せず、`isCrossThemeOpen` で受け取り、選び直した側を `onCrossThemeOpenChange` で返す。
  */
 
-import SeriesListModeGround from "@/components/series-panel/SeriesListModeGround";
+import SeriesListModeBackground from "@/components/series-panel/SeriesListModeBackground";
 import SeriesListModeTab from "@/components/series-panel/SeriesListModeTab";
 
 type SeriesListModeTabsProps = {
@@ -29,7 +29,7 @@ export default function SeriesListModeTabs({
       data-mode-switch
       className="relative isolate grid grid-cols-2 gap-0.5 rounded-control border border-rule bg-fill p-0.75 font-body"
     >
-      <SeriesListModeGround
+      <SeriesListModeBackground
         isCrossThemeOpen={isCrossThemeOpen}
         className="rounded-control-inner"
       />
