@@ -413,7 +413,7 @@
   opacity: 0;
   transition:
     grid-template-rows 200ms ease,
-    opacity 200ms ease,
+    opacity 180ms ease,
     visibility 0s linear 200ms;
 }
 
@@ -423,7 +423,7 @@
   opacity: 1;
   transition:
     grid-template-rows 200ms ease,
-    opacity 200ms ease,
+    opacity 180ms ease,
     visibility 0s linear 0s;
 }
 
@@ -457,7 +457,7 @@
 @media (prefers-reduced-motion: reduce) {
   [data-sheet-swap],
   [data-sheet-era],
-  [data-tag-filter-drawer],
+  [data-tag-filter-drawer][data-open],
   [data-listen-popover] {
     transition: none;
   }

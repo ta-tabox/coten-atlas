@@ -235,6 +235,40 @@ test("era の段で「タグ」を押すと、シートが list の段へ広が�
   });
 });
 
+for (const { reducedMotion, isAnimated } of [
+  { reducedMotion: "no-preference", isAnimated: true },
+  { reducedMotion: "reduce", isAnimated: false },
+] as const) {
+  test(`era の段で「タグ」を押したとき、シートの高さとタグの列が${isAnimated ? "同時に動き始める" : "動かずに切り替わる"}（prefers-reduced-motion: ${reducedMotion}）`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await withSheetPage(page, async ({ sheet }) => {
+      // 押した次の描画の時点で、シートと列のそれぞれに、動いている途中の値があるかを読む。
+      const moving = await sheet.evaluate(async (element) => {
+        const drawer = element.querySelector("[data-tag-filter-drawer]");
+
+        element
+          .querySelector<HTMLButtonElement>("[data-tag-filter-toggle]")
+          ?.click();
+        await new Promise(requestAnimationFrame);
+
+        return {
+          stage: element.getAttribute("data-stage"),
+          sheet: element.getAnimations().length > 0,
+          drawer: (drawer?.getAnimations().length ?? 0) > 0,
+        };
+      });
+
+      expect(moving).toEqual({
+        stage: "list",
+        sheet: isAnimated,
+        drawer: isAnimated,
+      });
+    });
+  });
+}
+
 test("地図の件数が 1 桁・2 桁・3 桁のどれでも、トグルの幅は変わらない", async ({
   page,
 }) => {
