@@ -25,7 +25,7 @@ type SeriesPanelTagFilterToggleProps = {
 
 /**
  * 「タグで絞り込む」のボタンを描き、押すと開閉を反転して `onOpenChange` を呼び、押した位置から波を出す。
- * 絞り込んでいる間は、右上の角に点を付ける。
+ * 絞り込んでいて列を閉じている間は点を付け、列が開けば選んだタグが見えるので点を外す。
  */
 export default function SeriesPanelTagFilterToggle({
   isOpen,
@@ -41,30 +41,28 @@ export default function SeriesPanelTagFilterToggle({
   }
 
   return (
-    <span className="relative flex flex-none">
-      <button
-        type="button"
-        data-tag-filter-toggle={isCompact ? "compact" : "text"}
-        aria-expanded={isOpen}
-        onClick={press}
-        className={`group relative flex cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border border-rule bg-paper text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isCompact ? "size-7.5" : "h-6.5 px-3"}`}
-      >
-        <FilterIcon className="size-3.5" />
-        <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
-        {isFiltering && <span className="sr-only">（絞り込み中）</span>}
-        {!isCompact && (
-          <ChevronDownIcon className="size-4 transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
-        )}
-        <PressRipple origin={ripple} onEnd={clearRipple} />
-      </button>
-      {/* ボタンは波を枠の中に収めるためにはみ出しを隠すので、角に重なる点はボタンの外に置く。 */}
-      {isFiltering && (
+    <button
+      type="button"
+      data-tag-filter-toggle={isCompact ? "compact" : "text"}
+      data-filtering={isFiltering}
+      aria-expanded={isOpen}
+      onClick={press}
+      className={`group relative flex flex-none cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border border-rule bg-paper text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-expanded:bg-point/6 not-hover:aria-expanded:border-point/35 not-hover:data-[filtering=true]:border-point/35 ${isCompact ? "size-8" : "h-7.5 px-2.75"}`}
+    >
+      <FilterIcon className="size-3.5" />
+      <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
+      {isFiltering && <span className="sr-only">（絞り込み中）</span>}
+      {isFiltering && !isOpen && (
         <span
           aria-hidden="true"
           data-tag-filter-dot
-          className="pointer-events-none absolute top-0 right-0.5 size-2 rounded-full bg-point ring-2 ring-paper"
+          className={`size-1.5 flex-none rounded-full bg-point ${isCompact ? "absolute top-1.5 right-1.5 ring-[1.5px] ring-paper" : ""}`}
         />
       )}
-    </span>
+      {!isCompact && (
+        <ChevronDownIcon className="size-4 transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+      )}
+      <PressRipple origin={ripple} onEnd={clearRipple} />
+    </button>
   );
 }

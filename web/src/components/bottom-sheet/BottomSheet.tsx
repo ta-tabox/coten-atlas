@@ -237,7 +237,7 @@ export default function BottomSheet({
         <div
           ref={headingRowRef}
           inert={stage === SHEET_STAGE.closed}
-          className="flex min-h-9.5 flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
+          className="flex min-h-10 flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
         >
           {modeSwitch}
           {!isListStage && lowStageAction && (

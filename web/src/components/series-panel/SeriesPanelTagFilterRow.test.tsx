@@ -71,7 +71,7 @@ describe("SeriesPanelTagFilterRow", () => {
     expect(isTagListClosed()).toBe(true);
   });
 
-  it("絞り込んでいる間だけ、列の開閉によらず、開閉するボタンに点を付けて絞り込み中だと読み上げる", () => {
+  it("絞り込んだまま列を閉じている間だけ開閉するボタンに点を付け、絞り込み中だとは列を開いても読み上げる", () => {
     const { container, rerender } = render(<OpenableTagFilterRow />);
 
     expect(container.querySelector("[data-tag-filter-dot]")).toBeNull();
@@ -82,7 +82,8 @@ describe("SeriesPanelTagFilterRow", () => {
     expect(toggle()).toHaveAccessibleName("タグで絞り込む（絞り込み中）");
 
     fireEvent.click(toggle());
-    expect(container.querySelector("[data-tag-filter-dot]")).not.toBeNull();
+    expect(container.querySelector("[data-tag-filter-dot]")).toBeNull();
+    expect(toggle()).toHaveAccessibleName("タグで絞り込む（絞り込み中）");
   });
 
   it("絞り込んでいなければ、解除のボタンを出さない", () => {
