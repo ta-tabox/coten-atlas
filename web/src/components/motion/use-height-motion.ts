@@ -63,7 +63,7 @@ function stopAnimation(
     resume: () => {
       animation.play();
 
-      // `currentTime` を戻すと再生が次のフレームから始まり、地図の移動中のように毎フレーム描き直す間は動きが進まない。
+      // 再生した位置のほうを戻すと、再生が次のフレームから始まり、地図の移動中のように毎フレーム描き直す間は動きが進まない。
       // 始まる前に止めた動きは、始まった時刻を持たない。
       if (startTime !== null) {
         animation.startTime = startTime;
