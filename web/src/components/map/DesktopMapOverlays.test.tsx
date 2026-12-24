@@ -1,25 +1,62 @@
 /**
- * 検証するのは、横断テーマのモードの切り替えで、画面の下の帯の era スライダーと対象外の知らせがいつ入れ替わるかである。
+ * 検証するのは、横断テーマのモードの切り替えで、画面の下の帯の era スライダーと対象外の知らせがいつ入れ替わるかと、どのシリーズを選んだときに一覧パネルを同じ時代の年表に替えるかである。
  * どの props を渡すかを決める配線は `MapCanvas.test.tsx` が検証する。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
+import {
+  ANCHOR_UNLOCATED,
+  type Series,
+  TIME_RANGE_UNTIMED,
+} from "@/lib/schema/series";
+
+const SPARTA: Series = {
+  id: "sparta",
+  title: "スパルタ",
+  anchor: "sparta-city",
+  timeRange: { start: -900, end: -200 },
+  region: "ヨーロッパ",
+  season: 2,
+  links: {},
+  tags: ["集団"],
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** 横断テーマのモードか（`isCrossThemeOpen`）を渡して重ねる部品を描き、モードを切り替える関数を返す。 */
-function renderOverlays(isCrossThemeOpen: boolean) {
+/** 同じ時代のシリーズを持たない `series` を選んだときに、`DesktopMapOverlays` へ渡す詳細の値を返す。 */
+function getDetail(
+  series: Series,
+): ComponentProps<typeof DesktopMapOverlays>["detail"] {
+  return {
+    series,
+    placeName: null,
+    episodes: { kind: "loading" },
+    relatedSeries: [],
+    contemporarySeries: [],
+    adjacentSeries: { before: null, after: null },
+  };
+}
+
+/**
+ * 横断テーマのモードか（`isCrossThemeOpen`）と選択中のシリーズ（`selectedSeries`）を渡して重ねる部品を描き、モードを切り替える関数を返す。
+ * `selectedSeries` を渡さなければ、選択なしで描く。
+ */
+function renderOverlays(
+  isCrossThemeOpen: boolean,
+  selectedSeries: Series | null = null,
+) {
   const overlays = (isOpen: boolean) => (
     <DesktopMapOverlays
       list={{
         seriesOnMap: [],
         crossThemeSeries: [],
         isCrossThemeOpen: isOpen,
-        selectedSeriesId: null,
+        selectedSeriesId: selectedSeries?.id ?? null,
         tags: [],
         selectedTags: [],
         onSelectedTagsChange: () => {},
@@ -34,7 +71,7 @@ function renderOverlays(isCrossThemeOpen: boolean) {
         onPositionChange: () => {},
         lockedWindow: null,
       }}
-      detail={null}
+      detail={selectedSeries && getDetail(selectedSeries)}
       isDetailCardOpen={true}
       onDetailCardOpenChange={() => {}}
       onSelect={() => {}}
@@ -106,4 +143,37 @@ describe("DesktopMapOverlays", () => {
     expect(screen.queryByRole("slider")).toBeNull();
     expect(queryNotice()).toBeInTheDocument();
   });
+
+  it("地図のシリーズを選ぶと、一覧パネルに同じ時代の年表を出す", () => {
+    renderOverlays(false, SPARTA);
+
+    expect(
+      screen.getByRole("region", { name: "同じ時代のシリーズ 0" }),
+    ).toBeVisible();
+  });
+
+  it.each<{ name: string; series: Series }>([
+    {
+      name: "時期を持つシリーズ",
+      series: { ...SPARTA, anchor: ANCHOR_UNLOCATED },
+    },
+    {
+      name: "時期なしのシリーズ",
+      series: {
+        ...SPARTA,
+        anchor: ANCHOR_UNLOCATED,
+        timeRange: TIME_RANGE_UNTIMED,
+      },
+    },
+  ])(
+    "横断テーマのモードで$name を選んでも、一覧パネルを年表に替えない",
+    ({ series }) => {
+      renderOverlays(true, series);
+
+      expect(
+        screen.queryByRole("region", { name: /^同じ時代のシリーズ/ }),
+      ).toBeNull();
+      expect(screen.getByRole("region", { name: "横断テーマ" })).toBeVisible();
+    },
+  );
 });

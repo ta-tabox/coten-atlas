@@ -64,7 +64,7 @@ export function listCrossThemeSeries(seriesList: SeriesList): Series[] {
 }
 
 /**
- * シリーズを選んでいる間の一覧パネルに並べるシリーズを返す。
+ * シリーズを選んでいる間に、地図のシリーズのタブの件数に数え、スマホの幅の一覧のシートに並べるシリーズを返す。
  * 選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で並べ、`currentWindow` の地図に `loci` の事物が出ないシリーズは除く。
  * `selectedSeries` が時期を持たなければ空配列を返し、null なら `listPanelSeries` の結果をそのまま返す。
  *

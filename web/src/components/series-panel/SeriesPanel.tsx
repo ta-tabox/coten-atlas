@@ -1,22 +1,29 @@
 "use client";
 
 /**
- * シリーズの一覧パネルを、区画を切り替えるタブと、タグの絞り込みと、地図に出ているシリーズか横断テーマのシリーズの区画で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
+ * シリーズの一覧パネルを、区画を切り替えるタブと、タグの絞り込みと、地図に出ているシリーズか横断テーマのシリーズの区画か同じ時代のシリーズの年表で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
  *
  * 選択も絞り込みも保持しない。
  * 選択中のシリーズと絞り込みに使うタグは props で受け取り、押されたシリーズの id は `onSelect`、選び直したタグは `onSelectedTagsChange`、押されたタブのモードは `onCrossThemeOpenChange` で返す。
  * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
-import { useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
+import FadeSwap from "@/components/motion/FadeSwap";
 import { useClosingMotion } from "@/components/motion/use-closing-motion";
 import type { SeriesListValues } from "@/components/screen/layout-values";
+import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import CollapseButton from "@/components/shared/CollapseButton";
 
 type SeriesPanelProps = SeriesListValues & {
+  /** 一覧の代わりに出す同じ時代のシリーズの年表の値で、一覧を出すなら null。 */
+  contemporary: Omit<
+    ComponentProps<typeof ContemporarySeriesPanelBody>,
+    "onSelect"
+  > | null;
   onSelect: (seriesId: string) => void;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   /**
@@ -31,10 +38,12 @@ type SeriesPanelProps = SeriesListValues & {
 
 /**
  * 区画を切り替えるタブとタグの絞り込みと区画を並べた一覧パネルを表示する。
+ * `contemporary` が null でなければ、区画の代わりに同じ時代のシリーズの年表を出し、出入りのときは、タグの行ごと前の中身を消してから次の中身を現す。
  * 閉じている間は、一覧の代わりに開くボタンだけを出す。
  * 開閉を操作した後は、一覧が左上の角から広がって現れ、閉じるときに同じ角へ縮んで消えてから閉じる。
  */
 export default function SeriesPanel({
+  contemporary,
   onCrossThemeOpenChange,
   isOpen,
   onOpenChange,
@@ -88,8 +97,21 @@ export default function SeriesPanel({
           />
         </div>
 
-        <SeriesPanelTagFilterRow {...list} />
-        <SeriesPanelBody {...list} onSelect={onSelect} />
+        <FadeSwap
+          // 年表の中で別のシリーズへ選択を移したときも、スクロールの位置を引き継がずに描き直す。
+          contentKey={contemporary?.selectedSeries.id ?? "list"}
+          className="flex min-h-0 flex-col"
+        >
+          <SeriesPanelTagFilterRow {...list} isHiddenOnSelection={true} />
+          {contemporary === null ? (
+            <SeriesPanelBody {...list} onSelect={onSelect} />
+          ) : (
+            <ContemporarySeriesPanelBody
+              {...contemporary}
+              onSelect={onSelect}
+            />
+          )}
+        </FadeSwap>
       </aside>
       {!isOpen && (
         <button

@@ -1,5 +1,5 @@
 /**
- * 公開画面で一覧パネルの行を押す操作と地図の円を押す操作で、詳細カードが開くかを見る。
+ * 公開画面で一覧パネルの行を押す操作と地図の円を押す操作で、詳細カードが開くかと、選択中の一覧パネルに同じ時代の年表が出るかを見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  *
  * 円の画面上の位置は、カメラ位置や地図の `padding` から計算せず、スクリーンショットの画素から探す。
@@ -7,12 +7,17 @@
  */
 
 import type http from "node:http";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { findCirclePoint } from "@scripts/e2e";
 import { exportRoot, openExport } from "@scripts/smoke";
 import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 let server: http.Server | undefined;
+
+/** 選択中の一覧パネルに出る、同じ時代の年表の区画を返す。 */
+function contemporarySection(page: Page): Locator {
+  return page.getByRole("region", { name: /^同じ時代のシリーズ/ });
+}
 
 test.beforeEach(async ({ page }, testInfo) => {
   // 操作の手順はデスクトップの幅の一覧パネルに合わせてあるので、デスクトップの条件でだけ回す。
@@ -29,16 +34,15 @@ test.afterEach(() => {
   server = undefined;
 });
 
-test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、行が選択中になる", async ({
+test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、一覧が同じ時代の年表に替わる", async ({
   page,
 }) => {
   const items = page
     .getByRole("region", { name: /^地図に出ているシリーズ/ })
     .getByRole("listitem");
 
-  // 選ぶとカレントウィンドウが選んだシリーズの期間になって一覧が並び替わるので、押す前の先頭の行を文字で指し直す。
-  const label = (await items.first().textContent()) ?? "";
-  const item = items.filter({ hasText: label }).getByRole("button");
+  const item = items.first().getByRole("button");
+  const label = (await item.textContent()) ?? "";
 
   await item.click();
 
@@ -53,8 +57,75 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
   const title = (await cardTitle.textContent()) ?? "";
 
   expect(title).not.toBe("");
-  await expect(item).toContainText(title);
-  await expect(item).toHaveAttribute("aria-current", "true");
+  expect(label).toContain(title);
+  await expect(items).toHaveCount(0);
+  await expect(contemporarySection(page)).toContainText(title);
+});
+
+test("タグで絞り込んでシリーズを選ぶと、タグの列が一文に替わって年表の件数の見出しが出て、選択を外すと元の絞り込みと一覧へ戻る", async ({
+  page,
+}) => {
+  const tags = page.getByRole("list", { name: "タグで絞り込む" });
+  const rows = page
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem");
+  const pausedNote = page.getByText(
+    "タグの絞り込みは、選択を解除すると戻ります。",
+  );
+
+  await tags.locator("[aria-pressed]").first().click();
+  await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
+
+  const filteredRows = await rows.allTextContents();
+
+  await rows.first().getByRole("button").click();
+  await expect(pausedNote).toBeVisible();
+  await expect(tags).toHaveCount(0);
+
+  const timelineRows = contemporarySection(page).getByRole("listitem");
+
+  await expect(
+    contemporarySection(page).getByRole("heading", {
+      name: `同じ時代のシリーズ ${await timelineRows.count()}`,
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "選択を解除" }).click();
+  await expect(contemporarySection(page)).toHaveCount(0);
+  await expect(pausedNote).toHaveCount(0);
+  await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(rows).toHaveText(filteredRows);
+});
+
+test("年表を下まで読んでシリーズを押すと、選択がそのシリーズへ移り、年表が先頭から出る", async ({
+  page,
+}) => {
+  await page
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem")
+    .first()
+    .getByRole("button")
+    .click();
+
+  const lastRow = contemporarySection(page).getByRole("listitem").last();
+
+  await lastRow.scrollIntoViewIfNeeded();
+
+  const title =
+    (await lastRow.locator("[data-timeline-title]").textContent()) ?? "";
+
+  await lastRow.getByRole("button").click();
+
+  await expect(
+    page
+      .getByRole("complementary")
+      .filter({ has: page.getByRole("button", { name: "詳細を閉じる" }) })
+      .getByRole("heading", { level: 2 }),
+  ).toHaveText(title);
+  await expect(
+    contemporarySection(page).getByTestId("zoomed-era-window"),
+  ).toBeInViewport();
 });
 
 test("地図の円を押すと、詳細カードが開く", async ({ page }) => {
