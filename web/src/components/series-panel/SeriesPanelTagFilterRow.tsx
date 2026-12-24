@@ -36,12 +36,11 @@ export default function SeriesPanelTagFilterRow({
         inert={selectedSeriesId !== null}
         className={`transition-opacity duration-200 motion-reduce:transition-none ${selectedSeriesId === null ? "" : "opacity-40"}`}
       >
-        {/* 押したときに色が付く範囲はボタンの左の余白まで広がるので、その余白の分だけ左へ出し、文言をタグの列の左端に揃える。 */}
-        <div className="px-1 pb-1">
+        <div className="flex px-4 pb-1">
           <SeriesPanelTagFilterToggle
             isOpen={isTagFilterOpen}
             onOpenChange={onTagFilterOpenChange}
-            selectedCount={selectedTags.length}
+            isFiltering={selectedTags.length > 0}
           />
         </div>
         <SeriesPanelTagFilterDrawer

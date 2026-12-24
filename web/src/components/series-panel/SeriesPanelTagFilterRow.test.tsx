@@ -1,5 +1,5 @@
 /**
- * 検証するのは、タグの列の開閉と、ボタンに添える数と、選択中に行を操作できなくすることである。
+ * 検証するのは、タグの列の開閉と、絞り込み中を示す点と、選択中に行を操作できなくすることである。
  * 開いた列の中の表示は `SeriesPanelTagFilter.test.tsx`、画面の幅ごとの配線は `MapCanvas.test.tsx` が検証する。
  */
 
@@ -62,20 +62,18 @@ describe("SeriesPanelTagFilterRow", () => {
     expect(isTagListClosed()).toBe(true);
   });
 
-  it("タグを選んだまま閉じると、ボタンに選んだタグの数を添え、開いている間は添えない", () => {
-    render(<OpenableTagFilterRow selectedTags={["戦争", "人物"]} />);
+  it("絞り込んでいる間だけ、列の開閉によらず、開閉するボタンに点を付けて絞り込み中だと読み上げる", () => {
+    const { container, rerender } = render(<OpenableTagFilterRow />);
 
-    fireEvent.click(toggle());
+    expect(container.querySelector("[data-tag-filter-dot]")).toBeNull();
     expect(toggle()).toHaveAccessibleName("タグで絞り込む");
 
+    rerender(<OpenableTagFilterRow selectedTags={["戦争", "人物"]} />);
+    expect(container.querySelector("[data-tag-filter-dot]")).not.toBeNull();
+    expect(toggle()).toHaveAccessibleName("タグで絞り込む（絞り込み中）");
+
     fireEvent.click(toggle());
-    expect(toggle()).toHaveAccessibleName("タグで絞り込む 2");
-  });
-
-  it("タグを選んでいなければ、閉じたボタンに数を添えない", () => {
-    render(<OpenableTagFilterRow />);
-
-    expect(toggle()).toHaveAccessibleName("タグで絞り込む");
+    expect(container.querySelector("[data-tag-filter-dot]")).not.toBeNull();
   });
 
   it("選択中は、開閉するボタンも含めて操作できなくする", () => {

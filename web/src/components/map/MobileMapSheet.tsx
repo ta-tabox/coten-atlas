@@ -114,7 +114,7 @@ export default function MobileMapSheet({
                 isCompact
                 isOpen={false}
                 onOpenChange={openTagFilter}
-                selectedCount={list.selectedTags.length}
+                isFiltering={list.selectedTags.length > 0}
               />
             }
             eraSlider={{

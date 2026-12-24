@@ -14,26 +14,25 @@ import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 type SeriesPanelTagFilterToggleProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  /** 絞り込みに使っているタグの数。 */
-  selectedCount: number;
+  /** 選んだタグで絞り込んでいるか。 */
+  isFiltering: boolean;
   /**
-   * true なら、常に見える丸い枠の中に「タグ」だけを出し、山形を省く。
-   * 省けば、枠を付けずに「タグで絞り込む」と、開閉を示す山形を出す。
+   * true なら、文言と山形を省いて漏斗のアイコンだけを出す。
+   * 省けば、「タグで絞り込む」と、開閉を示す山形を出す。
    */
   isCompact?: boolean;
 };
 
 /**
  * 「タグで絞り込む」のボタンを描き、押すと開閉を反転して `onOpenChange` を呼び、押した位置から波を出す。
- * 選んだタグがあれば、絞り込み中だと分かるよう色を変え、閉じている間はその数を文言の右に添える。
+ * 絞り込んでいる間は、右上の角に点を付ける。
  */
 export default function SeriesPanelTagFilterToggle({
   isOpen,
   onOpenChange,
-  selectedCount,
+  isFiltering,
   isCompact = false,
 }: SeriesPanelTagFilterToggleProps) {
-  const isActive = selectedCount > 0;
   const { ripple, startRipple, clearRipple } = usePressRipple();
 
   function press(event: MouseEvent<HTMLButtonElement>): void {
@@ -42,30 +41,30 @@ export default function SeriesPanelTagFilterToggle({
   }
 
   return (
-    <button
-      type="button"
-      data-tag-filter-toggle={isCompact ? "compact" : "text"}
-      aria-expanded={isOpen}
-      onClick={press}
-      className={`group relative flex flex-none cursor-pointer items-center overflow-hidden rounded-full whitespace-nowrap transition-colors duration-150 hover:bg-point/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isCompact ? "h-7.5 gap-1.25 border px-2.75 text-[0.75rem] hover:border-point" : "gap-1.5 px-3 py-1 text-[0.8125rem] font-medium"} ${isActive ? "border-point text-point" : "border-rule"} ${isCompact && isActive ? "bg-point/6" : ""}`}
-    >
-      <FilterIcon className="size-3.5" />
-      {/* 読み上げの名前は、縮めた文言でも何の操作か分かるよう「タグで絞り込む」のままにする。 */}
-      <span>
-        タグ<span className={isCompact ? "sr-only" : ""}>で絞り込む</span>
-      </span>
-      {!isOpen && selectedCount > 0 && (
-        <>
-          {" "}
-          <span className="min-w-5 rounded-full bg-point px-1.5 text-center text-[0.75rem] font-bold text-paper tabular-nums">
-            {selectedCount}
-          </span>
-        </>
+    <span className="relative flex flex-none">
+      <button
+        type="button"
+        data-tag-filter-toggle={isCompact ? "compact" : "text"}
+        aria-expanded={isOpen}
+        onClick={press}
+        className={`group relative flex cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border border-rule bg-paper text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isCompact ? "size-7.5" : "h-6.5 px-3"}`}
+      >
+        <FilterIcon className="size-3.5" />
+        <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
+        {isFiltering && <span className="sr-only">（絞り込み中）</span>}
+        {!isCompact && (
+          <ChevronDownIcon className="size-4 transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+        )}
+        <PressRipple origin={ripple} onEnd={clearRipple} />
+      </button>
+      {/* ボタンは波を枠の中に収めるためにはみ出しを隠すので、角に重なる点はボタンの外に置く。 */}
+      {isFiltering && (
+        <span
+          aria-hidden="true"
+          data-tag-filter-dot
+          className="pointer-events-none absolute top-0 right-0.5 size-2 rounded-full bg-point ring-2 ring-paper"
+        />
       )}
-      {!isCompact && (
-        <ChevronDownIcon className="size-4 text-ink-muted transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
-      )}
-      <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+    </span>
   );
 }

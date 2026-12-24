@@ -194,7 +194,7 @@ function modeToggle(page: Page): Locator {
   return page.getByTestId("bottom-sheet").locator("[data-mode-switch]");
 }
 
-/** 一覧のシートの、`era` の段に出す「タグ」のボタンを返す。 */
+/** 一覧のシートの、`era` の段に出す漏斗のボタンを返す。 */
 function tagButton(page: Page): Locator {
   return page
     .getByTestId("bottom-sheet")
@@ -215,7 +215,7 @@ function tagList(page: Page): Locator {
     .getByRole("list", { name: "タグで絞り込む" });
 }
 
-test("era の段で「タグ」を押すと、シートが list の段へ広がり、「タグ」のボタンが消えて、トグル・era スライダー・「タグで絞り込む」・タグの列・一覧が上から並び、折り返したタグがどれも画面の中に収まる", async ({
+test("era の段で漏斗のボタンを押すと、シートが list の段へ広がり、漏斗のボタンが消えて、トグル・era スライダー・「タグで絞り込む」・タグの列・一覧が上から並び、折り返したタグがどれも画面の中に収まる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ size, sheet, listItem }) => {
@@ -250,7 +250,7 @@ for (const { reducedMotion, isAnimated } of [
   { reducedMotion: "no-preference", isAnimated: true },
   { reducedMotion: "reduce", isAnimated: false },
 ] as const) {
-  test(`era の段で「タグ」を押したとき、シートの高さとタグの列が${isAnimated ? "同時に動き始める" : "動かずに切り替わる"}（prefers-reduced-motion: ${reducedMotion}）`, async ({
+  test(`era の段で漏斗のボタンを押したとき、シートの高さとタグの列が${isAnimated ? "同時に動き始める" : "動かずに切り替わる"}（prefers-reduced-motion: ${reducedMotion}）`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion });
@@ -282,7 +282,7 @@ for (const { reducedMotion, isAnimated } of [
   });
 }
 
-test("era スライダーを閉じたまま era の段から「タグ」を押すと、シートの高さ・era スライダー・タグの列が、同じ時間と同じイージングで動く", async ({
+test("era スライダーを閉じたまま era の段から漏斗のボタンを押すと、シートの高さ・era スライダー・タグの列が、同じ時間と同じイージングで動く", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -461,7 +461,7 @@ test("絞り込んだままシートを closed の段へ下げると、出典表
   });
 });
 
-test("era の段で「タグ」を押すとシートが list の段へ広がってタグの列が開き、タグを押すと絞り込む", async ({
+test("era の段で漏斗のボタンを押すとシートが list の段へ広がってタグの列が開き、タグを押すと絞り込む", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {

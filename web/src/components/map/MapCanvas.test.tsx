@@ -1259,7 +1259,7 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  /** 一覧のシートの、低い段に出す「タグ」のボタンを押す。 */
+  /** 一覧のシートの、低い段に出す漏斗のボタンを押す。 */
   function pressTagButton(): void {
     act(() =>
       propsOfElement(
@@ -1282,7 +1282,7 @@ describe("MapCanvas（スマホの幅）", () => {
     act(() => tagRowProps().onSelectedTagsChange(tags));
   }
 
-  it("タグの列は閉じた状態から始まり、era の段の「タグ」のボタンを押すと、シートを list の段へ広げて列を開く", async () => {
+  it("タグの列は閉じた状態から始まり、era の段の漏斗のボタンを押すと、シートを list の段へ広げて列を開く", async () => {
     await renderMapCanvas();
     expect(tagRowProps().isTagFilterOpen).toBe(false);
 
