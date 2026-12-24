@@ -5,7 +5,7 @@
  * 中身は `SeriesDetailBody` が描く。
  */
 
-import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import { usePresenceMotion } from "@/components/motion/use-presence-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import SeriesDetailBody, {
   SERIES_DETAIL_TITLE_ID,
@@ -27,7 +27,7 @@ type SeriesDetailCardProps = SeriesDetailValues & {
 /**
  * `SeriesDetailBody` を、角丸と罫線の枠に入れて描く。
  * 閉じている間は、枠の代わりに開くボタンだけを出す。
- * 枠は出るときに右上の角から広がって現れ、閉じるボタンを押すと同じ角へ縮んで消えてから、`onOpenChange` に false を渡して呼ぶ。
+ * 枠は開くと右上の角から広がって現れ、閉じると同じ角へ縮んで消えてから、開くボタンに替わる。
  * 枠の高さは中身の高さで、親の要素が縦の flex コンテナで高さの上限を持つなら、その上限まで縮む。
  */
 export default function SeriesDetailCard({
@@ -40,11 +40,9 @@ export default function SeriesDetailCard({
   onOpenChange,
   isCollapsible,
 }: SeriesDetailCardProps) {
-  const { isClosing, close, finishClosing } = useClosingMotion(() =>
-    onOpenChange(false),
-  );
+  const { isPresent, motionClassName, motionProps } = usePresenceMotion(isOpen);
 
-  if (!isOpen) {
+  if (!isPresent) {
     return (
       <button
         type="button"
@@ -60,8 +58,8 @@ export default function SeriesDetailCard({
   return (
     <aside
       aria-labelledby={SERIES_DETAIL_TITLE_ID}
-      onAnimationEnd={finishClosing}
-      className={`flex min-h-0 w-[22rem] max-w-full origin-top-right flex-col overflow-hidden rounded-box border border-rule bg-paper px-5 py-4 font-body leading-[1.7] text-ink shadow-sm motion-reduce:animate-none ${isClosing ? "animate-sheet-collapse" : "animate-sheet-expand"}`}
+      {...motionProps}
+      className={`flex min-h-0 w-[22rem] max-w-full origin-top-right flex-col overflow-hidden rounded-box border border-rule bg-paper px-5 py-4 font-body leading-[1.7] text-ink shadow-sm ${motionClassName}`}
     >
       <SeriesDetailBody
         series={series}
@@ -74,7 +72,7 @@ export default function SeriesDetailCard({
             <CollapseButton
               label="詳細を閉じる"
               direction="right"
-              onClick={close}
+              onClick={() => onOpenChange(false)}
             />
           ) : null
         }

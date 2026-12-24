@@ -8,9 +8,9 @@
  * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
-import { useId, useState } from "react";
-import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import { useId } from "react";
 import { useHeightMotion } from "@/components/motion/use-height-motion";
+import { usePresenceMotion } from "@/components/motion/use-presence-motion";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
@@ -46,14 +46,7 @@ export default function SeriesPanel({
 }: SeriesPanelProps) {
   const titleId = useId();
   const panelRef = useHeightMotion<HTMLElement>();
-  // ページを開いた直後は動かさず、開閉を操作した後だけ出る動きを付ける。
-  const [hasToggled, setHasToggled] = useState(false);
-  const { isClosing, close, finishClosing } = useClosingMotion(() => {
-    setHasToggled(true);
-    onOpenChange(false);
-  });
-  const panelEnterMotion = hasToggled ? "animate-sheet-expand" : "";
-  const buttonEnterMotion = hasToggled ? "animate-panel-in" : "";
+  const { isPresent, motionClassName, motionProps } = usePresenceMotion(isOpen);
 
   return (
     <div data-series-panel className="flex min-h-0 flex-col font-body text-ink">
@@ -61,9 +54,9 @@ export default function SeriesPanel({
       <aside
         ref={panelRef}
         aria-labelledby={titleId}
-        hidden={!isOpen}
-        onAnimationEnd={finishClosing}
-        className={`min-h-0 w-[22rem] max-w-full origin-top-left flex-col overflow-hidden rounded-box border border-rule bg-paper py-3 leading-[1.6] shadow-sm motion-reduce:animate-none ${isOpen ? "flex" : "hidden"} ${isClosing ? "animate-sheet-collapse" : panelEnterMotion}`}
+        hidden={!isPresent}
+        {...motionProps}
+        className={`min-h-0 w-[22rem] max-w-full origin-top-left flex-col overflow-hidden rounded-box border border-rule bg-paper py-3 leading-[1.6] shadow-sm ${isPresent ? "flex" : "hidden"} ${motionClassName}`}
       >
         <header className="flex items-center gap-3 border-b border-rule px-4 pb-2">
           <h2
@@ -77,7 +70,7 @@ export default function SeriesPanel({
             <CollapseButton
               label="一覧を閉じる"
               direction="left"
-              onClick={close}
+              onClick={() => onOpenChange(false)}
               isExpanded={true}
             />
           )}
@@ -95,15 +88,12 @@ export default function SeriesPanel({
         <SeriesPanelTagFilterRow {...list} />
         <SeriesPanelBody {...list} onSelect={onSelect} />
       </aside>
-      {!isOpen && (
+      {!isPresent && (
         <button
           type="button"
-          onClick={() => {
-            setHasToggled(true);
-            onOpenChange(true);
-          }}
+          onClick={() => onOpenChange(true)}
           aria-expanded={false}
-          className={`origin-top-left cursor-pointer rounded-box border border-rule bg-paper px-4 py-2 text-left text-[0.9rem] font-bold shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point motion-reduce:animate-none ${buttonEnterMotion}`}
+          className="origin-top-left animate-panel-in cursor-pointer rounded-box border border-rule bg-paper px-4 py-2 text-left text-[0.9rem] font-bold shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point motion-reduce:animate-none"
         >
           シリーズ一覧を開く
         </button>
