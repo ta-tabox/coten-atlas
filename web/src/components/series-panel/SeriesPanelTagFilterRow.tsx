@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * タグの絞り込みの列を開閉するボタンの下に列を並べ、下端に罫線を付けた部品を置く。
+ * タグの絞り込みの列を開閉するボタンの下に、列を並べた部品を置く。
  * 列は `SeriesPanelTagFilterDrawer`、ボタンは `SeriesPanelTagFilterToggle` が描き、この部品は、絞り込みが効かない選択中にどちらも操作できなくする。
  */
 
@@ -31,7 +31,7 @@ export default function SeriesPanelTagFilterRow({
   selectedSeriesId,
 }: SeriesPanelTagFilterRowProps) {
   return (
-    <div className="shrink-0 border-b border-rule">
+    <div className="shrink-0">
       <div
         inert={selectedSeriesId !== null}
         className={`transition-opacity duration-200 motion-reduce:transition-none ${selectedSeriesId === null ? "" : "opacity-40"}`}
