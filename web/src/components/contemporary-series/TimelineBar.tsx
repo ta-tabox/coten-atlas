@@ -41,7 +41,7 @@ export default function TimelineBar({ series, frame }: TimelineBarProps) {
       />
       <span
         data-timeline-title
-        className="block truncate pt-1.75 pr-8 pb-0.75 pl-1.5 text-[0.8125rem] leading-5 font-medium text-ink"
+        className="block truncate pt-2.5 pr-9 pl-3.5 text-[0.9rem] leading-6 text-ink"
       >
         {series.title}
       </span>

@@ -29,13 +29,13 @@ export default function ContemporarySeriesItem({
       seriesId={series.id}
       onSelect={onSelect}
       // キーボードで移ったときに、上端に留まるタブ・目盛り・横棒の下へ行が隠れない余白を取る。
-      className="block min-h-11 scroll-mt-[calc(var(--sticky-top,0rem)+2rem)] pb-1.25"
-      chevronPosition="top-1/2 right-2.5 -translate-y-1/2"
+      className="block scroll-mt-[calc(var(--sticky-top,0rem)+2rem)] pb-2"
+      chevronPosition="top-1/2 right-3 -translate-y-1/2"
     >
       {/* 横棒の両端を目盛りと揃えるため、ボタンの枠の線の分だけ左右へ広げる。 */}
       <span className="-mx-px block">
         <TimelineBar series={series} frame={frame} />
-        <span className="block pt-0.25 pr-8 pl-1.5 text-[0.6875rem] leading-tight text-ink-muted tabular-nums">
+        <span className="block pr-9 pl-3.5 text-[0.75rem] leading-5 text-ink-muted tabular-nums">
           {formatTimeRange(series.timeRange)}
         </span>
       </span>

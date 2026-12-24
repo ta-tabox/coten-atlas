@@ -144,7 +144,7 @@ export default function ZoomedEraSlider({
           {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
           <div
             ref={cardRef}
-            className="relative truncate rounded-lg border border-selected-rule bg-selected-fill px-2 pt-1.75 pb-1 text-[0.8125rem] leading-5 font-bold text-heading"
+            className="relative truncate rounded-lg border border-selected-rule bg-selected-fill px-3.5 pt-2.5 pb-2 text-[0.9rem] leading-6 font-bold text-heading"
           >
             {selectedSeries.title}
           </div>
