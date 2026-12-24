@@ -1,6 +1,6 @@
 /**
  * シリーズを選んでいる間の一覧パネルの中身として、同じ時代のシリーズの年表の区画を描く部品を置く。
- * 年表そのものは `ContemporarySeriesSection` が描き、この部品は区画の名前とスクロールの枠だけを持つ。
+ * 年表そのものは `ContemporarySeriesSection` が描き、`ContemporarySeriesPanelBody` は区画の名前とスクロールの枠だけを持つ。
  */
 
 import type { ComponentProps } from "react";
