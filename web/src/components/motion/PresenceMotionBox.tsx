@@ -7,7 +7,8 @@
  * 閉じている間も中身を残して開閉するパネルは、この枠でなく `CollapsiblePanel` で囲む。
  */
 
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { useLastChildren } from "@/components/motion/use-last-children";
 import { usePresenceMotion } from "@/components/motion/use-presence-motion";
 
 type PresenceMotionBoxProps = {
@@ -28,13 +29,7 @@ export default function PresenceMotionBox({
   const { isPresent, motionClassName, motionProps } = usePresenceMotion(
     children !== null,
   );
-  const lastChildren = useRef(children);
-
-  useLayoutEffect(() => {
-    if (children !== null) {
-      lastChildren.current = children;
-    }
-  });
+  const shownChildren = useLastChildren(children);
 
   if (!isPresent) {
     return null;
@@ -42,7 +37,7 @@ export default function PresenceMotionBox({
 
   return (
     <div {...motionProps} className={`${className} ${motionClassName}`}>
-      {children ?? lastChildren.current}
+      {shownChildren}
     </div>
   );
 }
