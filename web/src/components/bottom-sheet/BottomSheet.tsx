@@ -6,14 +6,11 @@
  *
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
  * どちらも props で受け取り、ドラッグとタップが決めた段を `onStageChange`、era スライダーを出す操作を `eraSlider` の `onShownChange` で返す。
- * ドラッグとタップの分け方は `use-sheet-drag.ts` が持つ。
+ * ドラッグとタップの分け方は `use-sheet-drag.ts`、段ごとの高さは `@/components/sheet-height/use-sheet-height` が持つ。
  */
 
 import {
-  createContext,
   type ReactNode,
-  useCallback,
-  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -27,15 +24,10 @@ import {
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
 import HistoryIcon from "@/components/icons/HistoryIcon";
 import {
-  fitFullHeightPx,
-  fullHeightPx,
-  listHeightPx,
-  nextSheetStage,
-  SHEET_FULL_TOP_REM,
-  SHEET_LIST_RATIO,
-  SHEET_STAGE,
-  type SheetStage,
-} from "@/lib/map/sheet";
+  MeasureSheetContext,
+  useSheetHeight,
+} from "@/components/sheet-height/use-sheet-height";
+import { nextSheetStage, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 
 /** シートの見出しの行の下へ出す era スライダーと、`list` と `full` の段でスライダーを隠す・出し直す設定。 */
 export type BottomSheetEraSlider = {
@@ -84,128 +76,12 @@ type BottomSheetProps = {
    * 高さの動きの途中の値ではなく、動き終わった後の値を渡す。
    */
   onTargetHeightChange: (height: number) => void;
-  /**
-   * `data-sheet-content-end` の要素を持てば、`data-sheet-content-end` の要素の下端までが収まるとき、`full` の段の高さを中身に合わせて低くする。
-   * `data-sheet-content-end` の要素より上の中身を、囲むシートを描き直さずに変える部品は、`useMeasureSheet` の関数で測り直す。
-   */
+  /** 末尾に `data-sheet-content-end` の要素を置くと、中身が短いときに、`full` の段の高さを中身に合わせて低くする。 */
   children: ReactNode;
 };
 
-/**
- * 描いた要素を測った、シートの高さ（px）。
- * CSS の transition は `height: auto` から動かせないので、中身で決まる段の高さも数値で持つ。
- */
-type MeasuredHeights = {
-  closed: number;
-  era: number;
-  /** 中身をすべて見せる高さで、`data-sheet-content-end` の要素が無ければ null。 */
-  content: number | null;
-  /** `content` が、`full` の段の高さの上限を超えるか。 */
-  isContentOverflowing: boolean;
-};
-
-const MeasureSheetContext = createContext<() => void>(() => {});
-
-/**
- * 囲んでいるシートの、中身で決まる段の高さを測り直す関数を返す。
- * `BottomSheet` の外では、何もしない関数を返す。
- */
-export function useMeasureSheet(): () => void {
-  return useContext(MeasureSheetContext);
-}
-
-/** `element` を囲むシートの中身が、`full` の段の高さの上限に収まらないと測られていれば true を返す。 */
-export function isSheetContentOverflowing(element: Element): boolean {
-  return element.closest("[data-sheet-content-overflow]") !== null;
-}
-
 /** シートの高さ（px）を書く、ルート要素の CSS の変数の名前で、`globals.css` の出典表記の位置が読む。 */
 const SHEET_HEIGHT_PROPERTY = "--sheet-height";
-
-/** `era` の段の高さを中身の `data-sheet-era-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
-const ERA_END_GAP_PX = 12;
-
-/** いまの画面の大きさで `full` の段が取れる、最も高いシートの高さ（px）を返す。 */
-function getMaxFullHeight(): number {
-  return fullHeightPx(
-    window.innerHeight,
-    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
-  );
-}
-
-/**
- * `element` を囲む `data-sheet-scroll` の枠の下に、枠の親の要素が置く余白（px）を返す。
- * 枠か余白が無ければ 0 を返す。
- */
-function getGapBelowScroll(element: Element): number {
-  const parent = element.closest("[data-sheet-scroll]")?.parentElement;
-
-  return parent
-    ? Number.parseFloat(getComputedStyle(parent).paddingBottom) || 0
-    : 0;
-}
-
-/**
- * `sheet` の上端から `element` の下端までの、中身をスクロールしていないときの高さ（px）を返す。
- * 中身をスクロールした後に測っても高さが縮まないよう、`element` を囲む `data-sheet-scroll` の枠がスクロールした分を足す。
- */
-function getHeightToBottom(sheet: Element, element: Element): number {
-  const scrolledPx = element.closest("[data-sheet-scroll]")?.scrollTop ?? 0;
-
-  return (
-    element.getBoundingClientRect().bottom -
-    sheet.getBoundingClientRect().top +
-    scrolledPx
-  );
-}
-
-/**
- * `stage` の段のシートの高さ（px）を返す。
- * `list` の段は画面の高さから、`full` の段は画面の高さと、測っていれば中身の高さから求める。
- */
-function getTargetHeight(stage: SheetStage, measured: MeasuredHeights): number {
-  if (stage === SHEET_STAGE.list) {
-    return listHeightPx(window.innerHeight);
-  }
-
-  if (stage === SHEET_STAGE.full) {
-    const maxPx = getMaxFullHeight();
-
-    return measured.content === null
-      ? maxPx
-      : fitFullHeightPx({
-          contentPx: measured.content,
-          listPx: listHeightPx(window.innerHeight),
-          maxPx,
-        });
-  }
-
-  return stage === SHEET_STAGE.era ? measured.era : measured.closed;
-}
-
-/** `list` の段のシートの `height` に渡す値。 */
-const LIST_HEIGHT_STYLE = `${SHEET_LIST_RATIO * 100}dvh`;
-
-/** `full` の段のシートの `height` に渡す、最も高い値。 */
-const MAX_FULL_HEIGHT_STYLE = `calc(100dvh - ${SHEET_FULL_TOP_REM}rem)`;
-
-/**
- * シートの `height` に渡す値を返す。
- * `list` と `full` の段は、端末の画面の高さの変化に追従するよう `dvh` で渡す。
- */
-function getHeightStyle(stage: SheetStage, measured: MeasuredHeights): string {
-  if (stage === SHEET_STAGE.list) {
-    return LIST_HEIGHT_STYLE;
-  }
-
-  if (stage === SHEET_STAGE.full) {
-    return measured.content === null
-      ? MAX_FULL_HEIGHT_STYLE
-      : `clamp(${LIST_HEIGHT_STYLE}, ${measured.content}px, ${MAX_FULL_HEIGHT_STYLE})`;
-  }
-
-  return `${getTargetHeight(stage, measured)}px`;
-}
 
 /**
  * 取っ手の行・era スライダー・中身の領域を縦に並べたシートを描く。
@@ -232,12 +108,14 @@ export default function BottomSheet({
   const headingRowRef = useRef<HTMLDivElement>(null);
   const eraContentRef = useRef<HTMLDivElement>(null);
   const tagFilterRowRef = useRef<HTMLDivElement>(null);
-  const [measured, setMeasured] = useState<MeasuredHeights>({
-    closed: 0,
-    era: 0,
-    content: null,
-    isContentOverflowing: false,
-  });
+  const { measure, isContentOverflowing, getTargetHeight, getHeightStyle } =
+    useSheetHeight({
+      sheetRef,
+      handleRowRef,
+      headingRowRef,
+      eraContentRef,
+      tagFilterRowRef,
+    });
 
   // 最初の高さを測るまでは動かさない。
   // 動かすと、最初の描画で高さ 0 から伸びる。
@@ -251,68 +129,14 @@ export default function BottomSheet({
   const isEraSliderHidden = isListStage && !(eraSlider?.isShown ?? false);
   const isEraShown = stage !== SHEET_STAGE.closed && !isEraSliderHidden;
 
-  // `closed` の段は取っ手の行の高さ、`era` の段はそれに見出しの行・era スライダー・タグの行の高さを足した高さか、中身の `data-sheet-era-end` の要素の下端に余白を足した高さにする。
-  // 枠線の太さは、シートの外形と内側の差で測る。
-  const measure = useCallback(() => {
-    const sheet = sheetRef.current;
-    const handleRow = handleRowRef.current;
-    const eraContent = eraContentRef.current;
-
-    if (sheet === null || handleRow === null) {
-      return;
-    }
-
-    const closed =
-      handleRow.offsetHeight + sheet.offsetHeight - sheet.clientHeight;
-
-    const eraEnd = sheet.querySelector("[data-sheet-era-end]");
-    const era =
-      eraEnd === null
-        ? closed +
-          (headingRowRef.current?.offsetHeight ?? 0) +
-          (eraContent?.offsetHeight ?? 0) +
-          (tagFilterRowRef.current?.offsetHeight ?? 0)
-        : getHeightToBottom(sheet, eraEnd) + ERA_END_GAP_PX;
-
-    const contentEnd = sheet.querySelector("[data-sheet-content-end]");
-
-    // 端数のまま渡すと、丸めの差で収まる中身に 1px のスクロールが残ることがあるので、切り上げる。
-    const content =
-      contentEnd === null
-        ? null
-        : Math.ceil(
-            getHeightToBottom(sheet, contentEnd) +
-              getGapBelowScroll(contentEnd),
-          );
-    const isContentOverflowing =
-      content !== null && content > getMaxFullHeight();
-
-    setMeasured((previous) =>
-      previous.closed === closed &&
-      previous.era === era &&
-      previous.content === content &&
-      previous.isContentOverflowing === isContentOverflowing
-        ? previous
-        : { closed, era, content, isContentOverflowing },
-    );
-  }, []);
-
-  // 測った値が変わらなければ state を変えないので、描画のたびに測っても再描画を繰り返さない。
-  useLayoutEffect(measure);
-
-  useEffect(() => {
-    setIsAnimated(true);
-    window.addEventListener("resize", measure);
-
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
+  useEffect(() => setIsAnimated(true), []);
 
   // 隠しているシートの高さで地図の余白を変えないよう、出しているときだけ渡す。
   useLayoutEffect(() => {
     if (isShown) {
-      onTargetHeightChange(getTargetHeight(stage, measured));
+      onTargetHeightChange(getTargetHeight(stage));
     }
-  }, [isShown, stage, measured, onTargetHeightChange]);
+  }, [isShown, stage, getTargetHeight, onTargetHeightChange]);
 
   // 出典表記をシートの上端に付けて動かすので、動きとドラッグの途中も含めた高さを書く。
   // 高さの動きとドラッグの間はフレームごとに高さが変わるので、React の描画を通さず、大きさの変化を受けて直に書く。
@@ -343,9 +167,9 @@ export default function BottomSheet({
     getStops: () =>
       stages.map((stop) => ({
         stage: stop,
-        heightPx: getTargetHeight(stop, measured),
+        heightPx: getTargetHeight(stop),
       })),
-    getHeightStyle: (stop) => getHeightStyle(stop, measured),
+    getHeightStyle,
     onStageChange,
   });
 
@@ -364,7 +188,7 @@ export default function BottomSheet({
     );
 
   // 囲む `SheetSwap` が高さを渡している間は、段の高さでなくその高さを取る。
-  const heightStyle = swapHeight ?? getHeightStyle(stage, measured);
+  const heightStyle = swapHeight ?? getHeightStyle(stage);
 
   return (
     <aside
@@ -373,7 +197,7 @@ export default function BottomSheet({
       data-testid={testId}
       data-bottom-sheet
       data-stage={stage}
-      data-sheet-content-overflow={measured.isContentOverflowing || undefined}
+      data-sheet-content-overflow={isContentOverflowing || undefined}
       style={{ height: heightStyle }}
       className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-(--duration-sheet) ease-sheet motion-reduce:transition-none" : ""}`}
       {...dragHandlers}

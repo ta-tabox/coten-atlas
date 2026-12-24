@@ -17,10 +17,6 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import {
-  isSheetContentOverflowing,
-  useMeasureSheet,
-} from "@/components/bottom-sheet/BottomSheet";
 import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
@@ -36,6 +32,10 @@ import SeriesDetailTabs, {
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
+import {
+  isSheetContentOverflowing,
+  useMeasureSheet,
+} from "@/components/sheet-height/use-sheet-height";
 import type { EraScale } from "@/lib/era/scale";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
