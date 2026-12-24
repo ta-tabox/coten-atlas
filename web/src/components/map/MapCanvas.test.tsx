@@ -54,7 +54,7 @@ import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTab
 import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterDrawer from "@/components/series-panel/SeriesPanelTagFilterDrawer";
+import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
@@ -1259,63 +1259,52 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  /** 一覧のシートの、タグの列を開閉するボタンの props を返す。 */
-  function tagToggleProps(): ComponentProps<typeof SeriesPanelTagFilterToggle> {
-    return propsOfElement(
-      bottomSheetProps().headingAction,
-      SeriesPanelTagFilterToggle,
+  /** 一覧のシートの、低い段に出す「タグ」のボタンを押す。 */
+  function pressTagButton(): void {
+    act(() =>
+      propsOfElement(
+        bottomSheetProps().lowStageAction,
+        SeriesPanelTagFilterToggle,
+      ).onOpenChange(true),
     );
   }
 
-  /** 一覧のシートの、タグの列の props を返す。 */
-  function tagDrawerProps(): ComponentProps<typeof SeriesPanelTagFilterDrawer> {
+  /** 一覧のシートの、タグの行の props を返す。 */
+  function tagRowProps(): ComponentProps<typeof SeriesPanelTagFilterRow> {
     return propsOfElement(
       bottomSheetProps().tagFilter,
-      SeriesPanelTagFilterDrawer,
+      SeriesPanelTagFilterRow,
     );
   }
 
   /** 一覧のシートのタグの列で、絞り込みのタグを `tags` に変える。 */
   function changeSheetTags(tags: string[]): void {
-    act(() => tagDrawerProps().onSelectedTagsChange(tags));
+    act(() => tagRowProps().onSelectedTagsChange(tags));
   }
 
-  it("タグの列は閉じた状態から始まり、era の段で開くとシートを list の段へ広げて開き、閉じても段を変えない", async () => {
+  it("タグの列は閉じた状態から始まり、era の段の「タグ」のボタンを押すと、シートを list の段へ広げて列を開く", async () => {
     await renderMapCanvas();
-    expect(tagToggleProps().isOpen).toBe(false);
-    expect(tagDrawerProps().isOpen).toBe(false);
+    expect(tagRowProps().isTagFilterOpen).toBe(false);
 
-    act(() => tagToggleProps().onOpenChange(true));
+    pressTagButton();
     expect(bottomSheetProps().stage).toBe("list");
-    expect(tagToggleProps().isOpen).toBe(true);
-    expect(tagDrawerProps().isOpen).toBe(true);
-
-    act(() => tagToggleProps().onOpenChange(false));
-    expect(bottomSheetProps().stage).toBe("list");
-    expect(tagDrawerProps().isOpen).toBe(false);
+    expect(tagRowProps().isTagFilterOpen).toBe(true);
   });
 
-  it("full の段でタグの列を開いても、シートの段を変えない", async () => {
-    await renderMapCanvas();
+  it.each(["list", "full"] as const)(
+    "%s の段でタグの列を開閉しても、シートの段を変えない",
+    async (stage) => {
+      await renderMapCanvas();
+      act(() => bottomSheetProps().onStageChange(stage));
 
-    act(() => bottomSheetProps().onStageChange("full"));
-    act(() => tagToggleProps().onOpenChange(true));
+      for (const isOpen of [true, false]) {
+        act(() => tagRowProps().onTagFilterOpenChange(isOpen));
 
-    expect(bottomSheetProps().stage).toBe("full");
-    expect(tagDrawerProps().isOpen).toBe(true);
-  });
-
-  it("タグの列を開いたまま era の段へ下げると列を閉じ、list の段へ戻すと開き直す", async () => {
-    await renderMapCanvas();
-
-    act(() => tagToggleProps().onOpenChange(true));
-    act(() => bottomSheetProps().onStageChange("era"));
-    expect(tagToggleProps().isOpen).toBe(false);
-    expect(tagDrawerProps().isOpen).toBe(false);
-
-    act(() => bottomSheetProps().onStageChange("list"));
-    expect(tagDrawerProps().isOpen).toBe(true);
-  });
+        expect(tagRowProps().isTagFilterOpen).toBe(isOpen);
+        expect(bottomSheetProps().stage).toBe(stage);
+      }
+    },
+  );
 
   it("絞り込んだままシートを closed の段にしている間だけ、地図の上に解除のボタンを出し、選択中は出さない", async () => {
     await renderMapCanvas();

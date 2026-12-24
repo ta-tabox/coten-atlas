@@ -89,7 +89,7 @@ function renderSheet(
       label="一覧"
       testId="bottom-sheet"
       modeSwitch={<div data-mode-switch>切り替え</div>}
-      headingAction={<button type="button">絞り込む</button>}
+      lowStageAction={<button type="button">絞り込む</button>}
       tagFilter={<div data-tag-filter-drawer>タグ</div>}
       eraSlider={{
         slider: <p>スライダー</p>,
@@ -139,12 +139,27 @@ describe("BottomSheet の段ごとの表示", () => {
     expect(isBodyHidden()).toBe(true);
   });
 
-  it("closed の段では見出しの行の一覧の切り替えとボタンを隠し、ほかの段では出す", () => {
+  it("closed の段では一覧の切り替えを隠し、ほかの段では出す", () => {
     for (const stage of SHEET_STAGES) {
       renderSheet(stage);
 
       expect(isRegionHidden("切り替え"), stage).toBe(stage === "closed");
-      expect(isRegionHidden("絞り込む"), stage).toBe(stage === "closed");
+
+      cleanup();
+    }
+  });
+
+  it("era の段では見出しの行に低い段のボタンを出してタグの行を隠し、list と full の段では入れ替える", () => {
+    renderSheet("era");
+    expect(isRegionHidden("絞り込む")).toBe(false);
+    expect(isRegionHidden("タグ")).toBe(true);
+    cleanup();
+
+    for (const stage of ["list", "full"] as const) {
+      renderSheet(stage);
+
+      expect(screen.queryByText("絞り込む"), stage).toBeNull();
+      expect(isRegionHidden("タグ"), stage).toBe(false);
 
       cleanup();
     }

@@ -17,10 +17,10 @@ type SeriesPanelTagFilterToggleProps = {
   /** 絞り込みに使っているタグの数。 */
   selectedCount: number;
   /**
-   * `small` は、文言を「タグ」に縮めて山形を省き、開いている間も絞り込み中と同じ色にする。
-   * 省くと `medium` になる。
+   * `pill` は丸い枠の中に、`text` は枠を付けずに、「タグで絞り込む」と開閉を示す山形を出す。
+   * `compact` は小さい丸い枠の中に「タグ」だけを出し、山形を省く。
    */
-  size?: "small" | "medium";
+  variant: "pill" | "text" | "compact";
 };
 
 /**
@@ -31,10 +31,10 @@ export default function SeriesPanelTagFilterToggle({
   isOpen,
   onOpenChange,
   selectedCount,
-  size = "medium",
+  variant,
 }: SeriesPanelTagFilterToggleProps) {
-  const isSmall = size === "small";
-  const isActive = selectedCount > 0 || (isSmall && isOpen);
+  const isCompact = variant === "compact";
+  const isActive = selectedCount > 0;
   const { ripple, startRipple, clearRipple } = usePressRipple();
 
   function press(event: MouseEvent<HTMLButtonElement>): void {
@@ -45,15 +45,17 @@ export default function SeriesPanelTagFilterToggle({
   return (
     <button
       type="button"
-      data-tag-filter-toggle
+      data-tag-filter-toggle={variant}
       aria-expanded={isOpen}
       onClick={press}
-      className={`group relative flex flex-none cursor-pointer items-center overflow-hidden rounded-full border whitespace-nowrap transition-colors duration-150 hover:border-point hover:bg-point/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isSmall ? "h-7.5 gap-1.25 px-2.75 text-[0.75rem]" : "gap-1.5 px-3 py-1 text-[0.8125rem] font-medium"} ${isActive ? "border-point bg-point/6 text-point" : "border-rule bg-paper"}`}
+      className={`group relative flex flex-none cursor-pointer items-center overflow-hidden rounded-full whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${variant === "text" ? "hover:text-point" : "border hover:border-point hover:bg-point/6"} ${isCompact ? "h-7.5 gap-1.25 px-2.75 text-[0.75rem]" : `gap-1.5 py-1 text-[0.8125rem] font-medium ${variant === "pill" ? "px-3" : ""}`} ${isActive ? "border-point text-point" : "border-rule"} ${isActive && variant !== "text" ? "bg-point/6" : "bg-paper"}`}
     >
-      <FilterIcon className={`size-3.5 ${isSmall ? "" : "text-point"}`} />
+      <FilterIcon
+        className={`size-3.5 ${variant === "pill" ? "text-point" : ""}`}
+      />
       {/* 読み上げの名前は、縮めた文言でも何の操作か分かるよう「タグで絞り込む」のままにする。 */}
       <span>
-        タグ<span className={isSmall ? "sr-only" : ""}>で絞り込む</span>
+        タグ<span className={isCompact ? "sr-only" : ""}>で絞り込む</span>
       </span>
       {!isOpen && selectedCount > 0 && (
         <>
@@ -63,7 +65,7 @@ export default function SeriesPanelTagFilterToggle({
           </span>
         </>
       )}
-      {!isSmall && (
+      {!isCompact && (
         <ChevronDownIcon className="size-4 text-ink-muted transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       )}
       <PressRipple origin={ripple} onEnd={clearRipple} />

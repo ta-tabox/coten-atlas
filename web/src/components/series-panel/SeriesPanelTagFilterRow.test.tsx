@@ -16,6 +16,7 @@ function OpenableTagFilterRow(
 
   return (
     <SeriesPanelTagFilterRow
+      toggleVariant="pill"
       tags={[
         { tag: "戦争", seriesCount: 2 },
         { tag: "人物", seriesCount: 1 },

@@ -88,7 +88,7 @@ export default function SeriesPanel({
           />
         </div>
 
-        <SeriesPanelTagFilterRow {...list} />
+        <SeriesPanelTagFilterRow {...list} toggleVariant="pill" />
         <SeriesPanelBody {...list} onSelect={onSelect} />
       </aside>
       {!isOpen && (

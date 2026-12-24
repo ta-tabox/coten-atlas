@@ -27,7 +27,7 @@ export default function SeriesPanelTagFilterDrawer({
   return (
     <div data-tag-filter-drawer data-open={isOpen} inert={!isOpen}>
       <div className="min-h-0 overflow-hidden">
-        <div className="px-4 pt-1 pb-3">
+        <div className="px-4 pb-3">
           {/* モードの切り替えはタグの並び替えでないので、モードごとに描き直し、前のモードのタグの位置から滑らせない。 */}
           <SeriesPanelTagFilter
             key={isCrossThemeOpen ? "cross-theme" : "on-map"}
