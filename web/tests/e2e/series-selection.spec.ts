@@ -16,7 +16,7 @@ let server: http.Server | undefined;
 
 /** 選択中の一覧パネルに出る、同じ時代の年表の区画を返す。 */
 function contemporarySection(page: Page): Locator {
-  return page.getByRole("region", { name: /^同じ時代のシリーズ/ });
+  return page.getByRole("region", { name: "同じ時代のシリーズ" });
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -62,7 +62,7 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
   await expect(contemporarySection(page)).toContainText(title);
 });
 
-test("タグで絞り込んでシリーズを選ぶと、タグの列が一文に替わって年表の件数の見出しが出て、選択を外すと元の絞り込みと一覧へ戻る", async ({
+test("タグで絞り込んでシリーズを選ぶと、タグの列が一文に、一覧が年表に替わり、選択を外すと元の絞り込みと一覧へ戻る", async ({
   page,
 }) => {
   const tags = page.getByRole("list", { name: "タグで絞り込む" });
@@ -82,14 +82,7 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
   await expect(pausedNote).toBeVisible();
   await expect(tags).toHaveCount(0);
 
-  const timelineRows = contemporarySection(page).getByRole("listitem");
-
-  await expect(
-    contemporarySection(page).getByRole("heading", {
-      name: `同じ時代のシリーズ ${await timelineRows.count()}`,
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(contemporarySection(page)).toBeVisible();
 
   await page.getByRole("button", { name: "選択を解除" }).click();
   await expect(contemporarySection(page)).toHaveCount(0);

@@ -148,7 +148,7 @@ describe("DesktopMapOverlays", () => {
     renderOverlays(false, SPARTA);
 
     expect(
-      screen.getByRole("region", { name: "同じ時代のシリーズ 0" }),
+      screen.getByRole("region", { name: "同じ時代のシリーズ" }),
     ).toBeVisible();
   });
 
@@ -171,7 +171,7 @@ describe("DesktopMapOverlays", () => {
       renderOverlays(true, series);
 
       expect(
-        screen.queryByRole("region", { name: /^同じ時代のシリーズ/ }),
+        screen.queryByRole("region", { name: "同じ時代のシリーズ" }),
       ).toBeNull();
       expect(screen.getByRole("region", { name: "横断テーマ" })).toBeVisible();
     },

@@ -54,6 +54,7 @@ export default function DesktopMapOverlays({
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 
+  // 横断テーマのモードの選択は地図を同じ時代のシリーズに絞らないので、年が分かるシリーズでも一覧を年表に替えない。
   const contemporary =
     detail !== null && isTimedSeries(detail.series) && !list.isCrossThemeOpen
       ? {

@@ -260,7 +260,7 @@ describe("SeriesPanel", () => {
     },
   );
 
-  it("同じ時代の年表を渡すと、モードのタブを残したまま、選択中のシリーズを除いた件数の見出しと年表を、地図の区画の代わりに出す", () => {
+  it("同じ時代の年表を渡すと、モードのタブを残したまま、地図の区画の代わりに年表を出す", () => {
     render(
       <OpenableSeriesPanel
         contemporary={CONTEMPORARY}
@@ -272,7 +272,7 @@ describe("SeriesPanel", () => {
     );
 
     const section = screen.getByRole("region", {
-      name: "同じ時代のシリーズ 1",
+      name: "同じ時代のシリーズ",
     });
 
     expect(
@@ -330,7 +330,7 @@ describe("SeriesPanel", () => {
 
     expect(screen.queryByText(PAUSED_NOTE)).toBeNull();
     expect(
-      screen.queryByRole("region", { name: /^同じ時代のシリーズ/ }),
+      screen.queryByRole("region", { name: "同じ時代のシリーズ" }),
     ).toBeNull();
     expect(onMapSection()).toBeInTheDocument();
     expect(
