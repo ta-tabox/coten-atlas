@@ -15,7 +15,7 @@ import type { SeriesListValues } from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterSwitch from "@/components/series-panel/SeriesPanelTagFilterSwitch";
 import CollapseButton from "@/components/shared/CollapseButton";
 
 type SeriesPanelProps = SeriesListValues & {
@@ -102,7 +102,7 @@ export default function SeriesPanel({
           contentKey={contemporary?.selectedSeries.id ?? "list"}
           className="flex min-h-0 flex-col"
         >
-          <SeriesPanelTagFilterRow {...list} isHiddenOnSelection={true} />
+          <SeriesPanelTagFilterSwitch {...list} />
           {contemporary === null ? (
             <SeriesPanelBody {...list} onSelect={onSelect} />
           ) : (

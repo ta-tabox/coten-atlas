@@ -28,7 +28,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** 同じ時代のシリーズを持たない `series` を選んだときに、`DesktopMapOverlays` へ渡す詳細の値を返す。 */
+/** `series` を選んだときに `DesktopMapOverlays` へ渡す詳細の値を、同じ時代のシリーズを空にして返す。 */
 function getDetail(
   series: Series,
 ): ComponentProps<typeof DesktopMapOverlays>["detail"] {
