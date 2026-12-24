@@ -12,6 +12,9 @@ import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
 const TOP_TOLERANCE_PX = 16;
 
+/** 最も高く広げた全面の段のシートの上端の位置（px）。 */
+const FULL_SHEET_TOP_PX = 5.5 * 16;
+
 /** 画面のどこかで、終わりのある CSS の動きが進んでいれば true を返す。 */
 function hasRunningMotion(page: Page): Promise<boolean> {
   return page.evaluate(() =>
@@ -539,7 +542,7 @@ test("era の段で取っ手を押すと全面の段になり、シートの上�
     const fullSheet = await getRect(sheet);
 
     expect(
-      Math.abs(fullSheet.y - 5.5 * 16),
+      Math.abs(fullSheet.y - FULL_SHEET_TOP_PX),
       `シートの上端 ${fullSheet.y}`,
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
     await expect(page.getByTestId("era-slider")).toBeHidden();
@@ -865,6 +868,39 @@ async function openDetail(
   await getRect(detailSheet);
 }
 
+/** エピソードの一覧が、全面の段のシートに収まらないシリーズの id。 */
+const LONG_SERIES_ID = "mughal-teikoku";
+
+/** エピソードと近い主題が全面の段のシートに収まり、同じ時代は収まらないシリーズの id。 */
+const SHORT_SERIES_ID = "wrightkyodai";
+
+/**
+ * スマホの幅の画面を、シリーズ `seriesId` を選んだ状態で開き、`run` へ `list` の段の詳細のシートを渡して、終わったら配信を止める。
+ * スマホの幅でなければ、テストを飛ばす。
+ */
+async function withSeriesDetail(
+  page: Page,
+  seriesId: string,
+  run: (detailSheet: Locator) => Promise<void>,
+): Promise<void> {
+  test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
+
+  const server = await openExport(page, exportRoot(), {
+    pagePath: `/?series=${seriesId}`,
+  });
+
+  try {
+    const detailSheet = page.getByTestId("detail-sheet");
+
+    await expect(detailSheet.locator("ol > li").first()).toBeVisible();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await getRect(detailSheet);
+    await run(detailSheet);
+  } finally {
+    server.close();
+  }
+}
+
 /** `locator` の矩形が `sheet` の見える範囲の中に縦に収まっているかを返す。 */
 async function isInsideSheet(
   locator: Locator,
@@ -895,8 +931,7 @@ test("詳細のシートの list の段に、エピソードの 1 件目の全�
 test("list の段でエピソードのタブを押すと全面の段へ広がり、題とタブの行だけが上に残り、最後のエピソードまで辿り着ける", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ detailSheet, listItem }) => {
-    await openDetail(page, detailSheet, listItem);
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet
       .getByRole("button", { name: "エピソード", exact: true })
       .click();
@@ -931,17 +966,8 @@ const SETTLE_WAIT_MS = 1000;
 test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
   page,
 }) => {
-  test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
-
-  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけなので、エピソードの多いシリーズを開く。
-  const server = await openExport(page, exportRoot(), {
-    pagePath: "/?series=mughal-teikoku",
-  });
-
-  try {
-    const detailSheet = page.getByTestId("detail-sheet");
-
-    await expect(detailSheet.locator("ol > li").first()).toBeVisible();
+  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけである。
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet.getByTestId("bottom-sheet-handle").click();
     await expect(detailSheet).toHaveAttribute("data-stage", "full");
     await getRect(detailSheet);
@@ -976,18 +1002,18 @@ test("全面の段で札の途中までスクロールしても、札が題の�
         `${top}px で止めたスクロールの位置のずれ`,
       ).toBeLessThanOrEqual(1);
     }
-  } finally {
-    server.close();
-  }
+  });
 });
 
-test("読み進めた詳細のシートを取っ手で list の段へ戻すと、年代と札から見え、era の段の高さも変わらない", async ({
+test("年代と札を隠した詳細のシートを取っ手で list の段へ戻すと、年代と札から見え、era の段の高さも変わらない", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ detailSheet, listItem }) => {
-    await openDetail(page, detailSheet, listItem);
-
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     const heading = detailSheet.getByRole("heading", { level: 2 });
+    const getScrollTop = () =>
+      detailSheet
+        .locator("[data-sheet-scroll]")
+        .evaluate((element) => element.scrollTop);
 
     await swipeFrom(page, heading, 300);
     await expect(detailSheet).toHaveAttribute("data-stage", "era");
@@ -995,10 +1021,10 @@ test("読み進めた詳細のシートを取っ手で list の段へ戻すと�
     const eraHeight = (await getRect(detailSheet)).height;
     const handle = detailSheet.getByTestId("bottom-sheet-handle");
 
-    await handle.click();
+    await detailTab(detailSheet, "エピソード").click();
     await expect(detailSheet).toHaveAttribute("data-stage", "full");
     await getRect(detailSheet);
-    await detailSheet.locator("ol > li").last().scrollIntoViewIfNeeded();
+    await expect.poll(getScrollTop).toBeGreaterThan(0);
     await handle.click();
     await expect(detailSheet).toHaveAttribute("data-stage", "list");
     expect(
@@ -1007,13 +1033,7 @@ test("読み進めた詳細のシートを取っ手で list の段へ戻すと�
         detailSheet,
       ),
     ).toBe(true);
-    await expect
-      .poll(() =>
-        detailSheet
-          .locator("[data-sheet-scroll]")
-          .evaluate((element) => element.scrollTop),
-      )
-      .toBe(0);
+    await expect.poll(getScrollTop).toBe(0);
 
     await swipeFrom(page, heading, 300);
     await expect(detailSheet).toHaveAttribute("data-stage", "era");
@@ -1024,9 +1044,7 @@ test("読み進めた詳細のシートを取っ手で list の段へ戻すと�
 test("list の段でエピソードの行を押すと、全面の段へ広がって題とタブの行だけが上に残り、その行の角に配信サービスのリンクが出る", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ detailSheet, listItem }) => {
-    await openDetail(page, detailSheet, listItem);
-
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     const row = detailSheet.locator("ol > li").first().getByRole("button");
 
     await row.click();
@@ -1215,6 +1233,83 @@ test("同じ時代のタブを押すと、タブが一行に収まったまま�
   } finally {
     server.close();
   }
+});
+
+/** 詳細のシートの、名前に `name` を含むタブを返す。 */
+function detailTab(detailSheet: Locator, name: string): Locator {
+  return detailSheet.locator("[data-detail-tabs] button", { hasText: name });
+}
+
+/** 中身がシートに収まるとき、最後の行の下端とシートの下端の間に空白が無いと見なす高さの上限（px）。 */
+const BLANK_TOLERANCE_PX = 24;
+
+test("中身が全面の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えると全面の段まで広がって隠れる", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, SHORT_SERIES_ID, async (detailSheet) => {
+    const scroll = detailSheet.locator("[data-sheet-scroll]");
+    const labels = detailSheet.getByRole("list", { name: "地域とタグ" });
+    const expectFitted = async (name: string) => {
+      await detailTab(detailSheet, name).tap();
+      await expect(detailSheet).toHaveAttribute("data-stage", "full");
+
+      const sheet = await getRect(detailSheet);
+      const lastRow = await getRect(
+        detailSheet.locator("section li:visible").last(),
+      );
+
+      expect(sheet.y, `${name} のシートの上端`).toBeGreaterThan(
+        FULL_SHEET_TOP_PX + TOP_TOLERANCE_PX,
+      );
+      expect(
+        sheet.y + sheet.height - (lastRow.y + lastRow.height),
+        `${name} の最後の行の下の空白`,
+      ).toBeLessThanOrEqual(BLANK_TOLERANCE_PX);
+      expect(
+        await scroll.evaluate((el) => el.scrollHeight - el.clientHeight),
+        `${name} でスクロールできる高さ`,
+      ).toBe(0);
+      expect(await isInsideSheet(labels, detailSheet)).toBe(true);
+    };
+
+    await expectFitted("エピソード");
+    await expectFitted("近い主題");
+
+    await detailTab(detailSheet, "同じ時代").tap();
+
+    const sheet = await getRect(detailSheet);
+
+    expect(
+      Math.abs(sheet.y - FULL_SHEET_TOP_PX),
+      `同じ時代のシートの上端 ${sheet.y}`,
+    ).toBeLessThanOrEqual(1);
+    await expect
+      .poll(async () => {
+        const rect = await getRect(labels);
+
+        return rect.y + rect.height - (await getRect(scroll)).y;
+      })
+      .toBeLessThanOrEqual(1);
+
+    await expectFitted("エピソード");
+  });
+});
+
+test("詳細のタブを指でタップしても、キーボードの操作のためのフォーカスの枠は出ない", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, SHORT_SERIES_ID, async (detailSheet) => {
+    for (const name of ["エピソード", "近い主題", "同じ時代"]) {
+      const tab = detailTab(detailSheet, name);
+
+      await tab.tap();
+      await expect(tab).toHaveAttribute("aria-pressed", "true");
+      expect(
+        await tab.evaluate((element) => element.matches(":focus-visible")),
+        `${name} のタブ`,
+      ).toBe(false);
+    }
+  });
 });
 
 test("同じ時代の年表を 2 行目の途中まで読み進めると、目盛りと選択中の横棒がタブの行の下に留まり、隠れ始めた行だけが薄くなる", async ({
