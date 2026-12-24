@@ -558,6 +558,27 @@ test("list の段で era スライダーを閉じても、トグルの位置は�
   });
 });
 
+test("幅 375px の端末でも、era スライダーを閉じると、「時代を変える」ボタンはトグルと同じ行の右端に出る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const width = 375;
+
+    await page.setViewportSize({ width, height: 667 });
+    await swipeHandle(page, -70);
+    await sheet.getByRole("button", { name: /閉じる/ }).click();
+
+    const toggle = await getRect(modeToggle(page));
+    const restoreButton = await getRect(
+      sheet.getByRole("button", { name: /時代を変える/ }),
+    );
+
+    expect(restoreButton.y).toBeLessThan(toggle.y + toggle.height);
+    // 見出しの行の右の余白 16px と、シートの枠線の分だけ内側にある。
+    expect(restoreButton.x + restoreButton.width).toBeGreaterThan(width - 20);
+  });
+});
+
 test("list の段で、閉じるボタンが era スライダーを隠し、「時代を変える」ボタンが戻す", async ({
   page,
 }) => {

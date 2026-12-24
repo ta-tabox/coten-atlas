@@ -185,9 +185,9 @@ export default function BottomSheet({
         type="button"
         aria-label={`時代を変える（${eraSlider.windowLabel}）`}
         onClick={() => eraSlider.onShownChange(true)}
-        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-point/10 px-3 py-1.5 text-[0.8125rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+        className="ml-auto flex h-7.5 cursor-pointer items-center gap-1 rounded-full bg-point/10 px-2.5 text-[0.75rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
       >
-        <HistoryIcon className="size-4" />
+        <HistoryIcon className="size-3.5" />
         {eraSlider.windowLabel}
       </button>
     );
