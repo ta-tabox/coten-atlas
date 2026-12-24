@@ -1,17 +1,16 @@
 "use client";
 
 /**
- * 選ばれたシリーズ 1 件の詳細カードの枠を描く。
- * 中身は `SeriesDetailBody` が描く。
+ * 選ばれたシリーズ 1 件の詳細カードを描く。
+ * 枠と開閉の動きは `CollapsiblePanel`、中身は `SeriesDetailBody` が描く。
  */
 
-import { useHeightMotion } from "@/components/motion/use-height-motion";
-import { usePresenceMotion } from "@/components/motion/use-presence-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import SeriesDetailBody, {
   SERIES_DETAIL_TITLE_ID,
 } from "@/components/series-detail/SeriesDetailBody";
 import CollapseButton from "@/components/shared/CollapseButton";
+import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
 
 type SeriesDetailCardProps = SeriesDetailValues & {
   onSelect: (seriesId: string) => void;
@@ -25,13 +24,7 @@ type SeriesDetailCardProps = SeriesDetailValues & {
   isCollapsible: boolean;
 };
 
-/**
- * `SeriesDetailBody` を、角丸と罫線の枠に入れて描く。
- * 閉じている間は、枠の代わりに開くボタンだけを出す。
- * 枠は開くと右上の角から広がって現れ、閉じると同じ角へ縮んで消えてから、開くボタンに替わる。
- * 枠の高さは中身の高さで、親の要素が縦の flex コンテナで高さの上限を持つなら、その上限まで縮む。
- * 開いたまま別のシリーズへ選び直して中身の高さが変わると、枠の高さも合わせて動かす。
- */
+/** `SeriesDetailBody` を、右の端へ閉じるパネルに入れて描き、`isCollapsible` なら閉じるボタンを付ける。 */
 export default function SeriesDetailCard({
   series,
   placeName,
@@ -42,30 +35,18 @@ export default function SeriesDetailCard({
   onOpenChange,
   isCollapsible,
 }: SeriesDetailCardProps) {
-  const cardRef = useHeightMotion<HTMLElement>();
-  const { isPresent, motionClassName, motionProps } = usePresenceMotion(isOpen);
-
-  if (!isPresent) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpenChange(true)}
-        aria-expanded={false}
-        className="origin-top-right animate-panel-in cursor-pointer rounded-box border border-rule bg-paper px-4 py-2 text-left font-body text-[0.9rem] font-bold text-ink shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point motion-reduce:animate-none"
-      >
-        詳細を開く
-      </button>
-    );
-  }
-
   return (
-    <aside
-      ref={cardRef}
-      aria-labelledby={SERIES_DETAIL_TITLE_ID}
-      {...motionProps}
-      className={`flex min-h-0 w-[22rem] max-w-full origin-top-right flex-col overflow-hidden rounded-box border border-rule bg-paper px-5 py-4 font-body leading-[1.7] text-ink shadow-sm ${motionClassName}`}
+    <CollapsiblePanel
+      isOpen={isOpen}
+      onOpen={() => onOpenChange(true)}
+      openLabel="詳細を開く"
+      side="right"
+      labelledBy={SERIES_DETAIL_TITLE_ID}
+      className="px-5 py-4 leading-[1.7]"
     >
+      {/* 別のシリーズへ選択を移したら、前のシリーズのスクロールの位置を引き継がずに描き直す。 */}
       <SeriesDetailBody
+        key={series.id}
         series={series}
         placeName={placeName}
         episodes={episodes}
@@ -81,6 +62,6 @@ export default function SeriesDetailCard({
           ) : null
         }
       />
-    </aside>
+    </CollapsiblePanel>
   );
 }

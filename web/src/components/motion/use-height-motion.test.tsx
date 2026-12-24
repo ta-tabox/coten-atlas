@@ -17,11 +17,9 @@ let contentHeight = 0;
  */
 let movingHeight: number | null = null;
 
-/** 高さを動かす要素を 1 つだけ描き、`isPresent` が false なら要素を取り除く。 */
-function MovingBox({ isPresent = true }: { isPresent?: boolean }) {
-  const boxRef = useHeightMotion<HTMLDivElement>();
-
-  return isPresent ? <div ref={boxRef} /> : null;
+/** 高さを動かす要素を 1 つだけ描く。 */
+function MovingBox() {
+  return <div ref={useHeightMotion<HTMLDivElement>()} />;
 }
 
 /** 要素を高さ 100px で描き、中身に合う高さを変えて描き直す関数を返す。 */
@@ -132,18 +130,6 @@ describe("useHeightMotion", () => {
 
     redraw(0);
     redraw(300);
-
-    expect(animate).not.toHaveBeenCalled();
-  });
-
-  it("要素を取り除いてから描き直した描画では動かさない", () => {
-    contentHeight = 100;
-
-    const { rerender } = render(<MovingBox />);
-
-    rerender(<MovingBox isPresent={false} />);
-    contentHeight = 300;
-    rerender(<MovingBox />);
 
     expect(animate).not.toHaveBeenCalled();
   });

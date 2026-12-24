@@ -18,7 +18,7 @@ import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 
 /**
- * 枠（`SeriesDetailCard` の `aside`）の `aria-labelledby` が参照する、`h2` の id。
+ * 枠（`CollapsiblePanel`）の `aria-labelledby` が参照する、`h2` の id。
  * 同時に開くカードは 1 枚なので固定値でよい。
  */
 export const SERIES_DETAIL_TITLE_ID = "series-detail-title";
