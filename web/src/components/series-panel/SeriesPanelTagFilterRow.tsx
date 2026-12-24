@@ -34,7 +34,7 @@ export default function SeriesPanelTagFilterRow({
     <div className="shrink-0 border-b border-rule">
       <div
         inert={selectedSeriesId !== null}
-        className="transition-opacity duration-200 motion-reduce:transition-none inert:opacity-40"
+        className={`transition-opacity duration-200 motion-reduce:transition-none ${selectedSeriesId === null ? "" : "opacity-40"}`}
       >
         {/* 押したときに色が付く範囲はボタンの左の余白まで広がるので、その余白の分だけ左へ出し、文言をタグの列の左端に揃える。 */}
         <div className="px-1 pb-2">
