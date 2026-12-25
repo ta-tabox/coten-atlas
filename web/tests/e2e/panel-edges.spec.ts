@@ -4,6 +4,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { getOnMapSeriesCards } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** 揃っていると見なす、端の位置の差の上限（px）。 */
@@ -32,7 +33,7 @@ async function getEdgeSpread(
   return Math.max(...positions) - Math.min(...positions);
 }
 
-/** 左の端どうしと右の端どうしが揃うことを、現れる動きが終わるまで待って確かめる。 */
+/** 左の端どうしと右の端どうしが揃うことを、要素の現れる動きが終わるまで待って確かめる。 */
 async function expectAligned({ left, right }: EdgeLocators): Promise<void> {
   await expect(async () => {
     expect(await getEdgeSpread(left, "left")).toBeLessThanOrEqual(
@@ -66,17 +67,20 @@ function getScrollState(
   });
 }
 
-/** 一覧がスクロールするかが `isScrollable` になるまで、段と列の高さの動きを待つ。 */
+/** `content` を囲むスクロールの枠がスクロールするかが `isScrollable` と同じになるまで、シートの段とタグの列の高さの動きを待つ。 */
 async function expectScrollable(
-  section: Locator,
+  content: Locator,
   isScrollable: boolean,
 ): Promise<void> {
   await expect
-    .poll(async () => (await getScrollState(section)).isScrollable)
+    .poll(async () => (await getScrollState(content)).isScrollable)
     .toBe(isScrollable);
 }
 
-/** タグの列を開き、該当するシリーズが最も少ない末尾のタグを選んで、一覧をスクロールしない長さにする。 */
+/**
+ * タグの列を開いて末尾のタグを選び、一覧をスクロールしない長さにする。
+ * タグは該当するシリーズの多い順に並ぶので、末尾のタグが一覧を最も短くする。
+ */
 async function filterToShortList(page: Page): Promise<void> {
   await page.locator('[data-tag-filter-toggle="text"]').click();
   await page
@@ -100,18 +104,17 @@ test("デスクトップの幅で、見出し・モードのタブ・タグの�
     const collapseButton = page.getByRole("button", { name: "一覧を閉じる" });
     const tabs = page.locator("[data-mode-switch]");
     const filterToggle = page.locator('[data-tag-filter-toggle="text"]');
-    const section = page.locator('[data-section="on-map"]');
-    const card = section.getByRole("button").first();
+    const card = getOnMapSeriesCards(page).first();
 
-    await expectScrollable(section, true);
-    expect((await getScrollState(section)).scrollbarPx).toBeGreaterThan(0);
+    await expectScrollable(card, true);
+    expect((await getScrollState(card)).scrollbarPx).toBeGreaterThan(0);
     await expectAligned({
       left: [heading, tabs, filterToggle, card],
       right: [collapseButton, tabs, card],
     });
 
     await filterToShortList(page);
-    await expectScrollable(section, false);
+    await expectScrollable(card, false);
     await expectAligned({
       left: [
         heading,
@@ -155,8 +158,7 @@ test("スマホの幅で、モードのタブ・era スライダー・タグの�
     const tabs = sheet.locator("[data-mode-switch]");
     const eraSlider = sheet.getByTestId("era-slider");
     const filterToggle = sheet.locator('[data-tag-filter-toggle="text"]');
-    const section = sheet.locator('[data-section="on-map"]');
-    const card = section.getByRole("button").first();
+    const card = getOnMapSeriesCards(sheet).first();
 
     await expectAligned({
       left: [tabs, eraSlider],
@@ -164,8 +166,8 @@ test("スマホの幅で、モードのタブ・era スライダー・タグの�
     });
 
     await sheet.getByTestId("bottom-sheet-handle").click();
-    await expectScrollable(section, true);
-    expect((await getScrollState(section)).scrollbarPx).toBe(0);
+    await expectScrollable(card, true);
+    expect((await getScrollState(card)).scrollbarPx).toBe(0);
 
     const restoreButton = sheet.getByRole("button", { name: /^時代を変える/ });
 
@@ -175,7 +177,7 @@ test("スマホの幅で、モードのタブ・era スライダー・タグの�
     });
 
     await filterToShortList(page);
-    await expectScrollable(section, false);
+    await expectScrollable(card, false);
     await expectAligned({
       left: [
         tabs,
