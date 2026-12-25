@@ -18,11 +18,12 @@ jobs:
     # step でなく job に置く。
     # step だけを止めると job は成功で終わり、中身が空の成功と実際にレビューが走った成功を check 一覧で区別できなくなる。
     # 他のラベルを付けるたびにレビューが走ると同じ指摘が積むので、labeled はラベル claude-review のときだけ通す。
-    # 同期のボットが開く PR（ブランチ sync/episodes）は除く。
-    # 差分は生成した catalog/episodes.json だけで、claude-code-action はボットが起動した run を拒否して赤い ✗ を残す。
+    # ボットが開く PR（同期の sync/episodes と、back-merge.yml が main から develop へ戻す PR）は除く。
+    # 差分は生成した catalog/episodes.json か main へ入れたときに見た変更だけで、claude-code-action はボットが起動した run を拒否して赤い ✗ を残す。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&
+      github.event.pull_request.head.ref != 'main' &&
       (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
 
     runs-on: ubuntu-latest
@@ -111,6 +112,7 @@ jobs:
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&
+      github.event.pull_request.head.ref != 'main' &&
       (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
 
     strategy:
