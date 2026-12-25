@@ -56,13 +56,14 @@ export default function SeriesPanel({
 
   return (
     <div data-series-panel className="flex min-h-0 flex-col">
+      {/* 26rem に収まらない狭い画面では、右の詳細カード（22rem）と両端と間の余白（1rem ずつ）を除いた幅まで縮める。 */}
       <CollapsiblePanel
         isOpen={isOpen}
         onOpen={() => onOpenChange(true)}
         openLabel="シリーズ一覧を開く"
         side="left"
         labelledBy={titleId}
-        className="py-3 leading-[1.6]"
+        className="w-[min(26rem,calc(100vw-25rem))] py-3 leading-[1.6]"
       >
         <header className="flex items-center gap-3 border-b border-rule px-4 pb-2">
           <h2

@@ -26,7 +26,7 @@ type CollapsiblePanelProps = {
   side: keyof typeof ORIGIN_CLASS_NAMES;
   /** `children` の中の、枠の名前になる見出しの id。 */
   labelledBy: string;
-  /** 枠の内側の余白と行の高さ。 */
+  /** 枠の幅と、内側の余白と行の高さ。 */
   className: string;
   children: ReactNode;
 };
@@ -59,7 +59,7 @@ export default function CollapsiblePanel({
         aria-labelledby={labelledBy}
         hidden={!isPresent}
         {...motionProps}
-        className={`flex min-h-0 w-[22rem] max-w-full flex-col overflow-hidden rounded-box border border-rule bg-paper font-body text-ink shadow-sm ${originClassName} ${className} ${motionClassName}`}
+        className={`flex min-h-0 max-w-full flex-col overflow-hidden rounded-box border border-rule bg-paper font-body text-ink shadow-sm ${originClassName} ${className} ${motionClassName}`}
       >
         {children}
       </aside>
