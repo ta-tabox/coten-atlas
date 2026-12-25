@@ -11,12 +11,8 @@ import { exportRoot, openExport } from "@scripts/smoke";
 
 let server: http.Server | undefined;
 
-/** 選択が無い間の一覧パネルに並ぶ、地図に出ているシリーズのカードを返す。 */
-function onMapCards(page: Page): Locator {
-  return page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .locator("li button");
-}
+/** 配信のリンクを持つエピソードがあるシリーズの id。 */
+const SERIES_ID = "wrightkyodai";
 
 /**
  * 出ているツールチップがただ一つで、`text` を持ち、全体が画面の中で最前面に描かれていることを確かめる。
@@ -71,7 +67,9 @@ test.beforeEach(async ({ page }, testInfo) => {
     "タッチの端末にはホバーが無い",
   );
 
-  server = await openExport(page, exportRoot(), { pagePath: "/" });
+  server = await openExport(page, exportRoot(), {
+    pagePath: `/?series=${SERIES_ID}`,
+  });
 });
 
 test.afterEach(() => {
@@ -82,8 +80,6 @@ test.afterEach(() => {
 test("配信のリンクにマウスを載せるかフォーカスを移すと、開いているポップアップを閉じずに、ポップアップの手前にツールチップが出て、カーソルはポインターのまま変わらない", async ({
   page,
 }) => {
-  await onMapCards(page).first().click();
-
   const popover = page.locator("[data-listen-popover]:popover-open");
 
   await page.locator("button[popovertarget]").first().click();

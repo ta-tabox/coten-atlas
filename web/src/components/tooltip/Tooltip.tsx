@@ -134,7 +134,7 @@ export default function Tooltip({ text, children }: TooltipProps) {
           popover="manual"
           aria-hidden="true"
           data-tooltip
-          className="pointer-events-none inset-auto m-0 w-max max-w-[calc(100vw-1rem)] bg-transparent"
+          className="pointer-events-none inset-auto m-0 w-max bg-transparent"
         >
           <TooltipBubble>{text}</TooltipBubble>
         </div>
