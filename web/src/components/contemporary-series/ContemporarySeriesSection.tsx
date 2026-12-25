@@ -48,6 +48,7 @@ export default function ContemporarySeriesSection({
   } | null>(null);
   const [isByStartYear, setIsByStartYear] = useState(false);
   const { start, end } = selectedSeries.timeRange;
+
   // 行を押して選択が移ると、マウスを載せていた行が離れた知らせの無いまま消えるので、前の選択で載せた行の期間は使わない。
   const hoveredRange =
     hovered?.selectedSeriesId === selectedSeries.id ? hovered.range : null;

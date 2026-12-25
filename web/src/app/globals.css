@@ -83,6 +83,8 @@
   --duration-sheet: 450ms;
   /* 一覧のシートと詳細のシートを入れ替えるとき、詳細のシートが上がる・下がる時間と、一覧のシートが消える時間。 */
   --duration-sheet-swap: 250ms;
+  /* 年表で選択を移したときに、era の帯の期間・台形・年の目盛りが替わる時間で、行の並び替え（`REORDER_MS`）と同時に終わるよう同じ値にする。 */
+  --duration-swap: 400ms;
 
   /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
@@ -107,9 +109,10 @@
   /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
   --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
   --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
-  /* 同じ位置に重ねた前後の中身を、行の並び替え（`REORDER_MS`）と同じ時間で入れ替える。 */
-  --animate-cross-fade-in: cross-fade-in 400ms ease-in-out both;
-  --animate-cross-fade-out: cross-fade-out 400ms ease-in-out forwards;
+  /* 同じ位置に重ねた前後の中身を入れ替える。 */
+  --animate-cross-fade-in: cross-fade-in var(--duration-swap) ease-in-out both;
+  --animate-cross-fade-out: cross-fade-out var(--duration-swap) ease-in-out
+    forwards;
 
   @keyframes ripple {
     from {
@@ -253,6 +256,16 @@
     @media (hover: hover) {
       @apply opacity-100 starting:opacity-0;
     }
+  }
+}
+
+/* `timeline-clip-fade` は、年表の上端に留まる要素の下へ隠れ始めると薄くする、カードと行に当てる。
+   隠れ始めたことを示す `data-clipping` は `useStuckBar` が付ける。 */
+@utility timeline-clip-fade {
+  @apply transition-opacity duration-140 motion-reduce:transition-none;
+
+  &[data-clipping] {
+    @apply opacity-18;
   }
 }
 

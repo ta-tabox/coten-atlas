@@ -61,7 +61,7 @@ export default function ContemporarySeriesList({
             }
           }}
           // 上端に留まる要素の下に隠れ始めた行は、途中で切れて見えないよう薄くする。
-          className="transition-opacity duration-140 data-clipping:opacity-18 motion-reduce:transition-none"
+          className="timeline-clip-fade"
         >
           <ContemporarySeriesItem
             series={series}

@@ -111,7 +111,6 @@ export function usePanelBodyMotion(timelineSeriesId: string | null): {
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
-
     const lastId = lastTimelineSeriesId.current;
 
     if (frame === null || lastId === timelineSeriesId) {

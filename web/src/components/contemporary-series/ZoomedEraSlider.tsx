@@ -7,13 +7,11 @@
  */
 
 import { type ReactNode, useRef } from "react";
+import SelectedSeriesCard from "@/components/contemporary-series/SelectedSeriesCard";
 import TimelineGrid from "@/components/contemporary-series/TimelineGrid";
 import { useStuckBar } from "@/components/contemporary-series/use-stuck-bar";
-import CrossFade from "@/components/motion/CrossFade";
+import ZoomedEraHead from "@/components/contemporary-series/ZoomedEraHead";
 import type { EraScale } from "@/lib/era/scale";
-import { getWindowPositions } from "@/lib/era/window";
-import { formatYearWithoutUnit } from "@/lib/format";
-import { listYearTicks } from "@/lib/map/timeline-bar";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ZoomedEraSliderProps = EraScale & {
@@ -62,42 +60,16 @@ export default function ZoomedEraSlider({
     selectedSeriesId: selectedSeries.id,
   });
 
-  const frame = selectedSeries.timeRange;
-  const { start, end } = getWindowPositions({
-    window: frame,
-    eras,
-    presentEnd,
-  });
-  const startPercent = start * 100;
-  const endPercent = end * 100;
-  const ticks = listYearTicks(frame);
-  const grid = { ticks, frame, hoveredRange };
-
+  const grid = (
+    <TimelineGrid selectedSeries={selectedSeries} hoveredRange={hoveredRange} />
+  );
   const selectedCard = (
-    <>
-      {/* 上端に留められるよう、横棒をカードの外に置き、下の余白を負にしてカードの上端に重ねる。 */}
-      <div
-        ref={barRef}
-        aria-hidden="true"
-        data-selected-bar
-        className="group/bar sticky top-[calc(var(--sticky-top,0rem)+var(--timeline-head-height))] z-3 -mb-3 h-1 overflow-hidden"
-      >
-        {/* 角の丸みがカードの角と揃うよう、横棒より高い要素の上端だけを見せる。 */}
-        <div className="h-2 rounded-t-lg bg-selected transition-[border-radius] duration-200 ease-out group-data-stuck/bar:rounded-t-none motion-reduce:transition-none" />
-      </div>
-      {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
-      <div
-        ref={cardRef}
-        data-selected-card
-        // 横棒だけが留まって角の丸みが取れるのと同時に、隠れ始めた行と同じ薄さにする。
-        className="relative flex transition-opacity duration-140 data-clipping:opacity-18 motion-reduce:transition-none items-center gap-2 rounded-lg border border-selected-rule bg-selected-fill pt-2 pr-1.5 pb-1 pl-3.5 text-[0.9rem] leading-6 font-bold text-heading"
-      >
-        <span data-appear-on-select className="min-w-0 grow truncate py-0.5">
-          {selectedSeries.title}
-        </span>
-        {selectedAction}
-      </div>
-    </>
+    <SelectedSeriesCard
+      title={selectedSeries.title}
+      action={selectedAction}
+      barRef={barRef}
+      cardRef={cardRef}
+    />
   );
 
   return (
@@ -115,75 +87,25 @@ export default function ZoomedEraSlider({
         data-testid="zoomed-era-head"
         className="sticky top-(--sticky-top,0rem) z-3 -mt-1.5 bg-paper pt-1.5"
       >
-        <div className="relative h-5 overflow-hidden rounded-t-md border border-rule">
-          <div className="absolute inset-0">
-            {eras.map((era, index) => (
-              <div
-                key={era.id}
-                style={{
-                  left: `${(index / eras.length) * 100}%`,
-                  width: `${100 / eras.length}%`,
-                }}
-                className="absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-fill-subtle px-0.5 text-[0.625rem] whitespace-nowrap text-ink-muted/75 last:border-r-0"
-              >
-                {era.label}
-              </div>
-            ))}
-          </div>
-          <div
-            data-testid="zoomed-era-window"
-            style={{
-              left: `${startPercent}%`,
-              width: `${endPercent - startPercent}%`,
-            }}
-            className="era-slider-window absolute inset-y-0 transition-[left,width] duration-400 ease-in-out motion-reduce:transition-none"
-          />
-        </div>
-
-        {/* SVG の多角形の頂点は CSS で動かせないので、切り抜きの形で台形を描く。 */}
-        <div
-          style={{
-            clipPath: `polygon(${startPercent}% 0%, ${endPercent}% 0%, 100% 100%, 0% 100%)`,
-          }}
-          className="h-3 bg-selected-range transition-[clip-path] duration-400 ease-in-out motion-reduce:transition-none"
+        <ZoomedEraHead
+          eras={eras}
+          presentEnd={presentEnd}
+          selectedSeries={selectedSeries}
         />
-        <div
-          data-testid="zoomed-era-years"
-          className="relative h-5.5 text-[0.625rem] text-ink-muted tabular-nums"
-        >
-          <CrossFade
-            swapKey={`${frame.start}-${frame.end}`}
-            className="flex items-center justify-between"
-          >
-            <span>{formatYearWithoutUnit(frame.start)}</span>
-            {ticks.map(({ year, left }) => (
-              <span
-                key={year}
-                style={{ left: `${left * 100}%` }}
-                className="absolute -translate-x-1/2"
-              >
-                {formatYearWithoutUnit(year)}
-              </span>
-            ))}
-            {frame.end !== frame.start && (
-              <span>{formatYearWithoutUnit(frame.end)}</span>
-            )}
-          </CrossFade>
-        </div>
       </div>
 
       <div
         ref={plotRef}
         className={`relative flex flex-col gap-2 ${isSelectedCardSticky ? "" : "pt-0.5"}`}
       >
-        <TimelineGrid {...grid} />
+        {grid}
         {isSelectedCardSticky ? (
           // 下を通る行がカードの角や透けた地から見えないよう、不透明な地を敷き、隠れた縦線と帯を描き直す。
           <div
             ref={stickyCardRef}
             className="sticky top-[calc(var(--sticky-top,0rem)+var(--timeline-head-height))] z-2 -mb-1 flex flex-col gap-2 bg-paper pt-0.5 pb-1"
           >
-            <TimelineGrid {...grid} />
+            {grid}
             {selectedCard}
           </div>
         ) : (
