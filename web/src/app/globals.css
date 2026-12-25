@@ -518,20 +518,17 @@
     visibility 0s linear 0s;
 }
 
-/* 縦のスクロールで行が隠れている間、隠れる境目（`ScrollFrame` の上端か、`StickyHeader` の下端）に薄い線と影を出す。
-   影が境目より上へ掛からないよう、要素を境目より上に置き、下へ出た分だけを描く。
+/* 縦のスクロールで行が隠れている間、隠れる境目（`ScrollFrame` の上端か、`StickyHeader` の下端）から下へ、行を背景の色へぼかす。
+   暗い影は、背景と同じ白のカードの上で汚れに見えるので使わない。
    境目が親の要素の上端でなければ、親の上端からの距離を `--scroll-edge-top` に渡す。 */
 [data-scroll-edge] {
   position: absolute;
   inset-inline: 0;
-  top: calc(var(--scroll-edge-top, 0px) - 2rem);
+  top: var(--scroll-edge-top, 0px);
   z-index: 20;
-  height: calc(2rem + 1px);
-  clip-path: inset(2rem 0 -2rem);
+  height: 1.5rem;
   pointer-events: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
-  box-shadow: 0 0.375rem 1.25rem
-    color-mix(in srgb, var(--color-ink) 22%, transparent);
+  background: linear-gradient(to bottom, var(--color-paper), transparent);
   opacity: 0;
   transition: opacity 180ms ease;
 }

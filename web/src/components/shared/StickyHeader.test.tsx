@@ -26,7 +26,7 @@ function renderInSection(hasEdge: boolean) {
   };
 }
 
-it("区画の中身が見出しの下へ隠れている間だけ、見出しの下端の影を出す", () => {
+it("区画の中身が見出しの下へ隠れている間だけ、見出しの下のぼかしを出す", () => {
   const { container, scrollTo } = renderInSection(true);
   const edge = container.querySelector("[data-scroll-edge]");
 
@@ -39,7 +39,7 @@ it("区画の中身が見出しの下へ隠れている間だけ、見出しの�
   expect(edge).toHaveAttribute("data-scrolled", "false");
 });
 
-it("hasEdge が false なら、影の要素を置かない", () => {
+it("hasEdge が false なら、ぼかしの要素を置かない", () => {
   const { container } = renderInSection(false);
 
   expect(container.querySelector("[data-scroll-edge]")).toBeNull();

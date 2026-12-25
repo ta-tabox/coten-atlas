@@ -264,7 +264,7 @@ export default function SeriesDetailSheetBody({
           aria-label={selected.label}
           className="[--sticky-top:2.5rem] in-data-sheet-content-overflow:min-h-full"
         >
-          {/* 同じ時代の年表は、自分の見出しをタブの行の下に留め、隠れる行を薄くするので、影を重ねない。 */}
+          {/* 同じ時代の年表は、自分の見出しをタブの行の下に留め、隠れる行を薄くするので、ぼかしを重ねない。 */}
           <StickyHeader hasEdge={selected.id !== "contemporary"}>
             <SeriesDetailTabs
               tabs={shownSections}

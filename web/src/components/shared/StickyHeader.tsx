@@ -1,20 +1,20 @@
 "use client";
 
 /**
- * スクロールしても上端に留まる区画の見出しと、中身が見出しの下へ隠れている間だけ見出しの下端に出す線と影を描く部品を置く。
+ * スクロールしても上端に留まる区画の見出しと、中身が見出しの下へ隠れている間だけ見出しのすぐ下で中身をぼかす部品を置く。
  * 見出しの中身と余白は持たず、使う側が渡す。
- * 線と影の見た目は `globals.css` の `[data-scroll-edge]` が持つ。
+ * ぼかしの見た目は `globals.css` の `[data-scroll-edge]` が持つ。
  */
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
-/** 見出しが区画の上端からこの距離（px）より離れたら、中身が隠れ始めたと見なす値で、区画の上の罫線と端数の揺れでは影を出さない大きさにする。 */
+/** 見出しが区画の上端からこの距離（px）より離れたら、中身が隠れ始めたと見なす値で、区画の上の罫線と端数の揺れではぼかしを出さない大きさにする。 */
 const HIDING_THRESHOLD_PX = 2;
 
 type StickyHeaderProps = {
   /** 見出しの余白と、中身の並べ方を決める Tailwind のクラス。 */
   className?: string;
-  /** 中身が隠れている間に、線と影を出すか。 */
+  /** 中身が隠れている間に、見出しのすぐ下で中身をぼかすか。 */
   hasEdge?: boolean;
   children: ReactNode;
 };
@@ -58,7 +58,7 @@ export default function StickyHeader({
           aria-hidden="true"
           data-scroll-edge
           data-scrolled={isHiding}
-          className="[--scroll-edge-top:calc(100%-1px)]"
+          className="[--scroll-edge-top:100%]"
         />
       )}
     </div>
