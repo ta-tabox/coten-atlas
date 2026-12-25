@@ -13,6 +13,9 @@ const COLOR_CLASS_NAMES = {
   secondary: "bg-fill hover:bg-ink/10 hover:text-ink active:bg-ink/14",
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",
+  // 下の地図が透けないよう、ホバーと押下の色も不透明にする。
+  floating:
+    "bg-paper text-ink shadow-sm hover:bg-[color-mix(in_oklab,var(--color-ink)_6%,var(--color-paper))] active:bg-[color-mix(in_oklab,var(--color-ink)_12%,var(--color-paper))]",
   // 短く押しても地が見えるよう、押した瞬間だけは移り変わりを付けずに地を出す。
   tertiary: "text-link hover:bg-fill active:bg-ink/10 active:duration-0",
 } as const;
@@ -26,7 +29,7 @@ const SIZE_CLASS_NAMES = {
 
 type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
   /** 省くと `secondary`（副）になる。 */
-  variant?: "primary" | "secondary" | "tertiary";
+  variant?: "primary" | "secondary" | "tertiary" | "floating";
   /** `icon` は、文字を出さずにアイコンだけを入れる、`small` と同じ高さの円。 */
   size: keyof typeof SIZE_CLASS_NAMES;
   /**
@@ -40,7 +43,7 @@ type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
 
 /**
  * 角の丸い、枠の無いボタンを描く。
- * 副のボタンの地は半透明なので、地図の上に置くときは、使う側が不透明な地の要素で包む。
+ * 副と三つ目のボタンの地は半透明なので、地図の上には `floating` を置くか、使う側が地の要素で包む。
  */
 export default function Button({
   variant = "secondary",

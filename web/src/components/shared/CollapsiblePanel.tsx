@@ -65,14 +65,15 @@ export default function CollapsiblePanel({
         {children}
       </aside>
       {!isPresent && (
-        // 副のボタンの地は半透明なので、下の地図が透けないよう、不透明な白い地に載せる。
-        <div
-          className={`flex animate-panel-in rounded-full bg-paper shadow-sm motion-reduce:animate-none ${originClassName}`}
+        <Button
+          variant="floating"
+          size="medium"
+          onClick={onOpen}
+          aria-expanded={false}
+          className={`animate-panel-in motion-reduce:animate-none ${originClassName}`}
         >
-          <Button size="medium" onClick={onOpen} aria-expanded={false}>
-            {openLabel}
-          </Button>
-        </div>
+          {openLabel}
+        </Button>
       )}
     </>
   );
