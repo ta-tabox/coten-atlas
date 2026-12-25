@@ -10,23 +10,14 @@ import PanelLeftCloseIcon from "@/components/icons/PanelLeftCloseIcon";
 import PanelRightCloseIcon from "@/components/icons/PanelRightCloseIcon";
 import Button from "@/components/shared/Button";
 
-/** 閉じる向きの名前と、その向きのアイコンとマウスを載せたときにアイコンをずらす向き。 */
-const COLLAPSE_DIRECTIONS = {
-  left: {
-    Icon: PanelLeftCloseIcon,
-    hoverShift: "group-hover:-translate-x-0.5",
-  },
-  right: {
-    Icon: PanelRightCloseIcon,
-    hoverShift: "group-hover:translate-x-0.5",
-  },
-  down: {
-    Icon: ChevronDownIcon,
-    hoverShift: "group-hover:translate-y-0.5",
-  },
+/** 閉じる向きごとのアイコン。 */
+const COLLAPSE_ICONS = {
+  left: PanelLeftCloseIcon,
+  right: PanelRightCloseIcon,
+  down: ChevronDownIcon,
 } as const;
 
-export type CollapseDirection = keyof typeof COLLAPSE_DIRECTIONS;
+export type CollapseDirection = keyof typeof COLLAPSE_ICONS;
 
 type CollapseButtonProps = {
   /** 画面に文字を出さないので、読み上げの名前になる文。 */
@@ -37,14 +28,14 @@ type CollapseButtonProps = {
   isExpanded?: boolean;
 };
 
-/** `direction` の向きのアイコンを、押すと `onClick` を呼ぶボタンで描き、マウスを載せるとアイコンをその向きへ少しずらす。 */
+/** `direction` の向きのアイコンを、押すと `onClick` を呼ぶボタンで描く。 */
 export default function CollapseButton({
   label,
   direction,
   onClick,
   isExpanded,
 }: CollapseButtonProps) {
-  const { Icon, hoverShift } = COLLAPSE_DIRECTIONS[direction];
+  const Icon = COLLAPSE_ICONS[direction];
 
   return (
     <Button
@@ -53,11 +44,8 @@ export default function CollapseButton({
       aria-label={label}
       aria-expanded={isExpanded}
       data-collapse-direction={direction}
-      className="group"
     >
-      <Icon
-        className={`size-5 transition-transform duration-200 ease-tap motion-reduce:transition-none ${hoverShift}`}
-      />
+      <Icon className="size-5" />
     </Button>
   );
 }
