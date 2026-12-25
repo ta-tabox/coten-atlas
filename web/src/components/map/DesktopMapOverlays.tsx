@@ -110,11 +110,14 @@ export default function DesktopMapOverlays({
             </p>
           </div>
         ) : (
-          <DesktopEraSlider
-            {...eraSliderValues}
-            selectedSeries={detail?.series ?? null}
-            onDeselect={onDeselect}
-          />
+          // スライダーの下端の年は小さく薄い文字で、枠の余白のままだと下だけ広く見えるので、その分を詰める。
+          <div className="-mb-1">
+            <DesktopEraSlider
+              {...eraSliderValues}
+              selectedSeries={detail?.series ?? null}
+              onDeselect={onDeselect}
+            />
+          </div>
         )}
       </HeightMotionBox>
       {/* 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。 */}
