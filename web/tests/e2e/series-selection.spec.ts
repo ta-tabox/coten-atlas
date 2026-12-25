@@ -84,7 +84,9 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
 
   await expect(contemporarySection(page)).toBeVisible();
 
-  await page.getByRole("button", { name: "選択を解除" }).click();
+  await contemporarySection(page)
+    .getByRole("button", { name: "選択を解除" })
+    .click();
   await expect(contemporarySection(page)).toHaveCount(0);
   await expect(pausedNote).toHaveCount(0);
   await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);

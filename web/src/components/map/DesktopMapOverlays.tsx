@@ -64,6 +64,7 @@ export default function DesktopMapOverlays({
           adjacentSeries: detail.adjacentSeries,
           eras: eraSliderValues.eras,
           presentEnd: eraSliderValues.presentEnd,
+          onDeselect,
         }
       : null;
 

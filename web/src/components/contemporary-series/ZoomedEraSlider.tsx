@@ -19,6 +19,8 @@ type ZoomedEraSliderProps = EraScale & {
   selectedSeries: TimedSeries;
   /** 下段に、選択中のシリーズの上端から縦の帯で示す期間で、示さなければ null。 */
   hoveredRange: SeriesTimeRange | null;
+  /** 下段の選択中のシリーズの右端に置く操作。 */
+  selectedAction: ReactNode;
   /**
    * 下段の選択中のシリーズの下に並べる中身。
    * 年の縦線がすき間に見え、横棒を目盛りと揃えられるよう、下段の横幅いっぱいに置く。
@@ -36,6 +38,7 @@ export default function ZoomedEraSlider({
   presentEnd,
   selectedSeries,
   hoveredRange,
+  selectedAction,
   children,
 }: ZoomedEraSliderProps) {
   const plotRef = useRef<HTMLDivElement>(null);
@@ -155,9 +158,12 @@ export default function ZoomedEraSlider({
             <div
               ref={cardRef}
               data-selected-card
-              className="relative truncate rounded-lg border border-selected-rule bg-selected-fill px-3.5 pt-2.5 pb-2 text-[0.9rem] leading-6 font-bold text-heading"
+              className="relative flex items-center gap-2 rounded-lg border border-selected-rule bg-selected-fill pt-2 pr-1.5 pb-1 pl-3.5 text-[0.9rem] leading-6 font-bold text-heading"
             >
-              {selectedSeries.title}
+              <span className="min-w-0 grow truncate py-0.5">
+                {selectedSeries.title}
+              </span>
+              {selectedAction}
             </div>
             {children}
           </div>

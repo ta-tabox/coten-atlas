@@ -60,6 +60,7 @@ const CONTEMPORARY = {
   adjacentSeries: { before: null, after: null },
   eras: [{ id: "ancient", label: "古代", start: -800, end: 550 }],
   presentEnd: 2026,
+  onDeselect: () => true,
 } satisfies ComponentProps<typeof SeriesPanel>["contemporary"];
 
 /** 選択中に、タグの絞り込みの列の代わりに出す文。 */
@@ -285,6 +286,23 @@ describe("SeriesPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: /老子・荘子/ }));
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(ROUSHI.id);
+  });
+
+  it("年表の選択中のシリーズの × を押すと、onDeselect を呼ぶ", () => {
+    const onDeselect = vi.fn(() => true);
+
+    render(
+      <OpenableSeriesPanel
+        contemporary={{ ...CONTEMPORARY, onDeselect }}
+        seriesOnMap={SERIES_ON_MAP}
+        selectedSeriesId={SPARTA.id}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "選択を解除" }));
+
+    expect(onDeselect).toHaveBeenCalledOnce();
   });
 
   it("選択を外すと、年表と一文を、地図の区画とタグの列に入れ替える", () => {

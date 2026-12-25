@@ -10,6 +10,7 @@ import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesC
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggle";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
+import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
 import type { EraScale } from "@/lib/era/scale";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
@@ -18,6 +19,11 @@ type ContemporarySeriesSectionProps = ContemporarySeriesValues &
   EraScale & {
     selectedSeries: TimedSeries;
     onSelect: (seriesId: string) => void;
+    /**
+     * 選択中のシリーズのカードに置く × のボタンの処理で、置かなければ null。
+     * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+     */
+    onDeselect: (() => boolean) | null;
   };
 
 /**
@@ -31,6 +37,7 @@ export default function ContemporarySeriesSection({
   eras,
   presentEnd,
   onSelect,
+  onDeselect,
 }: ContemporarySeriesSectionProps) {
   const [hoveredRange, setHoveredRange] = useState<SeriesTimeRange | null>(
     null,
@@ -55,6 +62,14 @@ export default function ContemporarySeriesSection({
         presentEnd={presentEnd}
         selectedSeries={selectedSeries}
         hoveredRange={hoveredRange}
+        selectedAction={
+          onDeselect !== null && (
+            <SeriesDeselectButton
+              onDeselect={onDeselect}
+              className="size-7 border border-selected-rule bg-paper hover:border-selected"
+            />
+          )
+        }
       >
         {contemporarySeries.length > 0 && (
           <ContemporarySeriesList
