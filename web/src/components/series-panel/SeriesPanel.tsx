@@ -9,12 +9,12 @@
  */
 
 import { type ComponentProps, useId } from "react";
-import { useReorderMotion } from "@/components/motion/use-reorder-motion";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterSwitch from "@/components/series-panel/SeriesPanelTagFilterSwitch";
+import { usePanelBodyMotion } from "@/components/series-panel/use-panel-body-motion";
 import CollapseButton from "@/components/shared/CollapseButton";
 import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
 
@@ -38,7 +38,7 @@ type SeriesPanelProps = SeriesListValues & {
 
 /**
  * 区画を切り替えるタブとタグの絞り込みと区画を、左の端へ閉じるパネルに並べて描く。
- * `contemporary` が null でなければ、区画の代わりに同じ時代のシリーズの年表を出し、一覧の行と同じ現れる動きで替える。
+ * `contemporary` が null でなければ、区画の代わりに同じ時代のシリーズの年表を出し、押した行を年表の選択中のシリーズの位置まで滑らせて替える。
  */
 export default function SeriesPanel({
   contemporary,
@@ -50,9 +50,9 @@ export default function SeriesPanel({
   ...list
 }: SeriesPanelProps) {
   const titleId = useId();
-  const bodyFrameRef = useReorderMotion<HTMLDivElement>();
   // 年表の中で別のシリーズへ選択を移したときも、スクロールの位置を引き継がずに描き直す。
   const bodyKey = contemporary?.selectedSeries.id ?? "list";
+  const { frameRef, onClickCapture } = usePanelBodyMotion(bodyKey);
 
   return (
     <div data-series-panel className="flex min-h-0 flex-col">
@@ -93,12 +93,12 @@ export default function SeriesPanel({
         </div>
 
         <SeriesPanelTagFilterSwitch {...list} />
-        <div ref={bodyFrameRef} className="flex min-h-0 flex-col">
-          <div
-            key={bodyKey}
-            data-reorder-key={bodyKey}
-            className="flex min-h-0 flex-col"
-          >
+        <div
+          ref={frameRef}
+          onClickCapture={onClickCapture}
+          className="flex min-h-0 flex-col"
+        >
+          <div key={bodyKey} className="flex min-h-0 flex-col">
             {contemporary === null ? (
               <SeriesPanelBody {...list} onSelect={onSelect} />
             ) : (
