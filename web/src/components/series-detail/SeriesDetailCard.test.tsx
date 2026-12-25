@@ -588,7 +588,7 @@ describe("SeriesDetailCard", () => {
     const button = screen.getByRole("button", { name: /オスマン帝国/ });
 
     expect(button.querySelector("[data-shared-tags]")?.textContent).toBe(
-      "共有するタグ 帝政・遊牧",
+      "共有するタグ #帝政 #遊牧",
     );
   });
 

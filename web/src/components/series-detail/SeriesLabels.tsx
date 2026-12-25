@@ -4,12 +4,12 @@
  * 札を押したときの絞り込みは持たない。
  */
 
+import SeriesTag from "@/components/series/SeriesTag";
 import { REGION_NONE, type Series } from "@/lib/schema/series";
 
 /**
  * `region` の札を先頭に、`tags` の札を `series.json` の順に並べる。
  * `region` が `地域なし` のときは `region` の札を出さない。
- * `tags` の札は、画面にだけ頭に「#」を付け、読み上げには含めない。
  */
 export default function SeriesLabels({ series }: { series: Series }) {
   const regionLabel = series.region === REGION_NONE ? [] : [series.region];
@@ -25,9 +25,8 @@ export default function SeriesLabels({ series }: { series: Series }) {
         </li>
       ))}
       {series.tags.map((tag) => (
-        <li key={tag} data-label="tag" className="text-ink-muted">
-          <span aria-hidden="true">#</span>
-          {tag}
+        <li key={tag} data-label="tag">
+          <SeriesTag tag={tag} />
         </li>
       ))}
     </ul>
