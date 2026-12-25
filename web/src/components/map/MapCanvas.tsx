@@ -274,6 +274,11 @@ export default function MapCanvas({
     setSelectedSeriesId(null),
   );
 
+  // 地図の上の解除のボタンも、解除すると消えるので、波が見える間だけ待たせる。
+  const { press: clearTagsAfterPress } = useDelayedPress<void>(() =>
+    setSelectedTags([]),
+  );
+
   /**
    * 地図のクリックが当たった代表点が 1 シリーズなら、そのシリーズを選ぶ。
    * 2 シリーズ以上が重なっているか、どの代表点にも当たらなければ、選択を変えない。
@@ -486,6 +491,7 @@ export default function MapCanvas({
           onDetailCardOpenChange={setIsDetailCardOpen}
           onSelect={selectAfterPress}
           onDeselect={() => deselectAfterPress()}
+          onTagsClear={() => clearTagsAfterPress()}
         />
       ) : (
         <MobileMapSheet
@@ -503,6 +509,7 @@ export default function MapCanvas({
           detail={detail}
           onSelect={selectAfterPress}
           onDeselect={() => deselectAfterPress()}
+          onTagsClear={() => clearTagsAfterPress()}
         />
       )}
 

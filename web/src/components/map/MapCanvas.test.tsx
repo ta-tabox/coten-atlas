@@ -1042,7 +1042,11 @@ describe("MapCanvas", () => {
     expect(isClearShown()).toBe(false);
 
     act(() => seriesPanelProps().onOpenChange(false));
-    act(() => getChildProps(TagFilterClearButton).onClear());
+    vi.useFakeTimers();
+    act(() => {
+      getChildProps(TagFilterClearButton).onClear();
+    });
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
     expect(isClearShown()).toBe(false);
     expect(seriesPanelProps().selectedTags).toEqual([]);
   });

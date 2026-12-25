@@ -49,13 +49,10 @@ export default function SeriesPanelTagFilterRow({
           onOpenChange={onTagFilterOpenChange}
           isFiltering={isFiltering}
         />
-        {/* 地の無い間も文字の右端が下の列の右端に揃うよう、ボタンの横の余白の分だけ右へ出す。 */}
-        <div className="-mr-2.5">
-          <TagFilterClearButton
-            isShown={isFiltering}
-            onClear={() => changeTagsAfterPress([])}
-          />
-        </div>
+        <TagFilterClearButton
+          isShown={isFiltering}
+          onClear={() => changeTagsAfterPress([])}
+        />
       </div>
       <SeriesPanelTagFilterDrawer
         isOpen={isTagFilterOpen}

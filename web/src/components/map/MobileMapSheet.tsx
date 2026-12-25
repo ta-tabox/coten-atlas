@@ -48,6 +48,11 @@ type MobileMapSheetProps = {
   onSelect: (seriesId: string) => void;
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
+  /**
+   * 地図の上のボタンでタグの絞り込みを解除する処理。
+   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   */
+  onTagsClear: () => boolean;
 };
 
 /** 一覧のシートと、選択があれば詳細のシートを描き、選択の有無でどちらを出すかを決める。 */
@@ -66,6 +71,7 @@ export default function MobileMapSheet({
   detail,
   onSelect,
   onDeselect,
+  onTagsClear,
 }: MobileMapSheetProps) {
   const isDetailShown = detail !== null;
 
@@ -90,7 +96,7 @@ export default function MobileMapSheet({
         <TagFilterClearButton
           hasBackdrop
           isShown={isClearButtonShown}
-          onClear={() => list.onSelectedTagsChange([])}
+          onClear={onTagsClear}
         />
       </div>
 
