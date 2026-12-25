@@ -7,15 +7,18 @@
  */
 
 import { type ReactNode, useRef } from "react";
+import TimelineHoverBand from "@/components/contemporary-series/TimelineHoverBand";
 import { useStuckBar } from "@/components/contemporary-series/use-stuck-bar";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";
 import { listYearTicks } from "@/lib/map/timeline-bar";
-import type { TimedSeries } from "@/lib/schema/series";
+import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ZoomedEraSliderProps = EraScale & {
   selectedSeries: TimedSeries;
+  /** 下段に、選択中のシリーズの上端から縦の帯で示す期間で、示さなければ null。 */
+  hoveredRange: SeriesTimeRange | null;
   /**
    * 下段の選択中のシリーズの下に並べる中身。
    * 年の縦線がすき間に見え、横棒を目盛りと揃えられるよう、下段の横幅いっぱいに置く。
@@ -32,6 +35,7 @@ export default function ZoomedEraSlider({
   eras,
   presentEnd,
   selectedSeries,
+  hoveredRange,
   children,
 }: ZoomedEraSliderProps) {
   const plotRef = useRef<HTMLDivElement>(null);
@@ -99,7 +103,7 @@ export default function ZoomedEraSlider({
         </svg>
       </div>
 
-      <div className="rounded-b-lg border border-t-0 border-rule bg-paper px-2 pb-2">
+      <div className="rounded-b-lg border border-t-0 border-rule bg-paper px-2">
         <div className="sticky top-(--sticky-top,0rem) z-3 -mx-2 bg-paper px-2">
           <div
             aria-hidden="true"
@@ -122,7 +126,8 @@ export default function ZoomedEraSlider({
           </div>
         </div>
 
-        <div ref={plotRef} className="relative flex flex-col gap-2 pt-2">
+        {/* 選択中のシリーズの横棒が目盛りにつながって見えるよう、間の余白は縦線の端がわずかに見える分だけにする。 */}
+        <div className="relative pt-0.5">
           {ticks.map(({ year, left }) => (
             <div
               key={year}
@@ -131,25 +136,31 @@ export default function ZoomedEraSlider({
               className="absolute inset-y-0 w-px bg-rule"
             />
           ))}
-          {/* 上端に留められるよう、横棒をカードの外に置き、下の余白を負にしてカードの上端に重ねる。 */}
-          <div
-            ref={barRef}
-            aria-hidden="true"
-            data-selected-bar
-            className="group/bar sticky top-[calc(var(--sticky-top,0rem)+1.375rem)] z-3 -mb-3 h-1 overflow-hidden"
-          >
-            {/* 角の丸みがカードの角と揃うよう、横棒より高い要素の上端だけを見せる。 */}
-            <div className="h-2 rounded-t-lg bg-selected transition-[border-radius] duration-200 ease-out group-data-stuck/bar:rounded-t-none motion-reduce:transition-none" />
+          <div ref={plotRef} className="relative flex flex-col gap-2 pb-2">
+            {/* 帯の角が選択中のカードの丸い角からはみ出さないよう、同じ丸みの枠で切り抜く。 */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-lg">
+              <TimelineHoverBand range={hoveredRange} frame={frame} />
+            </div>
+            {/* 上端に留められるよう、横棒をカードの外に置き、下の余白を負にしてカードの上端に重ねる。 */}
+            <div
+              ref={barRef}
+              aria-hidden="true"
+              data-selected-bar
+              className="group/bar sticky top-[calc(var(--sticky-top,0rem)+1.375rem)] z-3 -mb-3 h-1 overflow-hidden"
+            >
+              {/* 角の丸みがカードの角と揃うよう、横棒より高い要素の上端だけを見せる。 */}
+              <div className="h-2 rounded-t-lg bg-selected transition-[border-radius] duration-200 ease-out group-data-stuck/bar:rounded-t-none motion-reduce:transition-none" />
+            </div>
+            {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
+            <div
+              ref={cardRef}
+              data-selected-card
+              className="relative truncate rounded-lg border border-selected-rule bg-selected-fill px-3.5 pt-2.5 pb-2 text-[0.9rem] leading-6 font-bold text-heading"
+            >
+              {selectedSeries.title}
+            </div>
+            {children}
           </div>
-          {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
-          <div
-            ref={cardRef}
-            data-selected-card
-            className="relative truncate rounded-lg border border-selected-rule bg-selected-fill px-3.5 pt-2.5 pb-2 text-[0.9rem] leading-6 font-bold text-heading"
-          >
-            {selectedSeries.title}
-          </div>
-          {children}
         </div>
       </div>
     </div>

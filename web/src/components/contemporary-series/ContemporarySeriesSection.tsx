@@ -12,7 +12,7 @@ import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggl
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
 import type { EraScale } from "@/lib/era/scale";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
-import type { TimedSeries } from "@/lib/schema/series";
+import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ContemporarySeriesSectionProps = ContemporarySeriesValues &
   EraScale & {
@@ -32,6 +32,9 @@ export default function ContemporarySeriesSection({
   presentEnd,
   onSelect,
 }: ContemporarySeriesSectionProps) {
+  const [hoveredRange, setHoveredRange] = useState<SeriesTimeRange | null>(
+    null,
+  );
   const [isByStartYear, setIsByStartYear] = useState(false);
   const { start, end } = selectedSeries.timeRange;
 
@@ -51,6 +54,7 @@ export default function ContemporarySeriesSection({
         eras={eras}
         presentEnd={presentEnd}
         selectedSeries={selectedSeries}
+        hoveredRange={hoveredRange}
       >
         {contemporarySeries.length > 0 && (
           <ContemporarySeriesList
@@ -58,6 +62,7 @@ export default function ContemporarySeriesSection({
             isByStartYear={isByStartYear}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}
+            onHoverChange={setHoveredRange}
           />
         )}
       </ZoomedEraSlider>

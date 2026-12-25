@@ -169,7 +169,7 @@ test("詳細カードを閉じると「詳細を開く」のボタンが残り�
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(title);
 });
 
-test("年表の行にマウスを載せると、行の横棒と同じ位置に、選択中のシリーズの下端から縦の帯が出て、ほかの行は横棒だけが薄くなり、離すと帯が消える", async ({
+test("年表の行にマウスを載せると、行の横棒と同じ位置に、選択中のシリーズの上端から縦の帯が出て、ほかの行は横棒だけが薄くなり、離すと帯が消える", async ({
   page,
 }) => {
   await page
@@ -206,10 +206,7 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
     .boundingBox();
 
   expect(bandBox?.x).toBeCloseTo(barBox?.x ?? Number.NaN, 0);
-  expect(bandBox?.y).toBeCloseTo(
-    (selectedCardBox?.y ?? Number.NaN) + (selectedCardBox?.height ?? 0),
-    0,
-  );
+  expect(bandBox?.y).toBeCloseTo(selectedCardBox?.y ?? Number.NaN, 0);
 
   await page.mouse.move(0, 0);
 
