@@ -15,7 +15,7 @@ import {
   useDelayedPress,
 } from "@/components/motion/use-delayed-press";
 import SeriesCandidateRow from "@/components/series-candidates/SeriesCandidateRow";
-import type { AnchorSide } from "@/lib/map/anchor-side";
+import type { AnchorSide } from "@/lib/anchor/anchor-side";
 import type { Series } from "@/lib/schema/series";
 
 type SeriesCandidateCardProps = {

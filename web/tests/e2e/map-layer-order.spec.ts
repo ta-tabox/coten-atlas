@@ -6,7 +6,11 @@
 
 import type http from "node:http";
 import { expect, type JSHandle, type Page, test } from "@playwright/test";
-import { getMapInstance, type MapInstance } from "@scripts/e2e";
+import {
+  getMapInstance,
+  getOnMapSeriesCards,
+  type MapInstance,
+} from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import {
   CLUSTER_CIRCLE_LAYER,
@@ -75,11 +79,7 @@ async function openList(page: Page): Promise<void> {
 
 /** 地図に出ているシリーズの一覧の、`index` 番目の行を押して選択する。 */
 async function selectSeriesAt(page: Page, index: number): Promise<void> {
-  await page
-    .getByRole("region", { name: /地図に出ているシリーズ/ })
-    .locator("li button")
-    .nth(index)
-    .click();
+  await getOnMapSeriesCards(page).nth(index).click();
   await expect(page).toHaveURL(/series=/);
 }
 

@@ -6,6 +6,7 @@
  */
 
 import { expect, type Page, test } from "@playwright/test";
+import { getOnMapSeriesCards } from "@scripts/e2e";
 import { exportRoot, observe } from "@scripts/smoke";
 
 const VIEWPORTS = [
@@ -113,11 +114,7 @@ for (const viewport of VIEWPORTS) {
         return;
       }
 
-      await seriesPanel
-        .getByRole("region", { name: /地図に出ているシリーズ/ })
-        .locator("li button")
-        .first()
-        .click();
+      await getOnMapSeriesCards(seriesPanel).first().click();
       await expect(detailCard).toBeVisible();
 
       expect((await getRect(seriesPanel)).y).toBeGreaterThanOrEqual(

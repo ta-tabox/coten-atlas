@@ -7,6 +7,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { getOnMapSeriesCards } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
@@ -83,10 +84,7 @@ async function withSheetPage(
 
   try {
     const sheet = page.getByTestId("bottom-sheet");
-    const listItem = sheet
-      .getByRole("region", { name: /地図に出ているシリーズ/ })
-      .locator("li button")
-      .first();
+    const listItem = getOnMapSeriesCards(sheet).first();
 
     await run({
       size,

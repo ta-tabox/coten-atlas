@@ -21,7 +21,7 @@ type SeriesCardProps = {
 
 /**
  * 名前（`title`）を 1 行に描き、押すと `onPress` を呼んで、押した位置から波を出す。
- * 名前がカードの幅に収まらなければ末尾を省略し、全文はマウスを載せると出るツールチップ（`title` 属性）で示す。
+ * 名前がカードの幅に収まらなければ末尾を省略する。
  * 選択中なら、文字の色に加えて、枠の色・地の色・名前の左の赤い点・太字で示す。
  * 選択中でないカードは、右端に山形を出す。
  */
@@ -42,7 +42,6 @@ export default function SeriesCard({
     <button
       type="button"
       onClick={press}
-      title={title}
       aria-current={isSelected ? "true" : undefined}
       className={`group relative w-full cursor-pointer overflow-hidden rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-selected bg-selected-fill pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-point"}`}
     >

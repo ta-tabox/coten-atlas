@@ -52,14 +52,6 @@ describe("SeriesPanelItem", () => {
     expect(screen.queryByText(/\d+年/)).toBeNull();
   });
 
-  it("マウスを載せるとシリーズの名前の全文が出るように、title 属性を付ける", () => {
-    render(
-      <SeriesPanelItem series={SPARTA} isSelected={false} onSelect={vi.fn()} />,
-    );
-
-    expect(screen.getByRole("button")).toHaveAttribute("title", "スパルタ");
-  });
-
   it("押すと、シリーズの id を渡して onSelect を呼ぶ", () => {
     const onSelect = vi.fn();
 

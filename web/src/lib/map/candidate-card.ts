@@ -6,7 +6,7 @@ import {
   type AnchorSide,
   getAnchorSide,
   type HorizontalRange,
-} from "@/lib/map/anchor-side";
+} from "@/lib/anchor/anchor-side";
 
 /** 候補の一覧の吹き出しの幅（px）。 */
 export const CANDIDATE_CARD_WIDTH_PX = 288;

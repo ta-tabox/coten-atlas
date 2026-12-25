@@ -7,6 +7,7 @@
  */
 
 import { expect, type Locator, test } from "@playwright/test";
+import { getOnMapSeriesCards } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /**
@@ -51,11 +52,7 @@ test("一覧でシリーズを選ぶと、飛び散る粒はシート・一覧�
         .click();
     }
 
-    await page
-      .getByRole("region", { name: /地図に出ているシリーズ/ })
-      .locator("li button")
-      .first()
-      .click();
+    await getOnMapSeriesCards(page).first().click();
 
     // 粒の要素は `LONGEST_DURATION_MS` が過ぎると消えるので、重ねる部品より先に順位を読む。
     const particleOrder = await getStackingOrder(

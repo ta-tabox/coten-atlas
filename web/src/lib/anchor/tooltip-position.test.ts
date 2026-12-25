@@ -3,7 +3,7 @@ import {
   getTooltipLeft,
   getTooltipTop,
   TOOLTIP_MARGIN_PX,
-} from "@/lib/map/tooltip-position";
+} from "@/lib/anchor/tooltip-position";
 
 /** 左右に隠れる幅の無い、幅 390px の画面。 */
 const PHONE = { start: 0, end: 390 };
@@ -16,7 +16,7 @@ describe("getTooltipLeft", () => {
     expect(getTooltipLeft(900, 100, range)).toBe(912 - 100 - TOOLTIP_MARGIN_PX);
   });
 
-  it("画面に収まるとき、代表点の水平の中央に置く", () => {
+  it("画面に収まるとき、指す点の水平の中央に置く", () => {
     expect(getTooltipLeft(200, 100, PHONE)).toBe(150);
   });
 
@@ -34,7 +34,7 @@ describe("getTooltipLeft", () => {
 });
 
 describe("getTooltipTop", () => {
-  it("上に収まるとき、代表点から間隔と高さだけ上へ置く", () => {
+  it("上に収まるとき、指す点から間隔と高さだけ上へ置く", () => {
     expect(
       getTooltipTop({
         pointY: 300,
@@ -46,7 +46,7 @@ describe("getTooltipTop", () => {
     ).toBe(248);
   });
 
-  it("上端が使えない高さに食い込むとき、代表点から間隔だけ下へ置く", () => {
+  it("上端が使えない高さに食い込むとき、指す点から間隔だけ下へ置く", () => {
     expect(
       getTooltipTop({
         pointY: 80,
