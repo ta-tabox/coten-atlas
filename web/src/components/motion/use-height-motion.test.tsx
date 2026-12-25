@@ -125,6 +125,32 @@ describe("useHeightMotion", () => {
     expect(motion.startTime).toBe(120);
   });
 
+  it("描画の合間に高さが変わっていると、変わった後の高さから動かす", () => {
+    let notifyResize = () => {};
+
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          notifyResize = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+
+    const redraw = renderBox();
+
+    contentHeight = 180;
+    notifyResize();
+    redraw(300);
+
+    expect(animate).toHaveBeenCalledExactlyOnceWith(
+      heightFrames(180, 300),
+      expect.anything(),
+    );
+  });
+
   it("非表示から戻った描画では動かさない", () => {
     const redraw = renderBox();
 

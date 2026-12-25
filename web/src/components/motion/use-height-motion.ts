@@ -5,12 +5,12 @@
  * 中身の動きは持たず、中身を描く部品が決める。
  */
 
-import { type RefObject, useLayoutEffect, useRef } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { REORDER_MS } from "@/components/motion/use-reorder-motion";
 import { EASE_TAP } from "@/lib/motion/tokens";
 
-/** 描画の後に測った要素の高さと、測ったときの画面の大きさ（px）。 */
+/** 動いていない間に測った要素の高さと、測ったときの画面の大きさ（px）。 */
 type Measurement = {
   height: number;
   viewportWidth: number;
@@ -83,6 +83,27 @@ export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
   const elementRef = useRef<T>(null);
   const lastMeasurement = useRef<Measurement | null>(null);
   const animation = useRef<Animation | null>(null);
+
+  // タグの絞り込みの列の開閉のように、描画の合間に CSS の動きで変わった高さも覚え、次の描画で古い高さへ戻さない。
+  useEffect(() => {
+    const element = elementRef.current;
+
+    // jsdom は `ResizeObserver` を持たない。
+    if (element === null || typeof ResizeObserver === "undefined") {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      // このフックが動かしている間の高さは、中身に合う高さでない。
+      if (animation.current?.playState !== "running") {
+        lastMeasurement.current = measure(element);
+      }
+    });
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
 
   // 画面に出る前に前の高さへ戻すので、`useEffect` でなく `useLayoutEffect` で走らせる。
   useLayoutEffect(() => {

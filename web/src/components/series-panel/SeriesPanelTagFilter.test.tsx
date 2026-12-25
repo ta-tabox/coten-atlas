@@ -1,12 +1,11 @@
 /**
- * 検証するのは、props のタグと絞り込みに使っているタグから何が表示され、タグと解除のボタンの押下が何を返すかである。
+ * 検証するのは、props のタグと絞り込みに使っているタグから何が表示され、タグの押下が何を返すかである。
  * どのタグをどの順に並べるかは `@/lib/map/tag-filter.test.ts` が検証する。
  */
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter";
 
 /** 絞り込まずに描くときの props。 */
@@ -18,14 +17,6 @@ const PROPS: ComponentProps<typeof SeriesPanelTagFilter> = {
   selectedTags: [],
   onSelectedTagsChange: () => {},
 };
-
-/** 名前が `name` のボタンを押し、押した結果を反映するまで待つ時間を進める。 */
-function pressButton(name: string | RegExp): void {
-  vi.useFakeTimers();
-  fireEvent.click(screen.getByRole("button", { name }));
-  act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-  vi.useRealTimers();
-}
 
 describe("SeriesPanelTagFilter", () => {
   it("開閉のボタンを持たず、タグのボタンを tags の順に、タグの名前だけを名前にして並べる", () => {
@@ -48,7 +39,7 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
-    pressButton(/戦争/);
+    fireEvent.click(screen.getByRole("button", { name: "戦争" }));
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([
       "人物",
@@ -79,30 +70,9 @@ describe("SeriesPanelTagFilter", () => {
         onSelectedTagsChange={onSelectedTagsChange}
       />,
     );
-    pressButton(/戦争/);
+    fireEvent.click(screen.getByRole("button", { name: "戦争" }));
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["人物"]);
-  });
-
-  it("絞り込んでいなければ、解除のボタンを出さない", () => {
-    render(<SeriesPanelTagFilter {...PROPS} />);
-
-    expect(screen.queryByRole("button", { name: "絞り込みを解除" })).toBeNull();
-  });
-
-  it("解除のボタンを押すと、空配列を渡して onSelectedTagsChange を呼ぶ", () => {
-    const onSelectedTagsChange = vi.fn();
-
-    render(
-      <SeriesPanelTagFilter
-        {...PROPS}
-        selectedTags={["戦争", "人物"]}
-        onSelectedTagsChange={onSelectedTagsChange}
-      />,
-    );
-    pressButton("絞り込みを解除");
-
-    expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([]);
   });
 
   it("tags が空なら、並べるタグが無いことを文で言う", () => {

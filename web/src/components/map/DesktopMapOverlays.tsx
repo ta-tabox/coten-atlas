@@ -6,7 +6,6 @@
  */
 
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
-import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import HeightMotionBox from "@/components/motion/HeightMotionBox";
 import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
 import type {
@@ -16,6 +15,7 @@ import type {
 } from "@/components/screen/layout-values";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
+import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 
 type DesktopMapOverlaysProps = {
   list: SeriesListValues;
@@ -58,6 +58,7 @@ export default function DesktopMapOverlays({
       {/* 解除のボタンは「シリーズ一覧を開く」のボタンの下に置き、開く一覧パネルが上に重なって隠すよう、一覧パネルより先に描く。 */}
       <div className="absolute top-header left-4 z-(--z-panel) mt-16">
         <TagFilterClearButton
+          hasBackdrop
           isShown={isClearButtonShown}
           onClear={() => list.onSelectedTagsChange([])}
         />

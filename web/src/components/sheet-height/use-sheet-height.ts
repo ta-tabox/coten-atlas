@@ -51,7 +51,6 @@ type UseSheetHeightArgs = {
   handleRowRef: ElementRef;
   headingRowRef: ElementRef;
   eraContentRef: ElementRef;
-  tagFilterRowRef: ElementRef;
 };
 
 /**
@@ -64,7 +63,6 @@ export function useSheetHeight({
   handleRowRef,
   headingRowRef,
   eraContentRef,
-  tagFilterRowRef,
 }: UseSheetHeightArgs) {
   const [measured, setMeasured] = useState<
     MeasuredSheetHeights & { isContentOverflowing: boolean }
@@ -86,11 +84,7 @@ export function useSheetHeight({
     const heights = measureSheetHeights({
       sheet,
       handleRow,
-      eraStageRows: [
-        headingRowRef.current,
-        eraContentRef.current,
-        tagFilterRowRef.current,
-      ],
+      eraStageRows: [headingRowRef.current, eraContentRef.current],
     });
 
     const next = {
@@ -106,7 +100,7 @@ export function useSheetHeight({
         ? previous
         : next,
     );
-  }, [sheetRef, handleRowRef, headingRowRef, eraContentRef, tagFilterRowRef]);
+  }, [sheetRef, handleRowRef, headingRowRef, eraContentRef]);
 
   // 測った値が変わらなければ state を変えないので、描画のたびに測っても再描画を繰り返さない。
   useLayoutEffect(measure);
