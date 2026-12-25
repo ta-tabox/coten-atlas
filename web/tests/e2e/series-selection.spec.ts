@@ -73,6 +73,8 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
     "タグの絞り込みは、選択を解除すると戻ります。",
   );
 
+  // タグの列は、初めは閉じている。
+  await page.getByRole("button", { name: "タグで絞り込む" }).click();
   await tags.locator("[aria-pressed]").first().click();
   await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
 
