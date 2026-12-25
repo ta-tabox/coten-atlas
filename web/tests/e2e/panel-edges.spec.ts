@@ -1,5 +1,5 @@
 /**
- * 一覧パネル（デスクトップの幅）と一覧のシート（スマホの幅）で、中身の左右の端が縦の一本の線に揃うかを、一覧がスクロールするときとしないときの両方で見る。
+ * 一覧パネルと詳細カード（デスクトップの幅）と、一覧のシート（スマホの幅）で、中身の左右の端が縦の一本の線に揃うかを、一覧がスクロールするときとしないときの両方で見る。
  * スクロールバーは `e2e-desktop` では場所を取り、スマホの条件では重なって出るので、両方の設定を通る。
  */
 
@@ -142,6 +142,35 @@ test("デスクトップの幅で、見出し・モードのタブ・タグの�
     await expectAligned({
       left: [heading, tabs, timeline, selectedCard],
       right: [collapseButton, tabs, timeline, selectedCard],
+    });
+  } finally {
+    server.close();
+  }
+});
+
+test("デスクトップの幅の詳細カードで、題名と閉じるボタンの端が、エピソードの行の端と揃う", async ({
+  page,
+}) => {
+  test.skip(getViewport(page).width < 768, "詳細カードはデスクトップの幅だけ");
+
+  const server = await openExport(page, exportRoot(), { pagePath: "/" });
+
+  try {
+    await getOnMapSeriesCards(page).first().click();
+
+    const closeButton = page.getByRole("button", { name: "詳細を閉じる" });
+    const card = page.getByRole("complementary").filter({ has: closeButton });
+    const title = card.getByRole("heading", { level: 2 });
+    const episode = card
+      .locator("[data-scroll-frame]")
+      .getByRole("listitem")
+      .first();
+
+    await expect(episode).toBeVisible();
+    expect((await getScrollState(episode)).scrollbarPx).toBeGreaterThan(0);
+    await expectAligned({
+      left: [title, episode],
+      right: [closeButton, episode],
     });
   } finally {
     server.close();
