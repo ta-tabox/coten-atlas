@@ -38,10 +38,10 @@ function renderBox() {
 function stubRunningMotion(height: number) {
   const motion = {
     playState: "running",
-    currentTime: 120,
+    startTime: 120 as number | null,
     cancel: vi.fn(() => {
       movingHeight = null;
-      motion.currentTime = 0;
+      motion.startTime = null;
     }),
     play: vi.fn(),
   };
@@ -113,7 +113,7 @@ describe("useHeightMotion", () => {
     );
   });
 
-  it("動きの途中に高さの変わらない描画が挟まると、動きを続きから再生する", () => {
+  it("動きの途中に高さの変わらない描画が挟まっても、動きの始まった時刻を変えない", () => {
     const redraw = renderBox();
     const motion = stubRunningMotion(220);
 
@@ -122,7 +122,7 @@ describe("useHeightMotion", () => {
 
     expect(animate).toHaveBeenCalledOnce();
     expect(motion.play).toHaveBeenCalledOnce();
-    expect(motion.currentTime).toBe(120);
+    expect(motion.startTime).toBe(120);
   });
 
   it("非表示から戻った描画では動かさない", () => {

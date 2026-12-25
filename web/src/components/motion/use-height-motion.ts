@@ -42,27 +42,32 @@ function isSameViewport(before: Measurement, current: Measurement): boolean {
 }
 
 /**
- * `motion` が動きの途中なら止めて、止める前に見えていた高さ（px）と、止めた所から動かし直す関数を返す。
+ * `animation` が動きの途中なら止めて、止める前に見えていた高さ（px）と、止めなかったときと同じ進み具合で動かし直す関数を返す。
  * 動きの途中でなければ null を返す。
  */
-function stopMotion(
+function stopAnimation(
   element: HTMLElement,
-  motion: Animation | null,
+  animation: Animation | null,
 ): { visibleHeight: number; resume: () => void } | null {
-  if (motion?.playState !== "running") {
+  if (animation?.playState !== "running") {
     return null;
   }
 
   const visibleHeight = element.offsetHeight;
-  const elapsed = motion.currentTime;
+  const { startTime } = animation;
 
-  motion.cancel();
+  animation.cancel();
 
   return {
     visibleHeight,
     resume: () => {
-      motion.play();
-      motion.currentTime = elapsed;
+      animation.play();
+
+      // 再生した位置のほうを戻すと、再生が次のフレームから始まり、地図の移動中のように毎フレーム描き直す間は動きが進まない。
+      // 始まる前に止めた動きは、始まった時刻を持たない。
+      if (startTime !== null) {
+        animation.startTime = startTime;
+      }
     },
   };
 }
@@ -77,7 +82,7 @@ function stopMotion(
 export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
   const elementRef = useRef<T>(null);
   const lastMeasurement = useRef<Measurement | null>(null);
-  const motion = useRef<Animation | null>(null);
+  const animation = useRef<Animation | null>(null);
 
   // 画面に出る前に前の高さへ戻すので、`useEffect` でなく `useLayoutEffect` で走らせる。
   useLayoutEffect(() => {
@@ -88,7 +93,7 @@ export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
     }
 
     // 動きの途中は動いている高さが測られるので、中身に合う高さは動きを止めてから測る。
-    const stopped = stopMotion(element, motion.current);
+    const stopped = stopAnimation(element, animation.current);
     const before = lastMeasurement.current;
     const current = measure(element);
 
@@ -104,14 +109,14 @@ export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
     }
 
     if (before.height === current.height) {
-      // 高さに関わらない描画では、止めた動きを続きから再生する。
+      // 高さに関わらない描画では、止めた動きを、始まった時刻を変えずに再生する。
       stopped?.resume();
 
       return;
     }
 
     // jsdom の要素は `animate` を持たない。
-    motion.current =
+    animation.current =
       element.animate?.(
         [
           {

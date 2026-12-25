@@ -4,10 +4,11 @@
  * 中身が渡されると角から広がって現れ、中身が無くなると、最後の中身を描き続けたまま縮んで消える枠の部品を置く。
  * 例: シリーズを選ぶと詳細カードが広がって現れ、選択が外れると、直前まで出していたカードを縮めてから取り除く。
  *
- * 中身が残ったまま開閉する部品は、この枠で囲まず `usePresenceMotion` を直に使う。
+ * 閉じている間も中身を残して開閉するパネルは、この枠でなく `CollapsiblePanel` で囲む。
  */
 
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { useLastChildren } from "@/components/motion/use-last-children";
 import { usePresenceMotion } from "@/components/motion/use-presence-motion";
 
 type PresenceMotionBoxProps = {
@@ -28,13 +29,7 @@ export default function PresenceMotionBox({
   const { isPresent, motionClassName, motionProps } = usePresenceMotion(
     children !== null,
   );
-  const lastChildren = useRef(children);
-
-  useLayoutEffect(() => {
-    if (children !== null) {
-      lastChildren.current = children;
-    }
-  });
+  const shownChildren = useLastChildren(children);
 
   if (!isPresent) {
     return null;
@@ -42,7 +37,7 @@ export default function PresenceMotionBox({
 
   return (
     <div {...motionProps} className={`${className} ${motionClassName}`}>
-      {children ?? lastChildren.current}
+      {shownChildren}
     </div>
   );
 }

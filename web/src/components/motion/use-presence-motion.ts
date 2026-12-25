@@ -6,6 +6,7 @@
  *
  * 出すかの値だけを見るので、ボタン・モードの切り替え・ブラウザの戻るのどれで値が変わっても、同じ動きになる。
  * 動きの形と時間は `globals.css` の `--animate-sheet-expand`・`--animate-sheet-collapse` が持つ。
+ * 返す値をすべて同じ枠に付けないと閉じた枠が残るので、画面の部品はこのフックを直に使わず、`CollapsiblePanel` か `PresenceMotionBox` で囲む。
  * 広がる元の角（`origin-*`）と、消えた後に何を置くかは、使う部品が持つ。
  */
 
