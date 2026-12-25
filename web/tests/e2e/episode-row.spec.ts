@@ -1,0 +1,106 @@
+/**
+ * エピソードの行の題の左端が「近い主題」のカードと揃うかと、配信の URL を持たない回を押すと出る文を、スマホとデスクトップの幅で見る。
+ * 配信サービスのリンクの開閉は持たず、`mobile-sheet.spec.ts` が持つ。
+ *
+ * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
+ */
+
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { exportRoot, getViewport, openExport } from "@scripts/smoke";
+
+/** エピソードと近い主題のどちらも持つシリーズの id。 */
+const SERIES_ID = "wrightkyodai";
+
+/** シリーズ `SERIES_ID` を選んだ画面を開き、`run` へ詳細の要素と、スマホの幅かを渡して、終わったら配信を止める。 */
+async function withDetail(
+  page: Page,
+  run: (detail: Locator, isMobile: boolean) => Promise<void>,
+): Promise<void> {
+  const isMobile = getViewport(page).width < 768;
+  const server = await openExport(page, exportRoot(), {
+    pagePath: `/?series=${SERIES_ID}`,
+  });
+
+  try {
+    const detail = isMobile
+      ? page.getByTestId("detail-sheet")
+      : page.getByRole("complementary").filter({
+          has: page.getByRole("button", { name: "詳細を閉じる" }),
+        });
+
+    await expect(detail.locator("[data-episode-title]").first()).toBeVisible();
+    await run(detail, isMobile);
+  } finally {
+    server.close();
+  }
+}
+
+/** `locator` の最初の要素が見えるまで待ち、`locator` のすべての要素の文字の左端の位置（px）を、重複を除いて返す。 */
+async function getTextLefts(locator: Locator): Promise<number[]> {
+  await expect(locator.first()).toBeVisible();
+
+  const lefts = await locator.evaluateAll((elements) =>
+    elements.map((element) => {
+      const range = document.createRange();
+
+      range.selectNodeContents(element);
+
+      return range.getBoundingClientRect().left;
+    }),
+  );
+
+  return [...new Set(lefts)];
+}
+
+test("エピソードの題の左端は「近い主題」のカードの文字の左端と同じ位置にあり、タブを切り替えて戻しても動かない", async ({
+  page,
+}) => {
+  await withDetail(page, async (detail, isMobile) => {
+    const episodeTitles = detail.locator("[data-episode-title]");
+    const relatedTitles = detail.locator("[data-series-title]");
+    // デスクトップの詳細カードはタブを持たず、二つの一覧を縦に並べる。
+    const showTab = async (name: string) => {
+      if (isMobile) {
+        await detail
+          .locator("[data-detail-tabs] button", { hasText: name })
+          .click();
+      }
+    };
+
+    const episodeLefts = await getTextLefts(episodeTitles);
+
+    expect(episodeLefts).toHaveLength(1);
+
+    await showTab("近い主題");
+    expect(await getTextLefts(relatedTitles)).toEqual(episodeLefts);
+
+    await showTab("エピソード");
+    expect(await getTextLefts(episodeTitles)).toEqual(episodeLefts);
+  });
+});
+
+test("配信の URL を持たない回を押すと、聴けるリンクが無いことを伝える文が画面の中に出る", async ({
+  page,
+}) => {
+  await page.route("**/catalog/episodes.json", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+
+    await route.fulfill({
+      response,
+      body: body.replace(/"links":\s*\{[^}]*\}/g, '"links": {}'),
+    });
+  });
+
+  await withDetail(page, async (detail) => {
+    const row = detail.locator("ol > li").first().getByRole("button");
+
+    await expect(row.locator("svg")).toHaveCount(0);
+    await row.click();
+
+    const popover = detail.locator("[data-listen-popover]:popover-open");
+
+    await expect(popover).toHaveText("この回を聴けるリンクはありません。");
+    await expect(popover).toBeInViewport({ ratio: 1 });
+  });
+});

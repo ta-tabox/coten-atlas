@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * エピソード 1 回を、回の番号と括弧を外した題号の 1 行として描く部品を置く。
+ * エピソード 1 回を、回の番号と括弧を外した題号を持つ枠付きのボタンとして描く部品を置く。
  * 配信基盤のリンクは行に置かず、行を押すと `ListenLinksPopover` が行の右下に重ねて出す。
  */
 
@@ -27,9 +27,10 @@ type EpisodeRowProps = {
 };
 
 /**
- * 回の番号を題の左に小さく出し、題号は括弧を外して 2 行で切らずに全文を出す。
+ * 回の番号を行の左上の角の札に出し、題号は括弧を外して 2 行で切らずに全文を出す。
  * ブラウザの `title` の吹き出しは出るまでの待ち時間をページから変えられないので、行には `title` 属性を付けず、括弧を残した全文の題号は読み上げ用の文にだけ置く。
  *
+ * 枠・角丸・左右の余白は、タブの切り替えで題の左端がずれないよう、「近い主題」のカード（`SeriesCard`）と同じ値にする。
  * 配信基盤の URL を 1 つも持たない回は、ヘッドホンのアイコンを付けず、押すとリンクの代わりに、聴けるリンクが無いことを伝える文を出す。
  */
 export default function EpisodeRow({
@@ -45,24 +46,6 @@ export default function EpisodeRow({
   );
   const hasLinks = PLATFORMS.some(
     (platform) => episode.links[platform] !== undefined,
-  );
-
-  const content = (
-    <>
-      <span
-        aria-hidden="true"
-        className="w-5 flex-none pt-0.5 text-right text-[0.75rem] text-ink-muted tabular-nums"
-      >
-        {episodeNumber}
-      </span>
-      <span aria-hidden="true" className="min-w-0 flex-1">
-        {titleWithoutBrackets}
-      </span>
-      {hasLinks && (
-        <HeadphonesIcon className="size-4 flex-none self-center text-ink-muted group-hover:text-point group-data-open:text-point" />
-      )}
-      <span className="sr-only">{episode.title}</span>
-    </>
   );
 
   /**
@@ -101,9 +84,24 @@ export default function EpisodeRow({
         popoverTarget={popoverId}
         onClick={press}
         data-open={isOpen || undefined}
-        className="group relative flex w-full cursor-pointer gap-2 overflow-hidden rounded-control border border-transparent py-2 pr-2 pl-1 text-left hover:bg-fill data-open:border-rule data-open:bg-fill focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+        className={`group relative block w-full cursor-pointer overflow-hidden rounded-control border border-rule bg-paper pr-9 pb-2.5 pl-3.5 text-left hover:border-point data-open:border-point focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
       >
-        {content}
+        {episodeNumber !== null && (
+          <span
+            aria-hidden="true"
+            data-episode-number
+            className="absolute top-0 left-0 flex h-4.25 min-w-6 items-center justify-center rounded-br-md bg-fill px-1.75 text-[0.625rem] leading-none font-semibold text-ink-muted tabular-nums"
+          >
+            {episodeNumber}
+          </span>
+        )}
+        <span aria-hidden="true" data-episode-title className="block">
+          {titleWithoutBrackets}
+        </span>
+        {hasLinks && (
+          <HeadphonesIcon className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted group-hover:text-point group-data-open:text-point" />
+        )}
+        <span className="sr-only">{episode.title}</span>
         <PressRipple origin={ripple} onEnd={clearRipple} />
       </button>
       <ListenLinksPopover

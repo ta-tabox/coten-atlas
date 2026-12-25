@@ -45,7 +45,7 @@ export default function EpisodeList({
   }
 
   return (
-    <ol className="flex flex-col gap-1 text-[0.9rem]">
+    <ol className="flex flex-col gap-1.5 text-[0.9rem]">
       {state.episodes.map((episode) => (
         <li key={episode.guid}>
           <EpisodeRow episode={episode} onBeforeOpenLinks={onBeforeOpenLinks} />

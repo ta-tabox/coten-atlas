@@ -274,7 +274,7 @@ describe("SeriesDetailCard", () => {
     expect(labels.queryAllByRole("link")).toEqual([]);
   });
 
-  it("回の行は、題号から先頭と末尾の括弧を外して出し、回の番号を題の左に出す", () => {
+  it("回の行は、題号から先頭と末尾の括弧を外して出し、枠の中の左上の角の札に回の番号を出す", () => {
     const row = renderEpisodeRow(
       [
         toFixtureEpisode({
@@ -287,7 +287,12 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(within(row).getByText("最強の兵士")).toBeVisible();
-    expect(within(row).getByText("5")).toBeVisible();
+    expect(within(row).getByRole("button")).toHaveClass("border-rule");
+
+    const numberTag = within(row).getByText("5");
+
+    expect(numberTag).toBeVisible();
+    expect(numberTag).toHaveClass("absolute", "top-0", "left-0");
   });
 
   it("回の行は、title 属性を持たず、括弧を残した全文の題号を読み上げの名前に持つ", () => {
@@ -318,6 +323,21 @@ describe("SeriesDetailCard", () => {
     expect(screen.getByRole("button", { name: title })).not.toHaveAttribute(
       "title",
     );
+  });
+
+  it("題号の先頭に番号の括弧が無い回の行は、番号の札を出さない", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-special",
+          title: "＜特別編＞スパルタを歩く",
+          links: { spotify: SPOTIFY_EPISODE_URL },
+        }),
+      ],
+      "＜特別編＞スパルタを歩く",
+    );
+
+    expect(row.querySelector("[data-episode-number]")).toBeNull();
   });
 
   it("配信リンクを持たない回の行も、title 属性を持たず、全文の題号を読み上げの名前に持つ", () => {
