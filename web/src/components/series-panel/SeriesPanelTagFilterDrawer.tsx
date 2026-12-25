@@ -26,7 +26,7 @@ export default function SeriesPanelTagFilterDrawer({
   return (
     <div data-tag-filter-drawer data-open={isOpen} inert={!isOpen}>
       <div className="min-h-0 overflow-hidden">
-        <div className="px-4 pt-1 pb-2">
+        <div className="px-panel-inset pt-1 pb-2">
           <SeriesPanelTagFilter {...filter} />
         </div>
       </div>

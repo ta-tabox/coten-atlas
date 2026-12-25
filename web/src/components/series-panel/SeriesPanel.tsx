@@ -69,7 +69,7 @@ export default function SeriesPanel({
         labelledBy={titleId}
         className="w-[min(26rem,calc(100vw-25rem))] py-3 leading-[1.6]"
       >
-        <header className="flex items-center gap-3 px-4">
+        <header className="flex items-center gap-3 px-panel-inset">
           <h2
             id={titleId}
             className="grow font-heading text-[1.05rem] font-bold text-heading"
@@ -87,7 +87,7 @@ export default function SeriesPanel({
           )}
         </header>
 
-        <div className="shrink-0 px-4 py-2">
+        <div className="shrink-0 px-panel-inset py-2">
           <SeriesListModeSwitch
             isCrossThemeOpen={list.isCrossThemeOpen}
             seriesOnMapCount={list.seriesOnMap.length}

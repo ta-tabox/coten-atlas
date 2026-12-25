@@ -43,7 +43,7 @@ export default function SeriesPanelTagFilterRow({
       inert={selectedSeriesId !== null}
       className={`shrink-0 transition-opacity duration-200 motion-reduce:transition-none ${selectedSeriesId === null ? "" : "opacity-40"}`}
     >
-      <div className="flex items-center justify-between gap-2 px-4 pb-1">
+      <div className="flex items-center justify-between gap-2 px-panel-inset pb-1">
         <SeriesPanelTagFilterToggle
           isOpen={isTagFilterOpen}
           onOpenChange={onTagFilterOpenChange}
