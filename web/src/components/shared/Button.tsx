@@ -9,7 +9,9 @@ import type { ComponentProps } from "react";
 
 /** 種類と状態ごとの、地と文字の色。 */
 const COLOR_CLASS_NAMES = {
-  primary: "bg-point text-paper hover:opacity-90 active:opacity-80",
+  // 波の青は青い地の上で見えないので、波を白くする。
+  primary:
+    "bg-point text-paper hover:opacity-90 active:opacity-80 **:data-press-ripple:bg-paper/30",
   secondary: "bg-fill hover:bg-ink/10 hover:text-ink active:bg-ink/14",
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",

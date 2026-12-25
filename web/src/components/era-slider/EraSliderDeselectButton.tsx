@@ -31,7 +31,12 @@ export default function EraSliderDeselectButton({
   }
 
   return (
-    <Button size="small" onClick={press} className="relative overflow-hidden">
+    <Button
+      variant="primary"
+      size="small"
+      onClick={press}
+      className="relative overflow-hidden"
+    >
       選択を解除
       <PressRipple origin={ripple} onEnd={clearRipple} />
     </Button>
