@@ -14,6 +14,13 @@ import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 let server: http.Server | undefined;
 
+/** 選択が無い間の一覧パネルに並ぶ、地図に出ているシリーズの行を返す。 */
+function onMapItems(page: Page): Locator {
+  return page
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem");
+}
+
 /** 選択中の一覧パネルに出る、同じ時代の年表の区画を返す。 */
 function contemporarySection(page: Page): Locator {
   return page.getByRole("region", { name: "同じ時代のシリーズ" });
@@ -37,9 +44,7 @@ test.afterEach(() => {
 test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、一覧が同じ時代の年表に替わる", async ({
   page,
 }) => {
-  const items = page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem");
+  const items = onMapItems(page);
 
   const item = items.first().getByRole("button");
   const label = (await item.textContent()) ?? "";
@@ -66,9 +71,7 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
   page,
 }) => {
   const tags = page.getByRole("list", { name: "タグで絞り込む" });
-  const rows = page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem");
+  const rows = onMapItems(page);
   const pausedNote = page.getByText(
     "タグの絞り込みは、選択を解除すると戻ります。",
   );
@@ -98,12 +101,7 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
 test("年表を下まで読んでシリーズを押すと、選択がそのシリーズへ移り、並べる順のトグルと era の帯を残したまま、年表が先頭から出る", async ({
   page,
 }) => {
-  await page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem")
-    .first()
-    .getByRole("button")
-    .click();
+  await onMapItems(page).first().getByRole("button").click();
 
   const lastRow = contemporarySection(page).getByRole("listitem").last();
 
@@ -166,9 +164,7 @@ test("地図の円を押すと、詳細カードが開く", async ({ page }) => 
 test("詳細カードを閉じると「詳細を開く」のボタンが残り、押すと同じシリーズの詳細カードが開き直す", async ({
   page,
 }) => {
-  const items = page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem");
+  const items = onMapItems(page);
   const label = (await items.first().textContent()) ?? "";
 
   await items.filter({ hasText: label }).getByRole("button").click();
@@ -190,12 +186,7 @@ test("詳細カードを閉じると「詳細を開く」のボタンが残り�
 test("年表の行にマウスを載せると、行の横棒と同じ位置に、選択中のシリーズの上端から縦の帯が出て、ほかの行は横棒だけが薄くなり、離すと帯が消える", async ({
   page,
 }) => {
-  await page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem")
-    .first()
-    .getByRole("button")
-    .click();
+  await onMapItems(page).first().getByRole("button").click();
 
   const section = contemporarySection(page);
   const rows = section.getByRole("listitem").getByRole("button");
@@ -236,12 +227,7 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
 test("年表を下まで読み進めても、era の帯と目盛りと選択中のシリーズのカードがパネルの上に残り、カードの下に隠れ始めた行だけが薄くなる", async ({
   page,
 }) => {
-  await page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem")
-    .first()
-    .getByRole("button")
-    .click();
+  await onMapItems(page).first().getByRole("button").click();
 
   const section = contemporarySection(page);
   const card = section.locator("[data-selected-card]");
