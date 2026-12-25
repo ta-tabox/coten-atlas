@@ -3,6 +3,7 @@
 /**
  * 要素にマウスを載せるかキーボードでフォーカスすると、載せた要素かフォーカスした要素の上に短い文字を出すツールチップの部品を置く。
  * 地図の代表点のツールチップは持たず、`SeriesTooltipOverlay` が持つ。
+ * 見た目は `TooltipBubble`、出すまでの待ちは `useTooltipDelay` が持ち、どちらも地図の代表点のツールチップと共有する。
  *
  * ツールチップは `popover="manual"` で最前面に出すので、スクロールする枠に切り取られない。
  * 開いている `popover` の中の要素に付けても、開いている `popover` を閉じずに、`popover` の手前に出る。
@@ -13,15 +14,13 @@ import {
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import TooltipBubble from "@/components/tooltip/TooltipBubble";
+import { useTooltipDelay } from "@/components/tooltip/use-tooltip-delay";
 import { getTooltipLeft, getTooltipTop } from "@/lib/map/tooltip-position";
-
-/** マウスを載せてから出すまでの時間（ms）で、通り過ぎただけの要素では出さない長さにする。 */
-const HOVER_DELAY_MS = 100;
 
 /** ツールチップを、付けた要素の上端か下端から離す距離（px）。 */
 const GAP_PX = 6;
@@ -57,20 +56,10 @@ function placeTooltip(tooltip: HTMLElement, anchor: Element): void {
  * タッチでは出さない。
  */
 export default function Tooltip({ text, children }: TooltipProps) {
-  const [isHovered, setIsHovered] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const tooltipRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    if (!isHovered) {
-      return;
-    }
-
-    const timer = setTimeout(() => setIsOpen(true), HOVER_DELAY_MS);
-
-    return () => clearTimeout(timer);
-  }, [isHovered]);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const delay = useTooltipDelay();
 
   // 位置が決まる前のツールチップが一度描かれないよう、`useEffect` でなく `useLayoutEffect` で走らせる。
   useLayoutEffect(() => {
@@ -81,8 +70,6 @@ export default function Tooltip({ text, children }: TooltipProps) {
       return;
     }
 
-    const place = () => placeTooltip(tooltip, anchor);
-
     function closeOnEscape(event: KeyboardEvent): void {
       if (event.key === "Escape") {
         setIsOpen(false);
@@ -90,25 +77,17 @@ export default function Tooltip({ text, children }: TooltipProps) {
     }
 
     tooltip.showPopover();
-    place();
+    placeTooltip(tooltip, anchor);
 
-    // フォーカスが移ると一覧がスクロールして要素が動くので、閉じずに要素を追う。
-    // 一覧のスクロールのイベントは window へ伝播しないので、capture で受ける。
-    window.addEventListener("scroll", place, { capture: true, passive: true });
-    window.addEventListener("resize", place);
     window.addEventListener("keydown", closeOnEscape);
 
-    return () => {
-      window.removeEventListener("scroll", place, { capture: true });
-      window.removeEventListener("resize", place);
-      window.removeEventListener("keydown", closeOnEscape);
-    };
+    return () => window.removeEventListener("keydown", closeOnEscape);
   }, [isOpen]);
 
   /** タッチでは、押した後もツールチップが残るので始めない。 */
   function startHover(event: PointerEvent): void {
     if (event.pointerType !== "touch") {
-      setIsHovered(true);
+      delay.start(() => setIsOpen(true));
     }
   }
 
@@ -120,7 +99,12 @@ export default function Tooltip({ text, children }: TooltipProps) {
   }
 
   function close(): void {
-    setIsHovered(false);
+    delay.cancel();
+
+    if (isOpen) {
+      delay.markHidden();
+    }
+
     setIsOpen(false);
   }
 
@@ -137,15 +121,15 @@ export default function Tooltip({ text, children }: TooltipProps) {
     >
       {children}
       {isOpen && (
-        <span
+        <div
           ref={tooltipRef}
           popover="manual"
           aria-hidden="true"
           data-tooltip
-          className="pointer-events-none inset-auto m-0 w-max max-w-[calc(100vw-1rem)] rounded-control bg-ink px-3 py-1.5 font-body text-[0.8rem] text-paper"
+          className="pointer-events-none inset-auto m-0 w-max max-w-[calc(100vw-1rem)] bg-transparent"
         >
-          {text}
-        </span>
+          <TooltipBubble>{text}</TooltipBubble>
+        </div>
       )}
     </div>
   );

@@ -35,10 +35,6 @@ import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import MapCanvas from "@/components/map/MapCanvas";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
 import SelectionParticles from "@/components/map/motion/SelectionParticles";
-import {
-  TOOLTIP_SHOW_DELAY_MS,
-  TOOLTIP_SKIP_WINDOW_MS,
-} from "@/components/map/pointer/use-hover-tooltip";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -57,6 +53,11 @@ import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFil
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
+import {
+  resetTooltipDelay,
+  TOOLTIP_SHOW_DELAY_MS,
+  TOOLTIP_SKIP_WINDOW_MS,
+} from "@/components/tooltip/use-tooltip-delay";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
@@ -1708,6 +1709,7 @@ describe("MapCanvas（代表点へのホバー）", () => {
   }
 
   beforeEach(() => {
+    resetTooltipDelay();
     map.mockClear();
     stubDesktop(true);
     stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });

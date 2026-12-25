@@ -11,7 +11,7 @@ import type { ComponentType } from "react";
 import ApplePodcastsIcon from "@/components/icons/ApplePodcastsIcon";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import SpotifyIcon from "@/components/icons/SpotifyIcon";
-import Tooltip from "@/components/shared/Tooltip";
+import Tooltip from "@/components/tooltip/Tooltip";
 import type { Episode } from "@/lib/schema/episode";
 import { PLATFORMS, type Platform } from "@/lib/schema/link";
 
