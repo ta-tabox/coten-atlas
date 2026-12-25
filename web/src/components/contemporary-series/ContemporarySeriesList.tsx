@@ -43,6 +43,7 @@ export default function ContemporarySeriesList({
   return (
     <ul
       ref={listRef}
+      data-appear-on-select
       aria-label="同じ時代のシリーズ"
       // 行の間のすき間を通るたびに外れないよう、離れたことは行でなく並びで受ける。
       onPointerLeave={() => onHoverChange(null)}

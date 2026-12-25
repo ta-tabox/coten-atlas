@@ -7,7 +7,10 @@ import type { ComponentProps } from "react";
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import ScrollFrame from "@/components/shared/ScrollFrame";
 
-/** 縦にスクロールする枠の中に年表を置き、区画の名前は画面に出さずに読み上げだけに使う。 */
+/**
+ * 縦にスクロールする枠の中に年表を置き、選択が別のシリーズへ移ると先頭へ戻す。
+ * 区画の名前は画面に出さずに読み上げだけに使う。
+ */
 export default function ContemporarySeriesPanelBody(
   props: ComponentProps<typeof ContemporarySeriesSection>,
 ) {
@@ -17,7 +20,7 @@ export default function ContemporarySeriesPanelBody(
       data-section="contemporary"
       className="flex min-h-0 flex-col"
     >
-      <ScrollFrame className="px-3">
+      <ScrollFrame className="px-3" resetKey={props.selectedSeries.id}>
         <ContemporarySeriesSection {...props} />
       </ScrollFrame>
     </section>

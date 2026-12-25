@@ -107,6 +107,9 @@
   /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
   --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
   --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
+  /* 同じ位置に重ねた前後の中身を、行の並び替え（`REORDER_MS`）と同じ時間で入れ替える。 */
+  --animate-cross-fade-in: cross-fade-in 400ms ease-in-out both;
+  --animate-cross-fade-out: cross-fade-out 400ms ease-in-out forwards;
 
   @keyframes ripple {
     from {
@@ -159,6 +162,18 @@
     to {
       opacity: 0;
       transform: scale(0.5, 0.1);
+    }
+  }
+
+  @keyframes cross-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cross-fade-out {
+    to {
+      opacity: 0;
     }
   }
 

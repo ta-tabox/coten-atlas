@@ -19,37 +19,31 @@ const FADED = { opacity: 0, offset: 0 };
 /** 動かした要素の名前と、最初のコマ。 */
 let animated: { name: string | undefined; from: Keyframe }[] = [];
 
-/**
- * `selectedId` のシリーズを選んだ年表に当たる、目盛り・カード・横棒・行を描く。
- * `hasBar` が false なら、行を一覧の行と同じく横棒の無いものにする。
- */
-function Fixture({
-  selectedId,
-  hasBar = true,
-}: {
-  selectedId: string;
-  hasBar?: boolean;
-}) {
+/** `selectedId` のシリーズを選んだ年表に当たる帯・横棒・カード・行を、`selectedId` が null なら一覧に当たる行を描く。 */
+function Fixture({ selectedId }: { selectedId: string | null }) {
   const { frameRef, onClickCapture } = usePanelBodyMotion(selectedId);
 
   return (
     <div ref={frameRef} onClickCapture={onClickCapture}>
-      <div key={selectedId} data-testid="body">
-        <div data-testid="era" />
-        <div data-testid="years" data-timeline-years />
-        <div data-testid="plot">
+      {selectedId === null ? (
+        <div key="list" data-testid="list">
+          <div data-reorder-key="next">次のシリーズ</div>
+        </div>
+      ) : (
+        <div key="timeline" data-testid="timeline">
+          <div data-testid="era" />
           <div data-testid="bar" data-selected-bar />
           <div data-testid="card" data-selected-card>
+            <span data-testid="title" data-appear-on-select />
             <button type="button" data-testid="deselect">
               ×
             </button>
           </div>
-          <div data-testid="row" data-reorder-key="next">
-            次のシリーズ
-            {hasBar && <span data-timeline-bar />}
+          <div data-testid="rows" data-appear-on-select>
+            <div data-reorder-key="next">次のシリーズ</div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -58,11 +52,6 @@ beforeEach(() => {
   animated = [];
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
-      // 行の横棒は、行の左から 20%、右から 30% を空けた位置に置く。
-      if (this.matches("[data-timeline-bar]")) {
-        return new DOMRect(20, ROW_TOP_PX, 50, 4);
-      }
-
       const y = this.matches("[data-reorder-key]") ? ROW_TOP_PX : CARD_TOP_PX;
 
       return new DOMRect(0, y, 100, 20);
@@ -85,43 +74,53 @@ afterEach(() => {
 });
 
 describe("usePanelBodyMotion", () => {
-  it("押した行のシリーズを選ぶと、カードを行の位置から滑らせ、横棒と目盛りを行の横棒の範囲から広げ、ほかの要素を薄い色から現す", () => {
+  /** 押した行の位置から滑り始める、カードと横棒とカードの中のボタンの動き。 */
+  const transform = `translate(0px, ${ROW_TOP_PX - CARD_TOP_PX}px)`;
+  const slid = [
+    { name: "card", from: expect.objectContaining({ transform }) },
+    { name: "bar", from: { transform } },
+    { name: "deselect", from: { ...FADED, visibility: "hidden" } },
+  ];
+
+  it("年表の行を押すと、カードを行の位置から滑らせ、行だけを薄い色から現し、era の帯は動かさない", () => {
     const { rerender } = render(<Fixture selectedId="first" />);
 
     fireEvent.click(screen.getByText("次のシリーズ"));
     rerender(<Fixture selectedId="next" />);
 
-    const transform = `translate(0px, ${ROW_TOP_PX - CARD_TOP_PX}px)`;
-    const clipPath = "inset(0 30% 0 20%)";
+    expect(animated).toEqual([...slid, { name: "rows", from: FADED }]);
+  });
+
+  it("一覧の行を押すと、カードを行の位置から滑らせ、ほかの要素をすべて薄い色から現す", () => {
+    const { rerender } = render(<Fixture selectedId={null} />);
+
+    fireEvent.click(screen.getByText("次のシリーズ"));
+    rerender(<Fixture selectedId="next" />);
 
     expect(animated).toEqual([
-      { name: "card", from: expect.objectContaining({ transform }) },
-      { name: "bar", from: { transform, clipPath } },
-      { name: "years", from: { clipPath } },
-      { name: "deselect", from: { ...FADED, visibility: "hidden" } },
+      ...slid,
       { name: "era", from: FADED },
-      { name: "row", from: FADED },
+      { name: "rows", from: FADED },
     ]);
   });
 
-  it("横棒の無い一覧の行を押すと、横棒と目盛りを中央から広げる", () => {
-    const { rerender } = render(<Fixture selectedId="first" hasBar={false} />);
-
-    fireEvent.click(screen.getByText("次のシリーズ"));
-    rerender(<Fixture selectedId="next" />);
-
-    expect(animated).toContainEqual({
-      name: "years",
-      from: { clipPath: "inset(0 50% 0 50%)" },
-    });
-  });
-
-  it("行を押さずに選択が変わると、中身の全体を薄い色から現す", () => {
+  it("年表の行を押さずに選択が移ると、カードを滑らせず、題と行を薄い色から現す", () => {
     const { rerender } = render(<Fixture selectedId="first" />);
 
     rerender(<Fixture selectedId="next" />);
 
-    expect(animated).toEqual([{ name: "body", from: FADED }]);
+    expect(animated).toEqual([
+      { name: "title", from: FADED },
+      { name: "rows", from: FADED },
+    ]);
+  });
+
+  it("選択を外すと、一覧の全体を薄い色から現す", () => {
+    const { rerender } = render(<Fixture selectedId="first" />);
+
+    rerender(<Fixture selectedId={null} />);
+
+    expect(animated).toEqual([{ name: "list", from: FADED }]);
   });
 
   it("選択が変わらない描画では動かさない", () => {

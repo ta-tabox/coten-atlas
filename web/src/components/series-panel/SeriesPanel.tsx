@@ -50,9 +50,9 @@ export default function SeriesPanel({
   ...list
 }: SeriesPanelProps) {
   const titleId = useId();
-  // 年表の中で別のシリーズへ選択を移したときも、スクロールの位置を引き継がずに描き直す。
-  const bodyKey = contemporary?.selectedSeries.id ?? "list";
-  const { frameRef, onClickCapture } = usePanelBodyMotion(bodyKey);
+  const { frameRef, onClickCapture } = usePanelBodyMotion(
+    contemporary?.selectedSeries.id ?? null,
+  );
 
   return (
     <div data-series-panel className="flex min-h-0 flex-col">
@@ -98,16 +98,14 @@ export default function SeriesPanel({
           onClickCapture={onClickCapture}
           className="flex min-h-0 flex-col"
         >
-          <div key={bodyKey} className="flex min-h-0 flex-col">
-            {contemporary === null ? (
-              <SeriesPanelBody {...list} onSelect={onSelect} />
-            ) : (
-              <ContemporarySeriesPanelBody
-                {...contemporary}
-                onSelect={onSelect}
-              />
-            )}
-          </div>
+          {contemporary === null ? (
+            <SeriesPanelBody {...list} onSelect={onSelect} />
+          ) : (
+            <ContemporarySeriesPanelBody
+              {...contemporary}
+              onSelect={onSelect}
+            />
+          )}
         </div>
       </CollapsiblePanel>
     </div>

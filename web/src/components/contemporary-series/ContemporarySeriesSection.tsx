@@ -39,11 +39,15 @@ export default function ContemporarySeriesSection({
   onSelect,
   onDeselect,
 }: ContemporarySeriesSectionProps) {
-  const [hoveredRange, setHoveredRange] = useState<SeriesTimeRange | null>(
-    null,
-  );
+  const [hovered, setHovered] = useState<{
+    selectedSeriesId: string;
+    range: SeriesTimeRange | null;
+  } | null>(null);
   const [isByStartYear, setIsByStartYear] = useState(false);
   const { start, end } = selectedSeries.timeRange;
+  // 行を押して選択が移ると、マウスを載せていた行が離れた知らせの無いまま消えるので、前の選択で載せた行の期間は使わない。
+  const hoveredRange =
+    hovered?.selectedSeriesId === selectedSeries.id ? hovered.range : null;
 
   return (
     <div className="flex flex-col gap-2.5 pt-3 pb-1">
@@ -72,18 +76,22 @@ export default function ContemporarySeriesSection({
         }
       >
         {contemporarySeries.length > 0 && (
+          // 別のシリーズへ移ったときは並び替えでないので、行を前の位置から滑らせずに描き直す。
           <ContemporarySeriesList
+            key={selectedSeries.id}
             contemporarySeries={contemporarySeries}
             isByStartYear={isByStartYear}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}
-            onHoverChange={setHoveredRange}
+            onHoverChange={(range) =>
+              setHovered({ selectedSeriesId: selectedSeries.id, range })
+            }
           />
         )}
       </ZoomedEraSlider>
 
       {contemporarySeries.length === 0 && (
-        <div>
+        <div data-appear-on-select>
           <p className="mb-2 text-[0.9rem] text-ink-muted">
             同じ時代のシリーズはありません。
           </p>

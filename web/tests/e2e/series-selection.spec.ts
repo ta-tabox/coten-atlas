@@ -95,7 +95,7 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
   await expect(rows).toHaveText(filteredRows);
 });
 
-test("年表を下まで読んでシリーズを押すと、選択がそのシリーズへ移り、年表が先頭から出る", async ({
+test("年表を下まで読んでシリーズを押すと、選択がそのシリーズへ移り、並べる順のトグルと era の帯を残したまま、年表が先頭から出る", async ({
   page,
 }) => {
   await page
@@ -108,6 +108,16 @@ test("年表を下まで読んでシリーズを押すと、選択がそのシ�
   const lastRow = contemporarySection(page).getByRole("listitem").last();
 
   await lastRow.scrollIntoViewIfNeeded();
+
+  // 作り直された要素は属性を失うので、選択を移した後も属性が残れば、消えずに出続けたと分かる。
+  const lasting = [
+    contemporarySection(page).getByTestId("zoomed-era-window"),
+    contemporarySection(page).getByRole("button", { name: "古い順" }),
+  ];
+
+  for (const element of lasting) {
+    await element.evaluate((node) => node.setAttribute("data-lasting", ""));
+  }
 
   const title =
     (await lastRow.locator("[data-timeline-title]").textContent()) ?? "";
@@ -123,6 +133,10 @@ test("年表を下まで読んでシリーズを押すと、選択がそのシ�
   await expect(
     contemporarySection(page).getByTestId("zoomed-era-window"),
   ).toBeInViewport();
+
+  for (const element of lasting) {
+    await expect(element).toHaveAttribute("data-lasting");
+  }
 });
 
 test("地図の円を押すと、詳細カードが開く", async ({ page }) => {

@@ -2,7 +2,8 @@
 
 /**
  * 一覧パネルの中身が替わったときに、押したシリーズの行を、年表の選択中のシリーズのカードの位置まで滑らせるフックを置く。
- * 例: 年表の 5 行目を押すと、新しい年表のカードが 5 行目のあった位置から一番上へ動きながら上端の横棒を左右へ広げ、ほかの要素は薄い色から現れる。
+ * 例: 年表の 5 行目を押すと、新しい年表のカードが 5 行目のあった位置から一番上へ動き、ほかの行は薄い色から現れる。
+ * 年表の中で選択が移ったときは、`data-appear-on-select` を持つ要素だけを現し、並べる順のトグルや era の帯のように残る要素は動かさない。
  * 何を中身にするかと、並べ替えたときの行の動きは持たない。
  */
 
@@ -19,20 +20,8 @@ import { EASE_TAP } from "@/lib/motion/tokens";
 /** 滑り終えたカードの中に、ボタンが現れる時間（ミリ秒）。 */
 const ACTION_APPEAR_MS = 150;
 
-/**
- * 押したシリーズの行の、押したときの画面の上での位置（px）と、行の両端から横棒の両端までの距離の、行の幅に対する割合。
- * 横棒の無い一覧の行では、行の中央の幅 0 の横棒とみなす。
- */
-type PressedRow = {
-  seriesId: string;
-  x: number;
-  y: number;
-  barLeft: number;
-  barRight: number;
-};
-
-/** 年表の中の、選択中のシリーズのカードと、その上端の横棒と、年の目盛り。 */
-type SelectedElements = { card: Element; bar: Element; years: Element };
+/** 押したシリーズの行と、押したときの画面の上での位置（px）。 */
+type PressedRow = { seriesId: string; x: number; y: number };
 
 /**
  * `element` を薄い色から、もとの透明度まで現す。
@@ -64,19 +53,22 @@ function appearAround(frame: Element, moving: readonly Element[]): void {
   }
 }
 
+/** 年表の中で選択が移ると替わる要素（`data-appear-on-select`）のうち、`moving` の外にあるものを薄い色から現す。 */
+function appearChanged(frame: Element, moving: readonly Element[]): void {
+  for (const element of frame.querySelectorAll("[data-appear-on-select]")) {
+    if (!moving.some((ancestor) => ancestor.contains(element))) {
+      appear(element);
+    }
+  }
+}
+
 /**
- * 選択中のシリーズのカードを、行を押した位置（`pressed`）から今の位置へ滑らせる。
- * 滑る間に、カードの上端の横棒と年の目盛りを、押した行の横棒の範囲から左右へ同時に広げ、横棒の幅が年表の全体に当たることを示す。
+ * 選択中のシリーズのカード（`card`）とその上端の横棒（`bar`）を、行を押した位置（`pressed`）から今の位置へ滑らせる。
  * カードの中のボタンは、滑る間に押されないよう、滑り終えてから現す。
  */
-function slideSelected(
-  pressed: PressedRow,
-  { card, bar, years }: SelectedElements,
-): void {
+function slideSelected(pressed: PressedRow, card: Element, bar: Element): void {
   const { x, y } = card.getBoundingClientRect();
   const from = `translate(${pressed.x - x}px, ${pressed.y - y}px)`;
-  const narrow = `inset(0 ${pressed.barRight * 100}% 0 ${pressed.barLeft * 100}%)`;
-  const wide = "inset(0 0% 0 0%)";
   const timing = { duration: REORDER_MS, easing: EASE_TAP };
   // カードの地は透けているので、動く間だけ不透明な地に重ねて、通り過ぎる行の文字と重ねない。
   const cover = {
@@ -93,14 +85,7 @@ function slideSelected(
     ],
     timing,
   );
-  bar.animate?.(
-    [
-      { transform: from, clipPath: narrow },
-      { transform: "none", clipPath: wide },
-    ],
-    timing,
-  );
-  years.animate?.([{ clipPath: narrow }, { clipPath: wide }], timing);
+  bar.animate?.([{ transform: from }, { transform: "none" }], timing);
   card
     .querySelector("button")
     ?.animate?.([{ opacity: 0, visibility: "hidden", offset: 0 }], {
@@ -111,29 +96,31 @@ function slideSelected(
 }
 
 /**
- * 中身を囲む枠に付ける `frameRef` と `onClickCapture` を返し、`bodyKey` が変わるたびに中身の動きを付ける。
- * `bodyKey` は、年表なら選択中のシリーズの id にし、中身を作り直す `key` にも同じ値を渡す。
- * 中の行を押して選んだのでなければ（地図の点を押したときと、選択を外したとき）、中身の全体を薄い色から現す。
+ * 中身を囲む枠に付ける `frameRef` と `onClickCapture` を返し、`timelineSeriesId` が変わるたびに中身の動きを付ける。
+ * `timelineSeriesId` は、年表を出している間は選択中のシリーズの id、一覧を出している間は null にする。
+ * 中の行を押して選んだのでなければ（地図の点を押したときと、選択を外したとき）、カードを滑らせず、替わる中身を薄い色から現す。
  * 最初の描画と、動きを減らす設定（`prefers-reduced-motion`）の端末では動かさない。
  */
-export function usePanelBodyMotion(bodyKey: string): {
+export function usePanelBodyMotion(timelineSeriesId: string | null): {
   frameRef: RefObject<HTMLDivElement | null>;
   onClickCapture: (event: MouseEvent<HTMLElement>) => void;
 } {
   const frameRef = useRef<HTMLDivElement>(null);
-  const lastBodyKey = useRef(bodyKey);
+  const lastTimelineSeriesId = useRef(timelineSeriesId);
   const pressedRow = useRef<PressedRow | null>(null);
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
 
-    if (frame === null || lastBodyKey.current === bodyKey) {
+    const lastId = lastTimelineSeriesId.current;
+
+    if (frame === null || lastId === timelineSeriesId) {
       return;
     }
 
     const pressed = pressedRow.current;
 
-    lastBodyKey.current = bodyKey;
+    lastTimelineSeriesId.current = timelineSeriesId;
     pressedRow.current = null;
 
     if (readReducedMotion()) {
@@ -142,22 +129,25 @@ export function usePanelBodyMotion(bodyKey: string): {
 
     const card = frame.querySelector("[data-selected-card]");
     const bar = frame.querySelector("[data-selected-bar]");
-    const years = frame.querySelector("[data-timeline-years]");
+    const moving: Element[] = [];
 
     if (
-      pressed?.seriesId !== bodyKey ||
-      card === null ||
-      bar === null ||
-      years === null
+      pressed?.seriesId === timelineSeriesId &&
+      card !== null &&
+      bar !== null
     ) {
-      appearAround(frame, []);
+      slideSelected(pressed, card, bar);
+      moving.push(card, bar);
+    }
+
+    if (lastId === null || timelineSeriesId === null) {
+      appearAround(frame, moving);
 
       return;
     }
 
-    slideSelected(pressed, { card, bar, years });
-    appearAround(frame, [card, bar, years]);
-  }, [bodyKey]);
+    appearChanged(frame, moving);
+  }, [timelineSeriesId]);
 
   /** 押された行の位置を、中身が替わる前に覚える。 */
   function onClickCapture(event: MouseEvent<HTMLElement>): void {
@@ -170,18 +160,9 @@ export function usePanelBodyMotion(bodyKey: string): {
       return;
     }
 
-    const { x, y, left, right, width } = row.getBoundingClientRect();
-    const bar = row
-      .querySelector("[data-timeline-bar]")
-      ?.getBoundingClientRect();
+    const { x, y } = row.getBoundingClientRect();
 
-    pressedRow.current = {
-      seriesId: row.dataset.reorderKey ?? "",
-      x,
-      y,
-      barLeft: bar === undefined ? 0.5 : (bar.left - left) / width,
-      barRight: bar === undefined ? 0.5 : (right - bar.right) / width,
-    };
+    pressedRow.current = { seriesId: row.dataset.reorderKey ?? "", x, y };
   }
 
   return { frameRef, onClickCapture };

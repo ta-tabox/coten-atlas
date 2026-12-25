@@ -9,6 +9,7 @@
 import { type ReactNode, useRef } from "react";
 import TimelineHoverBand from "@/components/contemporary-series/TimelineHoverBand";
 import { useStuckBar } from "@/components/contemporary-series/use-stuck-bar";
+import CrossFade from "@/components/motion/CrossFade";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";
@@ -31,6 +32,7 @@ type ZoomedEraSliderProps = EraScale & {
 /**
  * 上段に `eras` の細い帯と `selectedSeries` の期間を、下段に年の目盛りと `selectedSeries` の横棒と `children` を描き、上段の期間から下段の両端へ台形を広げる。
  * スクロールすると、目盛りと `selectedSeries` の横棒だけが上端に留まる。
+ * `selectedSeries` が変わると、上段の期間と台形を今の位置まで滑らせ、年の目盛りと縦線を重ねて入れ替える。
  * 留まる位置は、使う側が CSS の変数 `--sticky-top` で決め、無ければスクロールの枠の上端になる。
  */
 export default function ZoomedEraSlider({
@@ -61,6 +63,7 @@ export default function ZoomedEraSlider({
   const startPercent = start * 100;
   const endPercent = end * 100;
   const ticks = listYearTicks(frame);
+  const frameKey = `${frame.start}-${frame.end}`;
 
   return (
     <div
@@ -92,18 +95,17 @@ export default function ZoomedEraSlider({
               left: `${startPercent}%`,
               width: `${endPercent - startPercent}%`,
             }}
-            className="era-slider-window absolute inset-y-0"
+            className="era-slider-window absolute inset-y-0 transition-[left,width] duration-400 ease-in-out motion-reduce:transition-none"
           />
         </div>
 
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 100 10"
-          preserveAspectRatio="none"
-          className="block h-3 w-full fill-selected-range"
-        >
-          <polygon points={`${startPercent},0 ${endPercent},0 100,10 0,10`} />
-        </svg>
+        {/* SVG の多角形の頂点は CSS で動かせないので、切り抜きの形で台形を描く。 */}
+        <div
+          style={{
+            clipPath: `polygon(${startPercent}% 0%, ${endPercent}% 0%, 100% 100%, 0% 100%)`,
+          }}
+          className="h-3 bg-selected-range transition-[clip-path] duration-400 ease-in-out motion-reduce:transition-none"
+        />
       </div>
 
       <div className="rounded-b-lg border border-t-0 border-rule bg-paper px-2">
@@ -111,39 +113,49 @@ export default function ZoomedEraSlider({
           <div
             aria-hidden="true"
             data-testid="zoomed-era-years"
-            data-timeline-years
-            className="relative flex h-5.5 items-center justify-between text-[0.625rem] text-ink-muted tabular-nums"
+            className="relative h-5.5 text-[0.625rem] text-ink-muted tabular-nums"
           >
-            <span>{formatYearWithoutUnit(frame.start)}</span>
-            {ticks.map(({ year, left }) => (
-              <span
-                key={year}
-                style={{ left: `${left * 100}%` }}
-                className="absolute -translate-x-1/2"
-              >
-                {formatYearWithoutUnit(year)}
-              </span>
-            ))}
-            {frame.end !== frame.start && (
-              <span>{formatYearWithoutUnit(frame.end)}</span>
-            )}
+            <CrossFade
+              swapKey={frameKey}
+              className="flex items-center justify-between"
+            >
+              <span>{formatYearWithoutUnit(frame.start)}</span>
+              {ticks.map(({ year, left }) => (
+                <span
+                  key={year}
+                  style={{ left: `${left * 100}%` }}
+                  className="absolute -translate-x-1/2"
+                >
+                  {formatYearWithoutUnit(year)}
+                </span>
+              ))}
+              {frame.end !== frame.start && (
+                <span>{formatYearWithoutUnit(frame.end)}</span>
+              )}
+            </CrossFade>
           </div>
         </div>
 
         {/* 選択中のシリーズの横棒が目盛りにつながって見えるよう、間の余白は縦線の端がわずかに見える分だけにする。 */}
         <div className="relative pt-0.5">
-          {ticks.map(({ year, left }) => (
-            <div
-              key={year}
-              aria-hidden="true"
-              style={{ left: `${left * 100}%` }}
-              className="absolute inset-y-0 w-px bg-rule"
-            />
-          ))}
+          <CrossFade swapKey={frameKey}>
+            {ticks.map(({ year, left }) => (
+              <div
+                key={year}
+                aria-hidden="true"
+                style={{ left: `${left * 100}%` }}
+                className="absolute inset-y-0 w-px bg-rule"
+              />
+            ))}
+          </CrossFade>
           <div ref={plotRef} className="relative flex flex-col gap-2 pb-2">
             {/* 帯の角が選択中のカードの丸い角からはみ出さないよう、同じ丸みの枠で切り抜く。 */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-lg">
-              <TimelineHoverBand range={hoveredRange} frame={frame} />
+              <TimelineHoverBand
+                key={selectedSeries.id}
+                range={hoveredRange}
+                frame={frame}
+              />
             </div>
             {/* 上端に留められるよう、横棒をカードの外に置き、下の余白を負にしてカードの上端に重ねる。 */}
             <div
@@ -161,7 +173,10 @@ export default function ZoomedEraSlider({
               data-selected-card
               className="relative flex items-center gap-2 rounded-lg border border-selected-rule bg-selected-fill pt-2 pr-1.5 pb-1 pl-3.5 text-[0.9rem] leading-6 font-bold text-heading"
             >
-              <span className="min-w-0 grow truncate py-0.5">
+              <span
+                data-appear-on-select
+                className="min-w-0 grow truncate py-0.5"
+              >
                 {selectedSeries.title}
               </span>
               {selectedAction}
