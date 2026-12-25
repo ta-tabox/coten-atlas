@@ -23,7 +23,7 @@ const packagedWorker = fileURLToPath(
  * `filePath` のファイルを読み、`from "./…"` の形で書かれた相対 import の指定子を出現順に返す。
  * 相対 import が無ければ空配列を返す。
  */
-function relativeImportsOf(filePath: string): string[] {
+function getRelativeImports(filePath: string): string[] {
   const source = readFileSync(filePath, "utf8");
 
   return [...source.matchAll(/from\s*"(\.\/[^"]+)"/g)].map((match) => match[1]);
@@ -35,7 +35,7 @@ describe("MapLibre の worker", () => {
   });
 
   it("import している相手も public/ に揃っている", () => {
-    const missing = relativeImportsOf(publicWorker).filter(
+    const missing = getRelativeImports(publicWorker).filter(
       (specifier) => !existsSync(resolve(dirname(publicWorker), specifier)),
     );
 

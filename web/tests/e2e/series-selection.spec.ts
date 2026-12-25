@@ -1,5 +1,5 @@
 /**
- * 公開画面で一覧パネルの行を押す操作と地図の円を押す操作で、詳細カードが開くかを見る。
+ * 公開画面で一覧パネルの行を押す操作と地図の円を押す操作で、詳細カードが開くかと、選択中の一覧パネルに同じ時代の年表が出るかを見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  *
  * 円の画面上の位置は、カメラ位置や地図の `padding` から計算せず、スクリーンショットの画素から探す。
@@ -7,21 +7,17 @@
  */
 
 import type http from "node:http";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { findCirclePoint, getOnMapSeriesCards } from "@scripts/e2e";
 import { exportRoot, openExport } from "@scripts/smoke";
 import { MAP_COLORS } from "@/lib/map/layers/shared";
 
-/**
- * 円の色とみなす画素の、`MAP_COLORS.dot` からの RGB の差の和の上限。
- *
- * 円は窓との重なりで薄く描かれて地の色と混ざるので、ちょうど同じ色の画素だけを探すと見つからないことがある。
- */
-const DOT_COLOR_TOLERANCE = 60;
-
-/** CSS ピクセルで表した、ページの中の一点。 */
-type Point = { x: number; y: number };
-
 let server: http.Server | undefined;
+
+/** 選択中の一覧パネルに出る、同じ時代の年表の区画を返す。 */
+function contemporarySection(page: Page): Locator {
+  return page.getByRole("region", { name: "同じ時代のシリーズ" });
+}
 
 test.beforeEach(async ({ page }, testInfo) => {
   // 操作の手順はデスクトップの幅の一覧パネルに合わせてあるので、デスクトップの条件でだけ回す。
@@ -38,97 +34,15 @@ test.afterEach(() => {
   server = undefined;
 });
 
-/**
- * 地図の円が描かれていて、地図の canvas が最前面にある画面上の位置を返す。
- * 円が描かれていないか、どの円も一覧パネルや詳細カードの下にあれば null を返す。
- */
-async function findCirclePoint(page: Page): Promise<Point | null> {
-  // 地図の上に重なる要素を隠して撮り、画素の色を canvas の色だけにする。
-  const screenshot = await page.screenshot({
-    style:
-      ".maplibregl-map > :not(.maplibregl-canvas-container) { visibility: hidden !important; }",
-  });
-
-  return page.evaluate(
-    async ({ base64, dotColor, tolerance }) => {
-      const response = await fetch(`data:image/png;base64,${base64}`);
-      const bitmap = await createImageBitmap(await response.blob());
-      const context = new OffscreenCanvas(
-        bitmap.width,
-        bitmap.height,
-      ).getContext("2d");
-
-      if (context === null) {
-        throw new Error(
-          "スクリーンショットを読む 2d の context を作れなかった",
-        );
-      }
-
-      context.drawImage(bitmap, 0, 0);
-
-      const { data, width } = context.getImageData(
-        0,
-        0,
-        bitmap.width,
-        bitmap.height,
-      );
-      // スクリーンショットは端末の画素比で撮られるので、CSS ピクセルへ戻す比を持つ。
-      const scale = width / window.innerWidth;
-      const dot = [1, 3, 5].map((start) =>
-        Number.parseInt(dotColor.slice(start, start + 2), 16),
-      );
-
-      // 地名の文字のような濃い画素を押さないよう、背景から遠い画素でなく、円の色に近い画素を探す。
-      const candidates = Array.from(
-        { length: data.length / 4 },
-        (_, pixel) => ({
-          pixel,
-          distance: dot.reduce(
-            (sum, channel, index) =>
-              sum + Math.abs(channel - data[pixel * 4 + index]),
-            0,
-          ),
-        }),
-      )
-        .filter((candidate) => candidate.distance < tolerance)
-        .sort((a, b) => a.distance - b.distance);
-
-      // 押すときは重なる要素を隠さないので、その下の円は候補から除く。
-      const mapCanvas = document.querySelector("canvas.maplibregl-canvas");
-
-      for (const { pixel } of candidates) {
-        const point = {
-          x: (pixel % width) / scale,
-          y: Math.floor(pixel / width) / scale,
-        };
-
-        if (document.elementFromPoint(point.x, point.y) === mapCanvas) {
-          return point;
-        }
-      }
-
-      return null;
-    },
-    {
-      base64: screenshot.toString("base64"),
-      dotColor: MAP_COLORS.dot,
-      tolerance: DOT_COLOR_TOLERANCE,
-    },
-  );
-}
-
-test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、行が選択中になる", async ({
+test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、一覧が同じ時代の年表に替わる", async ({
   page,
 }) => {
-  const items = page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem");
+  const cards = getOnMapSeriesCards(page);
 
-  // 選ぶとカレントウィンドウが選んだシリーズの期間になって一覧が並び替わるので、押す前の先頭の行を文字で指し直す。
-  const label = (await items.first().textContent()) ?? "";
-  const item = items.filter({ hasText: label }).getByRole("button");
+  const card = cards.first();
+  const label = (await card.textContent()) ?? "";
 
-  await item.click();
+  await card.click();
 
   // 詳細カードの見出しはシリーズ名だけで、一覧の行はシリーズ名の後に年代を並べる。
   const cardTitle = page
@@ -141,15 +55,93 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
   const title = (await cardTitle.textContent()) ?? "";
 
   expect(title).not.toBe("");
-  await expect(item).toContainText(title);
-  await expect(item).toHaveAttribute("aria-current", "true");
+  expect(label).toContain(title);
+  await expect(cards).toHaveCount(0);
+  await expect(contemporarySection(page)).toContainText(title);
+});
+
+test("タグで絞り込んでシリーズを選ぶと、タグの列が一文に、一覧が年表に替わり、選択を外すと元の絞り込みと一覧へ戻る", async ({
+  page,
+}) => {
+  const tags = page.getByRole("list", { name: "タグで絞り込む" });
+  const cards = getOnMapSeriesCards(page);
+  const pausedNote = page.getByText(
+    "タグの絞り込みは、選択を解除すると戻ります。",
+  );
+
+  // タグの列は、初めは閉じている。
+  await page.getByRole("button", { name: "タグで絞り込む" }).click();
+  await tags.locator("[aria-pressed]").first().click();
+  await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
+
+  const filteredTexts = await cards.allTextContents();
+
+  await cards.first().click();
+  await expect(pausedNote).toBeVisible();
+  await expect(tags).toHaveCount(0);
+
+  await expect(contemporarySection(page)).toBeVisible();
+
+  await contemporarySection(page)
+    .getByRole("button", { name: "選択を解除" })
+    .click();
+  await expect(contemporarySection(page)).toHaveCount(0);
+  await expect(pausedNote).toHaveCount(0);
+  await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(cards).toHaveText(filteredTexts);
+});
+
+test("年表を下まで読んでシリーズを押すと、選択がそのシリーズへ移り、並べる順のトグルと era の帯を残したまま、年表が先頭から出る", async ({
+  page,
+}) => {
+  await getOnMapSeriesCards(page).first().click();
+
+  const lastRow = contemporarySection(page).getByRole("listitem").last();
+
+  await lastRow.scrollIntoViewIfNeeded();
+
+  // 作り直された要素は属性を失うので、選択を移した後も属性が残れば、消えずに出続けたと分かる。
+  const lasting = [
+    contemporarySection(page).getByTestId("zoomed-era-window"),
+    contemporarySection(page).getByRole("button", { name: "古い順" }),
+  ];
+
+  for (const element of lasting) {
+    await element.evaluate((node) => node.setAttribute("data-lasting", ""));
+  }
+
+  const title =
+    (await lastRow.locator("[data-timeline-title]").textContent()) ?? "";
+
+  await lastRow.getByRole("button").click();
+
+  await expect(
+    page
+      .getByRole("complementary")
+      .filter({ has: page.getByRole("button", { name: "詳細を閉じる" }) })
+      .getByRole("heading", { level: 2 }),
+  ).toHaveText(title);
+  await expect(
+    contemporarySection(page).getByTestId("zoomed-era-window"),
+  ).toBeInViewport();
+
+  for (const element of lasting) {
+    await expect(element).toHaveAttribute("data-lasting");
+  }
 });
 
 test("地図の円を押すと、詳細カードが開く", async ({ page }) => {
   // 円は地図の load の後に描かれるので、見つかるまで撮り直す。
-  await expect.poll(() => findCirclePoint(page)).not.toBeNull();
+  const find = () =>
+    findCirclePoint(page, {
+      dotColor: MAP_COLORS.dot,
+      searchTop: 0,
+      order: "closest",
+    });
 
-  const point = await findCirclePoint(page);
+  await expect.poll(find).not.toBeNull();
+
+  const point = await find();
 
   if (point === null) {
     throw new Error("地図の円が見つからなかった");
@@ -165,12 +157,10 @@ test("地図の円を押すと、詳細カードが開く", async ({ page }) => 
 test("詳細カードを閉じると「詳細を開く」のボタンが残り、押すと同じシリーズの詳細カードが開き直す", async ({
   page,
 }) => {
-  const items = page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem");
-  const label = (await items.first().textContent()) ?? "";
+  const cards = getOnMapSeriesCards(page);
+  const label = (await cards.first().textContent()) ?? "";
 
-  await items.filter({ hasText: label }).getByRole("button").click();
+  await cards.filter({ hasText: label }).click();
 
   const card = page
     .getByRole("complementary")
@@ -184,4 +174,79 @@ test("詳細カードを閉じると「詳細を開く」のボタンが残り�
   await page.getByRole("button", { name: "詳細を開く" }).click();
 
   await expect(card.getByRole("heading", { level: 2 })).toHaveText(title);
+});
+
+test("年表の行にマウスを載せると、行の横棒と同じ位置に、選択中のシリーズの上端から縦の帯が出て、ほかの行は横棒だけが薄くなり、離すと帯が消える", async ({
+  page,
+}) => {
+  await getOnMapSeriesCards(page).first().click();
+
+  const section = contemporarySection(page);
+  const rows = section.getByRole("listitem").getByRole("button");
+  const bands = section.getByTestId("timeline-hover-band");
+  // 帯は、行の後ろと、上端に留まる選択中のシリーズのカードの後ろに 1 本ずつあり、カードの後ろのほうを見る。
+  const band = bands.last();
+
+  await expect(bands).toHaveCount(0);
+
+  await rows.nth(1).hover();
+
+  await expect(band).toHaveCSS("opacity", "1");
+  await expect(rows.nth(0)).toHaveCSS("opacity", "1");
+  await expect(rows.nth(0).locator("[data-timeline-bar]")).toHaveCSS(
+    "opacity",
+    "0.45",
+  );
+  await expect(rows.nth(1).locator("[data-timeline-bar]")).toHaveCSS(
+    "opacity",
+    "1",
+  );
+
+  const bandBox = await band.boundingBox();
+  const barBox = await rows.nth(1).locator("[data-timeline-bar]").boundingBox();
+
+  const selectedCardBox = await section
+    .locator("[data-selected-card]")
+    .boundingBox();
+
+  expect(bandBox?.x).toBeCloseTo(barBox?.x ?? Number.NaN, 0);
+  expect(bandBox?.y).toBeCloseTo(selectedCardBox?.y ?? Number.NaN, 0);
+
+  await page.mouse.move(0, 0);
+
+  await expect(band).toHaveCSS("opacity", "0");
+});
+
+test("年表を下まで読み進めても、era の帯と目盛りと選択中のシリーズのカードがパネルの上に残り、カードの下に隠れ始めた行だけが薄くなる", async ({
+  page,
+}) => {
+  await getOnMapSeriesCards(page).first().click();
+
+  const section = contemporarySection(page);
+  const card = section.locator("[data-selected-card]");
+  const lastRow = section.getByRole("listitem").last();
+
+  await lastRow.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("listitem").first()).not.toBeInViewport();
+
+  for (const element of [
+    section.getByTestId("zoomed-era-window"),
+    section.getByTestId("zoomed-era-years"),
+    card,
+  ]) {
+    await expect(element).toBeInViewport({ ratio: 1 });
+  }
+
+  const cardBox = await card.boundingBox();
+  const rowBox = await lastRow.boundingBox();
+
+  expect(rowBox?.y).toBeGreaterThan(
+    (cardBox?.y ?? Number.NaN) + (cardBox?.height ?? Number.NaN),
+  );
+  await expect(card).toHaveCSS("opacity", "1");
+  await expect(lastRow).toHaveCSS("opacity", "1");
+
+  await expect(
+    section.locator("[data-timeline-row][data-clipping]").last(),
+  ).toHaveCSS("opacity", "0.18");
 });

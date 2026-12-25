@@ -14,9 +14,9 @@
  * worker が 404 になる形は寸法では捕まらない（壊れていても viewport 大で立つ）ので、そちらは 4xx が見る。
  *
  * ここが持つのは機構だけで、判定を回すのは `tests/smoke/` の spec である。
- * 配信物を開く `openExport` と `viewportOf` は、操作と配置を見る E2E（`scripts/e2e.ts` と `tests/e2e/`）も使う。
+ * 配信物を開く `openExport` と `getViewport` は、操作と配置を見る E2E（`scripts/e2e.ts` と `tests/e2e/`）も使う。
  * ブラウザの寿命も viewport も Playwright の project が持つので、この層は渡された page を使うだけにする。
- * 入口は observe（配信物を開いて観測を集める）・openExport（配信物を開いて、操作は spec へ任せる）と violationsOf（観測から違反を出す純関数）と listAdminPaths（管理画面の混入を探す）。
+ * 入口は `observe`（配信物を開いて観測を集める）・`openExport`（配信物を開いて、操作は spec へ任せる）と `getViolations`（観測から違反を出す純関数）と `listAdminPaths`（管理画面の混入を探す）。
  */
 
 import fs from "node:fs";
@@ -110,7 +110,7 @@ const TILE_SERVER_PATTERN = "**://tiles.openfreemap.org/**";
  *
  * 判定は canvas がこの寸法で立ったかを見るので、既定値で埋めると寸法の検査が黙って無効になる。
  */
-export function viewportOf(page: Page): Viewport {
+export function getViewport(page: Page): Viewport {
   const viewport = page.viewportSize();
 
   if (viewport === null) {
@@ -124,7 +124,7 @@ export function viewportOf(page: Page): Viewport {
  * 観測から違反の一覧を出す。
  * 空なら緑。
  */
-export function violationsOf(
+export function getViolations(
   observation: PageObservation,
   viewport: Viewport,
 ): string[] {
@@ -211,7 +211,7 @@ export function resolveWithinRoot(root: string, url: string): string | null {
 
 /**
  * `root`（`out/` の実体）を BASE_PATH の下へ配信するサーバを立て、待ち受けが始まった時点でそのサーバを返す。
- * ポートは OS が選んだ空きポートで、番号は `portOf` で取得する。
+ * ポートは OS が選んだ空きポートで、番号は `getPort` で取得する。
  * サーバは呼び手が閉じるまで動き続け、ページが要求する HTML・JS・CSS・worker を何度でも返す。
  *
  * **待ち受けはループバックだけに閉じる**。
@@ -253,7 +253,7 @@ function serveExport(root: string): Promise<http.Server> {
  * `server` が待ち受けている TCP のポート番号を返す。
  * 待ち受けが始まっていないか、パイプで待ち受けていてポート番号が無ければ throw する。
  */
-function portOf(server: http.Server): number {
+function getPort(server: http.Server): number {
   const address = server.address();
 
   if (address === null || typeof address === "string") {
@@ -292,9 +292,12 @@ export async function openExport(
   );
   beforeGoto();
 
-  await page.goto(`http://localhost:${portOf(server)}${BASE_PATH}${pagePath}`, {
-    waitUntil: "networkidle",
-  });
+  await page.goto(
+    `http://localhost:${getPort(server)}${BASE_PATH}${pagePath}`,
+    {
+      waitUntil: "networkidle",
+    },
+  );
 
   return server;
 }

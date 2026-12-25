@@ -1,3 +1,16 @@
+# Next.js 16.5.2（2026-12-15 公開のセキュリティ修正）を、公開から 1 日の待ちを置かずに入れる。
+# 2026-12-16 18:43 UTC を過ぎれば待ちを満たすので、この除外は消してよい。
+minimumReleaseAgeExclude:
+  - "@next/env@16.5.2"
+  - "@next/swc-darwin-arm64@16.5.2"
+  - "@next/swc-darwin-x64@16.5.2"
+  - "@next/swc-linux-arm64-gnu@16.5.2"
+  - "@next/swc-linux-arm64-musl@16.5.2"
+  - "@next/swc-linux-x64-gnu@16.5.2"
+  - "@next/swc-linux-x64-musl@16.5.2"
+  - "@next/swc-win32-arm64-msvc@16.5.2"
+  - "@next/swc-win32-x64-msvc@16.5.2"
+  - "next@16.5.2"
 # store をリポジトリの設定で固定する。
 # pnpm の既定の store は OS と版で変わり（macOS の pnpm 11 は ~/Library/pnpm/store）、本体と worktree で違う store から張ると `pnpm install` と `pnpm exec` の前の依存の検査が ERR_PNPM_UNEXPECTED_STORE で止まる。
 # Linux（CI・リモート）では既定と同じ場所なので何も変わらない。

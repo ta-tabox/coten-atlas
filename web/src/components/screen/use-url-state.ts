@@ -11,9 +11,13 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { type MapUrlRead, toUrlSearch, urlStateOf } from "@/lib/map/url-state";
+import { useDebouncedEffect } from "@/components/screen/use-debounced-effect";
+import { getUrlState, type MapUrlRead, toUrlSearch } from "@/lib/map/url-state";
 import type { EraList } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
+
+/** era の位置の変化を URL へ書くまで、最後の変化から待つ時間（ミリ秒）。 */
+export const ERA_URL_DEBOUNCE_MS = 300;
 
 type UseUrlStateArgs = {
   seriesList: SeriesList;
@@ -48,7 +52,7 @@ function readLocation({
 }: UseUrlStateArgs): MapUrlRead {
   const search = typeof window === "undefined" ? "" : window.location.search;
 
-  return urlStateOf({
+  return getUrlState({
     search,
     seriesList,
     scale: { eras, presentEnd },
@@ -82,24 +86,39 @@ export function useUrlState(source: UseUrlStateArgs): UrlStateHandle {
 
   const { eras, presentEnd } = source;
 
+  // 選択が変わったときは、戻る・進むで選択を移せるよう、待たずに履歴へ積む。
   useEffect(() => {
     const isSelectionChanged = state.seriesId !== syncedSeriesId.current;
     const search = toUrlSearch(state, { eras, presentEnd });
 
     syncedSeriesId.current = state.seriesId;
 
-    if (search === window.location.search) {
-      return;
-    }
-
-    const url = `${window.location.pathname}${search}${window.location.hash}`;
-
-    if (isSelectionChanged) {
-      window.history.pushState(null, "", url);
-    } else {
-      window.history.replaceState(null, "", url);
+    if (isSelectionChanged && search !== window.location.search) {
+      window.history.pushState(
+        null,
+        "",
+        `${window.location.pathname}${search}${window.location.hash}`,
+      );
     }
   }, [state, eras, presentEnd]);
+
+  // era の位置の書き込みは、最後の変化から `ERA_URL_DEBOUNCE_MS` 後の 1 回にまとめる。
+  // Safari は 10 秒に 100 回を超える `replaceState` で SecurityError を throw し、effect の中の throw は React が画面全体を unmount するので、スライダーを動かすたびには書けない。
+  useDebouncedEffect(
+    () => {
+      const search = toUrlSearch(state, { eras, presentEnd });
+
+      if (search !== window.location.search) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${search}${window.location.hash}`,
+        );
+      }
+    },
+    ERA_URL_DEBOUNCE_MS,
+    [state, eras, presentEnd],
+  );
 
   // 読み直す処理は最新の `source` と era の位置を使うので、購読を張り直さずに済むよう ref で渡す。
   const sourceRef = useRef(source);

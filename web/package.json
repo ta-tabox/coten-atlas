@@ -21,11 +21,12 @@
     "sync": "pnpm build:scripts && node dist/scripts/sync-feed.js",
     "smoke": "playwright test --project=smoke-*",
     "e2e": "playwright test --project=e2e-*",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm smoke && pnpm e2e"
+    "check:static": "pnpm typecheck && pnpm lint && pnpm test",
+    "check": "pnpm check:static && pnpm build && pnpm smoke && pnpm e2e"
   },
   "dependencies": {
     "maplibre-gl": "^6.6.0",
-    "next": "^16.4.6",
+    "next": "^16.5.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-map-gl": "^8.1.2",
@@ -48,6 +49,7 @@
     "tailwindcss": "^4.3.3",
     "tsc-alias": "^1.9.3",
     "typescript": "^7.0.2",
+    "vite": "^8.4.2",
     "vitest": "^4.1.11"
   }
 }

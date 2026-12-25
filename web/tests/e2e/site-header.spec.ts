@@ -6,6 +6,7 @@
  */
 
 import { expect, type Page, test } from "@playwright/test";
+import { getOnMapSeriesCards } from "@scripts/e2e";
 import { exportRoot, observe } from "@scripts/smoke";
 
 const VIEWPORTS = [
@@ -30,13 +31,13 @@ function overlappingSurfaces(page: Page) {
  * シートの高さが動き終わるのを待つ時間（ms）。
  * `BottomSheet` の transition の長さより長くする。
  */
-const SHEET_SETTLE_MS = 500;
+const SHEET_SETTLE_MS = 700;
 
 /**
  * 要素の矩形を返す。
  * 要素が描かれていなければ throw する。
  */
-async function rectOf(target: ReturnType<Page["locator"]>) {
+async function getRect(target: ReturnType<Page["locator"]>) {
   const box = await target.boundingBox();
 
   if (box === null) {
@@ -90,19 +91,20 @@ for (const viewport of VIEWPORTS) {
 
       expect(intrusion).toBeLessThanOrEqual(0);
 
-      const headerRect = await rectOf(header);
+      const headerRect = await getRect(header);
       const headerBottom = headerRect.y + headerRect.height;
 
-      // スマホの幅では、一覧と詳細カードが 1 枚のシートに入るので、どの段でもシートの上端をヘッダーと比べる。
+      // スマホの幅では、一覧がシートに入るので、どの段でもシートの上端をヘッダーと比べる。
       if (viewport.width < 768) {
         const sheet = page.getByTestId("bottom-sheet");
 
-        for (const stage of ["era", "list", "full"]) {
+        // 取っ手のタップは era から full へ、full から list へ移す。
+        for (const stage of ["era", "full", "list"]) {
           await expect(sheet).toHaveAttribute("data-stage", stage);
           await page.waitForTimeout(SHEET_SETTLE_MS);
 
           expect(
-            (await rectOf(sheet)).y,
+            (await getRect(sheet)).y,
             `${stage} の段`,
           ).toBeGreaterThanOrEqual(headerBottom);
 
@@ -112,17 +114,15 @@ for (const viewport of VIEWPORTS) {
         return;
       }
 
-      await seriesPanel
-        .getByRole("region", { name: /地図に出ているシリーズ/ })
-        .locator("li button")
-        .first()
-        .click();
+      await getOnMapSeriesCards(seriesPanel).first().click();
       await expect(detailCard).toBeVisible();
 
-      expect((await rectOf(seriesPanel)).y).toBeGreaterThanOrEqual(
+      expect((await getRect(seriesPanel)).y).toBeGreaterThanOrEqual(
         headerBottom,
       );
-      expect((await rectOf(detailCard)).y).toBeGreaterThanOrEqual(headerBottom);
+      expect((await getRect(detailCard)).y).toBeGreaterThanOrEqual(
+        headerBottom,
+      );
     });
   });
 }

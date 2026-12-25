@@ -1,14 +1,13 @@
 "use client";
 
 /**
- * 関連するシリーズ 1 件を、シリーズの一覧の行と同じ見た目の選択のボタンとして描く部品を置く。
- * どのシリーズを並べるかは持たず、`RelatedSeriesSection` が持つ。
+ * 関連するシリーズ 1 件を、シリーズの一覧と同じカード（`SeriesCard`）で描く部品を置く。
+ * どのシリーズを並べるかは持たず、`RelatedSeriesList` が受け取る。
  */
 
-import type { MouseEvent } from "react";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
-import RowChevron from "@/components/shared/RowChevron";
+import { Fragment } from "react";
+import SeriesCard from "@/components/series/SeriesCard";
+import SeriesTag from "@/components/series/SeriesTag";
 import { formatTimeRange } from "@/lib/format";
 import type { RelatedSeries } from "@/lib/map/related-series";
 import { TIME_RANGE_UNTIMED } from "@/lib/schema/series";
@@ -19,43 +18,37 @@ type RelatedSeriesItemProps = {
 };
 
 /**
- * 1 行目に名前、2 行目に年代と関連とみなした理由の共有したタグを並べ、右端に山形を出す。
- * 押すと `onSelect` を呼び、押した位置から波を出す。
- *
+ * 1 行目に名前、2 行目に年代と関連とみなした理由の共有したタグを並べ、押すと `onSelect` を呼ぶ。
  * `timeRange` が `TIME_RANGE_UNTIMED` のシリーズは年を持たないので、2 行目に共有したタグだけを出す。
  */
 export default function RelatedSeriesItem({
   related: { series, sharedTags },
   onSelect,
 }: RelatedSeriesItemProps) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
-
-  function press(event: MouseEvent<HTMLButtonElement>): void {
-    onSelect(series.id);
-    startRipple(event);
-  }
-
   return (
-    <button
-      type="button"
-      onClick={press}
-      className="group relative w-full cursor-pointer overflow-hidden py-2 pr-9 pl-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
-    >
-      <span className="block text-[0.9rem]">{series.title}</span>
-      <span className="block text-[0.75rem] text-ink-muted">
-        {series.timeRange !== TIME_RANGE_UNTIMED && (
-          <span className="tabular-nums">
-            {formatTimeRange(series.timeRange)}
-            <span aria-hidden="true"> ／ </span>
+    <SeriesCard
+      title={series.title}
+      detail={
+        <>
+          {series.timeRange !== TIME_RANGE_UNTIMED && (
+            <span>
+              {formatTimeRange(series.timeRange)}
+              <span aria-hidden="true"> ／ </span>
+            </span>
+          )}
+          <span data-shared-tags>
+            <span className="sr-only">共有するタグ </span>
+            {sharedTags.map((tag, index) => (
+              // タグの間の空白は、読み上げで前後のタグが一語につながらないために置く。
+              <Fragment key={tag}>
+                {index > 0 && " "}
+                <SeriesTag tag={tag} />
+              </Fragment>
+            ))}
           </span>
-        )}
-        <span data-shared-tags>
-          <span className="sr-only">共有するタグ </span>
-          {sharedTags.join("・")}
-        </span>
-      </span>
-      <RowChevron isPressed={ripple !== null} />
-      <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+        </>
+      }
+      onPress={() => onSelect(series.id)}
+    />
   );
 }

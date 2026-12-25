@@ -1,18 +1,19 @@
 /**
  * 地図の点のアニメーションの値を、経過時間から求める関数を置く。
  * 点の動きを変えるときは、このファイルの関数と定数を直す。
- * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-motion` が持つ。
+ * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/motion/use-point-motion` が持つ。
  *
  * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `MOTION_TOKENS` が持つ。
  */
 
-import { cubicBezierOf } from "@/lib/map/cubic-bezier";
+import { getCubicBezier } from "@/lib/map/cubic-bezier";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import {
   SERIES_CIRCLE_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { clampUnit } from "@/lib/unit-interval";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]
@@ -36,16 +37,11 @@ const RING_OPACITY = Number(
   SELECTED_SERIES_RING_LAYER.paint?.["circle-stroke-opacity"],
 );
 
-/** `value` を 0 以上 1 以下に収めて返す。 */
-function clampUnit(value: number): number {
-  return Math.min(Math.max(value, 0), 1);
-}
-
 /**
  * 進み具合（`progress`、0 以上 1 以下）を、`MOTION_TOKENS["ease-tap"]` の 3 次ベジェ曲線で写した値を返す。
  * CSS の `cubic-bezier()` と同じ曲線なので、CSS のトークン `--ease-tap` と同じ進み方になる。
  */
-export const easeTap = cubicBezierOf(MOTION_TOKENS["ease-tap"]);
+export const easeTap = getCubicBezier(MOTION_TOKENS["ease-tap"]);
 
 /**
  * 選んだ点の芯が、きゅっと縮んでから選択中の大きさまで膨らむ動きの、経過時間（`elapsedMs`）での半径の倍率を返す。
@@ -97,7 +93,7 @@ export function pulseRingAt(elapsedMs: number): {
  * `selectedSeriesId` のシリーズの芯を `selectedScale` 倍、`previousSeriesId` のシリーズの芯を `previousScale` 倍、ほかの芯を 1 倍の半径で描く `circle-radius` の式を返す。
  * id が null のシリーズは式に入れず、両方とも null か同じ id なら選択中の倍率だけを使う。
  */
-export function coreRadiusOf({
+export function getCoreRadius({
   selectedSeriesId,
   selectedScale,
   previousSeriesId = null,

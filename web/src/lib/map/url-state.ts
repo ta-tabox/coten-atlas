@@ -8,7 +8,7 @@
  */
 
 import {
-  type EraSpacePosition,
+  type EraScale,
   isYearInEraSpace,
   positionToYear,
   yearToPosition,
@@ -23,9 +23,6 @@ export type MapUrlState = {
   seriesId: string | null;
   eraPosition: number;
 };
-
-/** era の位置と年を写すのに要る、era の列と終わっていない era の右端の年。 */
-type EraScale = Omit<EraSpacePosition, "position">;
 
 /**
  * `state` をクエリ文字列（先頭の `?` を含む）にして返す。
@@ -47,7 +44,7 @@ export function toUrlSearch(state: MapUrlState, scale: EraScale): string {
 
 /**
  * URL のクエリ文字列から読んだ地図の画面の状態と、読み捨てた値ごとの理由の文。
- * `urlStateOf` が作り、`src/components/screen/use-url-state.ts` が `warnings` を `console.warn` へ出す。
+ * `getUrlState` が作り、`src/components/screen/use-url-state.ts` が `warnings` を `console.warn` へ出す。
  *
  * キーが無いのは正常な URL なので、`warnings` に入れるのは、値があったのに使わなかったときだけにする。
  */
@@ -61,7 +58,7 @@ export type MapUrlRead = {
  * シリーズの id が `seriesList` に無ければ、選択なし（null）として年を読む。
  * 年が整数でない・`scale.eras` の範囲の外のときと、シリーズの id を読めたときは、era の位置を `fallbackEraPosition` にする。
  */
-export function urlStateOf({
+export function getUrlState({
   search,
   seriesList,
   scale,
@@ -95,7 +92,7 @@ export function urlStateOf({
       : [
           `URL のシリーズの id "${seriesParam}" は series.json に無いので、選択なしで開く`,
         ];
-  const year = eraPositionOf({ yearParam, scale, fallbackEraPosition });
+  const year = getEraPosition({ yearParam, scale, fallbackEraPosition });
 
   return {
     state: { seriesId: null, eraPosition: year.eraPosition },
@@ -107,7 +104,7 @@ export function urlStateOf({
  * クエリの年の値（`yearParam`）を era の位置にして、読み捨てたときの理由と一緒に返す。
  * 年が無い・整数でない・`scale.eras` の範囲の外のときは、era の位置を `fallbackEraPosition` にする。
  */
-function eraPositionOf({
+function getEraPosition({
   yearParam,
   scale,
   fallbackEraPosition,

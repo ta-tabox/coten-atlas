@@ -8,10 +8,10 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import {
   exportRoot,
+  getViewport,
+  getViolations,
   listAdminPaths,
   observe,
-  viewportOf,
-  violationsOf,
 } from "@scripts/smoke";
 
 const EXPORT_ROOT = exportRoot();
@@ -24,7 +24,7 @@ test("配信物が自足している", async ({ page }) => {
 
   const observation = await observe(page, EXPORT_ROOT);
 
-  expect(violationsOf(observation, viewportOf(page))).toEqual([]);
+  expect(getViolations(observation, getViewport(page))).toEqual([]);
 });
 
 test("配信物に管理画面が混ざっていない", () => {

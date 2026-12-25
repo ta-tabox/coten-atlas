@@ -30,7 +30,7 @@
    その現況はコードと現況の文書が持つ
    1 レコードは「その時点で正しかった設計の状態」を全体で一つ示すものなので、部分の書き換えを許すと、どの時点の状態を読んでいるのかが読み手に分からなくなる
    複写の手間より、状態が一つに定まることを優先する
-   例外は**意味を変えない語彙の置き換え**（用語の統一・読み手に意味をより明確にする言い換え）
+   例外は**意味を変えない語彙の置き換え**（用語の統一・読み手に意味をより明確にする言い換え）と、**規約7 の「現況は X が持つ」の X の付け替え**（現況を持つファイル・関数名・定数名が移動または改名したときに、指す先を今の置き場へ直すこと）
    これはその場で直してよい
    決定・理由・帰結のどれかが動くなら例外に当たらない
 5. **ADR にするのは、モジュールの外から見える形を変える決定だけ。**
@@ -147,7 +147,7 @@ ADR の外（コード・現況の文書・issue・PR）から指すときは、
 | [20260911-era-fade-wiring](20260911-era-fade-wiring.md)                                         | 地図の点の濃さは、カレントウィンドウとの重なりから事物ごとに TypeScript で求めた数値を MapLibre の `circle-opacity` へ渡し、窓と重ならない事物は `filter` で除く                                                  | 2026-09-11 | supersede 済み（→ 20260911-era-fade-window-only）                      | 0040   |
 | [20260911-series-vocabulary-tiebreaks](20260911-series-vocabulary-tiebreaks.md)                 | 手で書く欄の語彙を決め、代表点・事物の `id`・`id` の語の区切りで候補が割れたときの選び方を足す（20260907-series-vocabulary を supersede）                                                                         | 2026-09-11 | supersede 済み（→ 20260911-series-vocabulary-without-kind）            | 0041   |
 | [20260911-series-vocabulary-without-kind](20260911-series-vocabulary-without-kind.md)           | 手で書く欄の語彙と、代表点・事物の `id`・`id` の語の区切りで候補が割れたときの選び方を、`kind` を除いて決め直す（20260911-series-vocabulary-tiebreaks を supersede）                                              | 2026-09-11 | supersede 済み（→ 20261126-series-vocabulary-region-as-label）         | 0044   |
-| [20260914-pnpm-check-current-form](20260914-pnpm-check-current-form.md)                         | 判定の口は `web/` で打つ `pnpm check` の一本で、踏襲しているツールチェーンの規約と同じ形にする（20260825-pnpm-check を supersede）                                                                                | 2026-09-14 | 採用                                                                   | 0045   |
+| [20260914-pnpm-check-current-form](20260914-pnpm-check-current-form.md)                         | 判定の口は `web/` で打つ `pnpm check` の一本で、踏襲しているツールチェーンの規約と同じ形にする（20260825-pnpm-check を supersede）                                                                                | 2026-09-14 | supersede 済み（→ 20261222-pnpm-check-parallel-ci）                    | 0045   |
 | [20260915-season-assignment-precedence](20260915-season-assignment-precedence.md)               | エピソードの割当に使う season を、訂正表・題名の先頭の `【NN-M】`・`itunes:season` の順に決める（20260829-season-as-assignment-key を supersede）                                                                 | 2026-09-15 | 採用                                                                   | 0046   |
 | [20260927-adr-date-slug-identifier](20260927-adr-date-slug-identifier.md)                       | ADR の識別子を決定日と slug にする                                                                                                                                                                                | 2026-09-27 | 採用                                                                   | —      |
 | [20261009-dev-only-page-extensions](20261009-dev-only-page-extensions.md)                       | 管理画面は公開サイトと同じ Next.js のアプリに置き、開発サーバでだけ読む拡張子で成果物から外す                                                                                                                     | 2026-10-09 | 採用                                                                   | —      |
@@ -163,6 +163,7 @@ ADR の外（コード・現況の文書・issue・PR）から指すときは、
 | [20261215-develop-main-branches](20261215-develop-main-branches.md)                             | 作業は develop へ入れ、人が検証環境で確かめた後に develop から main へ入れて本番へ出す                                                                                                                            | 2026-12-15 | 採用                                                                   | —      |
 | [20261215-post-deploy-reachability](20261215-post-deploy-reachability.md)                       | 配信の直後に到達テストを走らせる（本番と検証環境の両方で、ブラウザを立てず、`src`・`href` のパスへの到達だけを検証する）                                                                                          | 2026-12-15 | 採用                                                                   | —      |
 | [20261215-staging-pages-repository](20261215-staging-pages-repository.md)                       | 検証環境を別リポジトリの GitHub Pages に置く                                                                                                                                                                      | 2026-12-15 | 採用                                                                   | —      |
+| [20261222-pnpm-check-parallel-ci](20261222-pnpm-check-parallel-ci.md)                           | 判定の口は `pnpm check` の一本のまま、CI は同じ段を並列に回し、作業の区切りでは安い段だけを回す（20260914-pnpm-check-current-form を supersede）                                                                  | 2026-12-22 | 採用                                                                   | —      |
 
 **20260828-e2e-offline-smoke は人間の目視を L5 と呼んでいる。**
 `docs/HARNESS.md`「検証の層構造」は番号を `pnpm check` の連鎖の位置に限り、人間の目視に番号を与えないので、20260828-e2e-offline-smoke の L5 は、いまの L5（E2E）でなく「人間の目視」と読む。

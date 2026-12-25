@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * 選ばれたシリーズ 1 件の詳細カードの中身を描く部品を置く。
- * 外枠は持たない。
+ * 選ばれたシリーズ 1 件の、デスクトップの幅の詳細カードの中身を描く部品を置く。
+ * 外枠は `SeriesDetailCard`、スマホの幅のシートに置く中身は `SeriesDetailSheetBody` が持つ。
  *
  * 取得も絞り込みもせず、props で受け取った値だけを表示する。
  *
@@ -10,73 +10,23 @@
  */
 
 import type { ReactNode } from "react";
-import EpisodeRow from "@/components/series-detail/EpisodeRow";
+import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
-import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
-import SeriesPlace from "@/components/series-detail/SeriesPlace";
+import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
-import { EPISODES_KIND, type EpisodesState } from "@/lib/episodes";
-import type { RelatedSeries } from "@/lib/map/related-series";
-import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
+import ScrollFrame from "@/components/shared/ScrollFrame";
+import StickyHeader from "@/components/shared/StickyHeader";
 
 /**
- * 枠（`SeriesDetailCard` の `aside` か、シート）の `aria-labelledby` が参照する、`h2` の id。
+ * 枠（`CollapsiblePanel`）の `aria-labelledby` が参照する、`h2` の id。
  * 同時に開くカードは 1 枚なので固定値でよい。
  */
 export const SERIES_DETAIL_TITLE_ID = "series-detail-title";
 
-/** エピソードの一覧の代わりに表示する 1 行の className。 */
-const NOTE_CLASS = "mt-2 text-[0.9rem] text-ink-muted";
-
-/**
- * エピソードの区画を、`state` ごとに別の内容で表示する。
- * `loading` と `error` と 0 件には、それぞれ違う文言を出す。
- *
- * 三つとも一覧が出ない同じ見た目になるので、文言を共有すると取得の失敗が「まだ配信されていない」と読める。
- */
-function EpisodeList({ state }: { state: EpisodesState }) {
-  if (state.kind === EPISODES_KIND.loading) {
-    return <p className={NOTE_CLASS}>エピソードを読み込んでいます。</p>;
-  }
-
-  if (state.kind === EPISODES_KIND.error) {
-    return (
-      <p className={NOTE_CLASS}>エピソードの一覧を読み込めませんでした。</p>
-    );
-  }
-
-  if (state.episodes.length === 0) {
-    return (
-      <p className={NOTE_CLASS}>配信一覧にこのシリーズの回はまだありません。</p>
-    );
-  }
-
-  return (
-    <ol className="divide-y divide-rule text-[0.9rem]">
-      {state.episodes.map((episode) => (
-        <li key={episode.guid}>
-          <EpisodeRow episode={episode} />
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-type SeriesDetailBodyProps = {
-  series: Series;
-  /**
-   * 代表点の事物の地名。
-   * 位置なしのシリーズは null。
-   */
-  placeName: string | null;
-  /** `series` に割り当てられたエピソードと、その取得の状態。 */
-  episodes: EpisodesState;
-  /** `relatedSeriesOf` が近い順に選んだ、`series` に関連するシリーズと共有したタグ。 */
-  relatedSeries: RelatedSeries[];
+type SeriesDetailBodyProps = SeriesDetailValues & {
   onSelect: (seriesId: string) => void;
-  /** 見出しの上に置く、詳細の操作の行で、無ければ null。 */
-  navigation: ReactNode | null;
   /** 見出しの右端に置く、詳細を閉じるボタンで、無ければ null。 */
   closeButton: ReactNode | null;
 };
@@ -88,19 +38,11 @@ export default function SeriesDetailBody({
   episodes,
   relatedSeries,
   onSelect,
-  navigation,
   closeButton,
 }: SeriesDetailBodyProps) {
-  const period =
-    series.timeRange === TIME_RANGE_UNTIMED ? null : (
-      <SeriesPeriod timeRange={series.timeRange} />
-    );
-  const place = placeName === null ? null : <SeriesPlace name={placeName} />;
-
   return (
     <>
-      {navigation}
-      <header className="flex items-start gap-3 border-b border-rule pb-3">
+      <header className="flex items-start gap-3 pb-2">
         <div className="grow">
           <h2
             id={SERIES_DETAIL_TITLE_ID}
@@ -109,13 +51,7 @@ export default function SeriesDetailBody({
             {series.title}
           </h2>
 
-          {/* 年代と地名の間の縦線は、後ろの要素の ::before が持つ。幅に収まらなければ、縦線を地名の先頭に付けたまま折り返す。 */}
-          {(period !== null || place !== null) && (
-            <p className="mt-1 flex flex-wrap text-[0.85rem] text-ink-muted [&>*+*]:before:content-['｜']">
-              {period}
-              {place}
-            </p>
-          )}
+          <SeriesPeriodPlace series={series} placeName={placeName} />
           <SeriesLabels series={series} />
         </div>
 
@@ -125,16 +61,15 @@ export default function SeriesDetailBody({
       {/*
         エピソードと関連するシリーズは一つの縦のスクロールに並べ、各区画の見出しはスクロールしても上端に残す。
         シリーズ名と年代はスクロールの外に置くので、エピソードの多いシリーズでも画面の外に出ない。
-        overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
       */}
-      <div className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pr-1.5">
+      <ScrollFrame className="pr-1.5" hasEdge={false}>
         <section>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-paper pt-4 pb-2">
+          <StickyHeader className="flex items-center justify-between gap-2 pt-4 pb-2">
             <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">
               エピソード
             </h3>
             <YouTubeChannelLink />
-          </div>
+          </StickyHeader>
 
           <EpisodeList state={episodes} />
         </section>
@@ -143,7 +78,7 @@ export default function SeriesDetailBody({
           relatedSeries={relatedSeries}
           onSelect={onSelect}
         />
-      </div>
+      </ScrollFrame>
     </>
   );
 }

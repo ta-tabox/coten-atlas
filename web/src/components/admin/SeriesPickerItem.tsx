@@ -8,6 +8,7 @@
  * 押されたシリーズの id は `onSelect`、戻す代表点は `onReset` で返す。
  */
 
+import Button from "@/components/shared/Button";
 import type { MovedLocus } from "@/lib/catalog-editor/moved-loci";
 import { formatCoordinates } from "@/lib/format";
 import { ANCHOR_UNLOCATED, type Series } from "@/lib/schema/series";
@@ -19,9 +20,9 @@ type SeriesPickerItemProps = {
   isSelected: boolean;
   /**
    * `series` の代表点の、変更前と変更後の座標。
-   * 座標が変わっていなければ undefined。
+   * 座標が変わっていなければ null。
    */
-  movedAnchor: MovedLocus | undefined;
+  movedAnchor: MovedLocus | null;
   /** シリーズの名前のボタンが押されたときに、`series` の id を渡して呼ぶ。 */
   onSelect: (seriesId: string) => void;
   /** 元に戻すボタンが押されたときに、`movedAnchor` を渡して呼ぶ。 */
@@ -45,7 +46,7 @@ export default function SeriesPickerItem({
         type="button"
         onClick={() => onSelect(series.id)}
         aria-current={isSelected ? "true" : undefined}
-        className={`relative w-full py-1.5 pr-1 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "font-bold" : "hover:bg-rule/40"}`}
+        className={`relative w-full py-1.5 pr-1 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "font-bold" : "hover:bg-fill"}`}
       >
         {/* 選択中の行に付ける赤い点は名前の左の余白に置き、名前と代表点の頭をそろえたままにする。 */}
         {isSelected && (
@@ -59,7 +60,7 @@ export default function SeriesPickerItem({
           {series.anchor === ANCHOR_UNLOCATED ? "位置なし" : series.anchor}
         </span>
       </button>
-      {movedAnchor !== undefined && (
+      {movedAnchor !== null && (
         <div
           data-moved-anchor={movedAnchor.id}
           className="flex flex-col gap-1 pr-1 pb-2 pl-4 text-[0.7rem] text-ink tabular-nums"
@@ -70,13 +71,13 @@ export default function SeriesPickerItem({
             <dt>変更後</dt>
             <dd>{formatCoordinates(movedAnchor.after)}</dd>
           </dl>
-          <button
-            type="button"
+          <Button
+            size="small"
             onClick={() => onReset(movedAnchor)}
-            className="self-start rounded-full border border-rule bg-paper px-2.5 py-0.5 hover:bg-rule/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+            className="self-start"
           >
             元に戻す
-          </button>
+          </Button>
         </div>
       )}
     </div>

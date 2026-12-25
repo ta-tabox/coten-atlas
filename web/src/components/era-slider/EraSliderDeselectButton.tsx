@@ -8,6 +8,7 @@
 import type { MouseEvent } from "react";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import Button from "@/components/shared/Button";
 
 type EraSliderDeselectButtonProps = {
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
@@ -15,7 +16,7 @@ type EraSliderDeselectButtonProps = {
 };
 
 /**
- * 「選択を解除」の文字を角丸の枠に入れたボタンを描き、押すと `onDeselect` を呼ぶ。
+ * 「選択を解除」の文字のボタンを描き、押すと `onDeselect` を呼ぶ。
  * `onDeselect` が押下を受けたときだけ、押した位置から波を出す。
  */
 export default function EraSliderDeselectButton({
@@ -30,13 +31,14 @@ export default function EraSliderDeselectButton({
   }
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="primary"
+      size="small"
       onClick={press}
-      className="relative h-6.5 flex-none cursor-pointer overflow-hidden rounded-full border border-rule bg-paper px-3 text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+      className="relative overflow-hidden"
     >
       選択を解除
       <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+    </Button>
   );
 }

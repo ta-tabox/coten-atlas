@@ -18,7 +18,7 @@ import {
   toLociGeoJsonText,
   toSeriesJsonText,
 } from "@/lib/catalog-editor/catalog-text";
-import { presentEndOf } from "@/lib/era/scale";
+import { getPresentEnd } from "@/lib/era/scale";
 import {
   CATALOG_VALIDATORS,
   unvalidatedNames,
@@ -152,7 +152,7 @@ describe("catalog/", () => {
     () => {
       const series = parseSeries(readCatalogFile("series.json"));
       const eras = parseEras(readCatalogFile("eras.json"));
-      const presentEnd = presentEndOf(new Date());
+      const presentEnd = getPresentEnd(new Date());
 
       expect(seriesOutsideEraSpace({ series, eras, presentEnd })).toEqual([]);
     },

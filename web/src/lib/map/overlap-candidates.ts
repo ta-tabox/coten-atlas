@@ -6,12 +6,14 @@
 /** 画面上の位置（px）。 */
 export type ScreenPoint = { x: number; y: number };
 
-/**
- * 地図が描いた feature 1 件（単独の代表点かクラスター）の、画面上の位置・経度と緯度・持つシリーズ。
- * 単独の代表点は 1 シリーズ、クラスターはまとめたシリーズ全部を持つ。
- */
+/** 地図が描いた feature 1 件（単独の代表点かクラスター）で、位置は画面上の位置である。 */
 export type HitTarget = ScreenPoint & {
+  /** 単独の代表点は 1 件、クラスターはまとめたシリーズ全部の id。 */
   seriesIds: string[];
+  /**
+   * 経度と緯度。
+   * 経度は、何か所も現れる同じ地点のうち押した位置かマウスの位置のものを指すので、-180〜180 の外になりうる。
+   */
   coordinates: [number, number];
 };
 
@@ -23,7 +25,7 @@ export type HitTarget = ScreenPoint & {
  * `queryRenderedFeatures` は上のレイヤの feature を先に返すので、同じ位置に重なった選択中の点とクラスターは、見えている上の円が選ばれる。
  * 候補を選んだ 1 件が持つシリーズに限るのは、範囲に入ったクラスターの近くの単独の点が混ざらないようにするためである。
  */
-export function nearestTargetOf(
+export function getNearestTarget(
   pressed: ScreenPoint,
   targets: readonly HitTarget[],
 ): HitTarget | null {

@@ -11,16 +11,13 @@ type EraSliderSelectionTitleProps = {
 
 /**
  * 題名を太字で 1 行に描く。
- * 題名が行に収まらなければ末尾を省略し、全文は `title` 属性に残してマウスを載せると出す。
+ * 題名が行に収まらなければ末尾を省略する。
  */
 export default function EraSliderSelectionTitle({
   title,
 }: EraSliderSelectionTitleProps) {
   return (
-    <p
-      title={title}
-      className="min-w-0 truncate font-heading text-[0.875rem] font-bold text-heading"
-    >
+    <p className="min-w-0 truncate font-heading text-[0.875rem] font-bold text-heading">
       {title}
     </p>
   );

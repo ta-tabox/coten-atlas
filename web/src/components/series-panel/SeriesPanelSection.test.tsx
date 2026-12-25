@@ -1,5 +1,5 @@
 /**
- * 検証するのは、props の開閉・シリーズ・選択から何が表示され、見出しとシリーズの押下が何を返すかである。
+ * 検証するのは、props の開閉・シリーズ・選択から何が表示され、シリーズの押下が何を返すかである。
  * シリーズ 1 件の表示は `SeriesPanelItem.test.tsx` が検証する。
  */
 
@@ -31,26 +31,23 @@ const ROUSHI: Series = {
   tags: ["人物"],
 };
 
-/** 区画を開いた状態で描くときの props。 */
+/** 区画を描くときの props。 */
 const PROPS: ComponentProps<typeof SeriesPanelSection> = {
   sectionKey: "on-map",
-  heading: "地図に出ているシリーズ",
-  marker: <span />,
+  label: "地図に出ているシリーズ",
   seriesList: [SPARTA, ROUSHI],
   emptyNote: "この時代に地図に出ているシリーズはありません。",
   selectedSeriesId: null,
   onSelect: () => {},
-  isExpanded: true,
-  onToggle: () => {},
 };
 
-/** 見出しで名前の付いた区画を返す。 */
+/** 名前の付いた区画を返す。 */
 function section(): HTMLElement {
   return screen.getByRole("region", { name: /地図に出ているシリーズ/ });
 }
 
 describe("SeriesPanelSection", () => {
-  it("見出しの名前を持つ区画に、シリーズを並べる", () => {
+  it("label の名前を持つ区画に、シリーズを並べる", () => {
     render(<SeriesPanelSection {...PROPS} />);
 
     expect(
@@ -86,33 +83,5 @@ describe("SeriesPanelSection", () => {
     fireEvent.click(screen.getByRole("button", { name: /老子・荘子/ }));
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith("roushi-soushi");
-  });
-
-  it("開いている間は、見出しのボタンに aria-expanded=true を付ける", () => {
-    render(<SeriesPanelSection {...PROPS} />);
-
-    expect(
-      screen.getByRole("button", { name: /地図に出ているシリーズ/ }),
-    ).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("閉じている間はシリーズの列を隠し、見出しのボタンに aria-expanded=false を付ける", () => {
-    render(<SeriesPanelSection {...PROPS} isExpanded={false} />);
-
-    expect(
-      screen.getByRole("button", { name: /地図に出ているシリーズ/ }),
-    ).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("button", { name: /スパルタ/ })).toBeNull();
-  });
-
-  it("見出しを押すと onToggle を呼ぶ", () => {
-    const onToggle = vi.fn();
-
-    render(<SeriesPanelSection {...PROPS} onToggle={onToggle} />);
-    fireEvent.click(
-      screen.getByRole("button", { name: /地図に出ているシリーズ/ }),
-    );
-
-    expect(onToggle).toHaveBeenCalledOnce();
   });
 });

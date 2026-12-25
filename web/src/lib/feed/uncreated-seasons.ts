@@ -74,7 +74,7 @@ export function listUnreportedSeasons(
 ): UncreatedSeason[] {
   return seasons.filter(
     ({ season }) =>
-      !issueTitles.some((title) => title.includes(seasonLabelOf(season))),
+      !issueTitles.some((title) => title.includes(formatSeasonLabel(season))),
   );
 }
 
@@ -83,7 +83,7 @@ export function listUnreportedSeasons(
  *
  * 起票する題に置く側（`survey-issue.ts`）も、起票済みかを照合する `listUnreportedSeasons` もこの関数で組むので、書式を変えても両者は食い違わない。
  */
-export function seasonLabelOf(season: number): string {
+export function formatSeasonLabel(season: number): string {
   return `（season ${season}）`;
 }
 
@@ -101,7 +101,7 @@ function toUncreatedSeason(
 
   return {
     season,
-    seriesName: seriesNameOf(first.title),
+    seriesName: getSeriesName(first.title),
     episodeCount: seasonItems.length,
     firstEpisode: { title: first.title, pubDate: first.pubDate },
   };
@@ -111,6 +111,6 @@ function toUncreatedSeason(
  * 題（`title`）の末尾の `【COTEN RADIO <名前>編<回>】` から `<名前>` を返す。
  * 題がその形で終わらなければ null。
  */
-function seriesNameOf(title: string): string | null {
+function getSeriesName(title: string): string | null {
   return TITLE_SERIES_NAME_PATTERN.exec(title)?.[1] ?? null;
 }

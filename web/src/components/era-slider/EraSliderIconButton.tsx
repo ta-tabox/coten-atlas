@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * era スライダーの見出しに並べる、枠も背景も持たないアイコンのボタン 1 つを描く部品を置く。
+ * era スライダーの見出しに並べる、アイコンだけのボタン 1 つを描く部品を置く。
  * 押したときの動作は持たず、呼び出し側が `onClick` で決める。
  */
 
 import type { ReactNode } from "react";
+import Button from "@/components/shared/Button";
 
 type EraSliderIconButtonProps = {
   /** 画面に文字を出さないので、読み上げの名前になる文。 */
@@ -16,7 +17,7 @@ type EraSliderIconButtonProps = {
   onClick: () => void;
 };
 
-/** マウスを載せると背景が出て、押した状態では文字色が変わるアイコンのボタン。 */
+/** `icon` だけを出し、押した状態では地とアイコンを青にするボタンを描く。 */
 export default function EraSliderIconButton({
   label,
   icon,
@@ -24,14 +25,14 @@ export default function EraSliderIconButton({
   onClick,
 }: EraSliderIconButtonProps) {
   return (
-    <button
-      type="button"
+    <Button
+      size="icon"
       aria-label={label}
       aria-pressed={isPressed}
+      isActive={isPressed}
       onClick={onClick}
-      className="grid size-6.5 cursor-pointer place-items-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-rule/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-pressed:text-point"
     >
       {icon}
-    </button>
+    </Button>
   );
 }

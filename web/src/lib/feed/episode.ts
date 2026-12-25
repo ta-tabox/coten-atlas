@@ -12,7 +12,7 @@ import type { Episode } from "@/lib/schema/episode";
 
 /**
  * フィードの 1 件の割当の結果。
- * `scripts/sync-feed.ts` が `seasonKeyOf` と `seriesIdOf` の結果から組み、`toEpisode` と同期の警告へ渡す。
+ * `scripts/sync-feed.ts` が `getSeasonKey` と `getSeriesId` の結果から組み、`toEpisode` と同期の警告へ渡す。
  */
 export type Assignment = {
   item: FeedItem;

@@ -17,3 +17,5 @@ web/next-env.d.ts
 # 手元の環境だけで意味を持つ指示。公開するファイルから接続を外した残り（docs/adr/20260829-local-only-instructions.md）。
 # 申し送りの NEXT.md はここに在ったが、層ごと畳んだ（docs/adr/20260901-retire-next-md.md）。
 CLAUDE.local.md
+# Marksman が worktree の複製を対象にして、同名ファイルへのリンクを曖昧と判定するのを避ける。
+.claude/worktrees/

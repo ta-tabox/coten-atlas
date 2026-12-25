@@ -1,17 +1,22 @@
 /**
- * 検証するのは `episodesForSeries` の絞り込みと、`fetchEpisodes` が失敗したときの戻り値である。
+ * 検証するのは `episodesForSeries` と `getSeriesEpisodesState` の絞り込みと、`fetchEpisodes` が失敗したときの戻り値である。
  * 配信された `episodes.json` に実際に到達できるかは `tests/smoke/` が検証する。
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { episodesForSeries, fetchEpisodes } from "@/lib/episodes";
+import {
+  EPISODES_KIND,
+  episodesForSeries,
+  fetchEpisodes,
+  getSeriesEpisodesState,
+} from "@/lib/episodes";
 import type { Episode } from "@/lib/schema/episode";
 
 /** エピソードのうち、割当と並びに関わる欄。 */
 type EpisodeFixture = Pick<Episode, "guid" | "pubDate" | "seriesId">;
 
 /** `fixture` の残りの欄を埋めて、スキーマを通る `Episode` を返す。 */
-function episodeOf(fixture: EpisodeFixture): Episode {
+function toFixtureEpisode(fixture: EpisodeFixture): Episode {
   return {
     title: fixture.guid,
     season: fixture.seriesId === null ? null : 1,
@@ -22,24 +27,24 @@ function episodeOf(fixture: EpisodeFixture): Episode {
 
 /** 2 つのシリーズの回と、どこにも割り当たっていない回を混ぜたもの。 */
 const EPISODES: Episode[] = [
-  episodeOf({
+  toFixtureEpisode({
     guid: "sparta-2",
     pubDate: "2026-08-19T21:00:00.000Z",
     seriesId: "sparta",
   }),
-  episodeOf({
+  toFixtureEpisode({
     guid: "roma-1",
     pubDate: "2026-08-12T21:00:00.000Z",
     seriesId: "teisei-roma",
   }),
-  episodeOf({
+  toFixtureEpisode({
     // 秒の小数部を書かない形。
     // 文字列のまま比べると sparta-2 より後ろへ回る。
     guid: "sparta-1",
     pubDate: "2026-08-05T21:00:00Z",
     seriesId: "sparta",
   }),
-  episodeOf({
+  toFixtureEpisode({
     guid: "bangai",
     pubDate: "2026-08-26T21:00:00.000Z",
     seriesId: null,
@@ -69,6 +74,29 @@ describe("episodesForSeries", () => {
 
   it("1 件も割り当たっていないシリーズには空を返す", () => {
     expect(episodesForSeries(EPISODES, "sengoku")).toEqual([]);
+  });
+});
+
+describe("getSeriesEpisodesState", () => {
+  it("取得を終えた状態は、そのシリーズの回だけに絞り込む", () => {
+    const state = getSeriesEpisodesState(
+      { kind: EPISODES_KIND.loaded, episodes: EPISODES },
+      "teisei-roma",
+    );
+
+    expect(state).toEqual({
+      kind: EPISODES_KIND.loaded,
+      episodes: [EPISODES[1]],
+    });
+  });
+
+  it("取得中と取得の失敗は、同じ状態のまま返す", () => {
+    expect(
+      getSeriesEpisodesState({ kind: EPISODES_KIND.loading }, "sparta"),
+    ).toEqual({ kind: EPISODES_KIND.loading });
+    expect(
+      getSeriesEpisodesState({ kind: EPISODES_KIND.error }, "sparta"),
+    ).toEqual({ kind: EPISODES_KIND.error });
   });
 });
 

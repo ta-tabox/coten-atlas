@@ -39,6 +39,10 @@ export default defineConfig({
   // 再試行で緑になる層は、緑の意味が薄まる。
   retries: 0,
 
+  // 既定はコア数の半分で、CI では 2 になる。
+  // CI のランナーは 4 コアをこの検査だけに使うので、コア数まで使う。
+  workers: process.env.CI ? 4 : undefined,
+
   // 判定の口は pnpm check の一本なので、失敗を握り潰すレポータを挟まない。
   reporter: [["list"]],
 

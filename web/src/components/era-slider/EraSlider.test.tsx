@@ -90,6 +90,11 @@ function primaryPointerAt(clientX: number) {
   return { pointerId: 1, isPrimary: true, button: 0, clientX };
 }
 
+/** トラックの上の、横の位置 `clientX` と縦の位置 `clientY` を押す指。 */
+function touchAt(clientX: number, clientY: number) {
+  return { ...primaryPointerAt(clientX), clientY, pointerType: "touch" };
+}
+
 /** 描画された境目の年の文字を、左から順に返す。 */
 function boundaryYearTexts(): (string | null)[] {
   return screen
@@ -359,6 +364,41 @@ describe("EraSlider", () => {
     );
   });
 
+  it("指でトラックを押しただけでは位置を渡さず、動かさずに離すと、離した位置を渡す", () => {
+    const { onPositionChange } = renderAt(0);
+    const track = laidOutTrack();
+
+    fireEvent.pointerDown(track, touchAt(450, 40));
+
+    expect(onPositionChange).not.toHaveBeenCalled();
+
+    fireEvent.pointerUp(track, touchAt(450, 40));
+
+    expect(onPositionChange).toHaveBeenLastCalledWith(0.5);
+  });
+
+  it("指でトラックを押して最初に横へ動かすと、動かした先の位置を渡す", () => {
+    const { onPositionChange } = renderAt(0);
+    const track = laidOutTrack();
+
+    fireEvent.pointerDown(track, touchAt(300, 40));
+    fireEvent.pointerMove(track, touchAt(450, 42));
+
+    expect(onPositionChange).toHaveBeenLastCalledWith(0.5);
+  });
+
+  it("指でトラックを押して最初に縦へ動かすと、その後に横へ動かしても離しても位置を渡さない", () => {
+    const { onPositionChange } = renderAt(0);
+    const track = laidOutTrack();
+
+    fireEvent.pointerDown(track, touchAt(300, 40));
+    fireEvent.pointerMove(track, touchAt(302, 0));
+    fireEvent.pointerMove(track, touchAt(450, 0));
+    fireEvent.pointerUp(track, touchAt(450, 0));
+
+    expect(onPositionChange).not.toHaveBeenCalled();
+  });
+
   it("ポインタを離した後に動かしても、onPositionChange を呼ばない", () => {
     const { onPositionChange } = renderAt(0);
     const track = laidOutTrack();
@@ -435,6 +475,25 @@ describe("EraSlider", () => {
     );
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("閉じるボタンを見せない設定なら、ボタンを操作できなくする", () => {
+    render(
+      <EraSlider
+        lockedWindow={null}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={() => {}}
+        isCloseShown={false}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(screen.getByTestId("era-slider-close")).toHaveAttribute("inert");
   });
 
   it("閉じる操作を渡さなければ、閉じるボタンを出さない", () => {

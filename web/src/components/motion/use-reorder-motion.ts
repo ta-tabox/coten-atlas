@@ -12,13 +12,10 @@
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { EASE_TAP, MOTION_TOKENS } from "@/lib/motion/tokens";
 
 /** 並び替えで要素が動く時間（ミリ秒）。 */
-const REORDER_MS = 400;
-
-/** CSS のトークン `--ease-tap` と同じイージング。 */
-const EASE_TAP = `cubic-bezier(${MOTION_TOKENS["ease-tap"].join(", ")})`;
+export const REORDER_MS = MOTION_TOKENS["duration-reorder"];
 
 /** 並びの中での要素の位置（px）。 */
 type Offset = { x: number; y: number };
@@ -36,7 +33,7 @@ export type ReorderMove =
  * 位置が変わらない要素は含めない。
  * `focusKey` を渡すと、位置が変わった要素のうち `focusKey` の要素だけを `move` にし、ほかは `appear` にする。
  */
-export function reorderMovesOf(
+export function getReorderMoves(
   previous: ReadonlyMap<string, Offset>,
   current: ReadonlyMap<string, Offset>,
   focusKey: string | null = null,
@@ -63,8 +60,28 @@ export function reorderMovesOf(
   });
 }
 
+/**
+ * 並びの直下の要素（`element`）の位置を、並び（`list`）の左上からの差（px）で返す。
+ *
+ * 並びが `position` を持たなければ、`offsetLeft`・`offsetTop` は並びより外の祖先からの位置になるので、並びの位置との差を取る。
+ * そうしないと、シートの中で並びより上の要素の高さが変わっただけで、全要素が動いたと判定される。
+ */
+export function getOffsetInList(
+  element: { offsetLeft: number; offsetTop: number; offsetParent: unknown },
+  list: { offsetLeft: number; offsetTop: number },
+): Offset {
+  if (element.offsetParent === list) {
+    return { x: element.offsetLeft, y: element.offsetTop };
+  }
+
+  return {
+    x: element.offsetLeft - list.offsetLeft,
+    y: element.offsetTop - list.offsetTop,
+  };
+}
+
 /** 並び（`list`）の直下の `data-reorder-key` を持つ要素を、鍵から要素と位置への表にして返す。 */
-function itemsOf(
+function getItems(
   list: HTMLElement,
 ): Map<string, { element: HTMLElement; offset: Offset }> {
   const items = [...list.children].filter(
@@ -75,7 +92,7 @@ function itemsOf(
   return new Map(
     items.map((element) => [
       element.dataset.reorderKey ?? "",
-      { element, offset: { x: element.offsetLeft, y: element.offsetTop } },
+      { element, offset: getOffsetInList(element, list) },
     ]),
   );
 }
@@ -134,7 +151,7 @@ export function useReorderMotion<T extends HTMLElement>(
       return;
     }
 
-    const items = itemsOf(list);
+    const items = getItems(list);
     const current = new Map(
       [...items].map(([key, { offset }]) => [key, offset]),
     );
@@ -146,7 +163,7 @@ export function useReorderMotion<T extends HTMLElement>(
       return;
     }
 
-    for (const move of reorderMovesOf(previous, current, focusKey)) {
+    for (const move of getReorderMoves(previous, current, focusKey)) {
       const element = items.get(move.key)?.element;
 
       // jsdom の要素は `animate` を持たない。

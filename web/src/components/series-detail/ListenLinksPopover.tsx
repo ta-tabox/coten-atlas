@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * エピソード 1 回の配信基盤のリンクの並びを、押した要素の右下の角に重ねて出す部品を置く。
- * リンクの並びそのものは持たず、`ListenLinks` が持つ。
+ * エピソード 1 回の配信基盤のリンクの並びか、リンクが無いことを伝える文を、押した要素の右下の角に重ねて出す部品を置く。
+ * 出す中身は持たず、`children` で受け取る。
  *
  * 並びは `popover="auto"` で最前面に出すので、一覧のスクロールの枠に切られず、後ろの行もずらさない。
  * 開閉はブラウザが持ち、`popovertarget` で並びの `id` を指すボタンが開き、外を押すか Esc で閉じる。
@@ -10,35 +10,40 @@
  * 要素の下に置くと画面の下端からはみ出すときは、要素の上に置く。
  */
 
-import { type RefObject, type ToggleEvent, useEffect, useRef } from "react";
-import ListenLinks from "@/components/series-detail/ListenLinks";
-import type { Episode } from "@/lib/schema/episode";
+import {
+  type ReactNode,
+  type RefObject,
+  type ToggleEvent,
+  useEffect,
+  useRef,
+} from "react";
+import { getPointerAxis } from "@/lib/gesture/axis";
 
 /**
  * 並びの上端を、`anchorRef` の要素の下端より上へずらす量（px）。
- * 並びの影が要素の下の罫線に掛かり、どの行に付いた並びかが離れて見えない。
+ * 並びが要素の下端に重なり、どの行に付いた並びかが離れて見えない。
  */
 const OVERLAP_PX = 4;
 
 type ListenLinksPopoverProps = {
   /** 開くボタンの `popovertarget` が指す id。 */
   id: string;
-  episode: Pick<Episode, "links">;
+  children: ReactNode;
   /** 並びの右上の角を、この要素の右下の角に合わせて開く。 */
   anchorRef: RefObject<HTMLElement | null>;
   /**
    * 開閉はブラウザが決め、この部品が `onOpenChange` で知らせた値を、親が持って渡す。
-   * true の間は、画面のどこかがスクロールするか画面の大きさが変わると並びを閉じる。
+   * true の間は、画面のどこかがスクロールするか、押したまま縦に動かすか、画面の大きさが変わると並びを閉じる。
    */
   isOpen: boolean;
   /** 並びが開くと true、閉じると false で呼ぶ。 */
   onOpenChange: (isOpen: boolean) => void;
 };
 
-/** `episode` の配信基盤のリンクの並びを、閉じた状態の `popover` として描く。 */
+/** `children` を、閉じた状態の `popover` として描く。 */
 export default function ListenLinksPopover({
   id,
-  episode,
+  children,
   anchorRef,
   isOpen,
   onOpenChange,
@@ -50,15 +55,45 @@ export default function ListenLinksPopover({
       return;
     }
 
+    let pressed: { x: number; y: number } | null = null;
+
     const close = () => popoverRef.current?.hidePopover();
+
+    /** 押した位置を覚える。 */
+    function startPress(event: PointerEvent): void {
+      pressed = { x: event.clientX, y: event.clientY };
+    }
+
+    /**
+     * 押したまま縦に動かしたら閉じる。
+     * シートを動かすドラッグではスクロールが起きず、並びだけが元の位置に残る。
+     */
+    function closeOnVerticalMove(event: PointerEvent): void {
+      if (pressed === null || event.buttons === 0) {
+        return;
+      }
+
+      const axis = getPointerAxis({
+        dx: event.clientX - pressed.x,
+        dy: event.clientY - pressed.y,
+      });
+
+      if (axis === "vertical") {
+        close();
+      }
+    }
 
     // 一覧のスクロールは window まで泡立たないので、capture で受ける。
     window.addEventListener("scroll", close, { capture: true, passive: true });
     window.addEventListener("resize", close);
+    window.addEventListener("pointerdown", startPress);
+    window.addEventListener("pointermove", closeOnVerticalMove);
 
     return () => {
       window.removeEventListener("scroll", close, { capture: true });
       window.removeEventListener("resize", close);
+      window.removeEventListener("pointerdown", startPress);
+      window.removeEventListener("pointermove", closeOnVerticalMove);
     };
   }, [isOpen]);
 
@@ -120,7 +155,7 @@ export default function ListenLinksPopover({
       onToggle={notifyOpenChange}
       className="inset-auto m-0 overflow-visible rounded-box border border-rule bg-paper p-2 shadow-md"
     >
-      <ListenLinks episode={episode} />
+      {children}
     </div>
   );
 }

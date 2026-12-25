@@ -6,7 +6,9 @@
 恒久運用を前提にした造りにしない。
 
 ## git
+
 このリポジトリは**ソフトウェアとして公開する**（粒度と文体の正は `.claude/rules/writing.md`）。
+
 - **author は人間名義**
   Claude も `-c` を付けず素の `git commit` を使う
   リモートは committer だけ Claude 名義で、直さない（名義の置き場は `docs/HARNESS.md`「設定の置き場」）
@@ -19,8 +21,18 @@
   hotfix も `develop` へ先に入れ、`develop` に未公開の変更があるときだけ、`main` から切った `hotfix/*` へ修正の commit を cherry-pick する
   ブランチ間の PR は merge commit でマージする（理由は `docs/adr/20261215-develop-main-branches.md`）
 - **push・issue の起票・コメント・close は Claude が叩いてよい**（どれも追記か、reopen で戻る）
+  Claude が投稿したコメントの編集も、編集履歴から戻せるので訊かずに行う
   PR の作成と本文・base の書き換えは、クラウドセッションでは push した後に Claude が訊かずに行う（戻せる。close で消え、本文は編集履歴が残る）
   マージは、人間がそう指示したときだけ
+- **`git push` と `gh api` は、同じ呼び出しに書かない**
+  `gh api` の宛先は変数を使わずに直書きし、本文はファイルに書いて `-F body=@<ファイル>` で渡す
+- **レビュースレッドを resolve する `gh api` の呼び出しには、`-X POST` を付ける**
+- **issue を起こすときは、担当のラベルと成果物の種類のラベルを 1 つ以上ずつ付ける**
+  担当は `claude`・`human` で、本文の 1 行目の「**担当**」と一致させ、両方が本体なら両方を付ける
+  成果物の種類は `ui`・`lib`・`tooling`・`harness`・`design`・`documentation` で、`catalog/` の値だけを見直す issue は `history-review` で代える
+  補助のラベル（`upstream`・`low-priority` など）は当たるときだけ足し、各ラベルの意味は `gh api repos/ta-tabox/coten-atlas/labels` の説明が持つ
+  着手の順序は `docs/ROADMAP.md` が持つので、順序を待つだけの issue に `blocked` を付けない
+  ラベルは起票の呼び出しで `-f 'labels[]=ui'` のように渡し、付け忘れた issue は `gh api repos/ta-tabox/coten-atlas/issues/<N>/labels -f 'labels[]=ui'` で足す
 - **戻せない操作（force push・履歴の書き換え・ブランチやタグの削除）・`gh pr merge`・`gh release` は、その都度人間に諾否を訊く**
   マージは main への push が本番デプロイや migration を起こしうるので、戻る操作に入れない
   例外は main 以外の名前付きブランチへの `--force-with-lease` で、スタック型 PR の積み直しのために Claude が訊かずに行う
@@ -30,8 +42,13 @@
 
 ## 開発ハーネス（本文は `docs/HARNESS.md`）
 
-作業の区切りごとに `web/` で `pnpm check` を回し、**緑ならコミット**する。判定の入口はこの一本だけ。
-**赤のままコミットしない**。
+`web/` で次のコマンドを回し、失敗したら、直して通るまで先へ進まない。
+
+- **コミットの前**: `pnpm check:static`（型・lint・ユニットを担保する）
+  画面の操作・配置・動きを変えたら、`pnpm build` の後に、変えた画面の spec も `pnpm e2e tests/e2e/<名前>.spec.ts` で回す
+- **push の前**: `pnpm check`（ビルドとブラウザでの動きまで、すべての段を担保する）
+
+issue を閉じてよいかを判定する入口は `pnpm check` の一本だけ。
 
 ## 文書の層（矛盾したら上位が勝つ）
 
@@ -44,6 +61,7 @@
 続きは開いている issue の一覧から拾い、構造に関わる未決は `docs/ARCHITECTURE.md` §8 が引き取る。
 
 ## 規約の入口
+
 - 規約は `.claude/rules/`
   `writing.md` は常時、残り（`coding.md`・`layers.md`・`design.md`・`languages/*.md`）は frontmatter の `paths` に当たるファイルを Read した時点で読み込まれる
 - **コードを書く前に** skill `coding-standards`（判断の例）と `karpathy-guidelines`（過剰実装と巻き込み変更の抑制）と `ponytail`（書く前の判定）を開く
@@ -63,16 +81,17 @@
 | 写し | 雛形との関係 |
 |---|---|
 | `.claude/rules/writing.md`・`coding.md`・`languages/*.md` | バイト一致 |
-| `.claude/skills/coding-standards/`・`review-checklist/` | バイト一致 |
+| `.claude/skills/coding-standards/`・`review-checklist/`・`review-comments/` | バイト一致 |
 | `web/scripts/lint-comments.ts`・`web/tests/lint-comments.test.ts` | バイト一致 |
 | `scripts/lint-vocabulary.sh`・`web/tests/lint-vocabulary.test.ts`・`.vocabulary/banned.tsv` | バイト一致 |
 | `.githooks/` のフック | バイト一致 |
 | `.claude/hooks/guard-*.sh`・`web/tests/guard-hooks.test.ts` | バイト一致 |
+| `.claude/skills/perspective-review/`・`.claude/agents/perspective-reviewer.md`・`.github/review-prompts/actions.md` | バイト一致 |
 | `.claude/rules/design.md`・`layers.md` | 骨格をこのリポジトリが埋める |
-| `.claude/settings.json`・`.github/workflows/` の一部 | 雛形の埋める箇所・実行環境の差・`claude-code-review.yml` の同期の PR の除外を除いて一致 |
+| `.claude/settings.json`・`.github/workflows/claude.yml`・`claude-code-review.yml` | このリポジトリの変更を持つ写し。前回取り込んだ雛形の版（`.github/template-version`）を基準にした三方向マージで追随する |
 
 `.claude/rules/*.project.md` と `.vocabulary/allow` は写しでなく、このリポジトリの固有分である。
-写しからの逸脱と追加はそこへ書き、写しの本文は書き換えない。
+バイト一致の写しからの逸脱と追加はそこへ書き、バイト一致の写しの本文は書き換えない。
 規約と skill の写しの差は、雛形の置き場を渡した `scripts/diff-coding-standards.sh` が報告する。
 
 - **追随は、このリポジトリの開発を再開するときにまとめてやる**

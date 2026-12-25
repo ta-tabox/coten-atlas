@@ -23,7 +23,7 @@ const PLACEMENT_SECTIONS = [
  *
  * 見出しが無ければ throw する。
  */
-function sectionOf(markdown: string, heading: string): string {
+function getSection(markdown: string, heading: string): string {
   const start = markdown.indexOf(`${heading}\n`);
 
   if (start === -1) {
@@ -40,7 +40,7 @@ function sectionOf(markdown: string, heading: string): string {
  */
 function listPlacementGlobs(markdown: string): string[] {
   const tableRows = PLACEMENT_SECTIONS.flatMap((heading) =>
-    sectionOf(markdown, heading)
+    getSection(markdown, heading)
       .split("\n")
       .filter((line) => line.startsWith("|")),
   );

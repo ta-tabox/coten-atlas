@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * 詳細カードの、関連するシリーズを見出しと押せる行の並びで描く区画の部品を置く。
- * どのシリーズを並べるかは決めず、`@/lib/map/related-series` の `relatedSeriesOf` が選んだ結果を受け取る。
+ * 詳細カードの、関連するシリーズを見出しと押せるボタンの並びで描く区画の部品を置く。
+ * ボタンの並びは持たず、`RelatedSeriesList` が持つ。
  */
 
-import RelatedSeriesItem from "@/components/series-detail/RelatedSeriesItem";
+import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
+import StickyHeader from "@/components/shared/StickyHeader";
 import type { RelatedSeries } from "@/lib/map/related-series";
 
 /**
@@ -21,7 +22,7 @@ type RelatedSeriesSectionProps = {
 };
 
 /**
- * 関連するシリーズ（`relatedSeries`）を、渡された順に 1 行に 1 件ずつ、押すと `onSelect` を呼ぶボタンで並べる。
+ * 関連するシリーズ（`relatedSeries`）を、渡された順に 1 件ずつ、押すと `onSelect` を呼ぶ枠付きのボタンで並べる。
  * `relatedSeries` が空なら、見出しごと何も描かない。
  */
 export default function RelatedSeriesSection({
@@ -37,20 +38,16 @@ export default function RelatedSeriesSection({
       aria-labelledby={RELATED_SERIES_TITLE_ID}
       className="mt-4 border-t border-rule"
     >
-      <h3
-        id={RELATED_SERIES_TITLE_ID}
-        className="sticky top-0 z-10 bg-paper pt-3 pb-1 font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted"
-      >
-        関連するシリーズ
-      </h3>
+      <StickyHeader className="pt-3 pb-1">
+        <h3
+          id={RELATED_SERIES_TITLE_ID}
+          className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted"
+        >
+          関連するシリーズ
+        </h3>
+      </StickyHeader>
 
-      <ul className="divide-y divide-rule">
-        {relatedSeries.map((related) => (
-          <li key={related.series.id}>
-            <RelatedSeriesItem related={related} onSelect={onSelect} />
-          </li>
-        ))}
-      </ul>
+      <RelatedSeriesList relatedSeries={relatedSeries} onSelect={onSelect} />
     </section>
   );
 }

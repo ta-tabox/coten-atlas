@@ -6,7 +6,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { findAnchorLocus, lociForSeries, toMapLoci } from "@/lib/map/loci";
+import {
+  findAnchorLocus,
+  getPlaceName,
+  lociForSeries,
+  toMapLoci,
+} from "@/lib/map/loci";
 import {
   type Locus,
   type LocusCollection,
@@ -23,7 +28,7 @@ import {
 type SeriesFixture = Pick<Series, "id" | "anchor" | "season" | "timeRange">;
 
 /** 残りの欄を埋めて、スキーマの通るシリーズにする。 */
-function seriesOf(fixture: SeriesFixture): Series {
+function toSeries(fixture: SeriesFixture): Series {
   return {
     title: fixture.id,
     region: "ヨーロッパ",
@@ -46,19 +51,19 @@ function lociOf(...propertiesList: Locus["properties"][]): LocusCollection {
 }
 
 const SERIES: SeriesList = [
-  seriesOf({
+  toSeries({
     id: "sparta",
     anchor: "sparta-city",
     season: 2,
     timeRange: { start: -900, end: -200 },
   }),
-  seriesOf({
+  toSeries({
     id: "sekai-sandai-shukyo",
     anchor: "mecca",
     season: 7,
     timeRange: { start: -560, end: 632 },
   }),
-  seriesOf({
+  toSeries({
     id: "okane-no-rekishi",
     anchor: ANCHOR_UNLOCATED,
     season: 12,
@@ -146,7 +151,7 @@ describe("toMapLoci", () => {
   });
 
   it("指す先のシリーズが時期を持たなければ投げる", () => {
-    const untimed = seriesOf({
+    const untimed = toSeries({
       id: "sekai-sandai-shukyo",
       anchor: ANCHOR_UNLOCATED,
       season: 7,
@@ -172,10 +177,19 @@ describe("findAnchorLocus", () => {
     expect(findAnchorLocus(loci, SERIES[0])?.properties.name).toBe("スパルタ");
   });
 
-  it("位置なしのシリーズには undefined を返す", () => {
+  it("位置なしのシリーズには null を返す", () => {
     const loci = toMapLoci(lociOf(MECCA, SPARTA_CITY), SERIES);
 
-    expect(findAnchorLocus(loci, SERIES[2])).toBeUndefined();
+    expect(findAnchorLocus(loci, SERIES[2])).toBeNull();
+  });
+});
+
+describe("getPlaceName", () => {
+  it("シリーズの代表点の地名を返し、位置なしのシリーズには null を返す", () => {
+    const loci = toMapLoci(lociOf(MECCA, SPARTA_CITY), SERIES);
+
+    expect(getPlaceName(loci, SERIES[0])).toBe("スパルタ");
+    expect(getPlaceName(loci, SERIES[2])).toBeNull();
   });
 });
 

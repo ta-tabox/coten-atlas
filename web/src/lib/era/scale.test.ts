@@ -8,9 +8,9 @@
 import { describe, expect, it } from "vitest";
 import {
   eraIndexAt,
+  getPresentEnd,
   isYearInEraSpace,
   positionToYear,
-  presentEndOf,
   yearToPosition,
 } from "@/lib/era/scale";
 import { ERA_END_PRESENT, parseEras } from "@/lib/schema/era";
@@ -143,8 +143,8 @@ describe("isYearInEraSpace", () => {
   });
 });
 
-describe("presentEndOf", () => {
+describe("getPresentEnd", () => {
   it("渡した日付の年を返す", () => {
-    expect(presentEndOf(new Date(2026, 5, 15))).toBe(2026);
+    expect(getPresentEnd(new Date(2026, 5, 15))).toBe(2026);
   });
 });

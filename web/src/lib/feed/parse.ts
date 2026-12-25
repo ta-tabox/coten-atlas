@@ -50,7 +50,7 @@ const parser = new XMLParser({
  * 空の配列を返すと、フィードが壊れた日に呼ぶ側が「全件消えた」を正常な差分として書き込む。
  */
 export function parseFeed(xml: string): FeedItem[] {
-  const items = itemsOf(parser.parse(xml));
+  const items = getItems(parser.parse(xml));
 
   if (items.length === 0) {
     throw new Error("フィードに item が 1 件も無い");
@@ -63,8 +63,8 @@ export function parseFeed(xml: string): FeedItem[] {
  * `rss.channel.item` を配列で取り出す。
  * どこかで途切れていれば空を返し、0 件の判定は呼ぶ側へ渡す。
  */
-function itemsOf(document: unknown): Record<string, unknown>[] {
-  const channel = recordOf(recordOf(recordOf(document)?.rss)?.channel);
+function getItems(document: unknown): Record<string, unknown>[] {
+  const channel = toRecord(toRecord(toRecord(document)?.rss)?.channel);
   const items = channel?.item;
 
   if (!Array.isArray(items)) {
@@ -72,7 +72,7 @@ function itemsOf(document: unknown): Record<string, unknown>[] {
   }
 
   return items.flatMap((item) => {
-    const record = recordOf(item);
+    const record = toRecord(item);
 
     return record === null ? [] : [record];
   });
@@ -85,7 +85,7 @@ function itemsOf(document: unknown): Record<string, unknown>[] {
 function toFeedItem(item: Record<string, unknown>, index: number): FeedItem {
   const raw = toRawFeedItem(item);
 
-  return parseFeedItem(raw, labelOf(raw, index));
+  return parseFeedItem(raw, formatLabel(raw, index));
 }
 
 /**
@@ -94,13 +94,13 @@ function toFeedItem(item: Record<string, unknown>, index: number): FeedItem {
  */
 function toRawFeedItem(item: Record<string, unknown>): RawFeedItem {
   return {
-    guid: textOf(item.guid),
-    title: textOf(item.title),
-    pubDate: textOf(item.pubDate),
-    audioUrl: textOf(attributeOf(item.enclosure, "@_url")),
-    season: textOf(item["itunes:season"]),
-    episodeNumber: textOf(item["itunes:episode"]),
-    durationSec: textOf(item["itunes:duration"]),
+    guid: getText(item.guid),
+    title: getText(item.title),
+    pubDate: getText(item.pubDate),
+    audioUrl: getText(getAttribute(item.enclosure, "@_url")),
+    season: getText(item["itunes:season"]),
+    episodeNumber: getText(item["itunes:episode"]),
+    durationSec: getText(item["itunes:duration"]),
   };
 }
 
@@ -108,7 +108,7 @@ function toRawFeedItem(item: Record<string, unknown>): RawFeedItem {
  * 投げるときに何件目のどの回かを示す文字列。
  * `guid` より題名の方が人が見て分かるので、題名が読めればそちらを添える。
  */
-function labelOf(raw: RawFeedItem, index: number): string {
+function formatLabel(raw: RawFeedItem, index: number): string {
   const title = raw.title ?? raw.guid;
   const position = `${index + 1} 件目`;
 
@@ -121,8 +121,9 @@ function labelOf(raw: RawFeedItem, index: number): string {
  * 属性を持つ要素の中身はパーサが `#text` へ入れるので、素の文字列と両方を受ける。
  * 前後の空白は `feedItemSchema` が trim するので、ここでは取り除かない。
  */
-function textOf(node: unknown): string | undefined {
-  const raw = typeof node === "string" ? node : recordOf(node)?.["#text"];
+// biome-ignore lint/plugin/no-undefined-return: `getText` の戻り値は zod の `.optional()` が導く `RawFeedItem` の省略できる欄へそのまま入る。
+function getText(node: unknown): string | undefined {
+  const raw = typeof node === "string" ? node : toRecord(node)?.["#text"];
 
   if (typeof raw !== "string" || raw.trim() === "") {
     return undefined;
@@ -132,15 +133,15 @@ function textOf(node: unknown): string | undefined {
 }
 
 /** 要素（`node`）から、パーサが接頭辞 `@_` を付けたキー（`name`）の属性の値を返し、無ければ undefined を返す。 */
-function attributeOf(node: unknown, name: string): unknown {
-  return recordOf(node)?.[name];
+function getAttribute(node: unknown, name: string): unknown {
+  return toRecord(node)?.[name];
 }
 
 /**
  * `value` が配列でないオブジェクトならそのまま返し、それ以外は null を返す。
  * パーサの返り値は形が保証されていないので、添字で値を取り出す前にここを通す。
  */
-function recordOf(value: unknown): Record<string, unknown> | null {
+function toRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;
   }

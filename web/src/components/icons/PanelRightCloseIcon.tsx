@@ -1,5 +1,5 @@
 /**
- * 右端のパネルを閉じると示す、右に仕切りを持つ枠と右向きの山形のアイコンを置く。
+ * 右端のパネルを閉じると示す、右の仕切りと右向きの山形のアイコンを置く。
  *
  * 線で描くので、太さは stroke-width が持つ。
  * 大きさは className で外から与える。
@@ -7,7 +7,8 @@
  */
 
 /**
- * 右端のパネルを閉じると示す、右に仕切りを持つ枠と右向きの山形のアイコンを描く。
+ * 右端のパネルを閉じると示す、右の仕切りと右向きの山形のアイコンを描く。
+ * 外枠の四角は描かず、ボタンの枠が持つ。
  * `aria-hidden` で隠すので、ボタンの名前は呼ぶ側が文字で渡す。
  */
 export default function PanelRightCloseIcon({
@@ -24,9 +25,8 @@ export default function PanelRightCloseIcon({
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M15 3v18" />
-        <path d="M8 9l3 3-3 3" />
+        <path d="M17 4v16" />
+        <path d="M7 7l5 5-5 5" />
       </g>
     </svg>
   );

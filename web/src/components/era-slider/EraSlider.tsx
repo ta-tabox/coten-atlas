@@ -17,47 +17,49 @@
  */
 
 import { type ReactNode, useRef, useState } from "react";
+import EraSliderCloseButton from "@/components/era-slider/EraSliderCloseButton";
 import EraSliderIconButton from "@/components/era-slider/EraSliderIconButton";
 import EraSliderPanButton from "@/components/era-slider/EraSliderPanButton";
 import EraSliderWindowLabel from "@/components/era-slider/EraSliderWindowLabel";
 import { useEraTrackGesture } from "@/components/era-slider/use-era-track-gesture";
 import ChevronsLeftIcon from "@/components/icons/ChevronsLeftIcon";
 import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
-import CloseIcon from "@/components/icons/CloseIcon";
 import ZoomInIcon from "@/components/icons/ZoomInIcon";
 import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
+import type { EraSliderValues } from "@/components/screen/layout-values";
 import { eraIndexAt, positionToYear, STEPS_PER_ERA } from "@/lib/era/scale";
 import {
   FULL_VIEW,
+  getPanStep,
+  getViewPercent,
+  getZoomedSpan,
   keepWindowInView,
-  panStepOf,
   panViewMinBy,
   type ViewRange,
   viewMinCenteredOn,
-  viewPercentOf,
-  zoomedSpanOf,
 } from "@/lib/era/view";
 import {
   type CurrentWindow,
   type CurrentWindowPositions,
   currentWindow,
   currentWindowPositions,
+  getWindowPositions,
   WINDOW_WIDTH_IN_ERAS,
-  windowPositionsOf,
 } from "@/lib/era/window";
 import { formatTimeRange, formatYearWithoutUnit } from "@/lib/format";
-import { type EraList, endYearOf } from "@/lib/schema/era";
+import { type EraList, getEndYear } from "@/lib/schema/era";
 
 const SLIDER_ID = "era-slider";
 
-type EraSliderProps = {
-  eras: EraList;
-  presentEnd: number;
-  position: number;
-  onPositionChange: (position: number) => void;
+type EraSliderProps = EraSliderValues & {
   zoomedEraCount: number;
   /** 閉じる操作が無ければ null で、あるときだけ拡大のボタンの隣に閉じるボタンを置く。 */
   onClose: (() => void) | null;
+  /**
+   * `onClose` があるときに、閉じるボタンを見せるか。
+   * 省けば見せる。
+   */
+  isCloseShown?: boolean;
   /**
    * 固定している窓がどのシリーズの期間かを示す見出しで、渡すと帯の見本・「表示中」・年の範囲の代わりに見出しの左に置く。
    * 選択が無ければ null。
@@ -65,11 +67,6 @@ type EraSliderProps = {
   selectionHeading: ReactNode | null;
   /** 見出しの右で拡大のボタンの前に置く、選択についての操作で、無ければ null。 */
   selectionAction: ReactNode | null;
-  /**
-   * 窓を固定するときに描く年の範囲で、固定しなければ null。
-   * 固定している間は `position` から窓を求めず、トラック・つまみ・キーボードの操作を受けない。
-   */
-  lockedWindow: CurrentWindow | null;
 };
 
 /** スライダーが描く窓の、両端の位置と年の範囲の文字。 */
@@ -99,7 +96,7 @@ const MIN_SPLIT_BAND_PERCENT = 12;
  * 固定中は era の区間でなく窓の範囲が意味を持つので、強調した era の両端の年を描くと、帯の年と食い違って見える。
  * まとめるときの区切りは全角の「〜」でなく en dash にし、小さな文字で区切りの両側が空いて年が離れて見えないようにする。
  */
-function lockedEdgeLabelsOf(
+function getLockedEdgeLabels(
   lockedWindow: CurrentWindow,
   bandLeft: number,
   bandRight: number,
@@ -126,7 +123,7 @@ function lockedEdgeLabelsOf(
  * スライダーが描く窓を返す。
  * `lockedWindow` があればその年の範囲を、無ければ `position` の周りの窓を描く。
  */
-function drawnWindowOf({
+function getDrawnWindow({
   position,
   eras,
   presentEnd,
@@ -145,18 +142,18 @@ function drawnWindowOf({
   }
 
   return {
-    positions: windowPositionsOf({ window: lockedWindow, eras, presentEnd }),
+    positions: getWindowPositions({ window: lockedWindow, eras, presentEnd }),
     years: formatTimeRange(lockedWindow),
   };
 }
 
 /** `eras` の `index` 番目の始まりの年を返す。 */
-function startYearOf(eras: EraList, index: number): number {
+function getStartYear(eras: EraList, index: number): number {
   return eras[index].start;
 }
 
 /** 全体を映しているとき、強調した era の始まりと終わりの年を、そのセルの両端の縦線を中心に置く境目の年として返す。 */
-function emphasizedEraLabelsOf(
+function getEmphasizedEraLabels(
   eras: EraList,
   emphasizedIndex: number,
   presentEnd: number,
@@ -164,19 +161,21 @@ function emphasizedEraLabelsOf(
   return [
     {
       key: "start",
-      text: formatYearWithoutUnit(startYearOf(eras, emphasizedIndex)),
+      text: formatYearWithoutUnit(getStartYear(eras, emphasizedIndex)),
       leftPercent: (emphasizedIndex / eras.length) * 100,
     },
     {
       key: "end",
-      text: formatYearWithoutUnit(endYearOf(eras[emphasizedIndex], presentEnd)),
+      text: formatYearWithoutUnit(
+        getEndYear(eras[emphasizedIndex], presentEnd),
+      ),
       leftPercent: ((emphasizedIndex + 1) / eras.length) * 100,
     },
   ];
 }
 
 /** 拡大しているとき、表示範囲の左端と右端の年を、トラックの両端の縦線を中心に置く境目の年として返す。 */
-function viewEdgeLabelsOf(
+function getViewEdgeLabels(
   view: ViewRange,
   eras: EraList,
   presentEnd: number,
@@ -209,15 +208,16 @@ export default function EraSlider({
   onPositionChange,
   zoomedEraCount,
   onClose,
+  isCloseShown = true,
   selectionHeading,
   selectionAction,
   lockedWindow,
 }: EraSliderProps) {
   const eraCount = eras.length;
   const maxStep = eraCount * STEPS_PER_ERA;
-  const zoomSpan = zoomedSpanOf(eraCount, zoomedEraCount);
+  const zoomSpan = getZoomedSpan(eraCount, zoomedEraCount);
   const isLocked = lockedWindow !== null;
-  const { positions: windowPositions, years: windowYears } = drawnWindowOf({
+  const { positions: windowPositions, years: windowYears } = getDrawnWindow({
     position,
     eras,
     presentEnd,
@@ -257,24 +257,24 @@ export default function EraSlider({
   });
 
   const bandLeft = Math.min(
-    Math.max(viewPercentOf(windowPositions.start, view), 0),
+    Math.max(getViewPercent(windowPositions.start, view), 0),
     100,
   );
   const bandRight = Math.min(
-    Math.max(viewPercentOf(windowPositions.end, view), 0),
+    Math.max(getViewPercent(windowPositions.end, view), 0),
     100,
   );
-  const thumbPercent = viewPercentOf(position, view);
+  const thumbPercent = getViewPercent(position, view);
   const isThumbVisible = !isLocked && thumbPercent >= 0 && thumbPercent <= 100;
   // 固定している間は、トラックとつまみにポインタの操作を渡さない。
   const pointerHandlers = isLocked ? {} : trackHandlers;
   const unlockedLabels = isZoomed
-    ? viewEdgeLabelsOf(view, eras, presentEnd)
-    : emphasizedEraLabelsOf(eras, emphasizedIndex, presentEnd);
+    ? getViewEdgeLabels(view, eras, presentEnd)
+    : getEmphasizedEraLabels(eras, emphasizedIndex, presentEnd);
   const boundaryLabels =
     lockedWindow === null
       ? unlockedLabels
-      : lockedEdgeLabelsOf(lockedWindow, bandLeft, bandRight);
+      : getLockedEdgeLabels(lockedWindow, bandLeft, bandRight);
 
   function toggleZoom() {
     if (!isZoomed) {
@@ -297,7 +297,8 @@ export default function EraSlider({
         時代
       </label>
 
-      <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
+      {/* 選択の有無で並ぶものが替わっても行の高さが変わらないよう、高さの下限を `Button` の `small`・`icon` の高さに合わせる。 */}
+      <div className="mb-2 flex min-h-7.5 items-center justify-between gap-2">
         {selectionHeading ?? <EraSliderWindowLabel years={windowYears} />}
 
         <div className="flex shrink-0 items-center gap-1">
@@ -317,11 +318,7 @@ export default function EraSlider({
           />
 
           {onClose !== null && (
-            <EraSliderIconButton
-              label="時代スライダーを閉じる"
-              onClick={onClose}
-              icon={<CloseIcon className="size-3.5" />}
-            />
+            <EraSliderCloseButton isShown={isCloseShown} onClose={onClose} />
           )}
         </div>
       </div>
@@ -336,7 +333,7 @@ export default function EraSlider({
             edge="start"
             icon={<ChevronsLeftIcon className="size-3" />}
             onClick={() =>
-              setViewMin(panViewMinBy(viewMin, -panStepOf(eraCount), zoomSpan))
+              setViewMin(panViewMinBy(viewMin, -getPanStep(eraCount), zoomSpan))
             }
           />
 
@@ -358,7 +355,7 @@ export default function EraSlider({
                       data-emphasized={isEmphasized ? "true" : undefined}
                       // 拡大の範囲に応じて位置と幅が連続に変わるので、Tailwind のユーティリティでなく style で渡す。
                       style={{
-                        left: `${viewPercentOf(index / eraCount, view)}%`,
+                        left: `${getViewPercent(index / eraCount, view)}%`,
                         width: `${100 / eraCount / view.span}%`,
                       }}
                       className="era-slider-cell"
@@ -404,7 +401,7 @@ export default function EraSlider({
             edge="end"
             icon={<ChevronsRightIcon className="size-3" />}
             onClick={() =>
-              setViewMin(panViewMinBy(viewMin, panStepOf(eraCount), zoomSpan))
+              setViewMin(panViewMinBy(viewMin, getPanStep(eraCount), zoomSpan))
             }
           />
         </div>

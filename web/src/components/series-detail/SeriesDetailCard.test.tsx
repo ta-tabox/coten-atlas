@@ -17,7 +17,7 @@ import {
 type EpisodeFixture = Pick<Episode, "guid" | "title" | "links">;
 
 /** `fixture` の残りの欄を埋めて、スキーマを通る `Episode` を返す。 */
-function episodeOf(fixture: EpisodeFixture): Episode {
+function toFixtureEpisode(fixture: EpisodeFixture): Episode {
   return {
     pubDate: "2026-08-19T21:00:00.000Z",
     season: 2,
@@ -65,7 +65,7 @@ const APPLE_EPISODE_URL =
   "https://podcasts.apple.com/jp/podcast/id1450522865?i=1000000000000";
 
 const EPISODES: Episode[] = [
-  episodeOf({
+  toFixtureEpisode({
     guid: "sparta-1",
     title: "【2-1】スパルタ編1",
     links: {
@@ -75,7 +75,7 @@ const EPISODES: Episode[] = [
   }),
 ];
 
-/** シリーズ `SPARTA` の詳細カードを、回の一覧を `episodes` にして描き、題が `title` の回の行を返す。 */
+/** シリーズ `SPARTA` の詳細カードを、回の一覧を `episodes` にして描き、全文の題号が `title` の回の行を返す。 */
 function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
   render(
     <SeriesDetailCard
@@ -86,12 +86,14 @@ function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
       onSelect={vi.fn()}
       isOpen={true}
       onOpenChange={vi.fn()}
+      isCollapsible={true}
     />,
   );
 
-  const row = screen.getByTitle(title).closest("li");
+  // 括弧の無い題は、行に出す文と読み上げの文の両方に当たる。
+  const row = screen.getAllByText(title)[0]?.closest("li");
 
-  if (row === null) {
+  if (row === null || row === undefined) {
     throw new Error(`回の行が無い（title=${title}）`);
   }
 
@@ -109,6 +111,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -138,6 +141,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -155,6 +159,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -177,6 +182,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -198,6 +204,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -214,6 +221,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -221,7 +229,7 @@ describe("SeriesDetailCard", () => {
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
-    ).toEqual(["ヨーロッパ", "集団", "戦争"]);
+    ).toEqual(["ヨーロッパ", "#集団", "#戦争"]);
   });
 
   it("region が地域なしのシリーズは、region の札を出さず tags の札だけを出す", () => {
@@ -234,6 +242,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -241,7 +250,7 @@ describe("SeriesDetailCard", () => {
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
-    ).toEqual(["経済", "概念史"]);
+    ).toEqual(["#経済", "#概念史"]);
     expect(screen.queryByText("地域なし")).toBeNull();
   });
 
@@ -255,6 +264,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -264,10 +274,10 @@ describe("SeriesDetailCard", () => {
     expect(labels.queryAllByRole("link")).toEqual([]);
   });
 
-  it("回の行は、題号から先頭と末尾の括弧を外して出し、回の番号を題の左に出す", () => {
+  it("回の行は、題号から先頭と末尾の括弧を外して出し、行の左上の角の札に回の番号を出す", () => {
     const row = renderEpisodeRow(
       [
-        episodeOf({
+        toFixtureEpisode({
           guid: "sparta-5",
           title: "【2-5】最強の兵士【COTEN RADIO スパルタ編5】",
           links: { spotify: SPOTIFY_EPISODE_URL },
@@ -277,10 +287,14 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(within(row).getByText("最強の兵士")).toBeVisible();
-    expect(within(row).getByText("5")).toBeVisible();
+
+    const numberTag = within(row).getByText("5");
+
+    expect(numberTag).toBeVisible();
+    expect(numberTag).toHaveClass("absolute", "top-0", "left-0");
   });
 
-  it("回の行は、括弧を残した全文の題号を title 属性と読み上げの名前に持つ", () => {
+  it("回の行は、title 属性を持たず、括弧を残した全文の題号を読み上げの名前に持つ", () => {
     const title = "【2-5】最強の兵士【COTEN RADIO スパルタ編5】";
 
     render(
@@ -290,7 +304,7 @@ describe("SeriesDetailCard", () => {
         episodes={{
           kind: "loaded",
           episodes: [
-            episodeOf({
+            toFixtureEpisode({
               guid: "sparta-5",
               title,
               links: { spotify: SPOTIFY_EPISODE_URL },
@@ -301,24 +315,46 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
-    expect(screen.getByRole("button", { name: title })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: title })).not.toHaveAttribute(
       "title",
-      title,
     );
   });
 
-  it("配信リンクを持たない回の行も、全文の題号を title 属性と読み上げの文に持つ", () => {
+  it("題号の先頭に番号の括弧が無い回の行は、番号の札を出さない", () => {
     const row = renderEpisodeRow(
-      [episodeOf({ guid: "sparta-6", title: "【2-6】最後の王", links: {} })],
+      [
+        toFixtureEpisode({
+          guid: "sparta-special",
+          title: "＜特別編＞スパルタを歩く",
+          links: { spotify: SPOTIFY_EPISODE_URL },
+        }),
+      ],
+      "＜特別編＞スパルタを歩く",
+    );
+
+    expect(row.querySelector("[data-episode-number]")).toBeNull();
+  });
+
+  it("配信リンクを持たない回の行も、title 属性を持たず、全文の題号を読み上げの名前に持つ", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-6",
+          title: "【2-6】最後の王",
+          links: {},
+        }),
+      ],
       "【2-6】最後の王",
     );
 
-    expect(row.querySelector('[title="【2-6】最後の王"]')).not.toBeNull();
-    expect(within(row).getByText("【2-6】最後の王")).toBeInTheDocument();
-    expect(within(row).queryByRole("button")).toBeNull();
+    expect(row.querySelector("[title]")).toBeNull();
+    expect(
+      within(row).getByRole("button", { name: "【2-6】最後の王" }),
+    ).toBeInTheDocument();
   });
 
   it("回の行を押すボタンは、その回の配信リンクの並びを開く先に指す", () => {
@@ -339,6 +375,30 @@ describe("SeriesDetailCard", () => {
         .getAllByRole("link", { hidden: true })
         .map((link) => link.getAttribute("href")),
     ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
+  });
+
+  it("配信リンクの並びを開いている間だけ、行のボタンは data-open を持つ", () => {
+    const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
+    const button = within(row).getByRole("button");
+    const popover = row.querySelector("[data-listen-popover]");
+
+    if (popover === null) {
+      throw new Error("行に配信リンクの並びが無い");
+    }
+
+    fireEvent(
+      popover,
+      Object.assign(new Event("toggle"), { newState: "open" }),
+    );
+
+    expect(button).toHaveAttribute("data-open");
+
+    fireEvent(
+      popover,
+      Object.assign(new Event("toggle"), { newState: "closed" }),
+    );
+
+    expect(button).not.toHaveAttribute("data-open");
   });
 
   it("回の URL を持つ基盤は、その回の URL を開くリンクを基盤の順に出す", () => {
@@ -374,6 +434,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -388,7 +449,7 @@ describe("SeriesDetailCard", () => {
   it("Apple Podcasts の URL だけを持たない回は、Apple Podcasts を出さず、Spotify だけをリンクにする", () => {
     const row = renderEpisodeRow(
       [
-        episodeOf({
+        toFixtureEpisode({
           guid: "sparta-2",
           title: "Spotify だけの回",
           links: { spotify: SPOTIFY_EPISODE_URL },
@@ -405,9 +466,55 @@ describe("SeriesDetailCard", () => {
     expect(within(row).queryByText(/Apple Podcasts/)).toBeNull();
   });
 
+  it("配信リンクを持たない回の行は、リンクを持つ回と同じ見た目で、ヘッドホンのアイコンだけを出さない", () => {
+    const linkedRow = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
+    const unlinkedRow = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-6",
+          title: "【2-6】最後の王",
+          links: {},
+        }),
+      ],
+      "【2-6】最後の王",
+    );
+    const linkedButton = within(linkedRow).getByRole("button");
+    const unlinkedButton = within(unlinkedRow).getByRole("button");
+
+    expect(unlinkedButton.className).toBe(linkedButton.className);
+    expect(linkedButton.querySelector("svg")).not.toBeNull();
+    expect(unlinkedButton.querySelector("svg")).toBeNull();
+  });
+
+  it("配信リンクを持たない回の行を押すボタンは、聴けるリンクが無いことを伝える文を開く先に指す", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-6",
+          title: "【2-6】最後の王",
+          links: {},
+        }),
+      ],
+      "【2-6】最後の王",
+    );
+    const popover = row.querySelector("[data-listen-popover]");
+
+    expect(within(row).getByRole("button")).toHaveAttribute(
+      "popovertarget",
+      popover?.id,
+    );
+    expect(popover).toHaveTextContent("この回を聴けるリンクはありません。");
+  });
+
   it("配信リンクを持たない回は、どの基盤も番組ページへ向けず、基盤の名前も出さない", () => {
     const row = renderEpisodeRow(
-      [episodeOf({ guid: "sparta-3", title: "リンク無しの回", links: {} })],
+      [
+        toFixtureEpisode({
+          guid: "sparta-3",
+          title: "リンク無しの回",
+          links: {},
+        }),
+      ],
       "リンク無しの回",
     );
 
@@ -425,6 +532,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -449,6 +557,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -468,6 +577,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -484,6 +594,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -505,6 +616,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -529,13 +641,14 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
     const button = screen.getByRole("button", { name: /オスマン帝国/ });
 
     expect(button.querySelector("[data-shared-tags]")?.textContent).toBe(
-      "共有するタグ 帝政・遊牧",
+      "共有するタグ #帝政 #遊牧",
     );
   });
 
@@ -554,6 +667,7 @@ describe("SeriesDetailCard", () => {
         onSelect={onSelect}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /オスマン帝国/ }));
@@ -571,6 +685,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -587,6 +702,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={true}
         onOpenChange={vi.fn()}
+        isCollapsible={true}
       />,
     );
 
@@ -595,9 +711,7 @@ describe("SeriesDetailCard", () => {
     ).toHaveAttribute("data-collapse-direction", "right");
   });
 
-  it("閉じるボタンを押すと、閉じる動きが終わってから onOpenChange に false を渡して呼ぶ", () => {
-    const onOpenChange = vi.fn();
-
+  it("isCollapsible が false なら、閉じるボタンを出さない", () => {
     render(
       <SeriesDetailCard
         series={SPARTA}
@@ -606,16 +720,69 @@ describe("SeriesDetailCard", () => {
         relatedSeries={[]}
         onSelect={vi.fn()}
         isOpen={true}
-        onOpenChange={onOpenChange}
+        onOpenChange={vi.fn()}
+        isCollapsible={false}
       />,
     );
+
+    expect(screen.queryByRole("button", { name: "詳細を閉じる" })).toBeNull();
+  });
+
+  it("閉じるボタンを押すと onOpenChange に false を渡して呼び、閉じると、縮む動きが終わってから「詳細を開く」のボタンに替わる", () => {
+    const onOpenChange = vi.fn();
+    const card = (isOpen: boolean) => (
+      <SeriesDetailCard
+        series={SPARTA}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        isCollapsible={true}
+      />
+    );
+    const { rerender } = render(card(true));
+
     fireEvent.click(screen.getByRole("button", { name: "詳細を閉じる" }));
 
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+
+    rerender(card(false));
+
+    expect(screen.queryByRole("button", { name: "詳細を開く" })).toBeNull();
 
     fireEvent.animationEnd(screen.getByRole("complementary"));
 
-    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(screen.getByRole("button", { name: "詳細を開く" })).toBeVisible();
+  });
+
+  it("別のシリーズを受け取ると、前のシリーズでスクロールした位置を引き継がず、先頭から見せる", () => {
+    const card = (series: Series) => (
+      <SeriesDetailCard
+        series={series}
+        placeName={null}
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
+        isCollapsible={true}
+      />
+    );
+    const { container, rerender } = render(card(SPARTA));
+    const scrollArea = () =>
+      container.querySelector(".overflow-y-auto") as HTMLElement;
+
+    scrollArea().scrollTop = 60;
+    rerender(card(SPARTA));
+
+    expect(scrollArea().scrollTop).toBe(60);
+
+    rerender(card(OSMAN));
+
+    expect(scrollArea().scrollTop).toBe(0);
   });
 
   it("閉じている間は、詳細の代わりに「詳細を開く」のボタンだけを出し、押すと onOpenChange に true を渡して呼ぶ", () => {
@@ -630,6 +797,7 @@ describe("SeriesDetailCard", () => {
         onSelect={vi.fn()}
         isOpen={false}
         onOpenChange={onOpenChange}
+        isCollapsible={true}
       />,
     );
 

@@ -3,7 +3,7 @@
  * 押した位置の候補を決める処理は持たず、`@/lib/map/overlap-candidates` が持つ。
  *
  * MapLibre の `cluster: true` を使わないのは、source の全点を数えるので era スライダーの窓の外の点が数に入るためである。
- * `clusterLociOf` は描く事物の id（`shownLocusIds`）だけを受け取って数える。
+ * `getClusterLoci` は描く事物の id（`shownLocusIds`）だけを受け取って数える。
  */
 
 import type { MapLocusCollection } from "@/lib/map/loci";
@@ -53,7 +53,7 @@ function toWorldPx(
  * `loci` のうち `shownLocusIds` の事物を、ズーム `zoom` の画面上で、先に並んだ事物から中心間が `CLUSTER_DISTANCE_PX` 以内の事物をまとめ、2 件以上のまとまりだけをクラスターにして返す。
  * `unclusteredSeriesId` のシリーズの事物は、まとめる対象から外す。
  */
-export function clusterLociOf({
+export function getClusterLoci({
   loci,
   shownLocusIds,
   unclusteredSeriesId,
@@ -124,7 +124,7 @@ export function clusterLociOf({
  *
  * MapLibre は properties の値に string と数値しか返さないので、`seriesIds` は文字列で持ち、`parseClusterSeriesIds` で読み戻す。
  */
-export function clusterCollectionOf(clusters: readonly LocusCluster[]) {
+export function toClusterCollection(clusters: readonly LocusCluster[]) {
   return {
     type: "FeatureCollection" as const,
     features: clusters.map(({ id, coordinates, locusIds, seriesIds }) => ({
@@ -140,7 +140,7 @@ export function clusterCollectionOf(clusters: readonly LocusCluster[]) {
 }
 
 /**
- * クラスターの feature の `seriesIds`（`clusterCollectionOf` が組んだ文字列）を、シリーズの id の配列へ読み戻す。
+ * クラスターの feature の `seriesIds`（`toClusterCollection` が組んだ文字列）を、シリーズの id の配列へ読み戻す。
  * 文字列の配列として読めなければ空配列を返す。
  */
 export function parseClusterSeriesIds(value: unknown): string[] {

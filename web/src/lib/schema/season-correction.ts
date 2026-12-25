@@ -10,7 +10,7 @@
  */
 
 import * as z from "zod";
-import { duplicatesOf } from "@/lib/schema/duplicates";
+import { getDuplicates } from "@/lib/schema/duplicates";
 import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
 
 export const seasonCorrectionSchema = z.strictObject({
@@ -39,7 +39,7 @@ export const seasonCorrectionListSchema = z
   .superRefine((corrections, ctx) => {
     const guids = corrections.map((correction) => correction.guid);
 
-    for (const guid of duplicatesOf(guids)) {
+    for (const guid of getDuplicates(guids)) {
       ctx.addIssue({ code: "custom", message: `guid が重複している: ${guid}` });
     }
   });

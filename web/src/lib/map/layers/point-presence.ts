@@ -1,6 +1,6 @@
 /**
  * 地図の点が現れるときに中心から広がり、消えるときに中心へ縮む動きの、対象の事物と経過時間ごとの値を求める関数を置く。
- * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/use-point-presence` が持つ。
+ * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/motion/use-presence-frames` が持つ。
  *
  * 事物ごとの大きさの倍率は MapLibre の feature-state（`PRESENCE_STATE`）に持たせ、芯と淡い円の半径の式は `withPresenceScale` でその倍率を乗じる。
  * 選んだ点の芯の動き（`@/lib/map/layers/point-motion`）も `circle-radius` を毎フレーム設定し直すので、倍率を式の外の feature-state に置くと、二つの動きが同じ paint を取り合わない。
@@ -13,6 +13,7 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { clampUnit } from "@/lib/unit-interval";
 
 type CircleRadius = NonNullable<
   SeriesLayerSpecification["paint"]
@@ -48,16 +49,11 @@ const APPEAR_RING_OPACITY = 0.5;
 
 const CORE_RADIUS = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
 
-/** `value` を 0 以上 1 以下に収めて返す。 */
-function clampUnit(value: number): number {
-  return Math.min(Math.max(value, 0), 1);
-}
-
 /**
  * 前の描画の事物の id（`previousIds`）と今の描画の事物の id（`currentIds`）から、今の描画で新しく現れた事物の id と、前の描画から消えた事物の id を返す。
  * どちらも、元の配列の並びのまま返す。
  */
-export function presenceChangeOf(
+export function getPresenceChange(
   previousIds: readonly string[],
   currentIds: readonly string[],
 ): { appearingIds: string[]; disappearingIds: string[] } {
