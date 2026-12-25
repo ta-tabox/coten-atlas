@@ -1,5 +1,5 @@
 /**
- * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める関数と、描かれた MapLibre の地図を返す関数と、配信物の元になったシリーズの一覧を読む関数を置く。
+ * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める関数と、一覧のカードと、描かれた MapLibre の地図を返す関数と、配信物の元になったシリーズの一覧を読む関数を置く。
  * 配信物を開く機構（配信・外部への通信の遮断・ページの遷移）は持たず、`scripts/smoke.ts` の `openExport` が持つ。
  *
  * 判定を回すのは `tests/e2e/` の spec で、このモジュールは判定しない。
@@ -7,7 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import type { JSHandle, Page } from "@playwright/test";
+import type { JSHandle, Locator, Page } from "@playwright/test";
 import { openExport, type Viewport } from "@scripts/smoke";
 import { parseSeries, type SeriesList } from "@/lib/schema/series";
 
@@ -75,6 +75,14 @@ export async function observePanel(
   } finally {
     server.close();
   }
+}
+
+/** 選択が無い間の一覧（`list`）にある「地図に出ているシリーズ」の区画の、シリーズのカードのボタンを、並んでいる順に指す locator を返す。 */
+export function getOnMapSeriesCards(list: Page | Locator): Locator {
+  return list
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem")
+    .getByRole("button");
 }
 
 /** 経度・緯度（度）の点を、`view` の視野で描いた画面上の座標（CSS ピクセル、左上が原点）。 */

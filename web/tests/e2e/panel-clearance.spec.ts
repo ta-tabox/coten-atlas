@@ -9,7 +9,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { loadCatalogSeries, observePanel, toScreenPoint } from "@scripts/e2e";
+import {
+  getOnMapSeriesCards,
+  loadCatalogSeries,
+  observePanel,
+  toScreenPoint,
+} from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -88,12 +93,7 @@ test("詳細カードの左端は、地図の視野の右の余白の幅だけ�
   const server = await openExport(page, exportRoot(), { pagePath: "/" });
 
   try {
-    await page
-      .getByRole("region", { name: /^地図に出ているシリーズ/ })
-      .getByRole("listitem")
-      .first()
-      .getByRole("button")
-      .click();
+    await getOnMapSeriesCards(page).first().click();
 
     const card = page
       .getByRole("complementary")
