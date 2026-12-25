@@ -14,7 +14,7 @@
   --color-rule: #d8e0ea;
   /* タブ・札・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
-  /* スマホの年表の広い地。中の白い行と横棒より目立たないよう `--color-fill` より薄くし、上端に留まる目盛りの下に行が透けないよう不透明にする。 */
+  /* 年表の上段の時代の帯の地。選択中の期間の色より目立たないよう `--color-fill` より薄くする。 */
   --color-fill-subtle: color-mix(
     in oklab,
     var(--color-ink) 1.5%,
@@ -22,8 +22,8 @@
   );
   /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-point` と見分ける。 */
   --color-bar-overlap: #b86b35;
-  /* マウスを載せた年表の行の地で、後ろの縦の帯が透けて見える薄さにする。 */
-  --color-bar-overlap-fill: rgb(255 252 249 / 88%);
+  /* マウスを載せた年表の行の期間を示す縦の帯。広く敷いても白い地が濁らないよう `--color-bar-overlap` より明るくする。 */
+  --color-hover-band: #d48a58;
   --color-ink: #474c51;
   --color-ink-muted: #62676d;
   --color-heading: #6e4e48;
@@ -227,10 +227,10 @@
 /* `timeline-hover-band` は、年表の行の後ろに敷く、マウスを載せた行の期間の縦の帯に当てる。
    細い帯は見失いやすいので、最小の幅を取って色を濃くする。 */
 @utility timeline-hover-band {
-  @apply pointer-events-none absolute inset-y-0 min-w-1.5 bg-bar-overlap/11 opacity-0 transition-[opacity,left,width,background-color] duration-140 motion-reduce:transition-none;
+  @apply pointer-events-none absolute inset-y-0 min-w-1.5 bg-hover-band/11 opacity-0 transition-[opacity,left,width,background-color] duration-140 motion-reduce:transition-none;
 
   &[data-narrow="true"] {
-    @apply bg-bar-overlap/18;
+    @apply bg-hover-band/18;
   }
 
   &[data-visible="true"] {

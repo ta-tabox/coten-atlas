@@ -7,18 +7,15 @@
  */
 
 import { type ReactNode, useRef } from "react";
-import TimelineHoverBand from "@/components/contemporary-series/TimelineHoverBand";
 import { useStuckBar } from "@/components/contemporary-series/use-stuck-bar";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";
 import { listYearTicks } from "@/lib/map/timeline-bar";
-import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
+import type { TimedSeries } from "@/lib/schema/series";
 
 type ZoomedEraSliderProps = EraScale & {
   selectedSeries: TimedSeries;
-  /** 下段の後ろに縦の帯で示す期間で、示さなければ null。 */
-  hoveredRange: SeriesTimeRange | null;
   /**
    * 下段の選択中のシリーズの下に並べる中身。
    * 年の縦線がすき間に見え、横棒を目盛りと揃えられるよう、下段の横幅いっぱいに置く。
@@ -35,7 +32,6 @@ export default function ZoomedEraSlider({
   eras,
   presentEnd,
   selectedSeries,
-  hoveredRange,
   children,
 }: ZoomedEraSliderProps) {
   const plotRef = useRef<HTMLDivElement>(null);
@@ -103,8 +99,8 @@ export default function ZoomedEraSlider({
         </svg>
       </div>
 
-      <div className="rounded-b-lg border border-t-0 border-rule bg-fill-subtle px-2 pb-2">
-        <div className="sticky top-(--sticky-top,0rem) z-3 -mx-2 bg-fill-subtle px-2">
+      <div className="rounded-b-lg border border-t-0 border-rule bg-paper px-2 pb-2">
+        <div className="sticky top-(--sticky-top,0rem) z-3 -mx-2 bg-paper px-2">
           <div
             aria-hidden="true"
             data-testid="zoomed-era-years"
@@ -135,7 +131,6 @@ export default function ZoomedEraSlider({
               className="absolute inset-y-0 w-px bg-rule"
             />
           ))}
-          <TimelineHoverBand range={hoveredRange} frame={frame} />
           {/* 上端に留められるよう、横棒をカードの外に置き、下の余白を負にしてカードの上端に重ねる。 */}
           <div
             ref={barRef}
@@ -149,6 +144,7 @@ export default function ZoomedEraSlider({
           {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
           <div
             ref={cardRef}
+            data-selected-card
             className="relative truncate rounded-lg border border-selected-rule bg-selected-fill px-3.5 pt-2.5 pb-2 text-[0.9rem] leading-6 font-bold text-heading"
           >
             {selectedSeries.title}

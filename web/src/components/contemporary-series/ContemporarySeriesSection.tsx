@@ -32,7 +32,6 @@ export default function ContemporarySeriesSection({
   presentEnd,
   onSelect,
 }: ContemporarySeriesSectionProps) {
-  const [hoveredSeries, setHoveredSeries] = useState<TimedSeries | null>(null);
   const [isByStartYear, setIsByStartYear] = useState(false);
   const { start, end } = selectedSeries.timeRange;
 
@@ -52,7 +51,6 @@ export default function ContemporarySeriesSection({
         eras={eras}
         presentEnd={presentEnd}
         selectedSeries={selectedSeries}
-        hoveredRange={hoveredSeries?.timeRange ?? null}
       >
         {contemporarySeries.length > 0 && (
           <ContemporarySeriesList
@@ -60,7 +58,6 @@ export default function ContemporarySeriesSection({
             isByStartYear={isByStartYear}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}
-            onHoverChange={setHoveredSeries}
           />
         )}
       </ZoomedEraSlider>

@@ -1,12 +1,14 @@
 "use client";
 
 /**
- * 同じ時代のシリーズの全件を、期間の横棒の付いた行で並べる部品を置く。
+ * 同じ時代のシリーズの全件を、期間の横棒の付いた行で並べ、マウスを載せた行の期間を行の後ろの縦の帯で示す部品を置く。
  * どのシリーズを並べるかは決めず、`@/lib/map/contemporary-series` の `getContemporarySeries` が選んだ結果を受け取る。
  * 並べる順を選ぶ操作は持たず、`SeriesOrderToggle` が持つ。
  */
 
+import { useState } from "react";
 import ContemporarySeriesItem from "@/components/contemporary-series/ContemporarySeriesItem";
+import TimelineHoverBand from "@/components/contemporary-series/TimelineHoverBand";
 import { useReorderMotion } from "@/components/motion/use-reorder-motion";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
@@ -18,20 +20,20 @@ type ContemporarySeriesListProps = {
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
   onSelect: (seriesId: string) => void;
-  /** マウスを載せた行のシリーズを渡し、マウスが行の並びから離れると null を渡す。 */
-  onHoverChange: (series: TimedSeries | null) => void;
 };
 
 /**
  * `contemporarySeries` を、`isByStartYear` なら始まりの年の古い順に、そうでなければ渡された順（年代が近い順）に並べる。
+ *
+ * 帯が年表の枠の上下の端まで届くよう、上下の余白を負の margin で打ち消した分だけ、行の並びより広い範囲に帯を敷く。
  */
 export default function ContemporarySeriesList({
   contemporarySeries,
   isByStartYear,
   frame,
   onSelect,
-  onHoverChange,
 }: ContemporarySeriesListProps) {
+  const [hoveredSeries, setHoveredSeries] = useState<TimedSeries | null>(null);
   const listRef = useReorderMotion<HTMLUListElement>();
 
   const orderedSeries = isByStartYear
@@ -41,12 +43,16 @@ export default function ContemporarySeriesList({
     : contemporarySeries;
 
   return (
-    <div>
+    <div className="relative -my-2 py-2">
+      <TimelineHoverBand
+        range={hoveredSeries?.timeRange ?? null}
+        frame={frame}
+      />
       <ul
         ref={listRef}
         aria-label="同じ時代のシリーズ"
         // 行の間のすき間を通るたびに外れないよう、離れたことは行でなく並びで受ける。
-        onPointerLeave={() => onHoverChange(null)}
+        onPointerLeave={() => setHoveredSeries(null)}
         className="group/rows flex flex-col gap-1.5"
       >
         {orderedSeries.map((series) => (
@@ -57,7 +63,7 @@ export default function ContemporarySeriesList({
             // タッチでは指を離した後も載ったままになるので、マウスだけを受ける。
             onPointerEnter={(event) => {
               if (event.pointerType === "mouse") {
-                onHoverChange(series);
+                setHoveredSeries(series);
               }
             }}
             // 上端に留まる横棒の下に隠れ始めた行は、次の行の横棒と紛れないよう薄くする。
