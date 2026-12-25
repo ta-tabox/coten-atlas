@@ -8,8 +8,7 @@
 
 import type { ComponentProps } from "react";
 import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
-import ToggleBackground from "@/components/shared/ToggleBackground";
-import ToggleButton from "@/components/shared/ToggleButton";
+import Toggle from "@/components/toggle/Toggle";
 
 /** 「地図」と「横断テーマ」のボタンを、灰色の地の枠の中に、中身の幅で並べる。 */
 export default function SeriesListModeToggle({
@@ -19,25 +18,15 @@ export default function SeriesListModeToggle({
   onCrossThemeOpenChange,
 }: ComponentProps<typeof SeriesListModeTabs>) {
   return (
-    <div
-      data-mode-switch
-      className="relative isolate grid w-fit grid-cols-[auto_auto] rounded-control bg-fill p-px font-body"
-    >
-      <ToggleBackground
+    <div data-mode-switch className="w-fit">
+      <Toggle
+        variant="medium"
+        options={[
+          { label: "地図", count: seriesOnMapCount },
+          { label: "横断テーマ", count: crossThemeCount },
+        ]}
         isSecondSelected={isCrossThemeOpen}
-        className="rounded-full"
-      />
-      <ToggleButton
-        label="地図"
-        count={seriesOnMapCount}
-        isSelected={!isCrossThemeOpen}
-        onPress={() => onCrossThemeOpenChange(false)}
-      />
-      <ToggleButton
-        label="横断テーマ"
-        count={crossThemeCount}
-        isSelected={isCrossThemeOpen}
-        onPress={() => onCrossThemeOpenChange(true)}
+        onChange={onCrossThemeOpenChange}
       />
     </div>
   );

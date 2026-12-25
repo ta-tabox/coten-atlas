@@ -5,8 +5,7 @@
  * どちらのタブを選んでいるかは保持せず、`isCrossThemeOpen` で受け取り、選び直した側を `onCrossThemeOpenChange` で返す。
  */
 
-import SeriesListModeTab from "@/components/series-panel/SeriesListModeTab";
-import ToggleBackground from "@/components/shared/ToggleBackground";
+import Toggle from "@/components/toggle/Toggle";
 
 type SeriesListModeTabsProps = {
   /** 横断テーマのタブを選んでいるか。 */
@@ -25,25 +24,15 @@ export default function SeriesListModeTabs({
   onCrossThemeOpenChange,
 }: SeriesListModeTabsProps) {
   return (
-    <div
-      data-mode-switch
-      className="relative isolate grid grid-cols-2 gap-0.5 rounded-control border border-rule bg-fill p-0.75 font-body"
-    >
-      <ToggleBackground
+    <div data-mode-switch>
+      <Toggle
+        variant="wide"
+        options={[
+          { label: "地図のシリーズ", count: seriesOnMapCount },
+          { label: "横断テーマ", count: crossThemeCount },
+        ]}
         isSecondSelected={isCrossThemeOpen}
-        className="rounded-control-inner"
-      />
-      <SeriesListModeTab
-        label="地図のシリーズ"
-        count={seriesOnMapCount}
-        isSelected={!isCrossThemeOpen}
-        onPress={() => onCrossThemeOpenChange(false)}
-      />
-      <SeriesListModeTab
-        label="横断テーマ"
-        count={crossThemeCount}
-        isSelected={isCrossThemeOpen}
-        onPress={() => onCrossThemeOpenChange(true)}
+        onChange={onCrossThemeOpenChange}
       />
     </div>
   );

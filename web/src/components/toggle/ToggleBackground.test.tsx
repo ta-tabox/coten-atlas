@@ -5,7 +5,7 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ToggleBackground from "@/components/shared/ToggleBackground";
+import ToggleBackground from "@/components/toggle/ToggleBackground";
 
 /** 列ごとの、背景の左端と幅（px）。 */
 const COLUMN_SPANS = {
