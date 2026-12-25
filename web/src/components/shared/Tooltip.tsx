@@ -32,18 +32,18 @@ type TooltipProps = {
   children: ReactNode;
 };
 
-/** `popover` を、`anchor` の上に置き、上に収まらなければ下に置く。 */
-function placePopover(popover: HTMLElement, anchor: Element): void {
+/** ツールチップ（`tooltip`）を、`anchor` の上に置き、上に収まらなければ下に置く。 */
+function placeTooltip(tooltip: HTMLElement, anchor: Element): void {
   const rect = anchor.getBoundingClientRect();
 
-  popover.style.left = `${getTooltipLeft(
+  tooltip.style.left = `${getTooltipLeft(
     rect.left + rect.width / 2,
-    popover.offsetWidth,
+    tooltip.offsetWidth,
     { start: 0, end: window.innerWidth },
   )}px`;
-  popover.style.top = `${getTooltipTop({
+  tooltip.style.top = `${getTooltipTop({
     pointY: rect.top + rect.height / 2,
-    tooltipHeight: popover.offsetHeight,
+    tooltipHeight: tooltip.offsetHeight,
     gap: rect.height / 2 + GAP_PX,
     topClearance: 0,
     viewportHeight: window.innerHeight,
@@ -59,7 +59,7 @@ export default function Tooltip({ text, children }: TooltipProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const popoverRef = useRef<HTMLSpanElement>(null);
+  const tooltipRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!isHovered) {
@@ -73,14 +73,14 @@ export default function Tooltip({ text, children }: TooltipProps) {
 
   // 置く前の位置で一度描かれないよう、描画の前に開いて大きさを測る。
   useLayoutEffect(() => {
-    const popover = popoverRef.current;
+    const tooltip = tooltipRef.current;
     const anchor = wrapperRef.current?.firstElementChild ?? null;
 
-    if (!isOpen || popover === null || anchor === null) {
+    if (!isOpen || tooltip === null || anchor === null) {
       return;
     }
 
-    const place = () => placePopover(popover, anchor);
+    const place = () => placeTooltip(tooltip, anchor);
 
     function closeOnEscape(event: KeyboardEvent): void {
       if (event.key === "Escape") {
@@ -88,11 +88,11 @@ export default function Tooltip({ text, children }: TooltipProps) {
       }
     }
 
-    popover.showPopover();
+    tooltip.showPopover();
     place();
 
     // フォーカスが移ると一覧がスクロールして要素が動くので、閉じずに要素を追う。
-    // 一覧のスクロールは window まで泡立たないので、capture で受ける。
+    // 一覧のスクロールのイベントは window へ伝播しないので、capture で受ける。
     window.addEventListener("scroll", place, { capture: true, passive: true });
     window.addEventListener("resize", place);
     window.addEventListener("keydown", closeOnEscape);
@@ -124,7 +124,7 @@ export default function Tooltip({ text, children }: TooltipProps) {
   }
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: 操作は `children` が持ち、この要素は `children` から泡立つ出来事でツールチップを出し入れするだけにする。
+    // biome-ignore lint/a11y/noStaticElementInteractions: 操作は `children` が持ち、この要素は `children` から伝播するイベントでツールチップを出し入れするだけにする。
     <div
       ref={wrapperRef}
       onPointerEnter={startHover}
@@ -137,7 +137,7 @@ export default function Tooltip({ text, children }: TooltipProps) {
       {children}
       {isOpen && (
         <span
-          ref={popoverRef}
+          ref={tooltipRef}
           popover="manual"
           aria-hidden="true"
           data-tooltip
