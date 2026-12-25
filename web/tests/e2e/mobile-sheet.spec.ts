@@ -1312,6 +1312,25 @@ test("詳細のタブを指でタップしても、キーボードの操作の�
   });
 });
 
+test("タップの後にブラウザがマウスの動きも送って年表の行に載っても、スマホでは行の期間の帯を出さない", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, "lincoln", async (detailSheet) => {
+    await detailTab(detailSheet, "同じ時代").tap();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await detailSheet.locator("[data-timeline-row]").nth(1).hover();
+
+    const band = detailSheet.getByTestId("timeline-hover-band");
+
+    await expect(band).toHaveAttribute("data-visible", "true");
+    // 現れる動きの途中の値を見ないよう、動きが終わってから確かめる。
+    await band.evaluate((element) =>
+      Promise.all(element.getAnimations().map(({ finished }) => finished)),
+    );
+    await expect(band).toHaveCSS("opacity", "0");
+  });
+});
+
 test("同じ時代の年表を 2 行目の途中まで読み進めると、目盛りと選択中の横棒がタブの行の下に留まり、隠れ始めた行だけが薄くなる", async ({
   page,
 }) => {

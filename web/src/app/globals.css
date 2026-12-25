@@ -234,7 +234,10 @@
   }
 
   &[data-visible="true"] {
-    @apply opacity-100 starting:opacity-0;
+    /* タップの後に、ブラウザがマウスの動きも送ることがあるので、マウスを持たない端末では出さない。 */
+    @media (hover: hover) {
+      @apply opacity-100 starting:opacity-0;
+    }
   }
 }
 
