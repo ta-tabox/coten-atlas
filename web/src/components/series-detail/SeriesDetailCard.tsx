@@ -42,7 +42,7 @@ export default function SeriesDetailCard({
       openLabel="詳細を開く"
       side="right"
       labelledBy={SERIES_DETAIL_TITLE_ID}
-      className="w-[22rem] px-5 py-4 leading-[1.7]"
+      className="w-[22rem] px-5 py-4 [--scroll-edge-bleed:--spacing(5)] leading-[1.7]"
     >
       {/* 別のシリーズへ選択を移したら、前のシリーズのスクロールの位置を引き継がずに描き直す。 */}
       <SeriesDetailBody

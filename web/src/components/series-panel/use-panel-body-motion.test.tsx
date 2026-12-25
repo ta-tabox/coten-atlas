@@ -13,6 +13,9 @@ const ROW_TOP_PX = 300;
 /** 選択中のシリーズのカードの上端の位置（px）。 */
 const CARD_TOP_PX = 100;
 
+/** 薄い色から現れる要素の、最初のコマ。 */
+const FADED = { opacity: 0, offset: 0 };
+
 /** 動かした要素の名前と、最初のコマ。 */
 let animated: { name: string | undefined; from: Keyframe }[] = [];
 
@@ -73,8 +76,8 @@ describe("usePanelBodyMotion", () => {
     expect(animated).toEqual([
       { name: "card", from: expect.objectContaining(slid) },
       { name: "bar", from: slid },
-      { name: "axis", from: { opacity: 0 } },
-      { name: "row", from: { opacity: 0 } },
+      { name: "axis", from: FADED },
+      { name: "row", from: FADED },
     ]);
   });
 
@@ -83,7 +86,7 @@ describe("usePanelBodyMotion", () => {
 
     rerender(<Fixture selectedId="next" />);
 
-    expect(animated).toEqual([{ name: "body", from: { opacity: 0 } }]);
+    expect(animated).toEqual([{ name: "body", from: FADED }]);
   });
 
   it("選択が変わらない描画では動かさない", () => {

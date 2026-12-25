@@ -9,6 +9,7 @@
 
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesPanelSection from "@/components/series-panel/SeriesPanelSection";
+import ScrollFrame from "@/components/shared/ScrollFrame";
 import { formatTagCondition } from "@/lib/format";
 
 type SeriesPanelBodyProps = Omit<
@@ -48,9 +49,8 @@ export default function SeriesPanelBody({
         }),
   };
 
-  // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
   return (
-    <div className="flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar px-2 pt-2 pb-1">
+    <ScrollFrame className="flex flex-col gap-3 px-2 pt-2 pb-1">
       {isCrossThemeOpen && (
         <p className="px-2 text-[0.8125rem] text-ink-muted">
           場所や時代をまたいで、一つのテーマの歴史をたどるシリーズです。
@@ -58,6 +58,6 @@ export default function SeriesPanelBody({
       )}
       {/* モードごとに別の区画を描くと、シリーズの列が作り直されて行の現れる動きが付かないので、一つの区画の中身を替える。 */}
       <SeriesPanelSection {...section} />
-    </div>
+    </ScrollFrame>
   );
 }

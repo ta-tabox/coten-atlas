@@ -157,13 +157,16 @@ async function swipeHandle(page: Page, distance: number) {
   await swipeFrom(page, listHandle(page), distance);
 }
 
-test("初期表示で、シートにトグル・era スライダー・タグの列が出て、一覧の項目は画面に出ていない", async ({
+test("初期表示で、シートに era スライダーとタグのボタンが出て、タグの列と一覧の項目は出ていない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
     await expect(listHandle(page)).toBeVisible();
     await expect(sheet).toHaveAttribute("data-stage", "era");
     await expect(page.getByTestId("era-slider")).toBeVisible();
+    await expect(tagButton(page)).toBeInViewport();
+    await expect(tagRowToggle(page)).not.toBeInViewport();
+    await expect(tagList(page)).toBeHidden();
     await expect(listItem).not.toBeInViewport();
   });
 });
@@ -191,6 +194,20 @@ function modeToggle(page: Page): Locator {
   return page.getByTestId("bottom-sheet").locator("[data-mode-switch]");
 }
 
+/** 一覧のシートの、`era` の段に出す漏斗のボタンを返す。 */
+function tagButton(page: Page): Locator {
+  return page
+    .getByTestId("bottom-sheet")
+    .locator('[data-tag-filter-toggle="compact"]');
+}
+
+/** 一覧のシートの、`list` と `full` の段に出す「タグで絞り込む」のボタンを返す。 */
+function tagRowToggle(page: Page): Locator {
+  return page
+    .getByTestId("bottom-sheet")
+    .locator('[data-tag-filter-toggle="text"]');
+}
+
 /** 一覧のシートの、タグの絞り込みの列を返す。 */
 function tagList(page: Page): Locator {
   return page
@@ -198,19 +215,116 @@ function tagList(page: Page): Locator {
     .getByRole("list", { name: "タグで絞り込む" });
 }
 
-test("era の段では、取っ手の下にトグル・era スライダー・タグの列が上から並び、どれも画面の中に収まる", async ({
+test("era の段で漏斗のボタンを押すと、シートが list の段へ広がり、漏斗のボタンが消えて、トグル・era スライダー・「タグで絞り込む」・タグの列・一覧が上から並び、折り返したタグがどれも画面の中に収まる", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ size }) => {
+  await withSheetPage(page, async ({ size, sheet, listItem }) => {
+    await tagButton(page).click();
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(tagButton(page)).toHaveCount(0);
+
     const handle = await getRect(listHandle(page));
     const toggle = await getRect(modeToggle(page));
     const slider = await getRect(page.getByTestId("era-slider"));
+    const rowToggle = await getRect(tagRowToggle(page));
     const tags = await getRect(tagList(page));
+    const item = await getRect(listItem);
 
     expect(toggle.y).toBeGreaterThanOrEqual(handle.y + handle.height);
     expect(slider.y).toBeGreaterThanOrEqual(toggle.y + toggle.height);
-    expect(tags.y).toBeGreaterThanOrEqual(slider.y + slider.height);
+    expect(rowToggle.y).toBeGreaterThanOrEqual(slider.y + slider.height);
+    expect(tags.y).toBeGreaterThanOrEqual(rowToggle.y + rowToggle.height);
     expect(tags.y + tags.height).toBeLessThanOrEqual(size.height);
+    expect(item.y).toBeGreaterThanOrEqual(tags.y + tags.height);
+
+    // 横へはみ出して隠れるタグが無いことを、列の中身の幅が枠の幅を超えないことで見る。
+    expect(
+      await tagList(page).evaluate(
+        (list) => list.scrollWidth <= list.clientWidth,
+      ),
+    ).toBe(true);
+  });
+});
+
+for (const { reducedMotion, isAnimated } of [
+  { reducedMotion: "no-preference", isAnimated: true },
+  { reducedMotion: "reduce", isAnimated: false },
+] as const) {
+  test(`era の段で漏斗のボタンを押したとき、シートの高さとタグの列が${isAnimated ? "同時に動き始める" : "動かずに切り替わる"}（prefers-reduced-motion: ${reducedMotion}）`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await withSheetPage(page, async ({ sheet }) => {
+      // 押した次の描画の時点で、シートと列のそれぞれに、動いている途中の値があるかを読む。
+      const moving = await sheet.evaluate(async (element) => {
+        const drawer = element.querySelector("[data-tag-filter-drawer]");
+
+        element
+          .querySelector<HTMLButtonElement>(
+            '[data-tag-filter-toggle="compact"]',
+          )
+          ?.click();
+        await new Promise(requestAnimationFrame);
+
+        return {
+          stage: element.getAttribute("data-stage"),
+          sheet: element.getAnimations().length > 0,
+          drawer: (drawer?.getAnimations().length ?? 0) > 0,
+        };
+      });
+
+      expect(moving).toEqual({
+        stage: "list",
+        sheet: isAnimated,
+        drawer: isAnimated,
+      });
+    });
+  });
+}
+
+test("era スライダーを閉じたまま era の段から漏斗のボタンを押すと、シートの高さ・era スライダー・タグの列が、同じ時間と同じイージングで動く", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    await swipeHandle(page, -70);
+    await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
+    await swipeHandle(page, CLOSED_SWIPE_PX);
+    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await getRect(sheet);
+
+    const timings = await sheet.evaluate(async (element) => {
+      element
+        .querySelector<HTMLButtonElement>('[data-tag-filter-toggle="compact"]')
+        ?.click();
+      await new Promise(requestAnimationFrame);
+
+      return [
+        { target: element, property: "height" },
+        {
+          target: element.querySelector("[data-sheet-era]"),
+          property: "grid-template-rows",
+        },
+        {
+          target: element.querySelector("[data-tag-filter-drawer]"),
+          property: "grid-template-rows",
+        },
+      ].map(({ target, property }) => {
+        const timing = target
+          ?.getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === property,
+          )
+          ?.effect?.getTiming();
+
+        return { duration: timing?.duration, easing: timing?.easing };
+      });
+    });
+
+    expect(timings[0]?.duration).toBeGreaterThan(0);
+    expect(timings[1]).toEqual(timings[0]);
+    expect(timings[2]).toEqual(timings[0]);
   });
 });
 
@@ -236,7 +350,7 @@ test("地図の件数が 1 桁・2 桁・3 桁のどれでも、トグルの幅�
   });
 });
 
-test("closed の段では、トグル・era スライダー・タグの列が画面に出ず、シートは取っ手の高さだけになる", async ({
+test("closed の段では、トグル・era スライダー・タグのボタンが画面に出ず、シートは取っ手の高さだけになる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -245,7 +359,7 @@ test("closed の段では、トグル・era スライダー・タグの列が画
 
     await expect(modeToggle(page)).not.toBeInViewport();
     await expect(page.getByTestId("era-slider")).not.toBeInViewport();
-    await expect(tagList(page)).not.toBeInViewport();
+    await expect(tagButton(page)).not.toBeInViewport();
 
     const sheetRect = await getRect(sheet);
     const handle = await getRect(listHandle(page));
@@ -315,8 +429,9 @@ test("絞り込んだままシートを closed の段へ下げると、出典表
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    const clearButton = page.locator("[data-tag-filter-clear]");
+    const clearButton = page.locator('[data-tag-filter-clear="backdrop"]');
 
+    await tagButton(page).click();
     await tagList(page).getByRole("button").first().click();
     await expect(sheet).toHaveAttribute("data-stage", "list");
     await expect(clearButton).toBeHidden();
@@ -346,10 +461,14 @@ test("絞り込んだままシートを closed の段へ下げると、出典表
   });
 });
 
-test("era の段でタグを押すと、絞り込んでシートが list の段へ広がる", async ({
+test("era の段で漏斗のボタンを押すとシートが list の段へ広がってタグの列が開き、タグを押すと絞り込む", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
+    await tagButton(page).click();
+    await expect(tagList(page)).toBeInViewport();
+    await expect(sheet).toHaveAttribute("data-stage", "list");
+
     await tagList(page).getByRole("button").first().click();
 
     await expect(sheet).toHaveAttribute("data-stage", "list");
@@ -482,6 +601,27 @@ test("list の段で era スライダーを閉じても、トグルの位置は�
     expect(after.x).toBe(before.x);
     // 出し直すボタンはトグルより背が高く、行の中央に揃えるので、その差の半分まではずれてよい。
     expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(3);
+  });
+});
+
+test("幅 375px の端末でも、era スライダーを閉じると、「時代を変える」ボタンはトグルと同じ行の右端に出る", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const width = 375;
+
+    await page.setViewportSize({ width, height: 667 });
+    await swipeHandle(page, -70);
+    await sheet.getByRole("button", { name: /閉じる/ }).click();
+
+    const toggle = await getRect(modeToggle(page));
+    const restoreButton = await getRect(
+      sheet.getByRole("button", { name: /時代を変える/ }),
+    );
+
+    expect(restoreButton.y).toBeLessThan(toggle.y + toggle.height);
+    // 見出しの行の右の余白 16px と、シートの枠線の分だけ内側にある。
+    expect(restoreButton.x + restoreButton.width).toBeGreaterThan(width - 20);
   });
 });
 

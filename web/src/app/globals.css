@@ -363,16 +363,10 @@
   }
 }
 
-/* シートの上の縦のドラッグは `BottomSheet` がシートの移動に使うので、`full` 以外の段では中身のスクロールを含むタッチの既定の動作を止める。
-   横へスクロールする帯（`data-sheet-horizontal="scroll"`）は、横のスクロールだけを残す。 */
+/* シートの上の縦のドラッグは `BottomSheet` がシートの移動に使うので、`full` 以外の段では中身のスクロールを含むタッチの既定の動作を止める。 */
 [data-bottom-sheet]:not([data-stage="full"]),
 [data-bottom-sheet]:not([data-stage="full"]) * {
   touch-action: none;
-}
-
-[data-bottom-sheet] [data-sheet-horizontal="scroll"],
-[data-bottom-sheet] [data-sheet-horizontal="scroll"] * {
-  touch-action: pan-x;
 }
 
 /* ドラッグの間は高さを指の位置へ直に合わせるので、高さの動きを止め、マウスで動かしたときに文字を選ばない。 */
@@ -416,13 +410,14 @@
 }
 
 /* era スライダーの領域は、中身の高さまで開き、閉じると高さを 0 にして、動き終わってから見えなくする。
+   段が移るときにシートの高さと一緒に動くので、時間とイージングをシートの高さと揃え、中身がシートの端とずれて動かないようにする。
    開いた領域は `visible` でなく親の値を取り、シートを隠す枠（`[data-sheet-swap="out"]`）の中では見えなくする。 */
 [data-sheet-era] {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows var(--duration-sheet) ease-out,
+    grid-template-rows var(--duration-sheet) var(--ease-sheet),
     visibility 0s linear var(--duration-sheet);
 }
 
@@ -430,8 +425,72 @@
   grid-template-rows: 1fr;
   visibility: inherit;
   transition:
-    grid-template-rows var(--duration-sheet) ease-out,
+    grid-template-rows var(--duration-sheet) var(--ease-sheet),
     visibility 0s linear 0s;
+}
+
+/* era スライダーの下の余白は、`era` の段でシートの下端の余白を兼ねる。
+   スライダーの下にタグの絞り込みの行が並ぶ段では、行をその余白へ重ねて詰める。 */
+[data-sheet-tag-filter] {
+  transition: margin-top var(--duration-sheet) var(--ease-sheet);
+}
+
+[data-bottom-sheet]:is([data-stage="list"], [data-stage="full"])
+  [data-sheet-era][data-expanded="true"]
+  + [data-sheet-tag-filter] {
+  margin-top: -0.75rem;
+}
+
+/* タグの絞り込みの列（`SeriesPanelTagFilterDrawer`）は、中身の高さまで開きながら現れ、閉じると高さを 0 にして、動き終わってから見えなくする。
+   シートの中では、段が移るのと同時に開くので、時間とイージングをシートの高さと揃える。 */
+[data-tag-filter-drawer] {
+  --drawer-duration: 200ms;
+  --drawer-ease: ease;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--drawer-duration) var(--drawer-ease),
+    opacity var(--drawer-duration) var(--drawer-ease),
+    visibility 0s linear var(--drawer-duration);
+}
+
+[data-bottom-sheet] [data-tag-filter-drawer] {
+  --drawer-duration: var(--duration-sheet);
+  --drawer-ease: var(--ease-sheet);
+}
+
+[data-tag-filter-drawer][data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: inherit;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--drawer-duration) var(--drawer-ease),
+    opacity var(--drawer-duration) var(--drawer-ease),
+    visibility 0s linear 0s;
+}
+
+/* 縦にスクロールする枠（`ScrollFrame`）を先頭から動かしている間、上の見出しの下に行が隠れていると分かるよう、枠の上端に薄い線と影を出す。
+   影が上の見出しへ掛からないよう、要素を枠の上端より上に置き、枠の内側へ出た分だけを描く。
+   枠を左右に余白のあるカードへ入れるときは、カードが余白の幅を `--scroll-edge-bleed` に渡し、線をカードの端まで伸ばす。 */
+[data-scroll-edge] {
+  position: absolute;
+  inset-inline: calc(-1 * var(--scroll-edge-bleed, 0px));
+  top: -1rem;
+  z-index: 20;
+  height: calc(1rem + 1px);
+  clip-path: inset(1rem 0 -1rem);
+  pointer-events: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+  box-shadow: 0 0.25rem 0.75rem
+    color-mix(in srgb, var(--color-ink) 8%, transparent);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+[data-scroll-edge][data-scrolled="true"] {
+  opacity: 1;
 }
 
 /* 配信のボタンの並び（`ListenLinksPopover`）は、開くときに角から広がって現れ、閉じるときに同じ角へ縮んで消える。
@@ -463,7 +522,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-sheet-swap],
-  [data-sheet-era],
+  [data-sheet-era][data-expanded],
+  [data-sheet-tag-filter],
+  [data-tag-filter-drawer][data-open],
+  [data-scroll-edge],
   [data-listen-popover] {
     transition: none;
   }

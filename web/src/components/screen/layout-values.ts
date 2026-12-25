@@ -35,6 +35,12 @@ export type SeriesListValues = {
   selectedTags: string[];
   /** タグが押されたときに押したタグを足し引きした配列を、絞り込みが解除されたときに空配列を渡して呼ぶ。 */
   onSelectedTagsChange: (tags: string[]) => void;
+  /**
+   * タグの絞り込みの列を開いているか。
+   * シリーズを選択しても、横断テーマのモードを切り替えても、値を変えない。
+   */
+  isTagFilterOpen: boolean;
+  onTagFilterOpenChange: (isOpen: boolean) => void;
 };
 
 /** 詳細カードとシートの詳細の両方に出す、選択中のシリーズとその地名・エピソード・関連するシリーズ。 */

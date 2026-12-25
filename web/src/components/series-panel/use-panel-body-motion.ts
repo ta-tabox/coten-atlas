@@ -19,10 +19,13 @@ import { EASE_TAP } from "@/lib/motion/tokens";
 /** 押したシリーズの行と、押したときの画面の上での位置（px）。 */
 type PressedRow = { seriesId: string; x: number; y: number };
 
-/** `element` を薄い色から現す。 */
+/**
+ * `element` を薄い色から、もとの透明度まで現す。
+ * 終わりの透明度を書くと、普段は見えない要素（スクロールしたときだけ出す境界の線など）まで見えてしまう。
+ */
 function appear(element: Element): void {
   // jsdom の要素は `animate` を持たない。
-  element.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+  element.animate?.([{ opacity: 0, offset: 0 }], {
     duration: REORDER_MS,
     easing: EASE_TAP,
   });

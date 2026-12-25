@@ -76,6 +76,7 @@ function onMapSection(): HTMLElement {
  * `contemporary` を渡さなければ、年表でなく一覧を出す。
  * 横断テーマの props を渡さなければ、横断テーマのシリーズを持たない、地図に出ているシリーズの区画を出す一覧にし、タブを押しても何もしない。
  * `isCollapsible` を渡さなければ、一覧を閉じるボタンを出す。
+ * タグの列は閉じた状態から始める。
  */
 function OpenableSeriesPanel({
   contemporary = null,
@@ -93,6 +94,8 @@ function OpenableSeriesPanel({
   | "isCrossThemeOpen"
   | "onCrossThemeOpenChange"
   | "isCollapsible"
+  | "isTagFilterOpen"
+  | "onTagFilterOpenChange"
 > & {
   contemporary?: ComponentProps<typeof SeriesPanel>["contemporary"];
   crossThemeSeries?: Series[];
@@ -101,11 +104,14 @@ function OpenableSeriesPanel({
   isCollapsible?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(true);
+  const [isTagFilterOpen, setIsTagFilterOpen] = useState(false);
 
   return (
     <SeriesPanel
       {...props}
       contemporary={contemporary}
+      isTagFilterOpen={isTagFilterOpen}
+      onTagFilterOpenChange={setIsTagFilterOpen}
       crossThemeSeries={crossThemeSeries}
       isCrossThemeOpen={isCrossThemeOpen}
       onCrossThemeOpenChange={onCrossThemeOpenChange}
@@ -440,27 +446,10 @@ describe("SeriesPanel", () => {
         onSelect={vi.fn()}
       />,
     );
+    pressButton("タグで絞り込む");
     pressButton(/経済/);
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith(["経済"]);
-  });
-
-  it("初期表示で、タグのボタンを一覧の上の一行に並べる", () => {
-    render(
-      <OpenableSeriesPanel
-        seriesOnMap={SERIES_ON_MAP}
-        selectedSeriesId={null}
-        {...TAG_FILTER_PROPS}
-        onSelect={vi.fn()}
-      />,
-    );
-
-    expect(
-      within(screen.getByRole("list", { name: "タグで絞り込む" })).getAllByRole(
-        "button",
-      ),
-    ).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: "タグで絞り込む" })).toBeNull();
   });
 
   it("区画の説明文を描かない", () => {

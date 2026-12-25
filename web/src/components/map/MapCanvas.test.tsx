@@ -39,7 +39,6 @@ import {
   TOOLTIP_SHOW_DELAY_MS,
   TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/map/pointer/use-hover-tooltip";
-import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import {
   DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX,
@@ -55,6 +54,8 @@ import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
+import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
@@ -1258,15 +1259,52 @@ describe("MapCanvas（スマホの幅）", () => {
     expect(bottomSheetProps().stage).toBe(stage);
   });
 
-  /** 一覧のシートのタグの行で、絞り込みのタグを `tags` に変える。 */
-  function changeSheetTags(tags: string[]): void {
+  /** 一覧のシートの、低い段に出す漏斗のボタンを押す。 */
+  function pressTagButton(): void {
     act(() =>
       propsOfElement(
-        bottomSheetProps().tagFilter,
-        SeriesPanelTagFilterRow,
-      ).onSelectedTagsChange(tags),
+        bottomSheetProps().lowStageAction,
+        SeriesPanelTagFilterToggle,
+      ).onOpenChange(true),
     );
   }
+
+  /** 一覧のシートの、タグの行の props を返す。 */
+  function tagRowProps(): ComponentProps<typeof SeriesPanelTagFilterRow> {
+    return propsOfElement(
+      bottomSheetProps().tagFilter,
+      SeriesPanelTagFilterRow,
+    );
+  }
+
+  /** 一覧のシートのタグの列で、絞り込みのタグを `tags` に変える。 */
+  function changeSheetTags(tags: string[]): void {
+    act(() => tagRowProps().onSelectedTagsChange(tags));
+  }
+
+  it("タグの列は閉じた状態から始まり、era の段の漏斗のボタンを押すと、シートを list の段へ広げて列を開く", async () => {
+    await renderMapCanvas();
+    expect(tagRowProps().isTagFilterOpen).toBe(false);
+
+    pressTagButton();
+    expect(bottomSheetProps().stage).toBe("list");
+    expect(tagRowProps().isTagFilterOpen).toBe(true);
+  });
+
+  it.each(["list", "full"] as const)(
+    "%s の段でタグの列を開閉しても、シートの段を変えない",
+    async (stage) => {
+      await renderMapCanvas();
+      act(() => bottomSheetProps().onStageChange(stage));
+
+      for (const isOpen of [true, false]) {
+        act(() => tagRowProps().onTagFilterOpenChange(isOpen));
+
+        expect(tagRowProps().isTagFilterOpen).toBe(isOpen);
+        expect(bottomSheetProps().stage).toBe(stage);
+      }
+    },
+  );
 
   it("絞り込んだままシートを closed の段にしている間だけ、地図の上に解除のボタンを出し、選択中は出さない", async () => {
     await renderMapCanvas();
@@ -1287,35 +1325,6 @@ describe("MapCanvas（スマホの幅）", () => {
     act(() => bottomSheetProps().onStageChange("closed"));
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
     expect(isClearShown()).toBe(false);
-  });
-
-  it("era の段でタグを選ぶと、絞り込んでシートを list の段へ広げる", async () => {
-    await renderMapCanvas();
-
-    changeSheetTags(["経済"]);
-
-    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual(["経済"]);
-    expect(bottomSheetProps().stage).toBe("list");
-  });
-
-  it("era の段で絞り込みをすべて外しても、シートの段を変えない", async () => {
-    await renderMapCanvas();
-
-    changeSheetTags(["経済"]);
-    act(() => bottomSheetProps().onStageChange("era"));
-    changeSheetTags([]);
-
-    expect(getChildProps(SeriesPanelBody).selectedTags).toEqual([]);
-    expect(bottomSheetProps().stage).toBe("era");
-  });
-
-  it("full の段でタグを選んでも、シートの段を変えない", async () => {
-    await renderMapCanvas();
-
-    act(() => bottomSheetProps().onStageChange("full"));
-    changeSheetTags(["経済"]);
-
-    expect(bottomSheetProps().stage).toBe("full");
   });
 
   it("シートの era スライダーへ、選択中かを渡す", async () => {
@@ -2229,6 +2238,20 @@ describe("MapCanvas（横断テーマのモード）", () => {
     pressPanelModeTab(false);
 
     expect(easeTo).not.toHaveBeenCalled();
+  });
+
+  it("タグの列は閉じた状態から始まり、開いたままモードに出入りしても開いたままにする", async () => {
+    await renderMapCanvas();
+    expect(seriesPanelProps().isTagFilterOpen).toBe(false);
+
+    act(() => seriesPanelProps().onTagFilterOpenChange(true));
+    expect(seriesPanelProps().isTagFilterOpen).toBe(true);
+
+    pressPanelModeTab(true);
+    expect(seriesPanelProps().isTagFilterOpen).toBe(true);
+
+    pressPanelModeTab(false);
+    expect(seriesPanelProps().isTagFilterOpen).toBe(true);
   });
 
   it("モードの間は、一覧パネルのタグを横断テーマのシリーズのタグから並べさせる", async () => {

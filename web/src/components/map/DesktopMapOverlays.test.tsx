@@ -53,6 +53,8 @@ function renderOverlays(
         tags: [],
         selectedTags: [],
         onSelectedTagsChange: () => {},
+        isTagFilterOpen: false,
+        onTagFilterOpenChange: () => {},
       }}
       isPanelOpen={true}
       onPanelOpenChange={() => {}}
