@@ -81,7 +81,7 @@ paths:
 | 重なった代表点の候補（`overlap`） | `src/components/map/pointer/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/layers/use-clusters.ts` | `MapCanvas` | `useClusters` |
 | 選択の変化（`change`） | `src/components/map/motion/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
-| 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`SeriesListModeTabs`・`SeriesListModeToggle` | `SeriesPanel`・`SeriesPanelBody`・`DesktopMapOverlays`・`MobileMapSheet`・`useListSheet` |
+| 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`SeriesListModeSwitch` | `SeriesPanel`・`SeriesPanelBody`・`DesktopMapOverlays`・`MobileMapSheet`・`useListSheet` |
 | 一覧のシートの段（`listSheet.stage`） | `src/components/map/use-list-sheet.ts` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | 詳細のシートの段（`detailSheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` | `MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` |
 | 詳細のシートで選んだタブ（`selectedId`） | `src/components/series-detail/SeriesDetailSheetBody.tsx` | `SeriesDetailSheetBody`・`SeriesDetailTabs` | `SeriesDetailSheetBody`・`SeriesDetailTabs` |

@@ -15,7 +15,7 @@ import type {
   SeriesListValues,
 } from "@/components/screen/layout-values";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
+import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
@@ -109,7 +109,8 @@ export default function MobileMapSheet({
             label={list.isCrossThemeOpen ? "横断テーマ" : "シリーズ一覧"}
             testId="bottom-sheet"
             modeSwitch={
-              <SeriesListModeToggle
+              <SeriesListModeSwitch
+                isCompact
                 isCrossThemeOpen={list.isCrossThemeOpen}
                 seriesOnMapCount={list.seriesOnMap.length}
                 crossThemeCount={list.crossThemeSeries.length}

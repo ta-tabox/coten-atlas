@@ -8,11 +8,23 @@ import ToggleButton, {
   type ToggleVariant,
 } from "@/components/toggle/ToggleButton";
 
-/** 種類ごとの、枠の幅・列・角・余白。 */
-const FRAME_CLASS_NAMES: Record<ToggleVariant, string> = {
-  small: "w-fit grid-cols-[auto_auto] p-0.5",
-  medium: "w-fit grid-cols-[auto_auto] p-px",
-  wide: "grid-cols-2 gap-0.5 border border-rule p-0.75",
+/** 種類ごとの、枠の幅・列・余白（`frame`）と、選んでいる側の背景の角（`background`）。 */
+const VARIANT_CLASS_NAMES: Record<
+  ToggleVariant,
+  { frame: string; background: string }
+> = {
+  small: {
+    frame: "w-fit grid-cols-[auto_auto] p-0.5",
+    background: "rounded-full",
+  },
+  medium: {
+    frame: "w-fit grid-cols-[auto_auto] p-px",
+    background: "rounded-full",
+  },
+  wide: {
+    frame: "grid-cols-2 gap-0.5 border border-rule p-0.75",
+    background: "rounded-control-inner",
+  },
 };
 
 type ToggleOption = {
@@ -38,15 +50,15 @@ export default function Toggle({
   isSecondSelected,
   onChange,
 }: ToggleProps) {
+  const { frame, background } = VARIANT_CLASS_NAMES[variant];
+
   return (
     <div
-      className={`relative isolate grid rounded-control bg-fill font-body ${FRAME_CLASS_NAMES[variant]}`}
+      className={`relative isolate grid rounded-control bg-fill font-body ${frame}`}
     >
       <ToggleBackground
         isSecondSelected={isSecondSelected}
-        className={
-          variant === "wide" ? "rounded-control-inner" : "rounded-full"
-        }
+        className={background}
       />
       <ToggleButton
         {...first}
