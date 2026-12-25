@@ -14,6 +14,7 @@ import {
   CLUSTER_SOURCE_ID,
   CLUSTER_UNDERLAY_LAYER,
 } from "@/lib/map/layers/cluster";
+import { LAYER_ORDER_BOUNDARIES } from "@/lib/map/layers/layer-order";
 
 type ClusterLayersProps = {
   clusters: readonly LocusCluster[];
@@ -28,9 +29,21 @@ export default function ClusterLayers({ clusters }: ClusterLayersProps) {
       data={toClusterCollection(clusters)}
       promoteId={CLUSTER_ID_PROPERTY}
     >
-      <Layer {...CLUSTER_UNDERLAY_LAYER} source={CLUSTER_SOURCE_ID} />
-      <Layer {...CLUSTER_CIRCLE_LAYER} source={CLUSTER_SOURCE_ID} />
-      <Layer {...CLUSTER_COUNT_LAYER} source={CLUSTER_SOURCE_ID} />
+      <Layer
+        {...CLUSTER_UNDERLAY_LAYER}
+        source={CLUSTER_SOURCE_ID}
+        beforeId={LAYER_ORDER_BOUNDARIES.clusterTop.id}
+      />
+      <Layer
+        {...CLUSTER_CIRCLE_LAYER}
+        source={CLUSTER_SOURCE_ID}
+        beforeId={LAYER_ORDER_BOUNDARIES.clusterTop.id}
+      />
+      <Layer
+        {...CLUSTER_COUNT_LAYER}
+        source={CLUSTER_SOURCE_ID}
+        beforeId={LAYER_ORDER_BOUNDARIES.clusterTop.id}
+      />
     </Source>
   );
 }

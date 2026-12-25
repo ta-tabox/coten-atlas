@@ -1,5 +1,5 @@
 /**
- * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める関数と、配信物の元になったシリーズの一覧を読む関数を置く。
+ * 画面の操作と配置を見る E2E（`tests/e2e/` の Playwright の spec）が、ブラウザで開いた配信物から観測を集める関数と、地図の点の画面座標を求める関数と、描かれた MapLibre の地図を返す関数と、配信物の元になったシリーズの一覧を読む関数を置く。
  * 配信物を開く機構（配信・外部への通信の遮断・ページの遷移）は持たず、`scripts/smoke.ts` の `openExport` が持つ。
  *
  * 判定を回すのは `tests/e2e/` の spec で、このモジュールは判定しない。
@@ -7,7 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import type { Page } from "@playwright/test";
+import type { JSHandle, Page } from "@playwright/test";
 import { openExport, type Viewport } from "@scripts/smoke";
 import { parseSeries, type SeriesList } from "@/lib/schema/series";
 
@@ -222,4 +222,51 @@ export async function findCirclePoint(
       ...options,
     },
   );
+}
+
+/** ブラウザの中の MapLibre の地図のうち、E2E が呼ぶメソッドだけの型。 */
+export type MapInstance = {
+  getStyle: () => { layers: { id: string }[] };
+  removeLayer: (id: string) => void;
+};
+
+/**
+ * ページに描かれた MapLibre の地図を、ブラウザの中の値への参照で返す。
+ * 地図が描かれていないか、React の要素から地図へ辿れなければ throw する。
+ *
+ * 画面は地図を `window` に出さないので、react-map-gl が子へ地図を渡す context の値を、地図の DOM に付いた React の内部の木から探す。
+ */
+export async function getMapInstance(
+  page: Page,
+): Promise<JSHandle<MapInstance>> {
+  const container = page.locator("[mapboxgl-children]");
+
+  await container.waitFor({ state: "attached" });
+
+  return container.evaluateHandle((element) => {
+    type Fiber = {
+      return: Fiber | null;
+      memoizedProps: {
+        value?: { map?: { getMap?: () => MapInstance } };
+      } | null;
+    };
+
+    const fiberKey = Object.keys(element).find((key) =>
+      key.startsWith("__reactFiber$"),
+    );
+    const elementFiber =
+      fiberKey === undefined
+        ? null
+        : (element as unknown as Record<string, Fiber>)[fiberKey];
+
+    for (let fiber = elementFiber; fiber !== null; fiber = fiber.return) {
+      const map = fiber.memoizedProps?.value?.map?.getMap?.();
+
+      if (map !== undefined) {
+        return map;
+      }
+    }
+
+    throw new Error("地図の DOM から MapLibre の地図へ辿れなかった");
+  });
 }
