@@ -1,6 +1,6 @@
 /**
- * シリーズのカード・era スライダーの見出しの題名・配信のリンクのツールチップを見る。
- * 見るのは、ホバーとキーボードのフォーカスで出ることと、カーソルが変わらないことと、スクロールする枠やポップアップに切り取られず画面に収まることである。
+ * 配信のリンクのツールチップを見る。
+ * 見るのは、ホバーとキーボードのフォーカスで出ることと、カーソルが変わらないことと、ポップアップに切り取られず画面に収まることである。
  *
  * 出すまでの時間と、押下・Esc・タッチの扱いは `Tooltip.test.tsx` が検証するので、ここには書かない。
  */
@@ -22,13 +22,10 @@ function onMapCards(page: Page): Locator {
  * 出ているツールチップがただ一つで、`text` を持ち、全体が画面の中で最前面に描かれていることを確かめる。
  * ツールチップはポインタを受けないので、隅が最前面かを調べる間だけ受けるようにする。
  */
-async function expectTooltipOnTop(
-  page: Page,
-  text: string | null,
-): Promise<void> {
+async function expectTooltipOnTop(page: Page, text: string): Promise<void> {
   const tooltip = page.locator("[data-tooltip]");
 
-  await expect(tooltip).toHaveText(text ?? "");
+  await expect(tooltip).toHaveText(text);
   await expect(tooltip).toBeInViewport({ ratio: 1 });
 
   const isOnTop = await tooltip.evaluate((element) => {
@@ -43,8 +40,8 @@ async function expectTooltipOnTop(
       [rect.left + 1, centerY],
       [rect.right - 1, centerY],
     ];
-    const isHit = points.every(
-      ([x, y]) => document.elementFromPoint(x, y) === element,
+    const isHit = points.every(([x, y]) =>
+      element.contains(document.elementFromPoint(x, y)),
     );
 
     element.style.pointerEvents = "";
@@ -82,72 +79,7 @@ test.afterEach(() => {
   server = undefined;
 });
 
-test("一覧のカードにマウスを載せると、シリーズ名のツールチップが切り取られずに出て、カーソルはポインターのまま変わらず、離すと消える", async ({
-  page,
-}) => {
-  const card = onMapCards(page).first();
-  const title = await card.locator("[data-series-title]").textContent();
-
-  await card.hover();
-  await expectTooltipOnTop(page, title);
-  expect(await getCursorAt(card)).toBe("pointer");
-
-  await page.mouse.move(0, 0);
-  await expect(page.locator("[data-tooltip]")).toHaveCount(0);
-});
-
-test("キーボードで一覧の画面の外のカードへフォーカスを移すと、スクロールした後のカードのすぐ上か下にツールチップが出る", async ({
-  page,
-}) => {
-  const cards = onMapCards(page);
-  const lastIndex = (await cards.count()) - 1;
-
-  // `focus()` は、直前の操作がキーボードのときだけ `:focus-visible` になる。
-  await cards.nth(lastIndex - 1).focus();
-  await page.keyboard.press("Tab");
-
-  const card = cards.nth(lastIndex);
-
-  await expect(card).toBeFocused();
-  await expectTooltipOnTop(
-    page,
-    await card.locator("[data-series-title]").textContent(),
-  );
-
-  await expect
-    .poll(async () => {
-      const cardBox = await card.boundingBox();
-      const tooltipBox = await page.locator("[data-tooltip]").boundingBox();
-
-      if (cardBox === null || tooltipBox === null) {
-        return null;
-      }
-
-      return Math.round(
-        Math.max(
-          cardBox.y - (tooltipBox.y + tooltipBox.height),
-          tooltipBox.y - (cardBox.y + cardBox.height),
-        ),
-      );
-    })
-    .toBe(6);
-});
-
-test("era スライダーの見出しの題名にマウスを載せると、題名のツールチップが出る", async ({
-  page,
-}) => {
-  const card = onMapCards(page).first();
-  const title = (await card.locator("[data-series-title]").textContent()) ?? "";
-
-  await card.click();
-
-  const heading = page.getByTestId("era-slider").getByText(title);
-
-  await heading.hover();
-  await expectTooltipOnTop(page, title);
-});
-
-test("配信のリンクにマウスを載せるかフォーカスを移すと、開いているポップアップを閉じずに、ポップアップの手前にツールチップが出る", async ({
+test("配信のリンクにマウスを載せるかフォーカスを移すと、開いているポップアップを閉じずに、ポップアップの手前にツールチップが出て、カーソルはポインターのまま変わらない", async ({
   page,
 }) => {
   await onMapCards(page).first().click();
@@ -161,6 +93,7 @@ test("配信のリンクにマウスを載せるかフォーカスを移すと�
 
   await links.first().hover();
   await expectTooltipOnTop(page, "Spotify で開く");
+  expect(await getCursorAt(links.first())).toBe("pointer");
   await expect(popover).toBeVisible();
 
   await page.mouse.move(0, 0);

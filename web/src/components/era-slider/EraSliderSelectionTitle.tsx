@@ -5,24 +5,20 @@
  * 期間は帯の両端の下の年が示すので、見出しには出さない。
  */
 
-import Tooltip from "@/components/shared/Tooltip";
-
 type EraSliderSelectionTitleProps = {
   title: string;
 };
 
 /**
  * 題名を太字で 1 行に描く。
- * 題名が行に収まらなければ末尾を省略し、全文はマウスを載せると出るツールチップ（`Tooltip`）で示す。
+ * 題名が行に収まらなければ末尾を省略する。
  */
 export default function EraSliderSelectionTitle({
   title,
 }: EraSliderSelectionTitleProps) {
   return (
-    <Tooltip text={title}>
-      <p className="min-w-0 truncate font-heading text-[0.875rem] font-bold text-heading">
-        {title}
-      </p>
-    </Tooltip>
+    <p className="min-w-0 truncate font-heading text-[0.875rem] font-bold text-heading">
+      {title}
+    </p>
   );
 }
