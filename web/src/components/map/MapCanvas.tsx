@@ -112,6 +112,10 @@ export default function MapCanvas({
   // 選択中は、選択中のシリーズと同じ時代のシリーズをすべて見せるので絞り込みを効かせず、選択を外すと元の絞り込みへ戻す。
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
+  // タグの絞り込みの列を開いているか。
+  // 画面の幅が変わって一覧の部品が入れ替わっても開閉を保つため、両方の幅の部品の親であるこの部品が持つ。
+  const [isTagFilterOpen, setIsTagFilterOpen] = useState(false);
+
   const [isPanelOpen, setIsPanelOpen] = useState(true);
 
   // 横断テーマのモードか。
@@ -370,6 +374,8 @@ export default function MapCanvas({
     ),
     selectedTags,
     onSelectedTagsChange: setSelectedTags,
+    isTagFilterOpen,
+    onTagFilterOpenChange: setIsTagFilterOpen,
   };
 
   // 横断テーマのモードの間は、地図を淡い層で覆うのに加えて、キーボードとタッチの操作も地図に届かないようにする。

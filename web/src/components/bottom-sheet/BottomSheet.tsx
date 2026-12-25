@@ -2,7 +2,21 @@
 
 /**
  * 画面の下から引き出す 1 枚のシートの枠を描く。
- * 枠は取っ手の行・`modeSwitch` を置く見出しの行・era スライダーを入れる領域・`tagFilter` の行・`children` を入れるスクロールの領域で構成し、`modeSwitch`・`tagFilter`・`children` の中身は知らない。
+ * 受け取った要素の中身は知らず、次の順に上から並べる。
+ *
+ * ```
+ * ┌───────────────────────────────┐
+ * │              ───              │  取っ手
+ * ├───────────────────────────────┤
+ * │ modeSwitch     lowStageAction │  見出し（右端は `era` の段まで。era スライダーを隠した `list`・`full` の段では、出し直すボタン）
+ * ├───────────────────────────────┤
+ * │ eraSlider                     │  `era` の段から
+ * ├───────────────────────────────┤
+ * │ tagFilter                     │  `list` の段から
+ * ├───────────────────────────────┤
+ * │ children                      │  `list` の段から（`eraSlider` が null なら `era` の段から）
+ * └───────────────────────────────┘
+ * ```
  *
  * 段（`SheetStage`）と era スライダーを出すかは保持しない。
  * どちらも props で受け取り、ドラッグとタップが決めた段を `onStageChange`、era スライダーを出す操作を `eraSlider` の `onShownChange` で返す。
@@ -62,12 +76,18 @@ type BottomSheetProps = {
    */
   modeSwitch: ReactNode;
   /**
+   * `era` 以下の段で、見出しの行の右端に `modeSwitch` と並べて出すボタン。
+   * 省けば置かない。
+   */
+  lowStageAction?: ReactNode;
+  /**
    * `era` の段と、`list` と `full` の段で出す設定のときに、取っ手の下へ出す era スライダー。
    * null なら `era` の段の高さを、`children` の中の `data-sheet-era-end` の要素の下端までにする。
    */
   eraSlider: BottomSheetEraSlider | null;
   /**
-   * era スライダーの下に、`closed` 以外の段で出す、タグの絞り込みの行。
+   * `list` と `full` の段で、era スライダーと `children` の間に出す、タグの絞り込みの行。
+   * `era` の段の高さには含めない。
    * 省けば置かない。
    */
   tagFilter?: ReactNode;
@@ -94,6 +114,7 @@ export default function BottomSheet({
   label,
   testId,
   modeSwitch,
+  lowStageAction,
   eraSlider,
   tagFilter,
   onTargetHeightChange,
@@ -107,14 +128,12 @@ export default function BottomSheet({
   const handleButtonRef = useRef<HTMLButtonElement>(null);
   const headingRowRef = useRef<HTMLDivElement>(null);
   const eraContentRef = useRef<HTMLDivElement>(null);
-  const tagFilterRowRef = useRef<HTMLDivElement>(null);
   const { measure, isContentOverflowing, getTargetHeight, getHeightStyle } =
     useSheetHeight({
       sheetRef,
       handleRowRef,
       headingRowRef,
       eraContentRef,
-      tagFilterRowRef,
     });
 
   // 最初の高さを測るまでは動かさない。
@@ -180,9 +199,9 @@ export default function BottomSheet({
         type="button"
         aria-label={`時代を変える（${eraSlider.windowLabel}）`}
         onClick={() => eraSlider.onShownChange(true)}
-        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-point/10 px-3 py-1.5 text-[0.8125rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+        className="ml-auto flex h-7.5 animate-panel-in cursor-pointer items-center gap-1 rounded-full bg-point/10 px-2.5 text-[0.75rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:animate-none"
       >
-        <HistoryIcon className="size-4" />
+        <HistoryIcon className="size-3.5" />
         {eraSlider.windowLabel}
       </button>
     );
@@ -226,14 +245,20 @@ export default function BottomSheet({
       </div>
 
       {/* シートの高さに収まらない領域は、ドラッグでシートを広げる途中で中身が見えるよう描いたままにし、`inert` でフォーカスと読み上げからだけ外す。 */}
-      {/* 幅が足りない端末では、era スライダーを出し直すボタンを次の行へ送る。 */}
+      {/* 幅が足りない端末では、右端のボタンを次の行へ送る。
+          右端のボタンが入れ替わっても下の領域が上下に跳ねないよう、ボタンの高さの分を常に空ける。 */}
       {(modeSwitch !== null || restoreEraSliderButton) && (
         <div
           ref={headingRowRef}
           inert={stage === SHEET_STAGE.closed}
-          className="flex flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
+          className="flex min-h-10 flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
         >
           {modeSwitch}
+          {!isListStage && lowStageAction && (
+            <div className="animate-panel-in motion-reduce:animate-none">
+              {lowStageAction}
+            </div>
+          )}
           {restoreEraSliderButton}
         </div>
       )}
@@ -261,8 +286,8 @@ export default function BottomSheet({
       {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定で、タグの行と中身の領域の両方に付ける。 */}
       {tagFilter !== undefined && (
         <div
-          ref={tagFilterRowRef}
-          inert={stage === SHEET_STAGE.closed}
+          data-sheet-tag-filter
+          inert={!isListShown}
           className="flex-none touch-pan-y"
         >
           {tagFilter}

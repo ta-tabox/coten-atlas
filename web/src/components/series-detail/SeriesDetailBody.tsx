@@ -16,6 +16,7 @@ import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSectio
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
+import ScrollFrame from "@/components/shared/ScrollFrame";
 
 /**
  * 枠（`SeriesDetailCard` の `aside`）の `aria-labelledby` が参照する、`h2` の id。
@@ -40,7 +41,7 @@ export default function SeriesDetailBody({
 }: SeriesDetailBodyProps) {
   return (
     <>
-      <header className="flex items-start gap-3 border-b border-rule pb-3">
+      <header className="flex items-start gap-3 pb-2">
         <div className="grow">
           <h2
             id={SERIES_DETAIL_TITLE_ID}
@@ -59,9 +60,8 @@ export default function SeriesDetailBody({
       {/*
         エピソードと関連するシリーズは一つの縦のスクロールに並べ、各区画の見出しはスクロールしても上端に残す。
         シリーズ名と年代はスクロールの外に置くので、エピソードの多いシリーズでも画面の外に出ない。
-        overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
       */}
-      <div className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar pr-1.5">
+      <ScrollFrame className="pr-1.5">
         <section>
           <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-paper pt-4 pb-2">
             <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">
@@ -77,7 +77,7 @@ export default function SeriesDetailBody({
           relatedSeries={relatedSeries}
           onSelect={onSelect}
         />
-      </div>
+      </ScrollFrame>
     </>
   );
 }

@@ -9,7 +9,6 @@
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SheetSwap from "@/components/bottom-sheet/SheetSwap";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
-import TagFilterClearButton from "@/components/map/TagFilterClearButton";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -19,6 +18,8 @@ import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetB
 import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
+import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import {
   DETAIL_SHEET_STAGES,
@@ -68,7 +69,7 @@ export default function MobileMapSheet({
 }: MobileMapSheetProps) {
   const isDetailShown = detail !== null;
 
-  // `closed` の段ではタグの行も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
+  // `closed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
   // 選択中は絞り込みが効かないので出さない。
   const isClearButtonShown =
     listStage === SHEET_STAGE.closed &&
@@ -76,16 +77,10 @@ export default function MobileMapSheet({
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 
-  /**
-   * 絞り込みのタグを `tags` に変え、一覧が見えない `era` の段なら、絞り込んだ一覧が見える `list` の段へ広げる。
-   * 絞り込みがすべて外れたときは、段を変えない。
-   */
-  function changeTags(tags: string[]): void {
-    list.onSelectedTagsChange(tags);
-
-    if (listStage === SHEET_STAGE.era && tags.length > 0) {
-      onListStageChange(SHEET_STAGE.list);
-    }
+  /** タグの列を開き、タグの列と絞り込んだ一覧が一緒に見える `list` の段へシートを広げる。 */
+  function openTagFilter(): void {
+    list.onTagFilterOpenChange(true);
+    onListStageChange(SHEET_STAGE.list);
   }
 
   return (
@@ -93,6 +88,7 @@ export default function MobileMapSheet({
       {/* シートを下げた指と目線の先に出るよう、シートの上端に付けて動かし、シートとの間には出典表記の一行の分を空ける。 */}
       <div className="absolute bottom-[calc(var(--sheet-height,0px)+--spacing(9))] left-1/2 z-(--z-panel) -translate-x-1/2">
         <TagFilterClearButton
+          hasBackdrop
           isShown={isClearButtonShown}
           onClear={() => list.onSelectedTagsChange([])}
         />
@@ -114,15 +110,25 @@ export default function MobileMapSheet({
                 onCrossThemeOpenChange={onCrossThemeOpenChange}
               />
             }
+            lowStageAction={
+              <SeriesPanelTagFilterToggle
+                isCompact
+                isOpen={false}
+                onOpenChange={openTagFilter}
+                isFiltering={list.selectedTags.length > 0}
+              />
+            }
             eraSlider={{
               slider: !list.isCrossThemeOpen && (
                 <SheetEraSlider
                   {...eraSliderValues}
                   isSelected={isDetailShown}
                   onClose={() => onEraSliderShownChange(false)}
+                  // 隠す設定のままシートを広げるときに、縮んでいくスライダーの中で閉じるボタンが広がらないよう、出す設定のときだけ出す。
                   isCloseShown={
-                    listStage === SHEET_STAGE.list ||
-                    listStage === SHEET_STAGE.full
+                    isEraSliderShown &&
+                    (listStage === SHEET_STAGE.list ||
+                      listStage === SHEET_STAGE.full)
                   }
                 />
               ),
@@ -132,12 +138,7 @@ export default function MobileMapSheet({
               hasRestoreButton: !list.isCrossThemeOpen,
               onShownChange: onEraSliderShownChange,
             }}
-            tagFilter={
-              <SeriesPanelTagFilterRow
-                {...list}
-                onSelectedTagsChange={changeTags}
-              />
-            }
+            tagFilter={<SeriesPanelTagFilterRow {...list} />}
             onTargetHeightChange={onTargetHeightChange}
           >
             <div className="flex min-h-0 flex-1 flex-col leading-[1.6]">

@@ -61,7 +61,7 @@ export default function SeriesPanel({
         onAnimationEnd={finishClosing}
         className={`min-h-0 w-[22rem] max-w-full origin-top-left flex-col overflow-hidden rounded-box border border-rule bg-paper py-3 leading-[1.6] shadow-sm motion-reduce:animate-none ${isOpen ? "flex" : "hidden"} ${isClosing ? "animate-sheet-collapse" : panelEnterMotion}`}
       >
-        <header className="flex items-center gap-3 border-b border-rule px-4 pb-2">
+        <header className="flex items-center gap-3 px-4">
           <h2
             id={titleId}
             className="grow font-heading text-[1.05rem] font-bold text-heading"
@@ -79,7 +79,7 @@ export default function SeriesPanel({
           )}
         </header>
 
-        <div className="shrink-0 px-4 pt-2">
+        <div className="shrink-0 px-4 py-2">
           <SeriesListModeTabs
             isCrossThemeOpen={list.isCrossThemeOpen}
             seriesOnMapCount={list.seriesOnMap.length}
