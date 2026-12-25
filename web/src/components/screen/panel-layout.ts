@@ -1,7 +1,7 @@
 /**
  * 地図に重なる上端のヘッダー・左の一覧パネル・右の詳細カードの寸法と、パネルを開いたままにする画面の幅の定数を置く。
  *
- * ヘッダー・パネル・カードの置き場所と寸法の CSS は `DesktopMapOverlays`・`SiteHeader`・`SeriesPanel`・`SeriesDetailCard` が持ち、ここは地図の視野をずらす幅をその CSS に揃えるために持つ。
+ * ヘッダー・パネル・カードの置き場所と寸法の CSS は `DesktopMapOverlays`・`SiteHeader`・`SeriesPanel`・`SeriesDetailCard` が持ち、`panel-layout.ts` の定数は、地図の視野をずらす幅をその CSS に揃えるために使う。
  */
 
 /**

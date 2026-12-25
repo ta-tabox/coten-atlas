@@ -13,7 +13,7 @@ import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 type SeriesDeselectButtonProps = {
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
-  /** 大きさと、地と枠の見た目のユーティリティ。 */
+  /** 大きさと、地と枠の見た目を決める Tailwind のクラス。 */
   className: string;
 };
 

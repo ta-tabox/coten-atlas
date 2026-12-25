@@ -77,8 +77,8 @@ export default function ZoomedEraSlider({
       data-testid="zoomed-era-slider"
       // 窓の帯は、祖先の `data-locked` を見て選択の色になる。
       data-locked="true"
-      // `--timeline-head-height` は上端に留まる帯・台形・目盛りの高さの合計で、`--timeline-row-top` は留まる要素の下に行を見せられる位置になる。
-      className={`font-body text-ink [--timeline-head-height:3.75rem] ${isSelectedCardSticky ? "[--timeline-row-top:6.75rem]" : "[--timeline-row-top:4.25rem]"}`}
+      // `--timeline-head-height` は上端に留まる帯・台形・目盛りの高さの合計で、`--timeline-row-top` は、それに、留まるカードか横棒の高さと余白を足した、行を隠さずに見せられる位置になる。
+      className={`font-body text-ink [--timeline-head-height:3.75rem] ${isSelectedCardSticky ? "[--timeline-row-top:calc(var(--timeline-head-height)+3rem)]" : "[--timeline-row-top:calc(var(--timeline-head-height)+0.5rem)]"}`}
     >
       {/* 選択中の期間は詳細の見出しの年代が文字で出すので、帯と台形と目盛りはスクリーンリーダーに読ませない。
           留まったときに帯が枠の上端に貼り付かないよう、上に余白を持ち、留まらない間はその分だけ上へ詰める。 */}

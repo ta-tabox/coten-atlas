@@ -36,7 +36,7 @@ export default function TimelineGrid({
           />
         ))}
       </CrossFade>
-      {/* 帯は、目盛りとの間の余白（0.125rem）を空けて選択中のカードの上端から始め、カードの丸い角からはみ出さないよう、同じ丸みの枠で切り抜く。 */}
+      {/* 帯がカードの丸い角からはみ出さないよう、カードと同じ丸みの枠で切り抜く。 */}
       <div className="absolute inset-x-0 top-0.5 bottom-0 overflow-hidden rounded-t-lg">
         <TimelineHoverBand key={id} range={hoveredRange} frame={frame} />
       </div>

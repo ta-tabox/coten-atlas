@@ -25,7 +25,7 @@ export default function SelectedSeriesCard({
 }: SelectedSeriesCardProps) {
   return (
     <>
-      {/* 上端に留められるよう、横棒をカードの外に置き、下の余白を負にしてカードの上端に重ねる。 */}
+      {/* カードが隠れた後も上端に留められるよう、横棒はカードと別の要素にする。 */}
       <div
         ref={barRef}
         aria-hidden="true"

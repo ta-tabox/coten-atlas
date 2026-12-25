@@ -14,11 +14,11 @@ type SeriesSelectButtonProps = {
   seriesId: string;
   onSelect: (seriesId: string) => void;
   /**
-   * 余白と中の並べ方と、地の色・ホバーの見た目のユーティリティ。
+   * 余白と中の並べ方と、地の色・ホバーの見た目を決める Tailwind のクラス。
    * 中身が山形と重ならない余白にする。
    */
   className: string;
-  /** 山形を置く位置のユーティリティ。 */
+  /** 山形を置く位置を決める Tailwind のクラス。 */
   chevronPosition: string;
   /** ボタンの中に置くので、`span` などの文中の要素だけで組む。 */
   children: ReactNode;
