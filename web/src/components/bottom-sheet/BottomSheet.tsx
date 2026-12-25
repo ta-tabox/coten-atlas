@@ -276,7 +276,7 @@ export default function BottomSheet({
             <div
               ref={eraContentRef}
               data-sheet-horizontal
-              className="px-5 pb-3"
+              className="px-panel-inset pb-3"
             >
               {eraSlider.slider}
             </div>

@@ -432,7 +432,8 @@ export default function EraSlider({
             <span
               key={key}
               data-testid="era-boundary-year"
-              style={{ left: `${leftPercent}%` }}
+              // スマホの幅で、トラックの左端の「前10000」が画面の外へはみ出さないよう、中心を左端から 0.25rem より内側に留める。
+              style={{ left: `max(0.25rem, ${leftPercent}%)` }}
               className="absolute top-0 -translate-x-1/2 leading-none whitespace-nowrap transition-[left] duration-200 ease-out-expo group-data-[dragging=true]:transition-none"
             >
               {text}
