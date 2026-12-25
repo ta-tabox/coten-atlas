@@ -29,6 +29,7 @@ export default function ContemporarySeriesPanelBody(
       <ScrollFrame
         className="scroll-frame-inset"
         resetKey={props.selectedSeries.id}
+        hasEdge={false}
       >
         {/* パネルの見出しは選択中のシリーズの題を出さないので、カードを留めて、何を選んでいるかを見せ続ける。 */}
         <ContemporarySeriesSection {...props} isSelectedCardSticky={true} />

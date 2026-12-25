@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * 縦にスクロールする枠と、スクロールしている間だけ枠の上端に出す境界の線と影を描く部品を置く。
+ * 縦にスクロールする枠と、スクロールしている間だけ枠の上端で中身をぼかす部品を置く。
  * 枠の余白と、中身の並べ方は持たず、使う側が `className` で渡す。
- * 線と影の見た目は `globals.css` の `[data-scroll-edge]` が持つ。
+ * ぼかしの見た目は `globals.css` の `[data-scroll-edge]` が持つ。
  */
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
-/** 上端の境界を出し始めるスクロールの量（px）で、端末の端数の揺れで境界がちらつかない大きさにする。 */
+/** 上端のぼかしを出し始めるスクロールの量（px）で、端末の端数の揺れでぼかしがちらつかない大きさにする。 */
 const SCROLLED_THRESHOLD_PX = 2;
 
 type ScrollFrameProps = {
@@ -16,13 +16,19 @@ type ScrollFrameProps = {
   className: string;
   /** 変わると先頭へ戻す値で、中身が替わっても読んでいる位置を保つなら null。 */
   resetKey?: string | null;
+  /**
+   * 上端で中身をぼかすか。
+   * 中身が見出しを上端に留めるなら、見出しがぼかしに隠れるので false にする。
+   */
+  hasEdge?: boolean;
   children: ReactNode;
 };
 
-/** `children` を縦にスクロールする枠へ入れ、先頭から離れている間だけ枠の上端に境界を出す。 */
+/** `children` を縦にスクロールする枠へ入れ、先頭から離れている間だけ枠の上端で中身をぼかす。 */
 export default function ScrollFrame({
   className,
   resetKey = null,
+  hasEdge = true,
   children,
 }: ScrollFrameProps) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -39,7 +45,9 @@ export default function ScrollFrame({
   // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
   return (
     <div className="@container relative flex min-h-0 flex-col">
-      <div aria-hidden="true" data-scroll-edge data-scrolled={isScrolled} />
+      {hasEdge && (
+        <div aria-hidden="true" data-scroll-edge data-scrolled={isScrolled} />
+      )}
       <div
         ref={scrollRef}
         onScroll={(event) =>

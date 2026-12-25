@@ -5,7 +5,7 @@
    Tailwind の preflight が担う。
 
    色・字体・間隔・角丸のトークンは、この下の `@theme` へ置く。
-   ユーティリティを擬似要素へ当てるためのバリアントも、この下の `@custom-variant` へ置く。 */
+   ユーティリティを擬似要素や複数の状態へ当てるためのバリアントも、この下の `@custom-variant` へ置く。 */
 
 @import "tailwindcss";
 
@@ -345,6 +345,23 @@
   }
 }
 
+/* `episode-active:` は、エピソードの行（`data-episode-row`）とその中の要素へ、行にマウスを載せている・キーボードでフォーカスしている・配信のリンクを開いているか、開くのを待っている間だけユーティリティを当てる。
+   タッチ端末では、押した後にホバーの色が次のタップまで残るので、ホバーはマウスを持つ端末に限る。 */
+@custom-variant episode-active {
+  @media (hover: hover) {
+    &:is([data-episode-row]:hover, [data-episode-row]:hover *) {
+      @slot;
+    }
+  }
+
+  &:is(
+    [data-episode-row]:is(:focus-visible, [data-open]),
+    [data-episode-row]:is(:focus-visible, [data-open]) *
+  ) {
+    @slot;
+  }
+}
+
 /* `range-thumb:` と `range-track:` は、`<input type="range">` のつまみとトラックへユーティリティを当てる。
    擬似要素の名前はブラウザごとに違う。
    2 つの擬似要素を 1 つのセレクタリストにまとめると、片方を解釈できないブラウザが規則ごと捨てるので、WebKit と Firefox の規則を別々のブロックに書く。 */
@@ -511,20 +528,17 @@
     visibility 0s linear 0s;
 }
 
-/* 縦にスクロールする枠（`ScrollFrame`）を先頭から動かしている間、上の見出しの下に行が隠れていると分かるよう、枠の上端に薄い線と影を出す。
-   影が上の見出しへ掛からないよう、要素を枠の上端より上に置き、枠の内側へ出た分だけを描く。
-   枠を左右に余白のあるカードへ入れるときは、カードが余白の幅を `--scroll-edge-bleed` に渡し、線をカードの端まで伸ばす。 */
+/* 縦のスクロールで行が隠れている間、隠れる境目（`ScrollFrame` の上端か、`StickyHeader` の下端）から下へ、行を背景の色へぼかす。
+   暗い影は、背景と同じ白のカードの上で汚れに見えるので使わない。
+   境目が親の要素の上端でなければ、親の上端からの距離を `--scroll-edge-top` に渡す。 */
 [data-scroll-edge] {
   position: absolute;
-  inset-inline: calc(-1 * var(--scroll-edge-bleed, 0px));
-  top: -1rem;
+  inset-inline: 0;
+  top: var(--scroll-edge-top, 0px);
   z-index: 20;
-  height: calc(1rem + 1px);
-  clip-path: inset(1rem 0 -1rem);
+  height: 1.5rem;
   pointer-events: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
-  box-shadow: 0 0.25rem 0.75rem
-    color-mix(in srgb, var(--color-ink) 8%, transparent);
+  background: linear-gradient(to bottom, var(--color-paper), transparent);
   opacity: 0;
   transition: opacity 180ms ease;
 }
