@@ -3,7 +3,7 @@
 /**
  * 一覧の切り替えのタブ 1 つを、名前と件数で描く部品を置く。
  * 2 つのタブを並べる枠は `SeriesListModeTabs` が持つ。
- * 選んでいる側の白い背景は持たず、`SeriesListModeBackground` が描く。
+ * 選んでいる側の白い背景は持たず、`ToggleBackground` が描く。
  */
 
 type SeriesListModeTabProps = {
@@ -31,7 +31,7 @@ export default function SeriesListModeTab({
           onPress();
         }
       }}
-      className={`flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-control-inner px-1 text-[0.8125rem] whitespace-nowrap font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
+      className={`flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-control-inner px-1 text-[0.8125rem] whitespace-nowrap font-medium transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
       {/* 件数の桁数が変わっても名前の位置が変わらないよう、3 桁が収まる幅を常に空けておく。 */}

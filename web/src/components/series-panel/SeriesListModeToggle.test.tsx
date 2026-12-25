@@ -1,15 +1,15 @@
 /**
- * 検証するのは、どちらのボタンを選んでいるかの表示と、押したボタンが `onCrossThemeOpenChange` へ何を渡し、波を出すかである。
+ * 検証するのは、どちらのボタンを選んでいるかの表示と、押したボタンが `onCrossThemeOpenChange` へ何を渡すかである。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
 
-/** 横断テーマを選んでいるか（`isCrossThemeOpen`）でトグルを描き、選び直しを受ける関数と描いた要素を返す。 */
+/** 横断テーマを選んでいるか（`isCrossThemeOpen`）でトグルを描き、選び直しを受ける関数を返す。 */
 function renderToggle(isCrossThemeOpen: boolean) {
   const onCrossThemeOpenChange = vi.fn();
-  const { container } = render(
+  render(
     <SeriesListModeToggle
       isCrossThemeOpen={isCrossThemeOpen}
       seriesOnMapCount={8}
@@ -18,7 +18,7 @@ function renderToggle(isCrossThemeOpen: boolean) {
     />,
   );
 
-  return { onCrossThemeOpenChange, container };
+  return { onCrossThemeOpenChange };
 }
 
 describe("SeriesListModeToggle", () => {
@@ -34,21 +34,19 @@ describe("SeriesListModeToggle", () => {
     ).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("選んでいないボタンを押すと、そのボタンが横断テーマかを渡して onCrossThemeOpenChange を呼び、波を出す", () => {
-    const { onCrossThemeOpenChange, container } = renderToggle(false);
+  it("選んでいないボタンを押すと、そのボタンが横断テーマかを渡して onCrossThemeOpenChange を呼ぶ", () => {
+    const { onCrossThemeOpenChange } = renderToggle(false);
 
     fireEvent.click(screen.getByRole("button", { name: /横断テーマ/ }));
 
     expect(onCrossThemeOpenChange).toHaveBeenCalledExactlyOnceWith(true);
-    expect(container.querySelector("[data-press-ripple]")).not.toBeNull();
   });
 
-  it("選んでいるボタンを押しても、onCrossThemeOpenChange を呼ばず、波も出さない", () => {
-    const { onCrossThemeOpenChange, container } = renderToggle(true);
+  it("選んでいるボタンを押しても、onCrossThemeOpenChange を呼ばない", () => {
+    const { onCrossThemeOpenChange } = renderToggle(true);
 
     fireEvent.click(screen.getByRole("button", { name: /横断テーマ/ }));
 
     expect(onCrossThemeOpenChange).not.toHaveBeenCalled();
-    expect(container.querySelector("[data-press-ripple]")).toBeNull();
   });
 });

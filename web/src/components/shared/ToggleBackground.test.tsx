@@ -5,12 +5,12 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import SeriesListModeBackground from "@/components/series-panel/SeriesListModeBackground";
+import ToggleBackground from "@/components/shared/ToggleBackground";
 
 /** 列ごとの、背景の左端と幅（px）。 */
 const COLUMN_SPANS = {
-  onMap: { left: 1, width: 80 },
-  crossTheme: { left: 81, width: 110 },
+  first: { left: 1, width: 80 },
+  second: { left: 81, width: 110 },
 };
 
 const animate = vi.fn();
@@ -18,8 +18,8 @@ const animate = vi.fn();
 /** 背景が居る列の位置と幅を返す。 */
 function getColumnSpan(element: HTMLElement) {
   return element.classList.contains("col-start-2")
-    ? COLUMN_SPANS.crossTheme
-    : COLUMN_SPANS.onMap;
+    ? COLUMN_SPANS.second
+    : COLUMN_SPANS.first;
 }
 
 /** 背景の位置と幅を、`getSpan` が返す値として測らせる。 */
@@ -38,20 +38,17 @@ function stubSpan(
   );
 }
 
-/** 地図の側を選んだ背景を描き、`isCrossThemeOpen` を渡して描き直す関数を返す。 */
+/** 1 列目の側を選んだ背景を描き、`isSecondSelected` を渡して描き直す関数を返す。 */
 function renderBackground() {
-  const background = (isCrossThemeOpen: boolean) => (
-    <SeriesListModeBackground
-      isCrossThemeOpen={isCrossThemeOpen}
-      className=""
-    />
+  const background = (isSecondSelected: boolean) => (
+    <ToggleBackground isSecondSelected={isSecondSelected} className="" />
   );
   const { rerender } = render(background(false));
 
-  return (isCrossThemeOpen: boolean) => rerender(background(isCrossThemeOpen));
+  return (isSecondSelected: boolean) => rerender(background(isSecondSelected));
 }
 
-describe("SeriesListModeBackground", () => {
+describe("ToggleBackground", () => {
   beforeEach(() => {
     animate.mockReset();
     HTMLElement.prototype.animate = animate;
