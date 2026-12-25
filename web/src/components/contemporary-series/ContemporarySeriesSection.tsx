@@ -8,6 +8,7 @@
 import { useState } from "react";
 import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesCard";
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
+import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggle";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
 import type { EraScale } from "@/lib/era/scale";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
@@ -20,9 +21,8 @@ type ContemporarySeriesSectionProps = ContemporarySeriesValues &
   };
 
 /**
- * `contemporarySeries` の全件を、ズームした era スライダーの年表の中に、選択中のシリーズに続けて並べる。
+ * `contemporarySeries` の全件を、ズームした era スライダーの年表の中に、選択中のシリーズに続けて並べ、年表の上に並べる順のトグルを出す。
  * `contemporarySeries` が空なら、年表の下に、無いことを知らせる文と `adjacentSeries` の前後 2 枚のカードを出す。
- * マウスを載せた行のシリーズの期間を、年表の行の後ろに縦の帯で示す。
  */
 export default function ContemporarySeriesSection({
   selectedSeries,
@@ -33,10 +33,21 @@ export default function ContemporarySeriesSection({
   onSelect,
 }: ContemporarySeriesSectionProps) {
   const [hoveredSeries, setHoveredSeries] = useState<TimedSeries | null>(null);
+  const [isByStartYear, setIsByStartYear] = useState(false);
   const { start, end } = selectedSeries.timeRange;
 
   return (
     <div className="flex flex-col gap-2.5 pt-3 pb-1">
+      {/* 帯・台形・目盛り・選択中のシリーズの横棒が縦に途切れずつながるよう、トグルは年表の中に入れない。 */}
+      {contemporarySeries.length > 0 && (
+        <div className="-mb-0.5 flex justify-end">
+          <SeriesOrderToggle
+            isByStartYear={isByStartYear}
+            onChange={setIsByStartYear}
+          />
+        </div>
+      )}
+
       <ZoomedEraSlider
         eras={eras}
         presentEnd={presentEnd}
@@ -46,6 +57,7 @@ export default function ContemporarySeriesSection({
         {contemporarySeries.length > 0 && (
           <ContemporarySeriesList
             contemporarySeries={contemporarySeries}
+            isByStartYear={isByStartYear}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}
             onHoverChange={setHoveredSeries}
