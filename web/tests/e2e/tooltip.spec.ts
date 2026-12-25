@@ -147,7 +147,7 @@ test("era スライダーの見出しの題名にマウスを載せると、題�
   await expectTooltipOnTop(page, title);
 });
 
-test("配信のリンクにマウスを載せるかフォーカスを移すと、開いているポップアップを閉じずに、その手前にツールチップが出る", async ({
+test("配信のリンクにマウスを載せるかフォーカスを移すと、開いているポップアップを閉じずに、ポップアップの手前にツールチップが出る", async ({
   page,
 }) => {
   await onMapCards(page).first().click();

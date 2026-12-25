@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * 要素にマウスを載せるかキーボードでフォーカスすると、その要素の上に短い文字を出すツールチップの部品を置く。
+ * 要素にマウスを載せるかキーボードでフォーカスすると、載せた要素かフォーカスした要素の上に短い文字を出すツールチップの部品を置く。
  * 地図の代表点のツールチップは持たず、`SeriesTooltipOverlay` が持つ。
  *
- * ツールチップは `popover="manual"` で最前面に出すので、スクロールする枠に切り取られず、開いている `popover` の中の要素に付けてもその手前に出て、その `popover` を閉じない。
+ * ツールチップは `popover="manual"` で最前面に出すので、スクロールする枠に切り取られない。
+ * 開いている `popover` の中の要素に付けても、開いている `popover` を閉じずに、`popover` の手前に出る。
  * ツールチップはポインタを受けないので、出ている間も、カーソルの形は下にある要素が決める。
  */
 
@@ -71,7 +72,7 @@ export default function Tooltip({ text, children }: TooltipProps) {
     return () => clearTimeout(timer);
   }, [isHovered]);
 
-  // 置く前の位置で一度描かれないよう、描画の前に開いて大きさを測る。
+  // 位置が決まる前のツールチップが一度描かれないよう、`useEffect` でなく `useLayoutEffect` で走らせる。
   useLayoutEffect(() => {
     const tooltip = tooltipRef.current;
     const anchor = wrapperRef.current?.firstElementChild ?? null;
