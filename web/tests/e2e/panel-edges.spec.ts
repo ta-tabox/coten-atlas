@@ -33,7 +33,10 @@ async function getEdgeSpread(
   return Math.max(...positions) - Math.min(...positions);
 }
 
-/** 左の端どうしと右の端どうしが揃うことを、要素の現れる動きが終わるまで待って確かめる。 */
+/**
+ * 左の端どうしと右の端どうしの差が `EDGE_TOLERANCE_PX` 以下であることを確かめる。
+ * 現れるときの CSS のアニメーションの途中では端がずれるので、差が収まるまで測り直し、5 秒たっても収まらなければ throw する。
+ */
 async function expectAligned({ left, right }: EdgeLocators): Promise<void> {
   await expect(async () => {
     expect(await getEdgeSpread(left, "left")).toBeLessThanOrEqual(
@@ -67,7 +70,10 @@ function getScrollState(
   });
 }
 
-/** `content` を囲むスクロールの枠がスクロールするかが `isScrollable` と同じになるまで、シートの段とタグの列の高さの動きを待つ。 */
+/**
+ * `content` を囲むスクロールの枠が縦にスクロールするかが、`isScrollable` と同じであることを確かめる。
+ * シートとタグの列の高さは CSS のトランジションで変わるので、同じになるまで測り直し、5 秒たっても同じにならなければ throw する。
+ */
 async function expectScrollable(
   content: Locator,
   isScrollable: boolean,
