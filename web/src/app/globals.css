@@ -220,7 +220,7 @@
 }
 
 /* `scroll-frame-inset` は、`ScrollFrame` の中身の左右の端を、枠の端から `--spacing-panel-inset` に揃える。
-   余白で空けると、スクロールバーの幅の分だけ右の端が内側へずれるので、スクロールバーを含まない外枠の幅（`100cqw`）から中身の幅を決める。 */
+   余白で空けると、スクロールバーの幅の分だけ右の端が内側へずれるので、スクロールバーの幅も含む外枠の幅（`100cqw`）から中身の幅を決める。 */
 @utility scroll-frame-inset {
   @apply pl-panel-inset;
 
