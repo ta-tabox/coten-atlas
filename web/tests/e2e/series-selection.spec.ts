@@ -8,18 +8,11 @@
 
 import type http from "node:http";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { findCirclePoint } from "@scripts/e2e";
+import { findCirclePoint, getOnMapSeriesCards } from "@scripts/e2e";
 import { exportRoot, openExport } from "@scripts/smoke";
 import { MAP_COLORS } from "@/lib/map/layers/shared";
 
 let server: http.Server | undefined;
-
-/** 選択が無い間の一覧パネルに並ぶ、地図に出ているシリーズの行を返す。 */
-function onMapItems(page: Page): Locator {
-  return page
-    .getByRole("region", { name: /^地図に出ているシリーズ/ })
-    .getByRole("listitem");
-}
 
 /** 選択中の一覧パネルに出る、同じ時代の年表の区画を返す。 */
 function contemporarySection(page: Page): Locator {
@@ -44,12 +37,12 @@ test.afterEach(() => {
 test("一覧パネルでシリーズを押すと、そのシリーズの詳細カードが開き、一覧が同じ時代の年表に替わる", async ({
   page,
 }) => {
-  const items = onMapItems(page);
+  const cards = getOnMapSeriesCards(page);
 
-  const item = items.first().getByRole("button");
-  const label = (await item.textContent()) ?? "";
+  const card = cards.first();
+  const label = (await card.textContent()) ?? "";
 
-  await item.click();
+  await card.click();
 
   // 詳細カードの見出しはシリーズ名だけで、一覧の行はシリーズ名の後に年代を並べる。
   const cardTitle = page
@@ -63,7 +56,7 @@ test("一覧パネルでシリーズを押すと、そのシリーズの詳細�
 
   expect(title).not.toBe("");
   expect(label).toContain(title);
-  await expect(items).toHaveCount(0);
+  await expect(cards).toHaveCount(0);
   await expect(contemporarySection(page)).toContainText(title);
 });
 
@@ -71,7 +64,7 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
   page,
 }) => {
   const tags = page.getByRole("list", { name: "タグで絞り込む" });
-  const rows = onMapItems(page);
+  const cards = getOnMapSeriesCards(page);
   const pausedNote = page.getByText(
     "タグの絞り込みは、選択を解除すると戻ります。",
   );
@@ -81,9 +74,9 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
   await tags.locator("[aria-pressed]").first().click();
   await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
 
-  const filteredRows = await rows.allTextContents();
+  const filteredTexts = await cards.allTextContents();
 
-  await rows.first().getByRole("button").click();
+  await cards.first().click();
   await expect(pausedNote).toBeVisible();
   await expect(tags).toHaveCount(0);
 
@@ -95,13 +88,13 @@ test("タグで絞り込んでシリーズを選ぶと、タグの列が一文�
   await expect(contemporarySection(page)).toHaveCount(0);
   await expect(pausedNote).toHaveCount(0);
   await expect(tags.locator('[aria-pressed="true"]')).toHaveCount(1);
-  await expect(rows).toHaveText(filteredRows);
+  await expect(cards).toHaveText(filteredTexts);
 });
 
 test("年表を下まで読んでシリーズを押すと、選択がそのシリーズへ移り、並べる順のトグルと era の帯を残したまま、年表が先頭から出る", async ({
   page,
 }) => {
-  await onMapItems(page).first().getByRole("button").click();
+  await getOnMapSeriesCards(page).first().click();
 
   const lastRow = contemporarySection(page).getByRole("listitem").last();
 
@@ -164,10 +157,10 @@ test("地図の円を押すと、詳細カードが開く", async ({ page }) => 
 test("詳細カードを閉じると「詳細を開く」のボタンが残り、押すと同じシリーズの詳細カードが開き直す", async ({
   page,
 }) => {
-  const items = onMapItems(page);
-  const label = (await items.first().textContent()) ?? "";
+  const cards = getOnMapSeriesCards(page);
+  const label = (await cards.first().textContent()) ?? "";
 
-  await items.filter({ hasText: label }).getByRole("button").click();
+  await cards.filter({ hasText: label }).click();
 
   const card = page
     .getByRole("complementary")
@@ -186,7 +179,7 @@ test("詳細カードを閉じると「詳細を開く」のボタンが残り�
 test("年表の行にマウスを載せると、行の横棒と同じ位置に、選択中のシリーズの上端から縦の帯が出て、ほかの行は横棒だけが薄くなり、離すと帯が消える", async ({
   page,
 }) => {
-  await onMapItems(page).first().getByRole("button").click();
+  await getOnMapSeriesCards(page).first().click();
 
   const section = contemporarySection(page);
   const rows = section.getByRole("listitem").getByRole("button");
@@ -227,7 +220,7 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
 test("年表を下まで読み進めても、era の帯と目盛りと選択中のシリーズのカードがパネルの上に残り、カードの下に隠れ始めた行だけが薄くなる", async ({
   page,
 }) => {
-  await onMapItems(page).first().getByRole("button").click();
+  await getOnMapSeriesCards(page).first().click();
 
   const section = contemporarySection(page);
   const card = section.locator("[data-selected-card]");

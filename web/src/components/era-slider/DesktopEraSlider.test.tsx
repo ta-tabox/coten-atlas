@@ -58,7 +58,7 @@ describe("DesktopEraSlider", () => {
   it("選択中は、見出しに題名と「選択を解除」を置き、「表示中」を置かない", () => {
     renderWith(SPARTA);
 
-    expect(screen.getByTitle("スパルタ")).toBeInTheDocument();
+    expect(screen.getByText("スパルタ")).toBeInTheDocument();
     expect(screen.queryByText("表示中")).toBeNull();
   });
 

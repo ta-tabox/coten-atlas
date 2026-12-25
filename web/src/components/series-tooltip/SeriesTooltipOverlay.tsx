@@ -7,8 +7,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import SeriesTooltip from "@/components/series-tooltip/SeriesTooltip";
+import { getTooltipLeft, getTooltipTop } from "@/lib/anchor/tooltip-position";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
-import { getTooltipLeft, getTooltipTop } from "@/lib/map/tooltip-position";
 import type { Series } from "@/lib/schema/series";
 
 /**

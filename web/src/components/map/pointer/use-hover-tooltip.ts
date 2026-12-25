@@ -7,9 +7,7 @@
  * 重なった代表点の選び分けは持たない。
  * ホバーした位置の feature は、クリックと同じ関数（`findTargetUnder`）で 1 件に決め、その feature が持つシリーズを出す。
  *
- * マウスが通り過ぎるだけでツールチップが出続けないよう、代表点にホバーしてから `TOOLTIP_SHOW_DELAY_MS` 待って出す。
- * ツールチップが出ている間と、消えてから `TOOLTIP_SKIP_WINDOW_MS` 以内は、隣の代表点へ移ったときに待たず出す。
- * 点を見比べる操作で、点ごとに待たされないためである。
+ * 代表点にホバーしてから出すまでの待ち時間は `useTooltipDelay` が計り、ツールチップが出ている間に隣の代表点へ移ったときは待たず出す。
  *
  * タッチの押下の後にブラウザが送る互換のマウスイベントは `pointerType` を持たないので、地図のイベントだけではタッチと見分けられない。
  * そこで直近のポインターの入力を window で見て、タッチだった間はツールチップを出さない。
@@ -26,20 +24,9 @@ import {
   isTouchEvent,
 } from "@/components/map/pointer/targets-under";
 import { withProjectedAnchor } from "@/components/map/project-anchor";
+import { useTooltipDelay } from "@/components/tooltip/use-tooltip-delay";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
-
-/**
- * 代表点に載せてからツールチップを出すまで待つ時間（ミリ秒）。
- * 150 未満だと通り過ぎるだけのマウスでツールチップが開き、250 を超えると意図してホバーしたときの反応が鈍い。
- */
-export const TOOLTIP_SHOW_DELAY_MS = 200;
-
-/**
- * ツールチップが消えてから、待たずに次のツールチップを出せる時間（ミリ秒）。
- * 隣の点へ移る操作には足りる長さで、別の操作のあとには待ちへ戻る長さである。
- */
-export const TOOLTIP_SKIP_WINDOW_MS = 300;
 
 /**
  * マウスがホバーしている代表点。
@@ -74,8 +61,7 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
   // 待っているツールチップの対象。
   // 同じ代表点の上でマウスが動くたびに待ち直すと、動き続ける限りツールチップが出ないので、対象が変わるまで待ちを続ける。
   const pending = useRef<HoverState | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hiddenAt = useRef<number | null>(null);
+  const delay = useTooltipDelay();
   const lastPointerType = useRef<string>("mouse");
 
   // タッチの押下のあとに続くマウスイベントを、マウスの移動と取り違えない。
@@ -94,30 +80,16 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
   }, []);
 
   function cancelPending(): void {
-    if (timer.current !== null) {
-      clearTimeout(timer.current);
-      timer.current = null;
-    }
-
+    delay.cancel();
     pending.current = null;
   }
-
-  // アンマウント後に待ちが明けて setHover を呼ばない。
-  useEffect(
-    () => () => {
-      if (timer.current !== null) {
-        clearTimeout(timer.current);
-      }
-    },
-    [],
-  );
 
   /** 待っているツールチップを取りやめ、出ているツールチップを消す。 */
   function clear(): void {
     cancelPending();
 
     if (hover !== null) {
-      hiddenAt.current = Date.now();
+      delay.markHidden();
     }
 
     setHover(null);
@@ -132,17 +104,9 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
     setHover(map === null ? target : withProjectedAnchor(target, map));
   }
 
-  function isSkippingDelay(): boolean {
-    return (
-      hover !== null ||
-      (hiddenAt.current !== null &&
-        Date.now() - hiddenAt.current < TOOLTIP_SKIP_WINDOW_MS)
-    );
-  }
-
   /**
    * マウスの位置の代表点のツールチップを出す。
-   * 出ていないときは `TOOLTIP_SHOW_DELAY_MS` 待ってから出し、代表点が無い位置とタッチの入力の間は消す。
+   * 出ていないときは `useTooltipDelay` の待ちが明けてから出し、代表点が無い位置とタッチの入力の間は消す。
    */
   function showTooltipAt(event: MapLayerMouseEvent): void {
     const map = mapRef.current;
@@ -165,9 +129,9 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
     };
     const key = seriesIds.join();
 
-    if (isSkippingDelay()) {
+    if (hover !== null) {
       if (
-        hover?.seriesIds.join() !== key ||
+        hover.seriesIds.join() !== key ||
         hover.anchor.x !== target.x ||
         hover.anchor.y !== target.y
       ) {
@@ -185,11 +149,11 @@ export function useHoverTooltip({ mapRef, seriesList }: UseHoverTooltipArgs) {
 
     cancelPending();
     pending.current = nextHover;
-    timer.current = setTimeout(() => {
+    delay.start(() => {
       if (pending.current !== null) {
         show(pending.current);
       }
-    }, TOOLTIP_SHOW_DELAY_MS);
+    });
   }
 
   /** 利用者の操作で地図が動き始めたとき、ツールチップを消す。 */
