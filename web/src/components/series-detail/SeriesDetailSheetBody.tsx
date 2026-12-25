@@ -129,17 +129,19 @@ export default function SeriesDetailSheetBody({
       count: contemporarySeries.length,
       isShown: isTimedSeries(series),
       content: isTimedSeries(series) && (
-        <ContemporarySeriesSection
-          selectedSeries={series}
-          contemporarySeries={contemporarySeries}
-          adjacentSeries={adjacentSeries}
-          eras={eras}
-          presentEnd={presentEnd}
-          onSelect={onSelect}
-          // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
-          onDeselect={null}
-          isSelectedCardSticky={false}
-        />
+        <div className="pt-3">
+          <ContemporarySeriesSection
+            selectedSeries={series}
+            contemporarySeries={contemporarySeries}
+            adjacentSeries={adjacentSeries}
+            eras={eras}
+            presentEnd={presentEnd}
+            onSelect={onSelect}
+            // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
+            onDeselect={null}
+            isSelectedCardSticky={false}
+          />
+        </div>
       ),
     },
   ];

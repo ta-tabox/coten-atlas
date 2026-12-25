@@ -24,7 +24,7 @@ export default function SeriesPanelTagFilterSwitch(
   }
 
   return (
-    <p className="shrink-0 px-panel-inset pb-1 text-[0.8125rem] text-ink-muted">
+    <p className="shrink-0 px-panel-inset pb-2 text-[0.8125rem] text-ink-muted">
       タグの絞り込みは、選択を解除すると戻ります。
     </p>
   );
