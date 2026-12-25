@@ -53,11 +53,7 @@ function getScrollState(
   content: Locator,
 ): Promise<{ isScrollable: boolean; scrollbarPx: number }> {
   return content.evaluate((element) => {
-    let frame = element.parentElement;
-
-    while (frame !== null && getComputedStyle(frame).overflowY !== "auto") {
-      frame = frame.parentElement;
-    }
+    const frame = element.closest<HTMLElement>("[data-scroll-frame]");
 
     if (frame === null) {
       throw new Error("スクロールの枠が無い");

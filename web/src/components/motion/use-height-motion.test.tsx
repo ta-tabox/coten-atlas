@@ -58,8 +58,8 @@ function stubRunningMotion(height: number) {
 /** `from` から `to` への高さの動きの、`animate` に渡るキーフレームを返す。 */
 function heightFrames(from: number, to: number) {
   return [
-    { height: `${from}px`, overflow: "hidden" },
-    { height: `${to}px`, overflow: "hidden" },
+    { height: `${from}px`, overflow: "hidden", "--scroll-overflow": "hidden" },
+    { height: `${to}px`, overflow: "hidden", "--scroll-overflow": "hidden" },
   ];
 }
 
