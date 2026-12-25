@@ -206,6 +206,16 @@
   scrollbar-gutter: stable;
 }
 
+/* `scroll-frame-inset` は、`ScrollFrame` の中身の左右の端を、枠の端から 1rem に揃える。
+   余白で空けると、スクロールバーの幅の分だけ右の端が内側へずれるので、スクロールバーを含まない外枠の幅（`100cqw`）から中身の幅を決める。 */
+@utility scroll-frame-inset {
+  @apply pl-4;
+
+  & > * {
+    width: calc(100cqw - 2rem);
+  }
+}
+
 /* era スライダーの 3 つの部品は、拡大・強調・ドラッグ中・つまみの表示の組み合わせで見た目が変わり、className に並べると一行で読めないので、状態を `data-*` 属性で指す規則として持つ。
    `data-zoomed` と `data-dragging` は、スライダーの根の要素が持つ。
    ドラッグ中は、指に合わせて動く要素の transition を外し、動きが指に遅れないようにする。 */
