@@ -14,6 +14,17 @@
   --color-rule: #d8e0ea;
   /* タブ・ボタン・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  /* 地図の上に浮くボタンの、ホバーと押下の地。下の地図が透けないよう、白に混ぜて不透明にする。 */
+  --color-paper-hover: color-mix(
+    in oklab,
+    var(--color-ink) 6%,
+    var(--color-paper)
+  );
+  --color-paper-active: color-mix(
+    in oklab,
+    var(--color-ink) 12%,
+    var(--color-paper)
+  );
   /* 年表の上段の時代の帯の地。選択中の期間の色より目立たないよう `--color-fill` より薄くする。 */
   --color-fill-subtle: color-mix(
     in oklab,

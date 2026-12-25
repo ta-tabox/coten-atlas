@@ -13,9 +13,8 @@ const COLOR_CLASS_NAMES = {
   secondary: "bg-fill hover:bg-ink/10 hover:text-ink active:bg-ink/14",
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",
-  // 下の地図が透けないよう、ホバーと押下の色も不透明にする。
   floating:
-    "bg-paper text-ink shadow-sm hover:bg-[color-mix(in_oklab,var(--color-ink)_6%,var(--color-paper))] active:bg-[color-mix(in_oklab,var(--color-ink)_12%,var(--color-paper))]",
+    "bg-paper text-ink shadow-sm hover:bg-paper-hover active:bg-paper-active",
   // 短く押しても地が見えるよう、押した瞬間だけは移り変わりを付けずに地を出す。
   tertiary: "text-link hover:bg-fill active:bg-ink/10 active:duration-0",
 } as const;
@@ -29,7 +28,7 @@ const SIZE_CLASS_NAMES = {
 
 type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
   /** 省くと `secondary`（副）になる。 */
-  variant?: "primary" | "secondary" | "tertiary" | "floating";
+  variant?: Exclude<keyof typeof COLOR_CLASS_NAMES, "secondaryActive">;
   /** `icon` は、文字を出さずにアイコンだけを入れる、`small` と同じ高さの円。 */
   size: keyof typeof SIZE_CLASS_NAMES;
   /**
