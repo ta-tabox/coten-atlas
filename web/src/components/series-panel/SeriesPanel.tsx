@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * シリーズの一覧パネルを、区画を切り替えるタブと、タグの絞り込みと、地図に出ているシリーズか横断テーマのシリーズの区画で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
+ * シリーズの一覧パネルを、区画を切り替えるタブと、タグの絞り込みと、地図に出ているシリーズか横断テーマのシリーズの区画か同じ時代のシリーズの年表で表示し、シリーズの押下を選択として、タグの押下を絞り込みとして返す。
  *
  * 選択も絞り込みも保持しない。
  * 選択中のシリーズと絞り込みに使うタグは props で受け取り、押されたシリーズの id は `onSelect`、選び直したタグは `onSelectedTagsChange`、押されたタブのモードは `onCrossThemeOpenChange` で返す。
@@ -10,14 +10,24 @@
 
 import { useId } from "react";
 import type { SeriesListValues } from "@/components/screen/layout-values";
+import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterSwitch from "@/components/series-panel/SeriesPanelTagFilterSwitch";
+import { usePanelBodyMotion } from "@/components/series-panel/use-panel-body-motion";
 import CollapseButton from "@/components/shared/CollapseButton";
 import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
+import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 
 type SeriesPanelProps = SeriesListValues & {
+  /** 一覧の代わりに出す同じ時代のシリーズの年表の値で、一覧を出すなら null。 */
+  contemporary: ContemporaryTimelineValues | null;
   onSelect: (seriesId: string) => void;
+  /**
+   * 年表の選択中のシリーズのカードに置く × のボタンの処理。
+   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   */
+  onDeselect: () => boolean;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   /**
    * 一覧を開いているか。
@@ -29,26 +39,35 @@ type SeriesPanelProps = SeriesListValues & {
   isCollapsible: boolean;
 };
 
-/** 区画を切り替えるタブとタグの絞り込みと区画を、左の端へ閉じるパネルに並べて描く。 */
+/**
+ * 区画を切り替えるタブとタグの絞り込みと区画を、左の端へ閉じるパネルに並べて描く。
+ * `contemporary` が null でなければ、区画の代わりに同じ時代のシリーズの年表を出し、押した行を年表の選択中のシリーズの位置まで滑らせて替える。
+ */
 export default function SeriesPanel({
+  contemporary,
   onCrossThemeOpenChange,
   isOpen,
   onOpenChange,
   isCollapsible,
   onSelect,
+  onDeselect,
   ...list
 }: SeriesPanelProps) {
   const titleId = useId();
+  const { frameRef, onClickCapture } = usePanelBodyMotion(
+    contemporary?.selectedSeries.id ?? null,
+  );
 
   return (
     <div data-series-panel className="flex min-h-0 flex-col">
+      {/* 26rem に収まらない狭い画面では、右の詳細カード（22rem）と両端と間の余白（1rem ずつ）を除いた幅まで縮める。 */}
       <CollapsiblePanel
         isOpen={isOpen}
         onOpen={() => onOpenChange(true)}
         openLabel="シリーズ一覧を開く"
         side="left"
         labelledBy={titleId}
-        className="py-3 leading-[1.6]"
+        className="w-[min(26rem,calc(100vw-25rem))] py-3 leading-[1.6]"
       >
         <header className="flex items-center gap-3 px-4">
           <h2
@@ -77,8 +96,22 @@ export default function SeriesPanel({
           />
         </div>
 
-        <SeriesPanelTagFilterRow {...list} />
-        <SeriesPanelBody {...list} onSelect={onSelect} />
+        <SeriesPanelTagFilterSwitch {...list} />
+        <div
+          ref={frameRef}
+          onClickCapture={onClickCapture}
+          className="flex min-h-0 flex-col"
+        >
+          {contemporary === null ? (
+            <SeriesPanelBody {...list} onSelect={onSelect} />
+          ) : (
+            <ContemporarySeriesPanelBody
+              {...contemporary}
+              onSelect={onSelect}
+              onDeselect={onDeselect}
+            />
+          )}
+        </div>
       </CollapsiblePanel>
     </div>
   );

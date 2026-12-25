@@ -14,7 +14,7 @@
   --color-rule: #d8e0ea;
   /* タブ・札・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
-  /* スマホの年表の広い地。中の白い行と横棒より目立たないよう `--color-fill` より薄くし、上端に留まる目盛りの下に行が透けないよう不透明にする。 */
+  /* 年表の上段の時代の帯の地。選択中の期間の色より目立たないよう `--color-fill` より薄くする。 */
   --color-fill-subtle: color-mix(
     in oklab,
     var(--color-ink) 1.5%,
@@ -22,6 +22,8 @@
   );
   /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-point` と見分ける。 */
   --color-bar-overlap: #b86b35;
+  /* マウスを載せた年表の行の期間を示す縦の帯。広く敷いても白い地が濁らないよう `--color-bar-overlap` より明るくする。 */
+  --color-hover-band: #d48a58;
   --color-ink: #474c51;
   --color-ink-muted: #62676d;
   --color-heading: #6e4e48;
@@ -60,6 +62,10 @@
     "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic,
     "Noto Sans JP", sans-serif;
 
+  /* マウスを載せた年表の行の影。 */
+  --shadow-bar-overlap: 0 2px 10px
+    color-mix(in oklab, var(--color-bar-overlap) 10%, transparent);
+
   --spacing: 0.25rem;
   --spacing-header: 3.5rem;
 
@@ -77,6 +83,9 @@
   --duration-sheet: 450ms;
   /* 一覧のシートと詳細のシートを入れ替えるとき、詳細のシートが上がる・下がる時間と、一覧のシートが消える時間。 */
   --duration-sheet-swap: 250ms;
+  /* 一覧と年表の並び替えで行が動く時間で、選択を移したときに年表の era の帯の期間・台形・年の目盛りが替わる時間にも使い、同時に終わらせる。
+     `@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
+  --duration-reorder: 400ms;
 
   /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
@@ -101,6 +110,11 @@
   /* 一覧パネルと詳細カードの枠を、要素の `transform-origin` の角から広げ、同じ角へ縮める。 */
   --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
   --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
+  /* 同じ位置に重ねた前後の中身を入れ替える。 */
+  --animate-cross-fade-in: cross-fade-in var(--duration-reorder) ease-in-out
+    both;
+  --animate-cross-fade-out: cross-fade-out var(--duration-reorder) ease-in-out
+    forwards;
 
   @keyframes ripple {
     from {
@@ -153,6 +167,18 @@
     to {
       opacity: 0;
       transform: scale(0.5, 0.1);
+    }
+  }
+
+  @keyframes cross-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cross-fade-out {
+    to {
+      opacity: 0;
     }
   }
 
@@ -215,6 +241,33 @@
   /* 窓を固定している間は、操作できないことを示すため、era のセルを灰色にし、強調も外す。 */
   [data-locked="true"] & {
     @apply bg-fill font-medium text-ink-muted/60;
+  }
+}
+
+/* `timeline-hover-band` は、年表の行の後ろに敷く、マウスを載せた行の期間の縦の帯に当てる。
+   細い帯は見失いやすいので、最小の幅を取って色を濃くする。 */
+@utility timeline-hover-band {
+  @apply pointer-events-none absolute inset-y-0 min-w-1.5 bg-hover-band/11 opacity-0 transition-[opacity,left,width,background-color] duration-140 motion-reduce:transition-none;
+
+  &[data-narrow="true"] {
+    @apply bg-hover-band/18;
+  }
+
+  &[data-visible="true"] {
+    /* タップの後に、ブラウザがマウスの動きも送ることがあるので、マウスを持たない端末では出さない。 */
+    @media (hover: hover) {
+      @apply opacity-100 starting:opacity-0;
+    }
+  }
+}
+
+/* `timeline-clip-fade` は、年表の上端に留まる要素の下へ隠れ始めると薄くする、カードと行に当てる。
+   隠れ始めたことを示す `data-clipping` は `useStuckBar` が付ける。 */
+@utility timeline-clip-fade {
+  @apply transition-opacity duration-140 motion-reduce:transition-none;
+
+  &[data-clipping] {
+    @apply opacity-18;
   }
 }
 

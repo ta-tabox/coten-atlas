@@ -14,11 +14,11 @@ type SeriesSelectButtonProps = {
   seriesId: string;
   onSelect: (seriesId: string) => void;
   /**
-   * 余白と中の並べ方のユーティリティ。
+   * 余白と中の並べ方と、地の色・ホバーの見た目を決める Tailwind のクラス。
    * 中身が山形と重ならない余白にする。
    */
   className: string;
-  /** 山形を置く位置のユーティリティ。 */
+  /** 山形を置く位置を決める Tailwind のクラス。 */
   chevronPosition: string;
   /** ボタンの中に置くので、`span` などの文中の要素だけで組む。 */
   children: ReactNode;
@@ -43,7 +43,7 @@ export default function SeriesSelectButton({
     <button
       type="button"
       onClick={press}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-rule bg-paper text-left transition-colors duration-150 hover:border-point hover:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
+      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-rule text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
     >
       {children}
       <RowChevron position={chevronPosition} isPressed={ripple !== null} />

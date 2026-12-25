@@ -8,13 +8,15 @@ import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
+import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   TIME_RANGE_UNTIMED,
+  type TimedSeries,
 } from "@/lib/schema/series";
 
-const SPARTA: Series = {
+const SPARTA: TimedSeries = {
   id: "sparta",
   title: "スパルタ",
   anchor: "sparta-city",
@@ -25,7 +27,7 @@ const SPARTA: Series = {
   tags: ["集団"],
 };
 
-const ROUSHI: Series = {
+const ROUSHI: TimedSeries = {
   ...SPARTA,
   id: "roushi-soushi",
   title: "老子・荘子",
@@ -52,6 +54,18 @@ const TAG_FILTER_PROPS: Pick<
   onSelectedTagsChange: () => {},
 };
 
+/** スパルタを選び、老子・荘子が同じ時代のシリーズになるときの、年表の値。 */
+const CONTEMPORARY = {
+  selectedSeries: SPARTA,
+  contemporarySeries: [ROUSHI],
+  adjacentSeries: { before: null, after: null },
+  eras: [{ id: "ancient", label: "古代", start: -800, end: 550 }],
+  presentEnd: 2026,
+} satisfies ContemporaryTimelineValues;
+
+/** 選択中に、タグの絞り込みの列の代わりに出す文。 */
+const PAUSED_NOTE = "タグの絞り込みは、選択を解除すると戻ります。";
+
 /** 地図に出ているシリーズの区画を返す。 */
 function onMapSection(): HTMLElement {
   return screen.getByRole("region", { name: /地図に出ているシリーズ/ });
@@ -59,31 +73,39 @@ function onMapSection(): HTMLElement {
 
 /**
  * 開閉を親の代わりに持って `SeriesPanel` を描く。
+ * `contemporary` を渡さなければ、年表でなく一覧を出す。
  * 横断テーマの props を渡さなければ、横断テーマのシリーズを持たない、地図に出ているシリーズの区画を出す一覧にし、タブを押しても何もしない。
  * `isCollapsible` を渡さなければ、一覧を閉じるボタンを出す。
+ * `onDeselect` を渡さなければ、× の押下を受けて何もしない。
  * タグの列は閉じた状態から始める。
  */
 function OpenableSeriesPanel({
+  contemporary = null,
   crossThemeSeries = [],
   isCrossThemeOpen = false,
   onCrossThemeOpenChange = () => {},
   isCollapsible = true,
+  onDeselect = () => true,
   ...props
 }: Omit<
   ComponentProps<typeof SeriesPanel>,
+  | "contemporary"
   | "isOpen"
   | "onOpenChange"
   | "crossThemeSeries"
   | "isCrossThemeOpen"
   | "onCrossThemeOpenChange"
   | "isCollapsible"
+  | "onDeselect"
   | "isTagFilterOpen"
   | "onTagFilterOpenChange"
 > & {
+  contemporary?: ContemporaryTimelineValues | null;
   crossThemeSeries?: Series[];
   isCrossThemeOpen?: boolean;
   onCrossThemeOpenChange?: (isOpen: boolean) => void;
   isCollapsible?: boolean;
+  onDeselect?: () => boolean;
 }) {
   const [isOpen, setIsOpen] = useState(true);
   const [isTagFilterOpen, setIsTagFilterOpen] = useState(false);
@@ -91,12 +113,14 @@ function OpenableSeriesPanel({
   return (
     <SeriesPanel
       {...props}
+      contemporary={contemporary}
       isTagFilterOpen={isTagFilterOpen}
       onTagFilterOpenChange={setIsTagFilterOpen}
       crossThemeSeries={crossThemeSeries}
       isCrossThemeOpen={isCrossThemeOpen}
       onCrossThemeOpenChange={onCrossThemeOpenChange}
       isCollapsible={isCollapsible}
+      onDeselect={onDeselect}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
     />
@@ -231,6 +255,124 @@ describe("SeriesPanel", () => {
 
     expect(getList("横断テーマ")).toBe(list);
   });
+
+  it("同じ時代の年表を渡すと、モードのタブを残したまま、地図の区画の代わりに年表を出す", () => {
+    render(
+      <OpenableSeriesPanel
+        contemporary={CONTEMPORARY}
+        seriesOnMap={SERIES_ON_MAP}
+        selectedSeriesId={SPARTA.id}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    const section = screen.getByRole("region", {
+      name: "同じ時代のシリーズ",
+    });
+
+    expect(
+      within(section).getByRole("button", { name: /老子・荘子/ }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /^地図のシリーズ/ }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: "地図に出ているシリーズ" }),
+    ).toBeNull();
+  });
+
+  it("年表のシリーズを押すと、その id を渡して onSelect を呼ぶ", () => {
+    const onSelect = vi.fn();
+
+    render(
+      <OpenableSeriesPanel
+        contemporary={CONTEMPORARY}
+        seriesOnMap={SERIES_ON_MAP}
+        selectedSeriesId={SPARTA.id}
+        {...TAG_FILTER_PROPS}
+        onSelect={onSelect}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /老子・荘子/ }));
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(ROUSHI.id);
+  });
+
+  it("年表の選択中のシリーズの × を押すと、onDeselect を呼ぶ", () => {
+    const onDeselect = vi.fn(() => true);
+
+    render(
+      <OpenableSeriesPanel
+        contemporary={CONTEMPORARY}
+        onDeselect={onDeselect}
+        seriesOnMap={SERIES_ON_MAP}
+        selectedSeriesId={SPARTA.id}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "選択を解除" }));
+
+    expect(onDeselect).toHaveBeenCalledOnce();
+  });
+
+  it("選択を外すと、年表と一文を、地図の区画とタグの列に入れ替える", () => {
+    /** 同じ時代の年表の値（`contemporary`）で、選択中か選択なしのパネルを描く。 */
+    const panel = (contemporary: typeof CONTEMPORARY | null) => (
+      <OpenableSeriesPanel
+        contemporary={contemporary}
+        seriesOnMap={SERIES_ON_MAP}
+        selectedSeriesId={contemporary?.selectedSeries.id ?? null}
+        {...TAG_FILTER_PROPS}
+        selectedTags={["経済"]}
+        onSelect={vi.fn()}
+      />
+    );
+    const { rerender } = render(panel(CONTEMPORARY));
+
+    rerender(panel(null));
+
+    expect(screen.queryByText(PAUSED_NOTE)).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: "同じ時代のシリーズ" }),
+    ).toBeNull();
+    expect(onMapSection()).toBeInTheDocument();
+    expect(
+      screen.getByRole("list", { name: "タグで絞り込む" }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    { mode: "地図のシリーズ", contemporary: CONTEMPORARY },
+    { mode: "横断テーマ", contemporary: null },
+  ])(
+    "$mode の選択中は、タグの列を隠し、タグを選んでいたときだけ、絞り込みが止まっていることの文を出す",
+    ({ contemporary }) => {
+      /** 絞り込みに使うタグ（`selectedTags`）を渡して、シリーズを選んでいるパネルを描く。 */
+      const panel = (selectedTags: string[]) => (
+        <OpenableSeriesPanel
+          contemporary={contemporary}
+          seriesOnMap={SERIES_ON_MAP}
+          isCrossThemeOpen={contemporary === null}
+          selectedSeriesId={SPARTA.id}
+          {...TAG_FILTER_PROPS}
+          selectedTags={selectedTags}
+          onSelect={vi.fn()}
+        />
+      );
+      const { unmount } = render(panel(["経済"]));
+
+      expect(screen.getByText(PAUSED_NOTE)).toBeVisible();
+      expect(screen.queryByRole("list", { name: "タグで絞り込む" })).toBeNull();
+
+      unmount();
+      render(panel([]));
+
+      expect(screen.queryByText(PAUSED_NOTE)).toBeNull();
+      expect(screen.queryByRole("list", { name: "タグで絞り込む" })).toBeNull();
+    },
+  );
 
   it("モードを切り替えても、タグの並び替えの動きが付くよう、タグの列を作り直さずに中身を替える", () => {
     const panel = (isCrossThemeOpen: boolean) => (

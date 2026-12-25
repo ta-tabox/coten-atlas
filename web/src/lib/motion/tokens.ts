@@ -11,6 +11,7 @@
  */
 export const MOTION_TOKENS = {
   "ease-tap": [0.13, 0.91, 0.91, 1],
+  "duration-reorder": 400,
   "duration-tap": 640,
   "duration-release": 200,
   "duration-pulse": 1600,

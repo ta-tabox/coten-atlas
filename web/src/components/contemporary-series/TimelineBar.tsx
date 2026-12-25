@@ -15,6 +15,7 @@ type TimelineBarProps = {
 /**
  * `series` の期間を、`frame` を横幅いっぱいに取った行の上端の横棒にし、その下に題名を左寄せで置く。
  * 題名の右には、使う側が山形を置く余白を空ける。
+ * マウスを載せた行の横棒は太くし、`group/rows` を持つ祖先の中のほかの行の横棒は薄くする。
  *
  * 使う側は、横幅を年の目盛りと揃え、枠の線の分だけ狭めない。
  *
@@ -37,11 +38,11 @@ export default function TimelineBar({ series, frame }: TimelineBarProps) {
           left: `min(${left * 100}%, 100% - 0.125rem)`,
           width: `${width * 100}%`,
         }}
-        className="absolute top-0 h-1 min-w-0.5 bg-bar-overlap"
+        className="absolute top-0 h-1 min-w-0.5 bg-bar-overlap group-hover:h-1.25 group-hover/rows:in-[button:not(:hover)]:opacity-45"
       />
       <span
         data-timeline-title
-        className="block truncate pt-1.75 pr-8 pb-0.75 pl-1.5 text-[0.8125rem] leading-5 font-medium text-ink"
+        className="block truncate pt-2.5 pr-9 pl-3.5 text-[0.9rem] leading-6 text-ink"
       >
         {series.title}
       </span>

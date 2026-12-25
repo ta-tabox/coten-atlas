@@ -22,9 +22,9 @@ import ContemporarySeriesSection from "@/components/contemporary-series/Contempo
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
-import SeriesDetailDeselectButton from "@/components/series-detail/SeriesDetailDeselectButton";
 import SeriesDetailTabs, {
   type SeriesDetailTab,
   type SeriesDetailTabId,
@@ -135,6 +135,9 @@ export default function SeriesDetailSheetBody({
           eras={eras}
           presentEnd={presentEnd}
           onSelect={onSelect}
+          // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
+          onDeselect={null}
+          isSelectedCardSticky={false}
         />
       ),
     },
@@ -230,7 +233,10 @@ export default function SeriesDetailSheetBody({
         <h2 className="grow font-heading text-[1.2rem] font-bold text-heading">
           {series.title}
         </h2>
-        <SeriesDetailDeselectButton onDeselect={onDeselect} />
+        <SeriesDeselectButton
+          onDeselect={onDeselect}
+          className="-mr-1.5 size-8 hover:bg-fill"
+        />
       </div>
 
       {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。 */}

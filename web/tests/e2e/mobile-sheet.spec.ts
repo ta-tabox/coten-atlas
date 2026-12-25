@@ -1452,7 +1452,26 @@ test("詳細のタブを指でタップしても、キーボードの操作の�
   });
 });
 
-test("同じ時代の年表を 2 行目の途中まで読み進めると、目盛りと選択中の横棒がタブの行の下に留まり、隠れ始めた行だけが薄くなる", async ({
+test("タップの後にブラウザがマウスの動きも送って年表の行に載っても、スマホでは行の期間の帯を出さない", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, "lincoln", async (detailSheet) => {
+    await detailTab(detailSheet, "同じ時代").tap();
+    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await detailSheet.locator("[data-timeline-row]").nth(1).hover();
+
+    const band = detailSheet.getByTestId("timeline-hover-band");
+
+    await expect(band).toHaveAttribute("data-visible", "true");
+    // 現れる動きの途中の値を見ないよう、動きが終わってから確かめる。
+    await band.evaluate((element) =>
+      Promise.all(element.getAnimations().map(({ finished }) => finished)),
+    );
+    await expect(band).toHaveCSS("opacity", "0");
+  });
+});
+
+test("同じ時代の年表を 2 行目の途中まで読み進めると、era の帯と目盛りと選択中の横棒がタブの行の下に留まり、選択中のカードと隠れ始めた行だけが薄くなる", async ({
   page,
 }) => {
   const { width } = getViewport(page);
@@ -1477,7 +1496,10 @@ test("同じ時代の年表を 2 行目の途中まで読み進めると、目�
     const bar = detailSheet.locator("[data-selected-bar]");
     const rows = detailSheet.locator("[data-timeline-row]");
 
+    const card = detailSheet.locator("[data-selected-card]");
+
     await expect(bar).not.toHaveAttribute("data-stuck");
+    await expect(card).toHaveCSS("opacity", "1");
 
     // タブを押した後のスクロールの動きが残っている間は位置を上書きされるので、2 行目が横棒に掛かるまで繰り返す。
     await expect(async () => {
@@ -1496,13 +1518,15 @@ test("同じ時代の年表を 2 行目の途中まで読み進めると、目�
     }).toPass();
 
     await expect(bar).toHaveAttribute("data-stuck");
+    await expect(card).toHaveCSS("opacity", "0.18");
     await expect(rows.nth(2)).not.toHaveAttribute("data-clipping");
 
     const tabsRect = await getRect(tabs);
+    const headRect = await getRect(detailSheet.getByTestId("zoomed-era-head"));
     const yearsRect = await getRect(years);
     const barRect = await getRect(bar);
 
-    expect(yearsRect.y, "留まった目盛りの上端").toBeCloseTo(
+    expect(headRect.y, "留まった era の帯の囲みの上端").toBeCloseTo(
       tabsRect.y + tabsRect.height,
       0,
     );

@@ -16,6 +16,8 @@ import type {
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
+import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
+import { isTimedSeries } from "@/lib/schema/series";
 
 type DesktopMapOverlaysProps = {
   list: SeriesListValues;
@@ -24,7 +26,7 @@ type DesktopMapOverlaysProps = {
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   eraSliderValues: EraSliderValues;
   /** 選択が無ければ null で、詳細カードを置かない。 */
-  detail: SeriesDetailValues | null;
+  detail: (SeriesDetailValues & ContemporarySeriesValues) | null;
   isDetailCardOpen: boolean;
   onDetailCardOpenChange: (isOpen: boolean) => void;
   onSelect: (seriesId: string) => void;
@@ -53,6 +55,18 @@ export default function DesktopMapOverlays({
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 
+  // 横断テーマのモードの選択は地図を同じ時代のシリーズに絞らないので、年が分かるシリーズでも一覧を年表に替えない。
+  const contemporary =
+    detail !== null && isTimedSeries(detail.series) && !list.isCrossThemeOpen
+      ? {
+          selectedSeries: detail.series,
+          contemporarySeries: detail.contemporarySeries,
+          adjacentSeries: detail.adjacentSeries,
+          eras: eraSliderValues.eras,
+          presentEnd: eraSliderValues.presentEnd,
+        }
+      : null;
+
   return (
     <>
       {/* 解除のボタンは「シリーズ一覧を開く」のボタンの下に置き、開く一覧パネルが上に重なって隠すよう、一覧パネルより先に描く。 */}
@@ -67,8 +81,10 @@ export default function DesktopMapOverlays({
       <div className="absolute top-header left-4 z-(--z-panel) mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] flex-col">
         <SeriesPanel
           {...list}
+          contemporary={contemporary}
           onCrossThemeOpenChange={onCrossThemeOpenChange}
           onSelect={onSelect}
+          onDeselect={onDeselect}
           isOpen={isPanelOpen}
           onOpenChange={onPanelOpenChange}
           // 横断テーマのモードの間は地図を動かさないので、一覧パネルと詳細カードを閉じて地図を広げる操作を出さない。

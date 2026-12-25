@@ -76,8 +76,11 @@ test(`${FULL_TITLE_LENGTH} 文字までのシリーズの名前は、選択中�
   const server = await openExport(page, exportRoot(), { pagePath: "/" });
 
   try {
+    await page.getByRole("button", { name: /^横断テーマ/ }).click();
+
+    // 選択中も一覧の行が残るのは、横断テーマのモードだけである。
     const row = page
-      .locator('[data-section="on-map"]')
+      .locator('[data-section="cross-theme"]')
       .getByRole("button")
       .first();
 
