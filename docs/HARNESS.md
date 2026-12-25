@@ -91,16 +91,19 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 検証の範囲と L4 との分担を決めた理由は [ADR-20261215-post-deploy-reachability（配信の直後の到達テスト）](adr/20261215-post-deploy-reachability.md) が持つ。
 
 **到達テストは、close してよいかの判定に使わない。**
-走るのが main へ入った後なので、失敗しても close の判定には間に合わない。
+走るのが `develop`・`hotfix/*`・`main` へ push した後なので、失敗しても close の判定には間に合わない。
 
 ### PR に付く run
 
 `Check` と自動レビューは起動条件が違うので、push の後に待つものを取り違えない。
 
 - **`Check`（`check.yml`）は PR への push ごとに走る**。`pull_request` にフィルタを置いていないので、md 一枚の変更でも回る
-  main の必須の検査は、すべてのジョブの結果をまとめるジョブ `check` だけである
+  `main`・`develop`・`hotfix/*` への push でも、すべてのジョブが走る
+  `main` と `develop` の必須の検査は、すべてのジョブの結果をまとめるジョブ `check` である
   `docs/`・`.claude/`・md だけを変える PR では、ビルドとブラウザを立てる段（L3〜L5）のジョブ `browser` が skipped になる
-  同期のボットが開く PR（ブランチ `sync/episodes`）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
+  ボットが開く PR（配信フィードの同期の `sync/episodes` と、`main` から `develop` へ戻す PR）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
+- **`PR head branch`（`pr-head-branch.yml`）は `main` への PR でだけ走る**
+  head のブランチを検査するジョブ `check-head-branch` は、`main` だけの必須の検査である
 - **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
   `claude-review` が正しさを見て、`claude-perspective-review` が下の表の観点ごとに 1 つずつ走る
@@ -185,7 +188,7 @@ checkout の前に `RUNNER_TEMP` へ写してから渡している。
 `session-start.sh` は `CLAUDE_CODE_REMOTE` で手元とリモートを分ける振り分けだけを持つ。
 手元では `scripts/setup.sh` が途中で止まってもセッションを立て、リモートではどちらかのスクリプトが失敗したらセッションを止める。
 デスクトップアプリの worktree セッションでは `CLAUDE_PROJECT_DIR` が本体を指すので、フックは標準入力の JSON の `cwd` が属する作業ツリーのスクリプトを呼ぶ。
-フックの本文は本体のチェックアウトの版が走るので、フックの修正が worktree セッションに効くのは main へ取り込んだ後からである。
+フックの本文は本体のチェックアウトの版が走るので、フックの修正が worktree セッションに効くのは、`develop` へ取り込んで本体のチェックアウトを更新した後からである。
 `GIT_AUTHOR_NAME` / `GIT_AUTHOR_EMAIL` はクラウド環境の環境変数欄が持ち、未設定なら `scripts/cloud-session.sh` が残りの準備をせずに止める。
 セットアップスクリプト欄はクラウド環境の環境変数が入る前に走るので、名義の検査はセッションごとの側が持つ。
 mise が無いときも `scripts/cloud-session.sh` は止まり、`/root/coten-atlas-setup.log` に欄の段ごとの成否が残る。
