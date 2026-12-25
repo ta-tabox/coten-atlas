@@ -17,6 +17,7 @@ import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 import ScrollFrame from "@/components/shared/ScrollFrame";
+import StickyHeader from "@/components/shared/StickyHeader";
 
 /**
  * 枠（`CollapsiblePanel`）の `aria-labelledby` が参照する、`h2` の id。
@@ -61,14 +62,14 @@ export default function SeriesDetailBody({
         エピソードと関連するシリーズは一つの縦のスクロールに並べ、各区画の見出しはスクロールしても上端に残す。
         シリーズ名と年代はスクロールの外に置くので、エピソードの多いシリーズでも画面の外に出ない。
       */}
-      <ScrollFrame className="pr-1.5">
+      <ScrollFrame className="pr-1.5" hasEdge={false}>
         <section>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-paper pt-4 pb-2">
+          <StickyHeader className="flex items-center justify-between gap-2 pt-4 pb-2">
             <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">
               エピソード
             </h3>
             <YouTubeChannelLink />
-          </div>
+          </StickyHeader>
 
           <EpisodeList state={episodes} />
         </section>

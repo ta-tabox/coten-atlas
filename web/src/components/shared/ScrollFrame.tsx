@@ -16,6 +16,11 @@ type ScrollFrameProps = {
   className: string;
   /** 変わると先頭へ戻す値で、中身が替わっても読んでいる位置を保つなら null。 */
   resetKey?: string | null;
+  /**
+   * 上端に境界を出すか。
+   * 中身が上端に `StickyHeader` を留めるなら、境界は見出しの下端に出るので false にする。
+   */
+  hasEdge?: boolean;
   children: ReactNode;
 };
 
@@ -23,6 +28,7 @@ type ScrollFrameProps = {
 export default function ScrollFrame({
   className,
   resetKey = null,
+  hasEdge = true,
   children,
 }: ScrollFrameProps) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -39,7 +45,9 @@ export default function ScrollFrame({
   // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
   return (
     <div className="relative flex min-h-0 flex-col">
-      <div aria-hidden="true" data-scroll-edge data-scrolled={isScrolled} />
+      {hasEdge && (
+        <div aria-hidden="true" data-scroll-edge data-scrolled={isScrolled} />
+      )}
       <div
         ref={scrollRef}
         onScroll={(event) =>

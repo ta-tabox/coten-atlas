@@ -1,5 +1,5 @@
 /**
- * エピソードの行の題の左端が「近い主題」のカードと揃うか・行の色がマウスを載せる前後でどう変わるか・配信の URL を持たない回を押すと何が出るかを、スマホとデスクトップの幅で見る。
+ * エピソードの行の題の左端が「近い主題」のカードと揃うか・行の色がマウスを載せる前後でどう変わるか・スクロールで行が見出しの下へ隠れる間に影が出るか・配信の URL を持たない回を押すと何が出るかを、スマホとデスクトップの幅で見る。
  * 配信基盤のリンクの開閉は持たず、`mobile-sheet.spec.ts` が持つ。
  *
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
@@ -11,14 +11,18 @@ import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 /** エピソードと近い主題のどちらも持つシリーズの id。 */
 const SERIES_ID = "wrightkyodai";
 
-/** シリーズ `SERIES_ID` を選んだ画面を開き、`run` へ詳細の要素と、スマホの幅かを渡して、終わったら配信を止める。 */
+/** エピソードが、詳細の高さに収まらずスクロールするほど多いシリーズの id。 */
+const LONG_SERIES_ID = "marx-engels";
+
+/** シリーズ `seriesId` を選んだ画面を開き、`run` へ詳細の要素と、スマホの幅かを渡して、終わったら配信を止める。 */
 async function withDetail(
   page: Page,
   run: (detail: Locator, isMobile: boolean) => Promise<void>,
+  seriesId: string = SERIES_ID,
 ): Promise<void> {
   const isMobile = getViewport(page).width < 768;
   const server = await openExport(page, exportRoot(), {
-    pagePath: `/?series=${SERIES_ID}`,
+    pagePath: `/?series=${seriesId}`,
   });
 
   try {
@@ -113,6 +117,37 @@ test("行の枠は普段は透明で、マウスを載せている間だけ枠�
     await expect(number).toHaveCSS("color", point);
     await expect(icon).toHaveCSS("color", point);
   });
+});
+
+test("スクロールで行が見出しの下へ隠れている間だけ、見出しの下端に影が出る", async ({
+  page,
+}) => {
+  await withDetail(
+    page,
+    async (detail, isMobile) => {
+      if (isMobile) {
+        await detail
+          .locator("[data-detail-tabs] button", { hasText: "エピソード" })
+          .click();
+        await expect(detail).toHaveAttribute("data-stage", "full");
+      }
+
+      const edge = detail.locator("[data-scroll-edge]").first();
+      const lastRow = detail.locator("[data-episode-row]").last();
+
+      await expect(edge).toHaveCSS("opacity", "0");
+
+      await lastRow.scrollIntoViewIfNeeded();
+      await expect(edge).toHaveCSS("opacity", "1");
+
+      await detail
+        .locator("[data-episode-row]")
+        .first()
+        .evaluate((row) => row.scrollIntoView({ block: "end" }));
+      await expect(edge).toHaveCSS("opacity", "0");
+    },
+    LONG_SERIES_ID,
+  );
 });
 
 test("配信の URL を持たない回を押すと、聴けるリンクが無いことを伝える文が画面の中に出る", async ({
