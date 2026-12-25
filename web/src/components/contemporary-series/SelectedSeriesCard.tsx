@@ -3,26 +3,36 @@
  * 横棒とカードの重なりを測ることは持たず、`useStuckBar` が `barRef` と `cardRef` を通して測る。
  */
 
-import type { ReactNode, RefObject } from "react";
+import type { RefObject } from "react";
+import SelectedSeriesDeselectButton from "@/components/contemporary-series/SelectedSeriesDeselectButton";
 
 type SelectedSeriesCardProps = {
   title: string;
-  /** カードの右端に置く操作。 */
-  action: ReactNode;
+  /**
+   * カードを押したときに選択を外す処理で、押せないカードにするなら null。
+   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   */
+  onDeselect: (() => boolean) | null;
   barRef: RefObject<HTMLDivElement | null>;
   cardRef: RefObject<HTMLDivElement | null>;
 };
 
 /**
- * `title` と `action` を並べたカードと、その上端に重ねる横棒を描く。
+ * `title` のカードと、その上端に重ねる横棒を描き、`onDeselect` があればカードの全体を、選択を外すボタンにする。
  * カードと別に上端へ留められるよう、横棒とカードを囲まずに並べて返す。
  */
 export default function SelectedSeriesCard({
   title,
-  action,
+  onDeselect,
   barRef,
   cardRef,
 }: SelectedSeriesCardProps) {
+  const seriesTitle = (
+    <span data-appear-on-select className="min-w-0 grow truncate py-0.5">
+      {title}
+    </span>
+  );
+
   return (
     <>
       {/* カードが隠れた後も上端に留められるよう、横棒はカードと別の要素にする。 */}
@@ -35,17 +45,20 @@ export default function SelectedSeriesCard({
         {/* 角の丸みがカードの角と揃うよう、横棒より高い要素の上端だけを見せる。 */}
         <div className="h-2 rounded-t-lg bg-selected transition-[border-radius] duration-200 ease-out group-data-stuck/bar:rounded-t-none motion-reduce:transition-none" />
       </div>
-      {/* 選択中のシリーズは押せないので、押せる行と違う地の色の枠に入れる。 */}
+      {/* 押すとそのシリーズを選ぶ行と見分けられるよう、行と違う地の色の枠に入れる。 */}
       <div
         ref={cardRef}
         data-selected-card
         // 横棒だけが留まって角の丸みが取れるのと同時に、隠れ始めた行と同じ薄さにする。
-        className="relative timeline-clip-fade flex items-center gap-2 rounded-lg border border-selected-rule bg-selected-fill pt-2 pr-1.5 pb-1 pl-3.5 text-[0.9rem] leading-6 font-bold text-heading"
+        className="relative timeline-clip-fade rounded-lg border border-selected-rule bg-selected-fill text-[0.9rem] leading-6 font-bold text-heading"
       >
-        <span data-appear-on-select className="min-w-0 grow truncate py-0.5">
-          {title}
-        </span>
-        {action}
+        {onDeselect === null ? (
+          <div className="flex pt-2 pr-1.5 pb-1 pl-3.5">{seriesTitle}</div>
+        ) : (
+          <SelectedSeriesDeselectButton onDeselect={onDeselect}>
+            {seriesTitle}
+          </SelectedSeriesDeselectButton>
+        )}
       </div>
     </>
   );

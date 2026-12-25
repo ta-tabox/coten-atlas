@@ -10,6 +10,7 @@ import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import FilterIcon from "@/components/icons/FilterIcon";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import Button from "@/components/shared/Button";
 
 type SeriesPanelTagFilterToggleProps = {
   isOpen: boolean;
@@ -45,12 +46,13 @@ export default function SeriesPanelTagFilterToggle({
   }
 
   return (
-    <button
-      type="button"
+    <Button
+      size={isCompact ? "icon" : "small"}
+      isActive={isOpen}
       data-tag-filter-toggle={isCompact ? "compact" : "text"}
       aria-expanded={isOpen}
       onClick={press}
-      className={`group relative flex flex-none cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border bg-paper text-[0.75rem] font-medium whitespace-nowrap text-point transition-colors duration-150 hover:border-point focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point aria-expanded:bg-point/6 ${isOpen || isFiltering ? "border-point/35" : "border-rule"} ${isCompact ? "size-8" : "h-7.5 px-2.75"}`}
+      className="group relative overflow-hidden"
     >
       {/* 点の有無でボタンの幅と山形の位置が変わらないよう、点は幅を取らずにアイコンの角へ重ねる。 */}
       <span className="relative flex-none">
@@ -69,6 +71,6 @@ export default function SeriesPanelTagFilterToggle({
         <ChevronDownIcon className="size-4 transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       )}
       <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+    </Button>
   );
 }

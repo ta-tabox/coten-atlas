@@ -3,7 +3,7 @@
  * どちらの順を選んでいるかも、並べ替えも持たず、使う側が持つ。
  */
 
-import ToggleButton from "@/components/shared/ToggleButton";
+import Toggle from "@/components/toggle/Toggle";
 
 type SeriesOrderToggleProps = {
   /**
@@ -20,21 +20,16 @@ export default function SeriesOrderToggle({
   onChange,
 }: SeriesOrderToggleProps) {
   return (
-    <fieldset className="flex w-fit rounded-control bg-fill p-0.5 font-body">
+    <fieldset>
       <legend className="sr-only">並べる順</legend>
-      <ToggleButton
-        label="年代が近い順"
-        count={null}
-        size="small"
-        isSelected={!isByStartYear}
-        onPress={() => onChange(false)}
-      />
-      <ToggleButton
-        label="古い順"
-        count={null}
-        size="small"
-        isSelected={isByStartYear}
-        onPress={() => onChange(true)}
+      <Toggle
+        variant="small"
+        options={[
+          { label: "年代が近い順", count: null },
+          { label: "古い順", count: null },
+        ]}
+        isSecondSelected={isByStartYear}
+        onChange={onChange}
       />
     </fieldset>
   );

@@ -9,12 +9,11 @@ import type { MouseEvent } from "react";
 import CloseIcon from "@/components/icons/CloseIcon";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import Button from "@/components/shared/Button";
 
 type SeriesDeselectButtonProps = {
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
-  /** 大きさと、地と枠の見た目を決める Tailwind のクラス。 */
-  className: string;
 };
 
 /**
@@ -23,7 +22,6 @@ type SeriesDeselectButtonProps = {
  */
 export default function SeriesDeselectButton({
   onDeselect,
-  className,
 }: SeriesDeselectButtonProps) {
   const { ripple, startRipple, clearRipple } = usePressRipple();
 
@@ -34,14 +32,14 @@ export default function SeriesDeselectButton({
   }
 
   return (
-    <button
-      type="button"
+    <Button
+      size="icon"
       aria-label="選択を解除"
       onClick={press}
-      className={`relative grid flex-none cursor-pointer place-items-center overflow-hidden rounded-full text-ink-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
+      className="relative overflow-hidden"
     >
-      <CloseIcon className="size-[56%]" />
+      <CloseIcon className="size-4" />
       <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+    </Button>
   );
 }

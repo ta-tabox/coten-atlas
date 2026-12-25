@@ -297,7 +297,8 @@ export default function EraSlider({
         時代
       </label>
 
-      <div className="mb-2 flex min-h-6.5 items-center justify-between gap-2">
+      {/* 選択の有無で並ぶものが替わっても行の高さが変わらないよう、高さの下限を `Button` の `small`・`icon` の高さに合わせる。 */}
+      <div className="mb-2 flex min-h-7.5 items-center justify-between gap-2">
         {selectionHeading ?? <EraSliderWindowLabel years={windowYears} />}
 
         <div className="flex shrink-0 items-center gap-1">

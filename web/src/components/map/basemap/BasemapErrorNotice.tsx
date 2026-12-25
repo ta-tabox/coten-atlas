@@ -5,6 +5,8 @@
  * 失敗の判定は持たず、地図の部品が持つ。
  */
 
+import Button from "@/components/shared/Button";
+
 type BasemapErrorNoticeProps = {
   /** ページを読み直す処理で、呼ぶ側が渡す。 */
   onReload: () => void;
@@ -20,13 +22,9 @@ export default function BasemapErrorNotice({
       className="flex items-center gap-4 rounded-box border border-rule bg-paper py-3 pr-3 pl-5 font-body text-ink shadow-sm"
     >
       <p>地図を表示できませんでした。</p>
-      <button
-        type="button"
-        onClick={onReload}
-        className="rounded-control bg-point px-4 py-1.5 text-paper hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
-      >
+      <Button variant="primary" size="medium" onClick={onReload}>
         再読み込み
-      </button>
+      </Button>
     </div>
   );
 }

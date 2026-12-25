@@ -2,6 +2,7 @@
  * 押した要素の中に、押した位置から広がって薄れる波を描く部品を置く。
  * 波の中心を求めて保持するのは持たず、`@/components/press-ripple/use-press-ripple` が持つ。
  *
+ * 波の色は、どの地の色の上でも要素の色と揃うよう、押した要素の文字の色を薄めて使う。
  * 波は押した要素からはみ出すので、押した要素は `relative` と `overflow-hidden` を持つ。
  */
 
@@ -26,7 +27,7 @@ export default function PressRipple({ origin, onEnd }: PressRippleProps) {
       data-press-ripple
       style={{ left: origin.x, top: origin.y }}
       onAnimationEnd={onEnd}
-      className="pointer-events-none absolute size-[40rem] animate-ripple rounded-full bg-point/25"
+      className="pointer-events-none absolute size-[40rem] animate-ripple rounded-full bg-current/18"
     />
   );
 }

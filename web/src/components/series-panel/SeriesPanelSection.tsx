@@ -42,9 +42,9 @@ export default function SeriesPanelSection({
   return (
     <section aria-label={label} data-section={sectionKey} className="shrink-0">
       {seriesList.length === 0 ? (
-        <p className="px-2 text-[0.85rem] text-ink-muted">{emptyNote}</p>
+        <p className="text-[0.85rem] text-ink-muted">{emptyNote}</p>
       ) : (
-        <ul ref={listRef} className="mx-1 mt-1 flex flex-col gap-1.5">
+        <ul ref={listRef} className="flex flex-col gap-1.5">
           {seriesList.map((series) => (
             <li key={series.id} data-reorder-key={series.id}>
               <SeriesPanelItem

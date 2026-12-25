@@ -27,7 +27,7 @@ export default function ContemporarySeriesPanelBody(
       className="flex min-h-0 flex-col"
     >
       <ScrollFrame
-        className="px-3"
+        className="scroll-frame-inset"
         resetKey={props.selectedSeries.id}
         hasEdge={false}
       >

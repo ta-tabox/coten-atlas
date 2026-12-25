@@ -71,6 +71,7 @@ function renderOverlays(
       onDetailCardOpenChange={() => {}}
       onSelect={() => {}}
       onDeselect={() => true}
+      onTagsClear={() => true}
     />,
   );
 }

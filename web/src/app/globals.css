@@ -12,8 +12,19 @@
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d8e0ea;
-  /* タブ・札・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
+  /* タブ・ボタン・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  /* 地図の上に浮くボタンの、ホバーと押下の地。下の地図が透けないよう、白に混ぜて不透明にする。 */
+  --color-paper-hover: color-mix(
+    in oklab,
+    var(--color-ink) 6%,
+    var(--color-paper)
+  );
+  --color-paper-active: color-mix(
+    in oklab,
+    var(--color-ink) 12%,
+    var(--color-paper)
+  );
   /* 年表の上段の時代の帯の地。選択中の期間の色より目立たないよう `--color-fill` より薄くする。 */
   --color-fill-subtle: color-mix(
     in oklab,
@@ -204,6 +215,16 @@
    絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。 */
 @utility stable-scrollbar {
   scrollbar-gutter: stable;
+}
+
+/* `scroll-frame-inset` は、`ScrollFrame` の中身の左右の端を、枠の端から 1rem に揃える。
+   余白で空けると、スクロールバーの幅の分だけ右の端が内側へずれるので、スクロールバーを含まない外枠の幅（`100cqw`）から中身の幅を決める。 */
+@utility scroll-frame-inset {
+  @apply pl-4;
+
+  & > * {
+    width: calc(100cqw - 2rem);
+  }
 }
 
 /* era スライダーの 3 つの部品は、拡大・強調・ドラッグ中・つまみの表示の組み合わせで見た目が変わり、className に並べると一行で読めないので、状態を `data-*` 属性で指す規則として持つ。

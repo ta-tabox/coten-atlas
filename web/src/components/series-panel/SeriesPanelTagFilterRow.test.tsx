@@ -89,7 +89,9 @@ describe("SeriesPanelTagFilterRow", () => {
   it("絞り込んでいる間だけ、解除のボタンを出す", () => {
     const { rerender } = render(<OpenableTagFilterRow />);
     // jsdom は Tailwind の CSS を読まないので、見えるかでなく、出し入れを決める属性で見る。
-    const clearButton = screen.getByRole("button", { name: "絞り込みを解除" });
+    const clearButton = screen
+      .getByRole("button", { name: "絞り込みを解除" })
+      .closest("[data-tag-filter-clear]");
 
     expect(clearButton).toHaveAttribute("data-open", "false");
 

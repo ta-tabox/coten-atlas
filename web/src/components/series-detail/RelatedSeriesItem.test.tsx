@@ -37,7 +37,7 @@ const OKANE: Series = {
 };
 
 describe("RelatedSeriesItem", () => {
-  it("年を持つシリーズは、名前と整形した年代と、・でつないだ共有したタグを出す", () => {
+  it("年を持つシリーズは、名前と整形した年代と、「#」を付けた共有したタグを出す", () => {
     const { container } = render(
       <RelatedSeriesItem
         related={{ series: OSMAN, sharedTags: ["帝政", "遊牧"] }}
@@ -48,7 +48,7 @@ describe("RelatedSeriesItem", () => {
     expect(screen.getByText("オスマン帝国")).toBeVisible();
     expect(screen.getByText(/1299年〜1922年/)).toBeVisible();
     expect(container.querySelector("[data-shared-tags]")?.textContent).toBe(
-      "共有するタグ 帝政・遊牧",
+      "共有するタグ #帝政 #遊牧",
     );
   });
 
@@ -62,7 +62,7 @@ describe("RelatedSeriesItem", () => {
 
     expect(screen.queryByText(/\d+年/)).toBeNull();
     expect(container.querySelector("[data-shared-tags]")?.textContent).toBe(
-      "共有するタグ 経済",
+      "共有するタグ #経済",
     );
   });
 

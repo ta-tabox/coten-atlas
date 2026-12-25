@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { useHeightMotion } from "@/components/motion/use-height-motion";
 import { usePresenceMotion } from "@/components/motion/use-presence-motion";
+import Button from "@/components/shared/Button";
 
 /** 画面のどちらの端へ閉じるかごとの、枠と開くボタンが広がる元の角。 */
 const ORIGIN_CLASS_NAMES = {
@@ -64,14 +65,15 @@ export default function CollapsiblePanel({
         {children}
       </aside>
       {!isPresent && (
-        <button
-          type="button"
+        <Button
+          variant="floating"
+          size="medium"
           onClick={onOpen}
           aria-expanded={false}
-          className={`animate-panel-in cursor-pointer rounded-box border border-rule bg-paper px-4 py-2 text-left font-body text-[0.9rem] font-bold text-ink shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point motion-reduce:animate-none ${originClassName}`}
+          className={`animate-panel-in motion-reduce:animate-none ${originClassName}`}
         >
           {openLabel}
-        </button>
+        </Button>
       )}
     </>
   );

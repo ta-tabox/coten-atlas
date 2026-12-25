@@ -49,8 +49,7 @@ import { ERA_URL_DEBOUNCE_MS } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
-import SeriesListModeToggle from "@/components/series-panel/SeriesListModeToggle";
+import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
@@ -1042,7 +1041,11 @@ describe("MapCanvas", () => {
     expect(isClearShown()).toBe(false);
 
     act(() => seriesPanelProps().onOpenChange(false));
-    act(() => getChildProps(TagFilterClearButton).onClear());
+    vi.useFakeTimers();
+    act(() => {
+      getChildProps(TagFilterClearButton).onClear();
+    });
+    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
     expect(isClearShown()).toBe(false);
     expect(seriesPanelProps().selectedTags).toEqual([]);
   });
@@ -2152,7 +2155,7 @@ function mapHandlerProps(): Record<string, unknown> {
 }
 
 /** デスクトップの幅の一覧パネルが区画を切り替えるタブへ渡す値を、一覧パネルの props から求めて返す。 */
-function panelModeTabsProps(): ComponentProps<typeof SeriesListModeTabs> {
+function panelModeTabsProps(): ComponentProps<typeof SeriesListModeSwitch> {
   const panel = seriesPanelProps();
 
   return {
@@ -2380,7 +2383,7 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     act(() =>
       propsOfElement(
         bottomSheetProps().modeSwitch,
-        SeriesListModeToggle,
+        SeriesListModeSwitch,
       ).onCrossThemeOpenChange(isOpen),
     );
   }

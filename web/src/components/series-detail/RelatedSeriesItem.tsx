@@ -5,7 +5,9 @@
  * どのシリーズを並べるかは持たず、`RelatedSeriesList` が受け取る。
  */
 
+import { Fragment } from "react";
 import SeriesCard from "@/components/series/SeriesCard";
+import SeriesTag from "@/components/series/SeriesTag";
 import { formatTimeRange } from "@/lib/format";
 import type { RelatedSeries } from "@/lib/map/related-series";
 import { TIME_RANGE_UNTIMED } from "@/lib/schema/series";
@@ -36,7 +38,13 @@ export default function RelatedSeriesItem({
           )}
           <span data-shared-tags>
             <span className="sr-only">共有するタグ </span>
-            {sharedTags.join("・")}
+            {sharedTags.map((tag, index) => (
+              // タグの間の空白は、読み上げで前後のタグが一語につながらないために置く。
+              <Fragment key={tag}>
+                {index > 0 && " "}
+                <SeriesTag tag={tag} />
+              </Fragment>
+            ))}
           </span>
         </>
       }
