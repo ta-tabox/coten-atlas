@@ -2,7 +2,7 @@ name: Deploy
 
 # develop と hotfix/* の内容を検証環境（別リポジトリの GitHub Pages）へ、main の内容を本番の GitHub Pages へ配信する。
 # 本番へ出す前に人が検証環境で見て確かめる区切りは、develop（か hotfix/*）から main への PR のマージが持つ。
-# 品質の判定は持たない（型・静的・テストは check.yml の pnpm check が見る）。
+# 品質の判定は持たない（型・静的・テストは check.yml が見る）。
 # 配信の後にしか分からないので、配信されたページの src・href のパスへ到達できるかだけは、配信するジョブの後段の到達テスト（scripts/check-reachability.sh）が検証する。
 # ランタイムの立て方は check.yml と揃える（食い違うと、check が緑の commit で配信だけが落ちる）。
 
@@ -55,8 +55,8 @@ jobs:
       # GitHub が Pages の設定画面から勧める Next.js 用の雛形は actions/configure-pages でこの接頭辞を注入するので、足すと出所が二つになる。
 
       # 回すのは build の一本だけに留める。
-      # check.yml が Playwright のブラウザを入れているのは、配信物を実際にブラウザで開くスモークのためである。
-      # next build はブラウザを使わないので、ここでは入れない。
+      # check.yml がブラウザの入ったイメージを使うのは、配信物を実際にブラウザで開くスモークと E2E のためである。
+      # next build はブラウザを使わないので、ここではそのイメージを使わない。
       # 検証環境は配信先のパスがリポジトリ名の分だけ違うので、main 以外のビルドだけ接頭辞を変える。
       - name: Build
         env:
@@ -145,7 +145,7 @@ jobs:
           fetch-depth: 1
           sparse-checkout: scripts
 
-      # 待たずに到達テストを回すと、前の版を検証したまま本番へ進む。
+      # 待たずに到達テストを回すと、前の版を検証して緑になる。
       - name: Reachability test
         env:
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/

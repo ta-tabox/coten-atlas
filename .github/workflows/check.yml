@@ -116,7 +116,7 @@ jobs:
 
       - run: pnpm exec playwright test --project='${{ matrix.project }}'
 
-  # main の ruleset が必須にしている検査で、ほかのジョブの結果を一つにまとめる。
+  # main と develop の ruleset が必須にする検査で、ほかのジョブの結果を一つにまとめる。
   # always() を外すと、先のジョブが落ちたときに飛ばされ、飛ばされた必須の検査は通った扱いになる。
   check:
     needs: [changes, static, browser]
