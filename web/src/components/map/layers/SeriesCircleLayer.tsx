@@ -14,6 +14,7 @@
  */
 
 import { Layer } from "react-map-gl/maplibre";
+import { LAYER_ORDER_BOUNDARIES } from "@/lib/map/layers/layer-order";
 import {
   getUnderlayLayer,
   getUnselectedCircleLayer,
@@ -38,8 +39,16 @@ export default function SeriesCircleLayer({
   // 淡い円を先に置き、芯をその上に描く。
   return (
     <>
-      <Layer {...getUnderlayLayer(layer)} source={SERIES_SOURCE_ID} />
-      <Layer {...layer} source={SERIES_SOURCE_ID} />
+      <Layer
+        {...getUnderlayLayer(layer)}
+        source={SERIES_SOURCE_ID}
+        beforeId={LAYER_ORDER_BOUNDARIES.unselectedTop.id}
+      />
+      <Layer
+        {...layer}
+        source={SERIES_SOURCE_ID}
+        beforeId={LAYER_ORDER_BOUNDARIES.unselectedTop.id}
+      />
     </>
   );
 }

@@ -13,6 +13,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import type { CurrentWindow } from "@/lib/era/window";
 import { CLUSTER_CIRCLE_LAYER } from "@/lib/map/layers/cluster";
+import { LAYER_ORDER_BOUNDARIES } from "@/lib/map/layers/layer-order";
 import {
   SELECTED_SERIES_RING_LAYER,
   selectedSeriesRingLayerIn,
@@ -123,6 +124,24 @@ describe("SeriesLayers", () => {
     expect(indices).toEqual([...indices].sort((x, y) => x - y));
   });
 
+  it("境目のレイヤを、`beforeId` で指すどのレイヤよりも先に描く", () => {
+    render(
+      <SeriesLayers
+        loci={LOCI}
+        currentWindow={WINDOW_INSIDE}
+        selectedSeries={SPARTA}
+        clusters={[]}
+        locusColors={[]}
+      />,
+    );
+    const ids = layer.mock.calls.map(([props]) => props.id);
+
+    expect(ids.slice(0, 2)).toEqual([
+      LAYER_ORDER_BOUNDARIES.unselectedTop.id,
+      LAYER_ORDER_BOUNDARIES.clusterTop.id,
+    ]);
+  });
+
   it("カレントウィンドウから組んだ円のレイヤを Layer へ渡す", () => {
     render(
       <SeriesLayers
@@ -142,6 +161,7 @@ describe("SeriesLayers", () => {
     expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
       ...seriesCircleLayerIn(WINDOW_INSIDE, LOCI),
       source: SERIES_SOURCE_ID,
+      beforeId: LAYER_ORDER_BOUNDARIES.unselectedTop.id,
     });
   });
 
@@ -244,6 +264,7 @@ describe("SeriesLayers", () => {
         selectedSeriesId: SPARTA.id,
       }),
       source: SERIES_SOURCE_ID,
+      beforeId: LAYER_ORDER_BOUNDARIES.unselectedTop.id,
     });
     expect(getLastLayerProps(SELECTED_ABOVE_CLUSTER_LAYER_IDS.core)).toEqual({
       ...getSelectedCircleLayersAboveCluster({
@@ -275,6 +296,7 @@ describe("SeriesLayers", () => {
     expect(getLastLayerProps(SERIES_UNDERLAY_LAYER.id)).toEqual({
       ...getUnderlayLayer(seriesCircleLayerIn(WINDOW_INSIDE, LOCI)),
       source: SERIES_SOURCE_ID,
+      beforeId: LAYER_ORDER_BOUNDARIES.unselectedTop.id,
     });
     expect(ids.indexOf(SERIES_UNDERLAY_LAYER.id)).toBeLessThan(
       ids.indexOf(SERIES_CIRCLE_LAYER.id),
