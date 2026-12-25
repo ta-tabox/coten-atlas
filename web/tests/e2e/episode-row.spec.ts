@@ -1,5 +1,5 @@
 /**
- * エピソードの行の題の左端が「近い主題」のカードと揃うかと、配信の URL を持たない回を押すと出る文を、スマホとデスクトップの幅で見る。
+ * エピソードの行の題の左端が「近い主題」のカードと揃うか・行の色がマウスを載せる前後でどう変わるか・配信の URL を持たない回を押すと何が出るかを、スマホとデスクトップの幅で見る。
  * 配信基盤のリンクの開閉は持たず、`mobile-sheet.spec.ts` が持つ。
  *
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
@@ -76,6 +76,42 @@ test("エピソードの題の左端は「近い主題」のカードの文字�
 
     await showTab("エピソード");
     expect(await getTextLefts(episodeTitles)).toEqual(episodeLefts);
+  });
+});
+
+test("行の枠は普段は透明で、マウスを載せている間だけ枠・番号・ヘッドホンのアイコンが青くなる", async ({
+  page,
+}) => {
+  test.skip(
+    getViewport(page).width < 768,
+    "ホバーはマウスを持つデスクトップだけで出る",
+  );
+
+  await withDetail(page, async (detail) => {
+    const row = detail.locator("[data-episode-row]").first();
+    const number = row.locator("[data-episode-number]");
+    const icon = row.locator("svg");
+    const point = await row.evaluate((element) => {
+      const probe = document.createElement("span");
+
+      probe.className = "text-point";
+      element.append(probe);
+
+      const { color } = getComputedStyle(probe);
+
+      probe.remove();
+
+      return color;
+    });
+
+    await expect(row).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+    await expect(number).not.toHaveCSS("color", point);
+    await expect(icon).not.toHaveCSS("color", point);
+
+    await row.hover();
+    await expect(row).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+    await expect(number).toHaveCSS("color", point);
+    await expect(icon).toHaveCSS("color", point);
   });
 });
 

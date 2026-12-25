@@ -5,7 +5,7 @@
    Tailwind の preflight が担う。
 
    色・字体・間隔・角丸のトークンは、この下の `@theme` へ置く。
-   ユーティリティを擬似要素へ当てるためのバリアントも、この下の `@custom-variant` へ置く。 */
+   ユーティリティを擬似要素や複数の状態へ当てるためのバリアントも、この下の `@custom-variant` へ置く。 */
 
 @import "tailwindcss";
 
@@ -332,6 +332,23 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+}
+
+/* `episode-active:` は、エピソードの行（`data-episode-row`）とその中の要素へ、行にマウスを載せている・キーボードでフォーカスしている・配信のリンクを開いている間だけユーティリティを当てる。
+   タッチ端末では、押した後にホバーの色が次のタップまで残るので、ホバーはマウスを持つ端末に限る。 */
+@custom-variant episode-active {
+  @media (hover: hover) {
+    &:is([data-episode-row]:hover, [data-episode-row]:hover *) {
+      @slot;
+    }
+  }
+
+  &:is(
+    [data-episode-row]:is(:focus-visible, [data-open]),
+    [data-episode-row]:is(:focus-visible, [data-open]) *
+  ) {
+    @slot;
   }
 }
 

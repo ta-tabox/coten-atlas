@@ -274,7 +274,7 @@ describe("SeriesDetailCard", () => {
     expect(labels.queryAllByRole("link")).toEqual([]);
   });
 
-  it("回の行は、題号から先頭と末尾の括弧を外して出し、枠の中の左上の角の札に回の番号を出す", () => {
+  it("回の行は、題号から先頭と末尾の括弧を外して出し、行の左上の角の札に回の番号を出す", () => {
     const row = renderEpisodeRow(
       [
         toFixtureEpisode({
@@ -287,7 +287,6 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(within(row).getByText("最強の兵士")).toBeVisible();
-    expect(within(row).getByRole("button")).toHaveClass("border-rule");
 
     const numberTag = within(row).getByText("5");
 
@@ -467,7 +466,7 @@ describe("SeriesDetailCard", () => {
     expect(within(row).queryByText(/Apple Podcasts/)).toBeNull();
   });
 
-  it("配信リンクを持たない回の行は、リンクを持つ回と同じ見た目の枠を持ち、ヘッドホンのアイコンだけを出さない", () => {
+  it("配信リンクを持たない回の行は、リンクを持つ回と同じ見た目で、ヘッドホンのアイコンだけを出さない", () => {
     const linkedRow = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
     const unlinkedRow = renderEpisodeRow(
       [
