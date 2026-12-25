@@ -83,8 +83,9 @@
   --duration-sheet: 450ms;
   /* 一覧のシートと詳細のシートを入れ替えるとき、詳細のシートが上がる・下がる時間と、一覧のシートが消える時間。 */
   --duration-sheet-swap: 250ms;
-  /* 年表で選択を移したときに、era の帯の期間・台形・年の目盛りが替わる時間で、行の並び替え（`REORDER_MS`）と同時に終わるよう同じ値にする。 */
-  --duration-swap: 400ms;
+  /* 一覧と年表の並び替えで行が動く時間で、選択を移したときに年表の era の帯の期間・台形・年の目盛りが替わる時間にも使い、同時に終わらせる。
+     `@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
+  --duration-reorder: 400ms;
 
   /* 次のイージングと 3 つの時間は地図の点の動きでもあり、`@/lib/motion/tokens` の `MOTION_TOKENS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --ease-tap: cubic-bezier(0.13, 0.91, 0.91, 1);
@@ -110,8 +111,9 @@
   --animate-sheet-expand: sheet-expand 240ms var(--ease-tap) both;
   --animate-sheet-collapse: sheet-collapse 160ms ease-in forwards;
   /* 同じ位置に重ねた前後の中身を入れ替える。 */
-  --animate-cross-fade-in: cross-fade-in var(--duration-swap) ease-in-out both;
-  --animate-cross-fade-out: cross-fade-out var(--duration-swap) ease-in-out
+  --animate-cross-fade-in: cross-fade-in var(--duration-reorder) ease-in-out
+    both;
+  --animate-cross-fade-out: cross-fade-out var(--duration-reorder) ease-in-out
     forwards;
 
   @keyframes ripple {

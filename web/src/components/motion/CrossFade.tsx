@@ -43,7 +43,12 @@ export default function CrossFade({
       {previous !== null && (
         <div
           key={previous.key}
-          onAnimationEnd={() => setPrevious(null)}
+          onAnimationEnd={(event) => {
+            // 中身の要素の動きの終わりも伝わるので、消える動きそのものの終わりだけを受ける。
+            if (event.target === event.currentTarget) {
+              setPrevious(null);
+            }
+          }}
           className={`absolute inset-0 animate-cross-fade-out ${className}`}
         >
           {previous.children}

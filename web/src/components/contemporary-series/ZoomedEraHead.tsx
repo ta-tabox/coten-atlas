@@ -1,6 +1,7 @@
 /**
  * 全期間の帯の上に選択中のシリーズの期間を示し、その期間から横幅いっぱいへ台形を広げ、下に年の目盛りを並べる部品を置く。
  * 上端に留める位置は持たず、使う側が囲みに指定する。
+ * 高さを変えるときは、留める位置の計算に使う `ZoomedEraSlider` の `--timeline-head-height` も直す。
  */
 
 import CrossFade from "@/components/motion/CrossFade";
@@ -55,7 +56,7 @@ export default function ZoomedEraHead({
             left: `${startPercent}%`,
             width: `${endPercent - startPercent}%`,
           }}
-          className="era-slider-window absolute inset-y-0 transition-[left,width] duration-(--duration-swap) ease-in-out motion-reduce:transition-none"
+          className="era-slider-window absolute inset-y-0 transition-[left,width] duration-(--duration-reorder) ease-in-out motion-reduce:transition-none"
         />
       </div>
 
@@ -64,7 +65,7 @@ export default function ZoomedEraHead({
         style={{
           clipPath: `polygon(${startPercent}% 0%, ${endPercent}% 0%, 100% 100%, 0% 100%)`,
         }}
-        className="h-3 bg-selected-range transition-[clip-path] duration-(--duration-swap) ease-in-out motion-reduce:transition-none"
+        className="h-3 bg-selected-range transition-[clip-path] duration-(--duration-reorder) ease-in-out motion-reduce:transition-none"
       />
       <div
         data-testid="zoomed-era-years"
