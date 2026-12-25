@@ -200,10 +200,10 @@ export default function BottomSheet({
         size="small"
         aria-label={`時代を変える（${eraSlider.windowLabel}）`}
         onClick={() => eraSlider.onShownChange(true)}
-        className="ml-auto animate-panel-in tabular-nums motion-reduce:animate-none"
+        className="ml-auto min-w-0 shrink animate-panel-in tabular-nums motion-reduce:animate-none"
       >
-        <HistoryIcon className="size-3.5" />
-        {eraSlider.windowLabel}
+        <HistoryIcon className="size-3.5 flex-none" />
+        <span className="truncate">{eraSlider.windowLabel}</span>
       </Button>
     );
 
@@ -246,13 +246,13 @@ export default function BottomSheet({
       </div>
 
       {/* シートの高さに収まらない領域は、ドラッグでシートを広げる途中で中身が見えるよう描いたままにし、`inert` でフォーカスと読み上げからだけ外す。 */}
-      {/* 幅が足りない端末では、右端のボタンを次の行へ送る。
+      {/* 幅が足りない端末では、行を折り返さず、時代を変えるボタンの年の範囲を省略する。
           右端のボタンが入れ替わっても下の領域が上下に跳ねないよう、ボタンの高さの分を常に空ける。 */}
       {(modeSwitch !== null || restoreEraSliderButton) && (
         <div
           ref={headingRowRef}
           inert={stage === SHEET_STAGE.closed}
-          className="flex min-h-10 flex-none flex-wrap items-center justify-between gap-2 px-4 pb-2"
+          className="flex min-h-10 flex-none items-center justify-between gap-1.5 px-4 pb-2"
         >
           {modeSwitch}
           {!isListStage && lowStageAction && (
