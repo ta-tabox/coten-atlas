@@ -244,6 +244,19 @@
   }
 }
 
+/* `sticky-gap-cover` は、上端に留まる要素の白い地を上へ 2px 伸ばす。
+   画素比が端数の端末では、スクロールの枠と留まる要素の位置が別々に画素へ丸められ、間に空いた隙間から下を通る中身が見える。
+   `box-shadow` は要素との境目にも隙間が残るので、要素に 2px 重ねた疑似要素で塞ぐ。 */
+@utility sticky-gap-cover {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 4px;
+    background: var(--color-paper);
+  }
+}
+
 /* era スライダーの 3 つの部品は、拡大・強調・ドラッグ中・つまみの表示の組み合わせで見た目が変わり、className に並べると一行で読めないので、状態を `data-*` 属性で指す規則として持つ。
    `data-zoomed` と `data-dragging` は、スライダーの根の要素が持つ。
    ドラッグ中は、指に合わせて動く要素の transition を外し、動きが指に遅れないようにする。 */
