@@ -14,6 +14,7 @@ import {
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -70,19 +71,26 @@ export default function Tooltip({ text, children }: TooltipProps) {
       return;
     }
 
-    function closeOnEscape(event: KeyboardEvent): void {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
-    }
-
     tooltip.showPopover();
     placeTooltip(tooltip, anchor);
+  }, [isOpen]);
+
+  // `close` は描画のたびに作り直されるので、依存の配列を付けず、描画のたびに登録し直す。
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    function closeOnEscape(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        close();
+      }
+    }
 
     window.addEventListener("keydown", closeOnEscape);
 
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [isOpen]);
+  });
 
   /** タッチでは、押した後もツールチップが残るので始めない。 */
   function startHover(event: PointerEvent): void {

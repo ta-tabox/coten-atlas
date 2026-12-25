@@ -99,7 +99,7 @@ describe("Tooltip", () => {
     expect(screen.getByText("右の説明")).toBeInTheDocument();
   });
 
-  it("タッチでは出ない", () => {
+  it("タッチで載せると、待ちの時間が過ぎても出ない", () => {
     const [left] = renderButtons();
 
     fireEvent.pointerEnter(left, { pointerType: "touch" });
@@ -124,6 +124,20 @@ describe("Tooltip", () => {
     fireEvent.pointerEnter(left, { pointerType: "mouse" });
     wait(TOOLTIP_SHOW_DELAY_MS);
     fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(screen.queryByText("左の説明")).toBeNull();
+  });
+
+  it("待ちの途中にキーボードのフォーカスで出たツールチップを Esc で消すと、待ちが明けても出ない", () => {
+    const [left] = renderButtons();
+
+    fireEvent.pointerEnter(left, { pointerType: "mouse" });
+    vi.spyOn(left, "matches").mockReturnValue(true);
+    fireEvent.focus(left);
+    expect(screen.getByText("左の説明")).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    wait(TOOLTIP_SHOW_DELAY_MS);
 
     expect(screen.queryByText("左の説明")).toBeNull();
   });
