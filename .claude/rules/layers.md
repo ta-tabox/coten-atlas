@@ -62,7 +62,7 @@ paths:
 | 描画 | `src/components/**`（直下にはディレクトリだけを置き、フックは扱う機能のディレクトリに `use-*.ts` で置く） | 純粋な計算・境界の検証の型と定数・設定の定数・`src/lib/episodes.*`・`src/lib/admin-api.*`・同じ層 | React の部品とフック |
 | 配線 | `src/app/**`・`scripts/sync-feed.ts` | `src/app/**` は描画・`src/lib/catalog-dir.*`・純粋な計算・境界の検証、`scripts/` の配線はフィードの二段・純粋な計算・境界の検証・`scripts/sync/*` | 受け取り・呼び出し・出力 |
 | スモークの機構 | `scripts/smoke.ts` | 設定の定数 | 配信物を開き、観測から違反を出す関数 |
-| E2E の機構 | `scripts/e2e.ts` | `scripts/smoke.ts` | 画面の部品と地図の点の位置を求める関数 |
+| E2E の機構 | `scripts/e2e.ts` | `scripts/smoke.ts` | 画面の部品と地図の点の位置を求める関数と、描かれた MapLibre の地図を返す関数 |
 | `globals.css` の読み込み | `scripts/globals-css.ts` | なし | 単体テストが見る `globals.css` の中身を返す関数 |
 | コメントの検査 | `scripts/lint-comments.ts` | なし | コメントの禁止語の検査 |
 

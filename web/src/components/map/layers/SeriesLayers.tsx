@@ -18,6 +18,7 @@ import SelectedSeriesRingLayer from "@/components/map/layers/SelectedSeriesRingL
 import SeriesCircleLayer from "@/components/map/layers/SeriesCircleLayer";
 import type { CurrentWindow } from "@/lib/era/window";
 import type { LocusCluster } from "@/lib/map/clusters";
+import { LAYER_ORDER_BOUNDARIES } from "@/lib/map/layers/layer-order";
 import { APPEAR_RING_LAYER } from "@/lib/map/layers/point-presence";
 import type { LocusColor } from "@/lib/map/layers/series-circle";
 import { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
@@ -58,13 +59,21 @@ export default function SeriesLayers({
 
   return (
     <>
+      {/* ほかのレイヤが `beforeId` で指すので、どのレイヤよりも先に置く。 */}
+      <Layer {...LAYER_ORDER_BOUNDARIES.unselectedTop} />
+      <Layer {...LAYER_ORDER_BOUNDARIES.clusterTop} />
+
       {/* 点が現れる・消える動きは事物の id で feature-state を設定するので、事物の `id` を feature の id にする。 */}
       <Source id={SERIES_SOURCE_ID} type="geojson" data={loci} promoteId="id">
         <SeriesCircleLayer
           locusColors={locusColors}
           selectedSeriesId={selectedSeriesId}
         />
-        <Layer {...APPEAR_RING_LAYER} source={SERIES_SOURCE_ID} />
+        <Layer
+          {...APPEAR_RING_LAYER}
+          source={SERIES_SOURCE_ID}
+          beforeId={LAYER_ORDER_BOUNDARIES.unselectedTop.id}
+        />
       </Source>
       <ClusterLayers clusters={clusters} />
       <SelectedSeriesCircleLayer
