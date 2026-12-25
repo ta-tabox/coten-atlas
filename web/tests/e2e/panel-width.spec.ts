@@ -1,5 +1,5 @@
 /**
- * デスクトップの幅で、一覧パネルのモードのタブの文言とシリーズの名前が収まるかと、タブの名前が件数の桁数で動かないかを見る。
+ * デスクトップの幅で、一覧パネルのモードのタブの文言とシリーズの名前が収まるかと、タブの名前が件数の桁数で動かないかと、カードの左右の端がタブと揃うかを見る。
  * パネルの位置と地図の視野の余白の一致は `panel-clearance.spec.ts` が見る。
  */
 
@@ -141,6 +141,33 @@ test("カードの幅を超えるシリーズの名前は、折り返さず末�
     });
 
     expect(measured).toEqual({ addedHeight: 0, isCut: true });
+  } finally {
+    server.close();
+  }
+});
+
+test("一覧のカードと年表の選択中のカードの左右の端は、モードのタブの枠と揃う", async ({
+  page,
+}) => {
+  const server = await openExport(page, exportRoot(), { pagePath: "/" });
+
+  try {
+    const tabs = await page.locator("[data-mode-switch]").boundingBox();
+    const row = page
+      .locator('[data-section="on-map"]')
+      .getByRole("button")
+      .first();
+    const selectedCard = page.locator("[data-selected-card]");
+
+    const rowBox = await row.boundingBox();
+
+    await row.click();
+    await expect(selectedCard).toBeVisible();
+
+    for (const box of [rowBox, await selectedCard.boundingBox()]) {
+      expect(box?.x).toBeCloseTo(tabs?.x ?? Number.NaN, 0);
+      expect(box?.width).toBeCloseTo(tabs?.width ?? Number.NaN, 0);
+    }
   } finally {
     server.close();
   }

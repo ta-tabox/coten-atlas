@@ -44,7 +44,7 @@ export default function ScrollFrame({
 
   // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
   return (
-    <div className="relative flex min-h-0 flex-col">
+    <div className="@container relative flex min-h-0 flex-col">
       {hasEdge && (
         <div aria-hidden="true" data-scroll-edge data-scrolled={isScrolled} />
       )}

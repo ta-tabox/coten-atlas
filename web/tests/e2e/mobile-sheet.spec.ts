@@ -416,12 +416,12 @@ test("era から list の段へ移すと、閉じるボタンの幅が途中の�
     await expect(sheet).toHaveAttribute("data-stage", "list");
     await expect
       .poll(() => widths.evaluate((recorded) => recorded.at(-1)))
-      .toBe(26);
+      .toBe(30);
 
     const recorded = await widths.jsonValue();
 
     expect(recorded[0]).toBe(0);
-    expect(recorded.some((width) => width > 0 && width < 26)).toBe(true);
+    expect(recorded.some((width) => width > 0 && width < 30)).toBe(true);
   });
 });
 
@@ -622,6 +622,39 @@ test("幅 375px の端末でも、era スライダーを閉じると、「時代
     expect(restoreButton.y).toBeLessThan(toggle.y + toggle.height);
     // 見出しの行の右の余白 16px と、シートの枠線の分だけ内側にある。
     expect(restoreButton.x + restoreButton.width).toBeGreaterThan(width - 20);
+  });
+});
+
+test("幅 320px の端末では、「時代を変える」ボタンを次の行へ送らず、年の範囲の末尾を省略してトグルの右に収める", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ sheet }) => {
+    const width = 320;
+
+    await page.setViewportSize({ width, height: 568 });
+    await swipeHandle(page, -70);
+    await sheet.getByRole("button", { name: /閉じる/ }).click();
+
+    const button = sheet.getByRole("button", { name: /時代を変える/ });
+    const label = button.locator("span");
+
+    await expect(button).toBeVisible();
+    // 年の範囲の長さは最初の窓で変わるので、一番長い形へ差し替えて測る。
+    await label.evaluate((element) => {
+      element.textContent = "前2180年〜前1328年";
+    });
+
+    const toggle = await getRect(modeToggle(page));
+    const restoreButton = await getRect(button);
+
+    expect(restoreButton.y).toBeLessThan(toggle.y + toggle.height);
+    expect(restoreButton.x).toBeGreaterThanOrEqual(toggle.x + toggle.width);
+    expect(restoreButton.x + restoreButton.width).toBeLessThanOrEqual(width);
+    expect(
+      await label.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      ),
+    ).toBe(true);
   });
 });
 

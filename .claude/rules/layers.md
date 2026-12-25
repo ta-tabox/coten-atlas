@@ -75,13 +75,13 @@ paths:
 |---|---|---|---|
 | 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`ContemporarySeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard`・`EraSliderDeselectButton` | `SeriesLayers`・`SeriesPanelTagFilterRow`・`SeriesPanelTagFilterSwitch`・`SeriesPanelBody`・`ContemporarySeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard` |
 | era スライダーの位置（`eraPosition`） | `src/components/screen/use-url-state.ts` | `EraSlider`・`MapCanvas` | `EraSlider`・`SeriesLayers`・`SeriesPanelBody` |
-| タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelTagFilterRow`・`MobileMapSheet`・`DesktopMapOverlays` | `SeriesLayers`・`SeriesPanelTagFilterRow`・`SeriesPanelTagFilterSwitch`・`SeriesPanelBody`・`MobileMapSheet`・`DesktopMapOverlays` |
+| タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelTagFilterRow`・`MapCanvas` | `SeriesLayers`・`SeriesPanelTagFilterRow`・`SeriesPanelTagFilterSwitch`・`SeriesPanelBody`・`MobileMapSheet`・`DesktopMapOverlays` |
 | タグの絞り込みの列を開いているか（`isTagFilterOpen`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelTagFilterToggle`・`MobileMapSheet` | `SeriesPanelTagFilterRow` |
 | エピソードの取得の状態（`EpisodesState`） | `src/components/screen/use-episodes.ts` | `useEpisodes` | `SeriesDetailBody`・`SeriesDetailSheetBody` |
 | 重なった代表点の候補（`overlap`） | `src/components/map/pointer/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/layers/use-clusters.ts` | `MapCanvas` | `useClusters` |
 | 選択の変化（`change`） | `src/components/map/motion/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
-| 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`SeriesListModeTabs`・`SeriesListModeToggle` | `SeriesPanel`・`SeriesListModeBackground`・`SeriesPanelBody`・`DesktopMapOverlays`・`MobileMapSheet`・`useListSheet` |
+| 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`SeriesListModeSwitch` | `SeriesPanel`・`SeriesPanelBody`・`DesktopMapOverlays`・`MobileMapSheet`・`useListSheet` |
 | 一覧のシートの段（`listSheet.stage`） | `src/components/map/use-list-sheet.ts` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | 詳細のシートの段（`detailSheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` | `MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` |
 | 詳細のシートで選んだタブ（`selectedId`） | `src/components/series-detail/SeriesDetailSheetBody.tsx` | `SeriesDetailSheetBody`・`SeriesDetailTabs` | `SeriesDetailSheetBody`・`SeriesDetailTabs` |
@@ -97,5 +97,6 @@ paths:
 - 複数の画面の要素が使う見た目の部品は、シリーズを描くか選ばせる部品なら `src/components/series/` に、シリーズに限らず使える部品なら `src/components/shared/` に置く
   使う要素の数だけで `shared/` に置くと、どの画面の要素にも属さない部品が集まり、名前から中身を判断できなくなる
   色と位置を持たない線画は `src/components/icons/` に、フックと組で動く部品は機能ごとのディレクトリに置く
+  外から使う部品が一つで、残りがその部品の中身だけに使われる組（`toggle/`）も、`shared/` に混ぜず専用のディレクトリに置く
 - 画面の一つの要素に属さない画面全体の状態と寸法（URL との同期・画面の幅・一覧パネルの寸法・エピソードの取得・両方の幅の配置へ渡す一覧と詳細と era スライダーの値の型）は `src/components/screen/` に置く
   地図の置き場に置くと、一覧パネルや詳細カードの配線が地図の置き場を import する向きになる

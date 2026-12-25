@@ -17,7 +17,7 @@ import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { REORDER_MS } from "@/components/motion/use-reorder-motion";
 import { EASE_TAP } from "@/lib/motion/tokens";
 
-/** 滑り終えたカードの中に、ボタンが現れる時間（ミリ秒）。 */
+/** 滑り終えたカードの中に、× が現れる時間（ミリ秒）。 */
 const ACTION_APPEAR_MS = 150;
 
 /** 押したシリーズの行と、押したときの画面の上での位置（px）。 */
@@ -64,7 +64,8 @@ function appearChanged(frame: Element, moving: readonly Element[]): void {
 
 /**
  * 選択中のシリーズのカード（`card`）とその上端の横棒（`bar`）を、行を押した位置（`pressed`）から今の位置へ滑らせる。
- * カードの中のボタンは、滑る間に押されないよう、滑り終えてから現す。
+ * 題名は見せたまま滑らせ、× だけを滑り終えてから現す。
+ * 滑る間に押して選択が外れないよう、カードのボタンは滑り終えるまでポインタを受けない。
  */
 function slideSelected(pressed: PressedRow, card: Element, bar: Element): void {
   const { x, y } = card.getBoundingClientRect();
@@ -88,7 +89,12 @@ function slideSelected(pressed: PressedRow, card: Element, bar: Element): void {
   bar.animate?.([{ transform: from }, { transform: "none" }], timing);
   card
     .querySelector("button")
-    ?.animate?.([{ opacity: 0, visibility: "hidden", offset: 0 }], {
+    ?.animate?.([{ pointerEvents: "none" }, { pointerEvents: "none" }], {
+      duration: REORDER_MS,
+    });
+  card
+    .querySelector("[data-deselect-mark]")
+    ?.animate?.([{ opacity: 0, offset: 0 }], {
       delay: REORDER_MS,
       duration: ACTION_APPEAR_MS,
       fill: "backwards",

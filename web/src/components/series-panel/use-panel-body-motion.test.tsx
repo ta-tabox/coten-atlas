@@ -34,9 +34,9 @@ function Fixture({ selectedId }: { selectedId: string | null }) {
           <div data-testid="era" />
           <div data-testid="bar" data-selected-bar />
           <div data-testid="card" data-selected-card>
-            <span data-testid="title" data-appear-on-select />
             <button type="button" data-testid="deselect">
-              ×
+              <span data-testid="title" data-appear-on-select />
+              <span data-testid="mark" data-deselect-mark />
             </button>
           </div>
           <div data-testid="rows" data-appear-on-select>
@@ -74,12 +74,13 @@ afterEach(() => {
 });
 
 describe("usePanelBodyMotion", () => {
-  /** 押した行の位置から滑り始める、カードと横棒とカードの中のボタンの動き。 */
+  /** 押した行の位置から滑り始める、カードと横棒の動きと、題名を消さずに × だけを後から現す動き。 */
   const transform = `translate(0px, ${ROW_TOP_PX - CARD_TOP_PX}px)`;
   const slid = [
     { name: "card", from: expect.objectContaining({ transform }) },
     { name: "bar", from: { transform } },
-    { name: "deselect", from: { ...FADED, visibility: "hidden" } },
+    { name: "deselect", from: { pointerEvents: "none" } },
+    { name: "mark", from: FADED },
   ];
 
   it("年表の行を押すと、カードを行の位置から滑らせ、行だけを薄い色から現し、era の帯は動かさない", () => {

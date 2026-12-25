@@ -11,7 +11,7 @@
 import { useId } from "react";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
-import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
+import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterSwitch from "@/components/series-panel/SeriesPanelTagFilterSwitch";
 import { usePanelBodyMotion } from "@/components/series-panel/use-panel-body-motion";
@@ -24,7 +24,7 @@ type SeriesPanelProps = SeriesListValues & {
   contemporary: ContemporaryTimelineValues | null;
   onSelect: (seriesId: string) => void;
   /**
-   * 年表の選択中のシリーズのカードに置く × のボタンの処理。
+   * 年表の選択中のシリーズのカードを押したときに選択を外す処理。
    * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
    */
   onDeselect: () => boolean;
@@ -88,7 +88,7 @@ export default function SeriesPanel({
         </header>
 
         <div className="shrink-0 px-4 py-2">
-          <SeriesListModeTabs
+          <SeriesListModeSwitch
             isCrossThemeOpen={list.isCrossThemeOpen}
             seriesOnMapCount={list.seriesOnMap.length}
             crossThemeCount={list.crossThemeSeries.length}

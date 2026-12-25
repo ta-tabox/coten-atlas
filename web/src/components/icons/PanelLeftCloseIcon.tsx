@@ -25,8 +25,8 @@ export default function PanelLeftCloseIcon({
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M5 4v16" />
-        <path d="M15 7l-5 5 5 5" />
+        <path d="M7 4v16" />
+        <path d="M17 7l-5 5 5 5" />
       </g>
     </svg>
   );

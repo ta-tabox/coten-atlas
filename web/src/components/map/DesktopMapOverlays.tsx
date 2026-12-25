@@ -32,6 +32,11 @@ type DesktopMapOverlaysProps = {
   onSelect: (seriesId: string) => void;
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
+  /**
+   * 地図の上のボタンでタグの絞り込みを解除する処理。
+   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   */
+  onTagsClear: () => boolean;
 };
 
 /** デスクトップの幅で地図の上に重ねる部品を、それぞれの決まった位置に描く。 */
@@ -46,6 +51,7 @@ export default function DesktopMapOverlays({
   onDetailCardOpenChange,
   onSelect,
   onDeselect,
+  onTagsClear,
 }: DesktopMapOverlaysProps) {
   // 一覧パネルを閉じるとタグの列も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
   // 選択中は絞り込みが効かないので出さない。
@@ -74,7 +80,7 @@ export default function DesktopMapOverlays({
         <TagFilterClearButton
           hasBackdrop
           isShown={isClearButtonShown}
-          onClear={() => list.onSelectedTagsChange([])}
+          onClear={onTagsClear}
         />
       </div>
       {/* 一覧パネルはヘッダーの下の左に置き、高さを画面の下に重なる era スライダーの上端までに収める。 */}
