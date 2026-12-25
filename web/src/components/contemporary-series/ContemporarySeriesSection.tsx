@@ -10,14 +10,13 @@ import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesC
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggle";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
-import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
 import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 import type { SeriesTimeRange } from "@/lib/schema/series";
 
 type ContemporarySeriesSectionProps = ContemporaryTimelineValues & {
   onSelect: (seriesId: string) => void;
   /**
-   * 選択中のシリーズのカードに置く × のボタンの処理で、置かなければ null。
+   * 選択中のシリーズのカードを押したときに選択を外す処理で、押せないカードにするなら null。
    * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
    */
   onDeselect: (() => boolean) | null;
@@ -68,11 +67,7 @@ export default function ContemporarySeriesSection({
         selectedSeries={selectedSeries}
         hoveredRange={hoveredRange}
         isSelectedCardSticky={isSelectedCardSticky}
-        selectedAction={
-          onDeselect !== null && (
-            <SeriesDeselectButton onDeselect={onDeselect} />
-          )
-        }
+        onDeselect={onDeselect}
       >
         {contemporarySeries.length > 0 && (
           // 別のシリーズへ移ったときは並び替えでないので、行を前の位置から滑らせずに描き直す。

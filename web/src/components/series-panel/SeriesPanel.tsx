@@ -24,7 +24,7 @@ type SeriesPanelProps = SeriesListValues & {
   contemporary: ContemporaryTimelineValues | null;
   onSelect: (seriesId: string) => void;
   /**
-   * 年表の選択中のシリーズのカードに置く × のボタンの処理。
+   * 年表の選択中のシリーズのカードを押したときに選択を外す処理。
    * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
    */
   onDeselect: () => boolean;

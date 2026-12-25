@@ -23,8 +23,8 @@ type ZoomedEraSliderProps = EraScale & {
    * false なら、カードの上端の横棒だけを留める。
    */
   isSelectedCardSticky: boolean;
-  /** 下段の選択中のシリーズの右端に置く操作。 */
-  selectedAction: ReactNode;
+  /** 下段の選択中のシリーズのカードを押したときに選択を外す処理で、押せないカードにするなら null。 */
+  onDeselect: (() => boolean) | null;
   /**
    * 下段の選択中のシリーズの下に並べる中身。
    * 年の縦線がすき間に見え、横棒を目盛りと揃えられるよう、下段の横幅いっぱいに置く。
@@ -44,7 +44,7 @@ export default function ZoomedEraSlider({
   selectedSeries,
   hoveredRange,
   isSelectedCardSticky,
-  selectedAction,
+  onDeselect,
   children,
 }: ZoomedEraSliderProps) {
   const plotRef = useRef<HTMLDivElement>(null);
@@ -66,7 +66,7 @@ export default function ZoomedEraSlider({
   const selectedCard = (
     <SelectedSeriesCard
       title={selectedSeries.title}
-      action={selectedAction}
+      onDeselect={onDeselect}
       barRef={barRef}
       cardRef={cardRef}
     />

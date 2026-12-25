@@ -312,7 +312,7 @@ describe("SeriesPanel", () => {
         onSelect={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "選択を解除" }));
+    fireEvent.click(screen.getByRole("button", { name: /の選択を解除$/ }));
 
     expect(onDeselect).toHaveBeenCalledOnce();
   });
