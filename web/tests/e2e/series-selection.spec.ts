@@ -233,7 +233,7 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
   await expect(band).toHaveCSS("opacity", "0");
 });
 
-test("年表を下まで読み進めても、era の帯と目盛りと選択中のシリーズのカードがパネルの上に残る", async ({
+test("年表を下まで読み進めても、era の帯と目盛りと選択中のシリーズのカードがパネルの上に残り、カードの下に隠れ始めた行だけが薄くなる", async ({
   page,
 }) => {
   await page
@@ -264,4 +264,10 @@ test("年表を下まで読み進めても、era の帯と目盛りと選択中�
   expect(rowBox?.y).toBeGreaterThan(
     (cardBox?.y ?? Number.NaN) + (cardBox?.height ?? Number.NaN),
   );
+  await expect(card).toHaveCSS("opacity", "1");
+  await expect(lastRow).toHaveCSS("opacity", "1");
+
+  await expect(
+    section.locator("[data-timeline-row][data-clipping]").last(),
+  ).toHaveCSS("opacity", "0.18");
 });

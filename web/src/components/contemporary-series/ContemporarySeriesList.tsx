@@ -60,7 +60,7 @@ export default function ContemporarySeriesList({
               onHoverChange(series.timeRange);
             }
           }}
-          // 上端に留まる横棒の下に隠れ始めた行は、次の行の横棒と紛れないよう薄くする。
+          // 上端に留まる要素の下に隠れ始めた行は、途中で切れて見えないよう薄くする。
           className="transition-opacity duration-140 data-clipping:opacity-18 motion-reduce:transition-none"
         >
           <ContemporarySeriesItem

@@ -52,11 +52,13 @@ export default function ZoomedEraSlider({
   const plotRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const stickyCardRef = useRef<HTMLDivElement>(null);
 
   useStuckBar({
     plotRef,
     barRef,
     cardRef,
+    coverRef: isSelectedCardSticky ? stickyCardRef : barRef,
     selectedSeriesId: selectedSeries.id,
   });
 
@@ -87,7 +89,8 @@ export default function ZoomedEraSlider({
       <div
         ref={cardRef}
         data-selected-card
-        className="relative flex items-center gap-2 rounded-lg border border-selected-rule bg-selected-fill pt-2 pr-1.5 pb-1 pl-3.5 text-[0.9rem] leading-6 font-bold text-heading"
+        // 横棒だけが留まって角の丸みが取れるのと同時に、隠れ始めた行と同じ薄さにする。
+        className="relative flex transition-opacity duration-140 data-clipping:opacity-18 motion-reduce:transition-none items-center gap-2 rounded-lg border border-selected-rule bg-selected-fill pt-2 pr-1.5 pb-1 pl-3.5 text-[0.9rem] leading-6 font-bold text-heading"
       >
         <span data-appear-on-select className="min-w-0 grow truncate py-0.5">
           {selectedSeries.title}
@@ -176,7 +179,10 @@ export default function ZoomedEraSlider({
         <TimelineGrid {...grid} />
         {isSelectedCardSticky ? (
           // 下を通る行がカードの角や透けた地から見えないよう、不透明な地を敷き、隠れた縦線と帯を描き直す。
-          <div className="sticky top-[calc(var(--sticky-top,0rem)+var(--timeline-head-height))] z-2 -mb-1 flex flex-col gap-2 bg-paper pt-0.5 pb-1">
+          <div
+            ref={stickyCardRef}
+            className="sticky top-[calc(var(--sticky-top,0rem)+var(--timeline-head-height))] z-2 -mb-1 flex flex-col gap-2 bg-paper pt-0.5 pb-1"
+          >
             <TimelineGrid {...grid} />
             {selectedCard}
           </div>

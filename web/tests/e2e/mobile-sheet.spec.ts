@@ -1471,7 +1471,7 @@ test("タップの後にブラウザがマウスの動きも送って年表の�
   });
 });
 
-test("同じ時代の年表を 2 行目の途中まで読み進めると、era の帯と目盛りと選択中の横棒がタブの行の下に留まり、隠れ始めた行だけが薄くなる", async ({
+test("同じ時代の年表を 2 行目の途中まで読み進めると、era の帯と目盛りと選択中の横棒がタブの行の下に留まり、選択中のカードと隠れ始めた行だけが薄くなる", async ({
   page,
 }) => {
   const { width } = getViewport(page);
@@ -1496,7 +1496,10 @@ test("同じ時代の年表を 2 行目の途中まで読み進めると、era �
     const bar = detailSheet.locator("[data-selected-bar]");
     const rows = detailSheet.locator("[data-timeline-row]");
 
+    const card = detailSheet.locator("[data-selected-card]");
+
     await expect(bar).not.toHaveAttribute("data-stuck");
+    await expect(card).toHaveCSS("opacity", "1");
 
     // タブを押した後のスクロールの動きが残っている間は位置を上書きされるので、2 行目が横棒に掛かるまで繰り返す。
     await expect(async () => {
@@ -1515,6 +1518,7 @@ test("同じ時代の年表を 2 行目の途中まで読み進めると、era �
     }).toPass();
 
     await expect(bar).toHaveAttribute("data-stuck");
+    await expect(card).toHaveCSS("opacity", "0.18");
     await expect(rows.nth(2)).not.toHaveAttribute("data-clipping");
 
     const tabsRect = await getRect(tabs);
