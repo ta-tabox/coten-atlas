@@ -229,7 +229,7 @@ describe("SeriesDetailCard", () => {
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
-    ).toEqual(["ヨーロッパ", "集団", "戦争"]);
+    ).toEqual(["ヨーロッパ", "#集団", "#戦争"]);
   });
 
   it("region が地域なしのシリーズは、region の札を出さず tags の札だけを出す", () => {
@@ -250,7 +250,7 @@ describe("SeriesDetailCard", () => {
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
-    ).toEqual(["経済", "概念史"]);
+    ).toEqual(["#経済", "#概念史"]);
     expect(screen.queryByText("地域なし")).toBeNull();
   });
 

@@ -12,7 +12,7 @@
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d8e0ea;
-  /* タブ・札・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
+  /* タブ・ボタン・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
   /* 年表の上段の時代の帯の地。選択中の期間の色より目立たないよう `--color-fill` より薄くする。 */
   --color-fill-subtle: color-mix(
