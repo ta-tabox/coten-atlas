@@ -8,6 +8,7 @@ import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
+import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 import {
   ANCHOR_UNLOCATED,
   type Series,
@@ -60,8 +61,7 @@ const CONTEMPORARY = {
   adjacentSeries: { before: null, after: null },
   eras: [{ id: "ancient", label: "古代", start: -800, end: 550 }],
   presentEnd: 2026,
-  onDeselect: () => true,
-} satisfies ComponentProps<typeof SeriesPanel>["contemporary"];
+} satisfies ContemporaryTimelineValues;
 
 /** 選択中に、タグの絞り込みの列の代わりに出す文。 */
 const PAUSED_NOTE = "タグの絞り込みは、選択を解除すると戻ります。";
@@ -76,6 +76,7 @@ function onMapSection(): HTMLElement {
  * `contemporary` を渡さなければ、年表でなく一覧を出す。
  * 横断テーマの props を渡さなければ、横断テーマのシリーズを持たない、地図に出ているシリーズの区画を出す一覧にし、タブを押しても何もしない。
  * `isCollapsible` を渡さなければ、一覧を閉じるボタンを出す。
+ * `onDeselect` を渡さなければ、× の押下を受けて何もしない。
  * タグの列は閉じた状態から始める。
  */
 function OpenableSeriesPanel({
@@ -84,6 +85,7 @@ function OpenableSeriesPanel({
   isCrossThemeOpen = false,
   onCrossThemeOpenChange = () => {},
   isCollapsible = true,
+  onDeselect = () => true,
   ...props
 }: Omit<
   ComponentProps<typeof SeriesPanel>,
@@ -94,14 +96,16 @@ function OpenableSeriesPanel({
   | "isCrossThemeOpen"
   | "onCrossThemeOpenChange"
   | "isCollapsible"
+  | "onDeselect"
   | "isTagFilterOpen"
   | "onTagFilterOpenChange"
 > & {
-  contemporary?: ComponentProps<typeof SeriesPanel>["contemporary"];
+  contemporary?: ContemporaryTimelineValues | null;
   crossThemeSeries?: Series[];
   isCrossThemeOpen?: boolean;
   onCrossThemeOpenChange?: (isOpen: boolean) => void;
   isCollapsible?: boolean;
+  onDeselect?: () => boolean;
 }) {
   const [isOpen, setIsOpen] = useState(true);
   const [isTagFilterOpen, setIsTagFilterOpen] = useState(false);
@@ -116,6 +120,7 @@ function OpenableSeriesPanel({
       isCrossThemeOpen={isCrossThemeOpen}
       onCrossThemeOpenChange={onCrossThemeOpenChange}
       isCollapsible={isCollapsible}
+      onDeselect={onDeselect}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
     />
@@ -299,7 +304,8 @@ describe("SeriesPanel", () => {
 
     render(
       <OpenableSeriesPanel
-        contemporary={{ ...CONTEMPORARY, onDeselect }}
+        contemporary={CONTEMPORARY}
+        onDeselect={onDeselect}
         seriesOnMap={SERIES_ON_MAP}
         selectedSeriesId={SPARTA.id}
         {...TAG_FILTER_PROPS}

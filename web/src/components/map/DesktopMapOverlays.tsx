@@ -64,7 +64,6 @@ export default function DesktopMapOverlays({
           adjacentSeries: detail.adjacentSeries,
           eras: eraSliderValues.eras,
           presentEnd: eraSliderValues.presentEnd,
-          onDeselect,
         }
       : null;
 
@@ -85,6 +84,7 @@ export default function DesktopMapOverlays({
           contemporary={contemporary}
           onCrossThemeOpenChange={onCrossThemeOpenChange}
           onSelect={onSelect}
+          onDeselect={onDeselect}
           isOpen={isPanelOpen}
           onOpenChange={onPanelOpenChange}
           // 横断テーマのモードの間は地図を動かさないので、一覧パネルと詳細カードを閉じて地図を広げる操作を出さない。

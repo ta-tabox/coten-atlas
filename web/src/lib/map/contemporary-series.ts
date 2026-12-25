@@ -7,6 +7,7 @@
  * 割合は並べるためだけに使い、呼び出し側へ返さない。
  */
 
+import type { EraScale } from "@/lib/era/scale";
 import { getOverlapYears } from "@/lib/era/window";
 import {
   isTimedSeries,
@@ -92,6 +93,13 @@ export type ContemporarySeriesValues = {
   /** `contemporarySeries` が空のときに代わりに出す、前後で最も近いシリーズ。 */
   adjacentSeries: AdjacentSeries;
 };
+
+/** 選択中のシリーズの期間の年表に、同じ時代のシリーズを並べて描くための値。 */
+export type ContemporaryTimelineValues = ContemporarySeriesValues &
+  EraScale & {
+    /** 期間を年表の横幅にするので、時期を持つシリーズに限る。 */
+    selectedSeries: TimedSeries;
+  };
 
 /**
  * 選択中のシリーズと年が重ならないシリーズのうち、選択中のシリーズより前に終わる最も近いもの（`before`）と、後に始まる最も近いもの（`after`）を返す。

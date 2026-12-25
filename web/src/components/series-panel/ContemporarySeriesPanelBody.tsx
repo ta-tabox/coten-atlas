@@ -3,19 +3,22 @@
  * 年表そのものは `ContemporarySeriesSection` が描き、`ContemporarySeriesPanelBody` は区画の名前とスクロールの枠だけを持つ。
  */
 
-import type { ComponentProps } from "react";
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import ScrollFrame from "@/components/shared/ScrollFrame";
+import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
+
+type ContemporarySeriesPanelBodyProps = ContemporaryTimelineValues & {
+  onSelect: (seriesId: string) => void;
+  /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
+  onDeselect: () => boolean;
+};
 
 /**
  * 縦にスクロールする枠の中に年表を置き、選択が別のシリーズへ移ると先頭へ戻す。
  * 区画の名前は画面に出さずに読み上げだけに使う。
  */
 export default function ContemporarySeriesPanelBody(
-  props: Omit<
-    ComponentProps<typeof ContemporarySeriesSection>,
-    "isSelectedCardSticky"
-  >,
+  props: ContemporarySeriesPanelBodyProps,
 ) {
   return (
     <section

@@ -11,22 +11,19 @@ import ContemporarySeriesList from "@/components/contemporary-series/Contemporar
 import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggle";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
 import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
-import type { EraScale } from "@/lib/era/scale";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
-import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
+import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
+import type { SeriesTimeRange } from "@/lib/schema/series";
 
-type ContemporarySeriesSectionProps = ContemporarySeriesValues &
-  EraScale & {
-    selectedSeries: TimedSeries;
-    onSelect: (seriesId: string) => void;
-    /**
-     * 選択中のシリーズのカードに置く × のボタンの処理で、置かなければ null。
-     * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
-     */
-    onDeselect: (() => boolean) | null;
-    /** スクロールしても、選択中のシリーズのカードを上端に留めるか。 */
-    isSelectedCardSticky: boolean;
-  };
+type ContemporarySeriesSectionProps = ContemporaryTimelineValues & {
+  onSelect: (seriesId: string) => void;
+  /**
+   * 選択中のシリーズのカードに置く × のボタンの処理で、置かなければ null。
+   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   */
+  onDeselect: (() => boolean) | null;
+  /** スクロールしても、選択中のシリーズのカードを上端に留めるか。 */
+  isSelectedCardSticky: boolean;
+};
 
 /**
  * `contemporarySeries` の全件を、ズームした era スライダーの年表の中に、選択中のシリーズに続けて並べ、年表の上に並べる順のトグルを出す。

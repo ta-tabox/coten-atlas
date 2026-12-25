@@ -8,7 +8,7 @@
  * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
  */
 
-import { type ComponentProps, useId } from "react";
+import { useId } from "react";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
@@ -17,14 +17,17 @@ import SeriesPanelTagFilterSwitch from "@/components/series-panel/SeriesPanelTag
 import { usePanelBodyMotion } from "@/components/series-panel/use-panel-body-motion";
 import CollapseButton from "@/components/shared/CollapseButton";
 import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
+import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 
 type SeriesPanelProps = SeriesListValues & {
   /** 一覧の代わりに出す同じ時代のシリーズの年表の値で、一覧を出すなら null。 */
-  contemporary: Omit<
-    ComponentProps<typeof ContemporarySeriesPanelBody>,
-    "onSelect"
-  > | null;
+  contemporary: ContemporaryTimelineValues | null;
   onSelect: (seriesId: string) => void;
+  /**
+   * 年表の選択中のシリーズのカードに置く × のボタンの処理。
+   * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
+   */
+  onDeselect: () => boolean;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   /**
    * 一覧を開いているか。
@@ -47,6 +50,7 @@ export default function SeriesPanel({
   onOpenChange,
   isCollapsible,
   onSelect,
+  onDeselect,
   ...list
 }: SeriesPanelProps) {
   const titleId = useId();
@@ -104,6 +108,7 @@ export default function SeriesPanel({
             <ContemporarySeriesPanelBody
               {...contemporary}
               onSelect={onSelect}
+              onDeselect={onDeselect}
             />
           )}
         </div>
