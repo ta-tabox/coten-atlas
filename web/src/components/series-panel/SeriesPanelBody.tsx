@@ -28,36 +28,36 @@ export default function SeriesPanelBody({
   onSelect,
   selectedTags,
 }: SeriesPanelBodyProps) {
-  return (
-    <ScrollFrame className="flex flex-col gap-3 px-2 pt-2 pb-1">
-      {isCrossThemeOpen ? (
-        <>
-          <p className="px-2 text-[0.8125rem] text-ink-muted">
-            場所や時代をまたいで、一つのテーマの歴史をたどるシリーズです。
-          </p>
-          <SeriesPanelSection
-            sectionKey="cross-theme"
-            label="横断テーマ"
-            seriesList={crossThemeSeries}
-            emptyNote={`横断テーマに、${formatTagCondition(selectedTags)}ものはありません。`}
-            selectedSeriesId={selectedSeriesId}
-            onSelect={onSelect}
-          />
-        </>
-      ) : (
-        <SeriesPanelSection
-          sectionKey="on-map"
-          label="地図に出ているシリーズ"
-          seriesList={seriesOnMap}
-          emptyNote={
+  const section = {
+    selectedSeriesId,
+    onSelect,
+    ...(isCrossThemeOpen
+      ? {
+          sectionKey: "cross-theme",
+          label: "横断テーマ",
+          seriesList: crossThemeSeries,
+          emptyNote: `横断テーマに、${formatTagCondition(selectedTags)}ものはありません。`,
+        }
+      : {
+          sectionKey: "on-map",
+          label: "地図に出ているシリーズ",
+          seriesList: seriesOnMap,
+          emptyNote:
             selectedTags.length === 0
               ? "この時代に地図に出ているシリーズはありません。"
-              : `この時代に地図に出ているシリーズに、${formatTagCondition(selectedTags)}ものはありません。`
-          }
-          selectedSeriesId={selectedSeriesId}
-          onSelect={onSelect}
-        />
+              : `この時代に地図に出ているシリーズに、${formatTagCondition(selectedTags)}ものはありません。`,
+        }),
+  };
+
+  return (
+    <ScrollFrame className="flex flex-col gap-3 px-2 pt-2 pb-1">
+      {isCrossThemeOpen && (
+        <p className="px-2 text-[0.8125rem] text-ink-muted">
+          場所や時代をまたいで、一つのテーマの歴史をたどるシリーズです。
+        </p>
       )}
+      {/* モードごとに別の区画を描くと、シリーズの列が作り直されて行の現れる動きが付かないので、一つの区画の中身を替える。 */}
+      <SeriesPanelSection {...section} />
     </ScrollFrame>
   );
 }

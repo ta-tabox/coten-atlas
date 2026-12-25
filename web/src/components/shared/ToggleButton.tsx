@@ -22,12 +22,17 @@ type ToggleButtonProps = {
    * 省くと `medium` になる。
    */
   size?: "small" | "medium";
+  /**
+   * 選んでいる間に白い背景を持つか。
+   * 省くと持ち、使う側がボタンの奥に背景を描くときは false を渡す。
+   */
+  hasBackground?: boolean;
   /** 選んでいないボタンを押したときだけ呼ぶ。 */
   onPress: () => void;
 };
 
 /**
- * 名前と件数を並べたボタンを描き、選んでいる間は白地にして、件数があれば太字の色で示す。
+ * 名前と件数を並べたボタンを描き、選んでいる間は、文字と件数の色を変え、`hasBackground` なら白い背景も付ける。
  * 選んでいないボタンを押すと、`onPress` を呼び、押した位置から波を出す。
  */
 export default function ToggleButton({
@@ -35,6 +40,7 @@ export default function ToggleButton({
   count,
   isSelected,
   size = "medium",
+  hasBackground = true,
   onPress,
 }: ToggleButtonProps) {
   const { ripple, startRipple, clearRipple } = usePressRipple();
@@ -53,7 +59,7 @@ export default function ToggleButton({
       type="button"
       aria-pressed={isSelected}
       onClick={press}
-      className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${size === "small" ? "h-6 text-[0.75rem] aria-pressed:font-bold" : "h-6.5 text-[0.8125rem] font-medium"} ${isSelected ? "bg-paper text-heading shadow-sm" : "text-ink-muted hover:text-ink"}`}
+      className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-full px-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${size === "small" ? "h-6 text-[0.75rem] aria-pressed:font-bold" : "h-6.5 text-[0.8125rem] font-medium"} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"} ${isSelected && hasBackground ? "bg-paper shadow-sm" : ""}`}
     >
       {label}
       {count !== null && (

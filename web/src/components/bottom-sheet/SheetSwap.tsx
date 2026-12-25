@@ -16,11 +16,10 @@ import {
   type ReactNode,
   useContext,
   useEffect,
-  useLayoutEffect,
-  useRef,
   useState,
 } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
+import { useLastChildren } from "@/components/motion/use-last-children";
 
 /**
  * 枠の中のシートを出しているかと、段の高さの代わりにシートへ渡す `height` の値。
@@ -69,15 +68,7 @@ export default function SheetSwap({
   children,
 }: SheetSwapProps) {
   const [phase, setPhase] = useState<RisePhase>("parked");
-
-  // 中身が null になった描画では、下へ戻る動きの間に中身が消えないよう、前の描画の中身を描く。
-  const lastChildren = useRef(children);
-
-  useLayoutEffect(() => {
-    if (children !== null) {
-      lastChildren.current = children;
-    }
-  });
+  const shownChildren = useLastChildren(children);
 
   // 隠すと決めた描画から、高さ 0 へ縮め始める。
   // 動きを減らす設定では縮める動きが終わった合図（`transitionend`）が来ないので、縮める途中を経ずに待つ状態へ移す。
@@ -113,7 +104,7 @@ export default function SheetSwap({
         }}
         className="absolute inset-x-0 bottom-0"
       >
-        {children ?? lastChildren.current}
+        {shownChildren}
       </div>
     </SheetSwapContext>
   );

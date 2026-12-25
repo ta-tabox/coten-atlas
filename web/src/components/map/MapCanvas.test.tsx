@@ -2438,10 +2438,29 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
     expect(bottomSheetProps().stage).toBe("full");
   });
 
-  it("トグルの「地図」でモードから出ると、モードに入る前の段によらず、シートを era の段にする", async () => {
+  it("トグルの「地図」でモードから出ると、モードの中で段を変えていても、シートをモードに入る前の段へ戻す", async () => {
     await renderMapCanvas();
     act(() => bottomSheetProps().onStageChange("list"));
     pressSheetModeToggle(true);
+    act(() => bottomSheetProps().onStageChange("era"));
+    pressSheetModeToggle(false);
+
+    expect(bottomSheetProps().stage).toBe("list");
+  });
+
+  it("モードの中で段を変えてから出て入り直すと、シートを full の段にする", async () => {
+    await renderMapCanvas();
+    pressSheetModeToggle(true);
+    act(() => bottomSheetProps().onStageChange("list"));
+    pressSheetModeToggle(false);
+    pressSheetModeToggle(true);
+
+    expect(bottomSheetProps().stage).toBe("full");
+  });
+
+  it("位置なしのシリーズの URL で開いてからモードを出ると、シートを era の段にする", async () => {
+    window.history.replaceState(null, "", "/?series=okane-no-rekishi");
+    await renderMapCanvas();
     pressSheetModeToggle(false);
 
     expect(bottomSheetProps().stage).toBe("era");

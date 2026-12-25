@@ -7,6 +7,7 @@
  */
 
 import type { ComponentProps } from "react";
+import SeriesListModeBackground from "@/components/series-panel/SeriesListModeBackground";
 import type SeriesListModeTabs from "@/components/series-panel/SeriesListModeTabs";
 import ToggleButton from "@/components/shared/ToggleButton";
 
@@ -20,18 +21,24 @@ export default function SeriesListModeToggle({
   return (
     <div
       data-mode-switch
-      className="flex w-fit rounded-control bg-fill p-px font-body"
+      className="relative isolate grid w-fit grid-cols-[auto_auto] rounded-control bg-fill p-px font-body"
     >
+      <SeriesListModeBackground
+        isCrossThemeOpen={isCrossThemeOpen}
+        className="rounded-full"
+      />
       <ToggleButton
         label="地図"
         count={seriesOnMapCount}
         isSelected={!isCrossThemeOpen}
+        hasBackground={false}
         onPress={() => onCrossThemeOpenChange(false)}
       />
       <ToggleButton
         label="横断テーマ"
         count={crossThemeCount}
         isSelected={isCrossThemeOpen}
+        hasBackground={false}
         onPress={() => onCrossThemeOpenChange(true)}
       />
     </div>

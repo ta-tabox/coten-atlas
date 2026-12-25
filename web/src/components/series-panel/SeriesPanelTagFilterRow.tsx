@@ -18,7 +18,6 @@ type SeriesPanelTagFilterRowProps = Pick<
   | "onSelectedTagsChange"
   | "isTagFilterOpen"
   | "onTagFilterOpenChange"
-  | "isCrossThemeOpen"
   | "selectedSeriesId"
 >;
 
@@ -33,7 +32,6 @@ export default function SeriesPanelTagFilterRow({
   onSelectedTagsChange,
   isTagFilterOpen,
   onTagFilterOpenChange,
-  isCrossThemeOpen,
   selectedSeriesId,
 }: SeriesPanelTagFilterRowProps) {
   const isFiltering = selectedTags.length > 0;
@@ -61,7 +59,6 @@ export default function SeriesPanelTagFilterRow({
         tags={tags}
         selectedTags={selectedTags}
         onSelectedTagsChange={changeTagsAfterPress}
-        isCrossThemeOpen={isCrossThemeOpen}
       />
     </div>
   );

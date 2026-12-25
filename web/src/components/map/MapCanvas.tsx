@@ -132,9 +132,7 @@ export default function MapCanvas({
 
   // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅の一覧のシートを `full` の段にする。
   // 一覧のシートの段は詳細のシートを出している間も保ち、詳細を閉じたときに同じ段で戻す。
-  const listSheet = useListSheet(
-    isCrossThemeOpen ? SHEET_STAGE.full : SHEET_STAGE.era,
-  );
+  const listSheet = useListSheet(isCrossThemeOpen);
   const [detailSheetStage, setDetailSheetStage] = useState<SheetStage>(
     SHEET_STAGE.list,
   );
@@ -237,7 +235,7 @@ export default function MapCanvas({
    * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅では詳細のシートを `list` の段で開き、ヘッダーと `list` の段のシートの間の中央へ移す。
    *
    * 位置なしのシリーズを選ぶと横断テーマのモードに入り、代表点を持つシリーズを選ぶとモードから出る。
-   * モードに出入りしたときだけ、スマホの幅の一覧のシートを、モードに入るなら `full`、出るなら `era` の段にして、詳細を閉じたときの戻り先にする。
+   * モードに入ったときは、スマホの幅の一覧のシートを `full` の段にして、詳細を閉じたときの戻り先にする。
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズ・ブラウザの戻るのどこから選んでも、この関数だけを呼ぶ。
    */
@@ -252,10 +250,10 @@ export default function MapCanvas({
 
     if (!isDesktop) {
       setDetailSheetStage(SHEET_STAGE.list);
+    }
 
-      if (isUnlocated !== isCrossThemeOpen) {
-        listSheet.changeStage(isUnlocated ? SHEET_STAGE.full : SHEET_STAGE.era);
-      }
+    if (isUnlocated && !isCrossThemeOpen) {
+      listSheet.expandCrossTheme();
     }
 
     const anchor =
@@ -328,7 +326,7 @@ export default function MapCanvas({
   /**
    * 選択を外し、`isOpen` が true なら横断テーマのモードに入り、false ならモードから出る。
    * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `full` の段にして横断テーマの一覧を見せる。
-   * モードから出るときは、スマホの幅のシートを、選択が無いときの最初の段（`era`）へ戻す。
+   * モードから出ると、スマホの幅のシートは、モードに入る前の段に戻る。
    */
   function changeCrossThemeOpen(isOpen: boolean): void {
     if (selectedSeriesId !== null) {
@@ -338,17 +336,12 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isOpen);
 
     if (!isOpen) {
-      listSheet.changeStage(SHEET_STAGE.era);
-
       return;
     }
 
     overlap.close();
     hover.clear();
-
-    if (!isDesktop) {
-      listSheet.changeStage(SHEET_STAGE.full);
-    }
+    listSheet.expandCrossTheme();
   }
 
   /** 候補の一覧の行で選んだシリーズを選択し、候補の一覧を閉じる。 */
