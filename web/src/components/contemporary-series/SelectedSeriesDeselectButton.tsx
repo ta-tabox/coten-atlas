@@ -19,7 +19,7 @@ type SelectedSeriesDeselectButtonProps = {
 
 /**
  * `children` と × を並べ、押すと `onDeselect` を呼び、受けたときだけ押した位置から波を出す。
- * × は、カードのどこにマウスを載せても、`Button` の三つ目の種類と同じように丸い地を出す。
+ * カードのどこにマウスを載せても、`Button` の三つ目の種類と同じように × の丸い地を出す。
  */
 export default function SelectedSeriesDeselectButton({
   onDeselect,
@@ -42,7 +42,10 @@ export default function SelectedSeriesDeselectButton({
       {children}
       <span className="sr-only">の選択を解除</span>
       {/* カードの地が赤いので、× の地はグレーでなく同じ赤を濃くした色にする。 */}
-      <span className="flex size-7.5 flex-none items-center justify-center rounded-full transition-colors duration-150 group-hover:bg-selected/10 group-active:bg-selected/18 group-active:duration-0 motion-reduce:transition-none">
+      <span
+        data-deselect-mark
+        className="flex size-7.5 flex-none items-center justify-center rounded-full transition-colors duration-150 group-hover:bg-selected/10 group-active:bg-selected/18 group-active:duration-0 motion-reduce:transition-none"
+      >
         <CloseIcon className="size-4" />
       </span>
       <PressRipple origin={ripple} onEnd={clearRipple} />
