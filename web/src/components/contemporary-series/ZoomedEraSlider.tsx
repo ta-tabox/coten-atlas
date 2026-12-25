@@ -111,6 +111,7 @@ export default function ZoomedEraSlider({
           <div
             aria-hidden="true"
             data-testid="zoomed-era-years"
+            data-timeline-years
             className="relative flex h-5.5 items-center justify-between text-[0.625rem] text-ink-muted tabular-nums"
           >
             <span>{formatYearWithoutUnit(frame.start)}</span>

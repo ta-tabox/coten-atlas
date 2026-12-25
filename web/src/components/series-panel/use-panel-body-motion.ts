@@ -2,7 +2,7 @@
 
 /**
  * 一覧パネルの中身が替わったときに、押したシリーズの行を、年表の選択中のシリーズのカードの位置まで滑らせるフックを置く。
- * 例: 年表の 5 行目を押すと、新しい年表のカードが 5 行目のあった位置から一番上へ動き、ほかの要素は薄い色から現れる。
+ * 例: 年表の 5 行目を押すと、新しい年表のカードが 5 行目のあった位置から一番上へ動きながら上端の横棒を左右へ広げ、ほかの要素は薄い色から現れる。
  * 何を中身にするかと、並べ替えたときの行の動きは持たない。
  */
 
@@ -16,8 +16,23 @@ import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { REORDER_MS } from "@/components/motion/use-reorder-motion";
 import { EASE_TAP } from "@/lib/motion/tokens";
 
-/** 押したシリーズの行と、押したときの画面の上での位置（px）。 */
-type PressedRow = { seriesId: string; x: number; y: number };
+/** 滑り終えたカードの中に、ボタンが現れる時間（ミリ秒）。 */
+const ACTION_APPEAR_MS = 150;
+
+/**
+ * 押したシリーズの行の、押したときの画面の上での位置（px）と、行の両端から横棒の両端までの距離の、行の幅に対する割合。
+ * 横棒の無い一覧の行では、行の中央の幅 0 の横棒とみなす。
+ */
+type PressedRow = {
+  seriesId: string;
+  x: number;
+  y: number;
+  barLeft: number;
+  barRight: number;
+};
+
+/** 年表の中の、選択中のシリーズのカードと、その上端の横棒と、年の目盛り。 */
+type SelectedElements = { card: Element; bar: Element; years: Element };
 
 /**
  * `element` を薄い色から、もとの透明度まで現す。
@@ -49,10 +64,19 @@ function appearAround(frame: Element, moving: readonly Element[]): void {
   }
 }
 
-/** 選択中のシリーズのカード（`card`）と横棒（`bar`）を、行を押した位置（`from`）から今の位置へ滑らせる。 */
-function slideFrom(from: PressedRow, card: Element, bar: Element): void {
+/**
+ * 選択中のシリーズのカードを、行を押した位置（`pressed`）から今の位置へ滑らせる。
+ * 滑る間に、カードの上端の横棒と年の目盛りを、押した行の横棒の範囲から左右へ同時に広げ、横棒の幅が年表の全体に当たることを示す。
+ * カードの中のボタンは、滑る間に押されないよう、滑り終えてから現す。
+ */
+function slideSelected(
+  pressed: PressedRow,
+  { card, bar, years }: SelectedElements,
+): void {
   const { x, y } = card.getBoundingClientRect();
-  const before = `translate(${from.x - x}px, ${from.y - y}px)`;
+  const from = `translate(${pressed.x - x}px, ${pressed.y - y}px)`;
+  const narrow = `inset(0 ${pressed.barRight * 100}% 0 ${pressed.barLeft * 100}%)`;
+  const wide = "inset(0 0% 0 0%)";
   const timing = { duration: REORDER_MS, easing: EASE_TAP };
   // カードの地は透けているので、動く間だけ不透明な地に重ねて、通り過ぎる行の文字と重ねない。
   const cover = {
@@ -64,12 +88,26 @@ function slideFrom(from: PressedRow, card: Element, bar: Element): void {
 
   card.animate?.(
     [
-      { transform: before, ...cover },
+      { transform: from, ...cover },
       { transform: "none", ...cover },
     ],
     timing,
   );
-  bar.animate?.([{ transform: before }, { transform: "none" }], timing);
+  bar.animate?.(
+    [
+      { transform: from, clipPath: narrow },
+      { transform: "none", clipPath: wide },
+    ],
+    timing,
+  );
+  years.animate?.([{ clipPath: narrow }, { clipPath: wide }], timing);
+  card
+    .querySelector("button")
+    ?.animate?.([{ opacity: 0, visibility: "hidden", offset: 0 }], {
+      delay: REORDER_MS,
+      duration: ACTION_APPEAR_MS,
+      fill: "backwards",
+    });
 }
 
 /**
@@ -104,15 +142,21 @@ export function usePanelBodyMotion(bodyKey: string): {
 
     const card = frame.querySelector("[data-selected-card]");
     const bar = frame.querySelector("[data-selected-bar]");
+    const years = frame.querySelector("[data-timeline-years]");
 
-    if (pressed?.seriesId !== bodyKey || card === null || bar === null) {
+    if (
+      pressed?.seriesId !== bodyKey ||
+      card === null ||
+      bar === null ||
+      years === null
+    ) {
       appearAround(frame, []);
 
       return;
     }
 
-    slideFrom(pressed, card, bar);
-    appearAround(frame, [card, bar]);
+    slideSelected(pressed, { card, bar, years });
+    appearAround(frame, [card, bar, years]);
   }, [bodyKey]);
 
   /** 押された行の位置を、中身が替わる前に覚える。 */
@@ -126,9 +170,18 @@ export function usePanelBodyMotion(bodyKey: string): {
       return;
     }
 
-    const { x, y } = row.getBoundingClientRect();
+    const { x, y, left, right, width } = row.getBoundingClientRect();
+    const bar = row
+      .querySelector("[data-timeline-bar]")
+      ?.getBoundingClientRect();
 
-    pressedRow.current = { seriesId: row.dataset.reorderKey ?? "", x, y };
+    pressedRow.current = {
+      seriesId: row.dataset.reorderKey ?? "",
+      x,
+      y,
+      barLeft: bar === undefined ? 0.5 : (bar.left - left) / width,
+      barRight: bar === undefined ? 0.5 : (right - bar.right) / width,
+    };
   }
 
   return { frameRef, onClickCapture };
