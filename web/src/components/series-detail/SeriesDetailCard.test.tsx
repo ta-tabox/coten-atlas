@@ -320,7 +320,7 @@ describe("SeriesDetailCard", () => {
     );
   });
 
-  it("配信リンクを持たない回の行も、title 属性を持たず、全文の題号を読み上げの文に持つ", () => {
+  it("配信リンクを持たない回の行も、title 属性を持たず、全文の題号を読み上げの名前に持つ", () => {
     const row = renderEpisodeRow(
       [
         toFixtureEpisode({
@@ -333,8 +333,9 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(row.querySelector("[title]")).toBeNull();
-    expect(within(row).getByText("【2-6】最後の王")).toBeInTheDocument();
-    expect(within(row).queryByRole("button")).toBeNull();
+    expect(
+      within(row).getByRole("button", { name: "【2-6】最後の王" }),
+    ).toBeInTheDocument();
   });
 
   it("回の行を押すボタンは、その回の配信リンクの並びを開く先に指す", () => {
@@ -444,6 +445,46 @@ describe("SeriesDetailCard", () => {
         .map((link) => link.getAttribute("href")),
     ).toEqual([SPOTIFY_EPISODE_URL]);
     expect(within(row).queryByText(/Apple Podcasts/)).toBeNull();
+  });
+
+  it("配信リンクを持たない回の行は、リンクを持つ回と同じ見た目の枠を持ち、ヘッドホンのアイコンだけを出さない", () => {
+    const linkedRow = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
+    const unlinkedRow = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-6",
+          title: "【2-6】最後の王",
+          links: {},
+        }),
+      ],
+      "【2-6】最後の王",
+    );
+    const linkedButton = within(linkedRow).getByRole("button");
+    const unlinkedButton = within(unlinkedRow).getByRole("button");
+
+    expect(unlinkedButton.className).toBe(linkedButton.className);
+    expect(linkedButton.querySelector("svg")).not.toBeNull();
+    expect(unlinkedButton.querySelector("svg")).toBeNull();
+  });
+
+  it("配信リンクを持たない回の行を押すボタンは、聴けるリンクが無いことを伝える文を開く先に指す", () => {
+    const row = renderEpisodeRow(
+      [
+        toFixtureEpisode({
+          guid: "sparta-6",
+          title: "【2-6】最後の王",
+          links: {},
+        }),
+      ],
+      "【2-6】最後の王",
+    );
+    const popover = row.querySelector("[data-listen-popover]");
+
+    expect(within(row).getByRole("button")).toHaveAttribute(
+      "popovertarget",
+      popover?.id,
+    );
+    expect(popover).toHaveTextContent("この回を聴けるリンクはありません。");
   });
 
   it("配信リンクを持たない回は、どの基盤も番組ページへ向けず、基盤の名前も出さない", () => {

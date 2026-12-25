@@ -9,6 +9,7 @@ import { type MouseEvent, useId, useRef, useState } from "react";
 import HeadphonesIcon from "@/components/icons/HeadphonesIcon";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import ListenLinks from "@/components/series-detail/ListenLinks";
 import ListenLinksPopover from "@/components/series-detail/ListenLinksPopover";
 import { getEpisodeTitleParts } from "@/lib/format";
 import type { Episode } from "@/lib/schema/episode";
@@ -17,9 +18,9 @@ import { PLATFORMS } from "@/lib/schema/link";
 type EpisodeRowProps = {
   episode: Pick<Episode, "title" | "links">;
   /**
-   * 押した行の配信基盤のリンク（`ListenLinksPopover`）を開く前に呼ぶ。
-   * 返した Promise が true で解決したらリンクを開き、false なら開かない。
-   * リンクは行の画面上の位置に合わせて開くので、行を動かす呼び出し元は、動き終わるまで解決を遅らせる。
+   * 押した行の `ListenLinksPopover` を開く前に呼ぶ。
+   * 返した Promise が true で解決したら開き、false なら開かない。
+   * `ListenLinksPopover` は行の画面上の位置に合わせて開くので、行を動かす呼び出し元は、動き終わるまで解決を遅らせる。
    * 渡さなければ、すぐに開く。
    */
   onBeforeOpenLinks?: () => Promise<boolean>;
@@ -29,7 +30,7 @@ type EpisodeRowProps = {
  * 回の番号を題の左に小さく出し、題号は括弧を外して 2 行で切らずに全文を出す。
  * ブラウザの `title` の吹き出しは出るまでの待ち時間をページから変えられないので、行には `title` 属性を付けず、括弧を残した全文の題号は読み上げ用の文にだけ置く。
  *
- * 配信基盤の URL を 1 つも持たない回は、押しても開くものが無いので、ヘッドホンのアイコンを付けず押せない行にする。
+ * 配信基盤の URL を 1 つも持たない回は、ヘッドホンのアイコンを付けず、押すとリンクの代わりに、聴けるリンクが無いことを伝える文を出す。
  */
 export default function EpisodeRow({
   episode,
@@ -65,8 +66,8 @@ export default function EpisodeRow({
   );
 
   /**
-   * 押した位置から波を出し、配信基盤のリンクを開閉する。
-   * 開く前に待つものが無いときと、開いているリンクを閉じるときは、開閉をブラウザ（`popovertarget`）に任せる。
+   * 押した位置から波を出し、`ListenLinksPopover` を開閉する。
+   * 開く前に待つものが無いときと、開いている `ListenLinksPopover` を閉じるときは、開閉をブラウザ（`popovertarget`）に任せる。
    */
   function press(event: MouseEvent<HTMLButtonElement>): void {
     startRipple(event);
@@ -79,25 +80,17 @@ export default function EpisodeRow({
     void openLinksAfter(onBeforeOpenLinks());
   }
 
-  /** `canOpen` が true で解決したら、配信基盤のリンクを開く。 */
+  /** `canOpen` が true で解決したら、`ListenLinksPopover` を開く。 */
   async function openLinksAfter(canOpen: Promise<boolean>): Promise<void> {
     const shouldOpen = await canOpen;
     const source = rowRef.current;
 
     if (shouldOpen && source !== null) {
-      // 待つ間にもう一度押されても、開いたリンクを閉じないよう、`force` を付ける。
+      // 待つ間にもう一度押されても、開いた `ListenLinksPopover` を閉じないよう、`force` を付ける。
       document
         .getElementById(popoverId)
         ?.togglePopover({ force: true, source });
     }
-  }
-
-  if (!hasLinks) {
-    return (
-      <div className="flex gap-2 border border-transparent py-2 pr-2 pl-1">
-        {content}
-      </div>
-    );
   }
 
   return (
@@ -115,11 +108,18 @@ export default function EpisodeRow({
       </button>
       <ListenLinksPopover
         id={popoverId}
-        episode={episode}
         anchorRef={rowRef}
         isOpen={isOpen}
         onOpenChange={setIsOpen}
-      />
+      >
+        {hasLinks ? (
+          <ListenLinks episode={episode} />
+        ) : (
+          <p className="px-1.5 py-1 text-[0.8rem] text-ink-muted">
+            この回を聴けるリンクはありません。
+          </p>
+        )}
+      </ListenLinksPopover>
     </>
   );
 }
