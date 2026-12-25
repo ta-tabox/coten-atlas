@@ -31,8 +31,8 @@ export default function ContemporarySeriesItem({
     <SeriesSelectButton
       seriesId={series.id}
       onSelect={onSelect}
-      // キーボードで移ったときに、上端に留まるタブ・目盛り・横棒の下へ行が隠れない余白を取る。
-      className="block scroll-mt-[calc(var(--sticky-top,0rem)+2rem)] bg-paper/86 pb-2 hover:border-bar-overlap/55 hover:bg-paper hover:shadow-bar-overlap"
+      // キーボードで移ったときに、上端に留まる要素の下へ行が隠れない余白を取る。
+      className="block scroll-mt-[calc(var(--sticky-top,0rem)+var(--timeline-row-top))] bg-paper/86 pb-2 hover:border-bar-overlap/55 hover:bg-paper hover:shadow-bar-overlap"
       chevronPosition="top-1/2 right-3 -translate-y-1/2"
     >
       {/* 横棒の両端を目盛りと揃えるため、ボタンの枠の線の分だけ左右へ広げる。 */}

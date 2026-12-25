@@ -199,9 +199,11 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
 
   const section = contemporarySection(page);
   const rows = section.getByRole("listitem").getByRole("button");
-  const band = section.getByTestId("timeline-hover-band");
+  const bands = section.getByTestId("timeline-hover-band");
+  // 帯は、行の後ろと、上端に留まる選択中のシリーズのカードの後ろに 1 本ずつあり、カードの後ろのほうを見る。
+  const band = bands.last();
 
-  await expect(band).toHaveCount(0);
+  await expect(bands).toHaveCount(0);
 
   await rows.nth(1).hover();
 
@@ -229,4 +231,37 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
   await page.mouse.move(0, 0);
 
   await expect(band).toHaveCSS("opacity", "0");
+});
+
+test("年表を下まで読み進めても、era の帯と目盛りと選択中のシリーズのカードがパネルの上に残る", async ({
+  page,
+}) => {
+  await page
+    .getByRole("region", { name: /^地図に出ているシリーズ/ })
+    .getByRole("listitem")
+    .first()
+    .getByRole("button")
+    .click();
+
+  const section = contemporarySection(page);
+  const card = section.locator("[data-selected-card]");
+  const lastRow = section.getByRole("listitem").last();
+
+  await lastRow.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("listitem").first()).not.toBeInViewport();
+
+  for (const element of [
+    section.getByTestId("zoomed-era-window"),
+    section.getByTestId("zoomed-era-years"),
+    card,
+  ]) {
+    await expect(element).toBeInViewport({ ratio: 1 });
+  }
+
+  const cardBox = await card.boundingBox();
+  const rowBox = await lastRow.boundingBox();
+
+  expect(rowBox?.y).toBeGreaterThan(
+    (cardBox?.y ?? Number.NaN) + (cardBox?.height ?? Number.NaN),
+  );
 });

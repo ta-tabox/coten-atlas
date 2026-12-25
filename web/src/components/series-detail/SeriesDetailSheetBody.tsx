@@ -135,8 +135,9 @@ export default function SeriesDetailSheetBody({
           eras={eras}
           presentEnd={presentEnd}
           onSelect={onSelect}
-          // シートの見出しに × のボタンがあるので、年表には置かない。
+          // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
           onDeselect={null}
+          isSelectedCardSticky={false}
         />
       ),
     },

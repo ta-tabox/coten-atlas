@@ -12,7 +12,10 @@ import ScrollFrame from "@/components/shared/ScrollFrame";
  * 区画の名前は画面に出さずに読み上げだけに使う。
  */
 export default function ContemporarySeriesPanelBody(
-  props: ComponentProps<typeof ContemporarySeriesSection>,
+  props: Omit<
+    ComponentProps<typeof ContemporarySeriesSection>,
+    "isSelectedCardSticky"
+  >,
 ) {
   return (
     <section
@@ -21,7 +24,8 @@ export default function ContemporarySeriesPanelBody(
       className="flex min-h-0 flex-col"
     >
       <ScrollFrame className="px-3" resetKey={props.selectedSeries.id}>
-        <ContemporarySeriesSection {...props} />
+        {/* パネルの見出しは選択中のシリーズの題を出さないので、カードを留めて、何を選んでいるかを見せ続ける。 */}
+        <ContemporarySeriesSection {...props} isSelectedCardSticky={true} />
       </ScrollFrame>
     </section>
   );

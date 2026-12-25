@@ -24,6 +24,8 @@ type ContemporarySeriesSectionProps = ContemporarySeriesValues &
      * 押下を受けたら true、前の押下を待っていて受けなければ false を返す。
      */
     onDeselect: (() => boolean) | null;
+    /** スクロールしても、選択中のシリーズのカードを上端に留めるか。 */
+    isSelectedCardSticky: boolean;
   };
 
 /**
@@ -38,6 +40,7 @@ export default function ContemporarySeriesSection({
   presentEnd,
   onSelect,
   onDeselect,
+  isSelectedCardSticky,
 }: ContemporarySeriesSectionProps) {
   const [hovered, setHovered] = useState<{
     selectedSeriesId: string;
@@ -66,6 +69,7 @@ export default function ContemporarySeriesSection({
         presentEnd={presentEnd}
         selectedSeries={selectedSeries}
         hoveredRange={hoveredRange}
+        isSelectedCardSticky={isSelectedCardSticky}
         selectedAction={
           onDeselect !== null && (
             <SeriesDeselectButton

@@ -1471,7 +1471,7 @@ test("タップの後にブラウザがマウスの動きも送って年表の�
   });
 });
 
-test("同じ時代の年表を 2 行目の途中まで読み進めると、目盛りと選択中の横棒がタブの行の下に留まり、隠れ始めた行だけが薄くなる", async ({
+test("同じ時代の年表を 2 行目の途中まで読み進めると、era の帯と目盛りと選択中の横棒がタブの行の下に留まり、隠れ始めた行だけが薄くなる", async ({
   page,
 }) => {
   const { width } = getViewport(page);
@@ -1518,10 +1518,11 @@ test("同じ時代の年表を 2 行目の途中まで読み進めると、目�
     await expect(rows.nth(2)).not.toHaveAttribute("data-clipping");
 
     const tabsRect = await getRect(tabs);
+    const headRect = await getRect(detailSheet.getByTestId("zoomed-era-head"));
     const yearsRect = await getRect(years);
     const barRect = await getRect(bar);
 
-    expect(yearsRect.y, "留まった目盛りの上端").toBeCloseTo(
+    expect(headRect.y, "留まった era の帯の囲みの上端").toBeCloseTo(
       tabsRect.y + tabsRect.height,
       0,
     );
