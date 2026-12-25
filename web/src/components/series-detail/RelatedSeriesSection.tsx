@@ -6,6 +6,7 @@
  */
 
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
+import StickyHeader from "@/components/shared/StickyHeader";
 import type { RelatedSeries } from "@/lib/map/related-series";
 
 /**
@@ -37,12 +38,14 @@ export default function RelatedSeriesSection({
       aria-labelledby={RELATED_SERIES_TITLE_ID}
       className="mt-4 border-t border-rule"
     >
-      <h3
-        id={RELATED_SERIES_TITLE_ID}
-        className="sticky top-0 z-10 bg-paper pt-3 pb-1 font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted"
-      >
-        関連するシリーズ
-      </h3>
+      <StickyHeader className="pt-3 pb-1">
+        <h3
+          id={RELATED_SERIES_TITLE_ID}
+          className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted"
+        >
+          関連するシリーズ
+        </h3>
+      </StickyHeader>
 
       <RelatedSeriesList relatedSeries={relatedSeries} onSelect={onSelect} />
     </section>

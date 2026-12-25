@@ -248,6 +248,26 @@ describe("SeriesDetailSheetBody", () => {
     expect(togglePopover).not.toHaveBeenCalled();
   });
 
+  it("シートが広がって配信のリンクが開くのを待つ間も、押した行は data-open を持つ", async () => {
+    const { finish } = renderWithSheetMotion();
+
+    fireEvent.click(episodeRow());
+    expect(episodeRow()).toHaveAttribute("data-open");
+
+    await act(async () => finish());
+    await waitFor(() => expect(togglePopover).toHaveBeenCalled());
+    expect(episodeRow()).toHaveAttribute("data-open");
+  });
+
+  it("シートの広がる動きが途中で打ち切られたら、押した行は data-open を持たない状態へ戻る", async () => {
+    const { cancel } = renderWithSheetMotion();
+
+    fireEvent.click(episodeRow());
+    await act(async () => cancel());
+
+    await waitFor(() => expect(episodeRow()).not.toHaveAttribute("data-open"));
+  });
+
   it("full の段でエピソードの行を押すと、待たずに配信のリンクを開き、スクロールしない", async () => {
     render(<SheetFixture stage="full" />);
     Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });

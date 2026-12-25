@@ -32,6 +32,7 @@ import SeriesDetailTabs, {
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
+import StickyHeader from "@/components/shared/StickyHeader";
 import {
   isSheetContentOverflowing,
   useMeasureSheet,
@@ -263,13 +264,14 @@ export default function SeriesDetailSheetBody({
           aria-label={selected.label}
           className="[--sticky-top:2.5rem] in-data-sheet-content-overflow:min-h-full"
         >
-          <div className="sticky top-0 z-10 bg-paper">
+          {/* 同じ時代の年表は、自分の見出しをタブの行の下に留め、隠れる行を薄くするので、ぼかしを重ねない。 */}
+          <StickyHeader hasEdge={selected.id !== "contemporary"}>
             <SeriesDetailTabs
               tabs={shownSections}
               selectedId={selected.id}
               onPress={pressTab}
             />
-          </div>
+          </StickyHeader>
           {selected.content}
           <div data-sheet-content-end />
         </section>
