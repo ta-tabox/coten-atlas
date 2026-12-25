@@ -416,12 +416,12 @@ test("era から list の段へ移すと、閉じるボタンの幅が途中の�
     await expect(sheet).toHaveAttribute("data-stage", "list");
     await expect
       .poll(() => widths.evaluate((recorded) => recorded.at(-1)))
-      .toBe(26);
+      .toBe(30);
 
     const recorded = await widths.jsonValue();
 
     expect(recorded[0]).toBe(0);
-    expect(recorded.some((width) => width > 0 && width < 26)).toBe(true);
+    expect(recorded.some((width) => width > 0 && width < 30)).toBe(true);
   });
 });
 

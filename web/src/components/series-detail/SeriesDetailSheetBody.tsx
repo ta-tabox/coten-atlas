@@ -233,10 +233,7 @@ export default function SeriesDetailSheetBody({
         <h2 className="grow font-heading text-[1.2rem] font-bold text-heading">
           {series.title}
         </h2>
-        <SeriesDeselectButton
-          onDeselect={onDeselect}
-          className="-mr-1.5 size-8 hover:bg-fill"
-        />
+        <SeriesDeselectButton onDeselect={onDeselect} />
       </div>
 
       {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。 */}

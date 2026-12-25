@@ -23,11 +23,12 @@ export default function EraSliderCloseButton({
   onClose,
 }: EraSliderCloseButtonProps) {
   return (
+    // 出したときの幅は、`Button` の `icon` の大きさに合わせる。
     // 隠したときの -ml-1 は、ボタンを並べる間隔（gap-1）の分も詰める。
     <div
       data-testid="era-slider-close"
       inert={!isShown}
-      className={`flex justify-end transition-[width,margin,opacity] duration-(--duration-sheet) ease-out-expo motion-reduce:transition-none ${isShown ? "w-6.5" : "-ml-1 w-0 opacity-0"}`}
+      className={`flex justify-end transition-[width,margin,opacity] duration-(--duration-sheet) ease-out-expo motion-reduce:transition-none ${isShown ? "w-7.5" : "-ml-1 w-0 opacity-0"}`}
     >
       <div className="shrink-0">
         <EraSliderIconButton

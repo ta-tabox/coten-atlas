@@ -8,6 +8,7 @@
 import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import PanelLeftCloseIcon from "@/components/icons/PanelLeftCloseIcon";
 import PanelRightCloseIcon from "@/components/icons/PanelRightCloseIcon";
+import Button from "@/components/shared/Button";
 
 /** 閉じる向きの名前と、その向きのアイコンとマウスを載せたときにアイコンをずらす向き。 */
 const COLLAPSE_DIRECTIONS = {
@@ -46,17 +47,17 @@ export default function CollapseButton({
   const { Icon, hoverShift } = COLLAPSE_DIRECTIONS[direction];
 
   return (
-    <button
-      type="button"
+    <Button
+      size="icon"
       onClick={onClick}
       aria-label={label}
       aria-expanded={isExpanded}
       data-collapse-direction={direction}
-      className="group -mr-1.5 grid size-7 flex-none cursor-pointer place-items-center rounded-control text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-point"
+      className="group"
     >
       <Icon
         className={`size-5 transition-transform duration-200 ease-tap motion-reduce:transition-none ${hoverShift}`}
       />
-    </button>
+    </Button>
   );
 }

@@ -37,6 +37,7 @@ import {
 } from "@/components/bottom-sheet/SheetSwap";
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
 import HistoryIcon from "@/components/icons/HistoryIcon";
+import Button from "@/components/shared/Button";
 import {
   MeasureSheetContext,
   useSheetHeight,
@@ -195,15 +196,15 @@ export default function BottomSheet({
   /** `list` と `full` の段で era スライダーを隠している間だけ、見出しの行の右端に出る、スライダーを出し直すボタン。 */
   const restoreEraSliderButton = isEraSliderHidden &&
     eraSlider?.hasRestoreButton && (
-      <button
-        type="button"
+      <Button
+        size="small"
         aria-label={`時代を変える（${eraSlider.windowLabel}）`}
         onClick={() => eraSlider.onShownChange(true)}
-        className="ml-auto flex h-7.5 animate-panel-in cursor-pointer items-center gap-1 rounded-full bg-point/10 px-2.5 text-[0.75rem] font-medium text-point tabular-nums hover:bg-point/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:animate-none"
+        className="ml-auto animate-panel-in tabular-nums motion-reduce:animate-none"
       >
         <HistoryIcon className="size-3.5" />
         {eraSlider.windowLabel}
-      </button>
+      </Button>
     );
 
   // 囲む `SheetSwap` が高さを渡している間は、段の高さでなくその高さを取る。

@@ -70,10 +70,7 @@ export default function ContemporarySeriesSection({
         isSelectedCardSticky={isSelectedCardSticky}
         selectedAction={
           onDeselect !== null && (
-            <SeriesDeselectButton
-              onDeselect={onDeselect}
-              className="size-7 border border-selected-rule bg-paper hover:border-selected"
-            />
+            <SeriesDeselectButton onDeselect={onDeselect} />
           )
         }
       >

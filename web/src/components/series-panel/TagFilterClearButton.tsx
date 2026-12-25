@@ -20,7 +20,7 @@ type TagFilterClearButtonProps = {
 
 /**
  * 「絞り込みを解除」のボタンを、透明度を動かしながら出し入れして描く。
- * 枠の付いた開閉のボタンやタグと取り違えないよう、枠を持たせない。
+ * 開閉のボタンやタグと取り違えないよう、`Button` を使わず、グレーの地も枠も付けない。
  */
 export default function TagFilterClearButton({
   isShown,

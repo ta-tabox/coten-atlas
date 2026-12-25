@@ -8,6 +8,7 @@
  * 押されたシリーズの id は `onSelect`、戻す代表点は `onReset` で返す。
  */
 
+import Button from "@/components/shared/Button";
 import type { MovedLocus } from "@/lib/catalog-editor/moved-loci";
 import { formatCoordinates } from "@/lib/format";
 import { ANCHOR_UNLOCATED, type Series } from "@/lib/schema/series";
@@ -70,13 +71,13 @@ export default function SeriesPickerItem({
             <dt>変更後</dt>
             <dd>{formatCoordinates(movedAnchor.after)}</dd>
           </dl>
-          <button
-            type="button"
+          <Button
+            size="small"
             onClick={() => onReset(movedAnchor)}
-            className="self-start rounded-full border border-rule bg-paper px-2.5 py-0.5 hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point"
+            className="self-start"
           >
             元に戻す
-          </button>
+          </Button>
         </div>
       )}
     </div>
