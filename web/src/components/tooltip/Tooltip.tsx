@@ -21,7 +21,7 @@ import {
 } from "react";
 import TooltipBubble from "@/components/tooltip/TooltipBubble";
 import { useTooltipDelay } from "@/components/tooltip/use-tooltip-delay";
-import { getTooltipLeft, getTooltipTop } from "@/lib/map/tooltip-position";
+import { getTooltipLeft, getTooltipTop } from "@/lib/anchor/tooltip-position";
 
 /** ツールチップを、付けた要素の上端か下端から離す距離（px）。 */
 const GAP_PX = 6;

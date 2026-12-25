@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAnchorSide } from "@/lib/map/anchor-side";
+import { getAnchorSide } from "@/lib/anchor/anchor-side";
 
 describe("getAnchorSide", () => {
   const base = {
@@ -10,7 +10,7 @@ describe("getAnchorSide", () => {
     viewportHeight: 800,
   };
 
-  it("代表点の上に枠の高さが入るとき、上を選び、上の空きを返す", () => {
+  it("指す点の上に枠の高さが入るとき、上を選び、上の空きを返す", () => {
     expect(getAnchorSide({ ...base, pointY: 400 })).toEqual({
       side: "above",
       space: 400 - 22 - 56,

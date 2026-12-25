@@ -2,7 +2,7 @@
  * ツールチップを、指す点（地図の代表点か、画面の要素の中央）の上か下に出すときの、左端と上端の位置を決める関数を置く。
  */
 
-import { getAnchorSide, type HorizontalRange } from "@/lib/map/anchor-side";
+import { getAnchorSide, type HorizontalRange } from "@/lib/anchor/anchor-side";
 
 /** ツールチップと、置いてよい範囲の左右の端の間に残す幅（px）。 */
 export const TOOLTIP_MARGIN_PX = 8;
