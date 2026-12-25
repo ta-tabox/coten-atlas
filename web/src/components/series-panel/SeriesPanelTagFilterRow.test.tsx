@@ -25,7 +25,6 @@ function OpenableTagFilterRow(
       onSelectedTagsChange={() => {}}
       isTagFilterOpen={isOpen}
       onTagFilterOpenChange={setIsOpen}
-      isCrossThemeOpen={false}
       selectedSeriesId={null}
       {...props}
     />

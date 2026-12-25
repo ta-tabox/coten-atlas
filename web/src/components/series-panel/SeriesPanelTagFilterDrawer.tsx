@@ -10,7 +10,7 @@ import SeriesPanelTagFilter from "@/components/series-panel/SeriesPanelTagFilter
 
 type SeriesPanelTagFilterDrawerProps = Pick<
   SeriesListValues,
-  "tags" | "selectedTags" | "onSelectedTagsChange" | "isCrossThemeOpen"
+  "tags" | "selectedTags" | "onSelectedTagsChange"
 > & {
   isOpen: boolean;
 };
@@ -21,18 +21,13 @@ type SeriesPanelTagFilterDrawerProps = Pick<
  */
 export default function SeriesPanelTagFilterDrawer({
   isOpen,
-  isCrossThemeOpen,
   ...filter
 }: SeriesPanelTagFilterDrawerProps) {
   return (
     <div data-tag-filter-drawer data-open={isOpen} inert={!isOpen}>
       <div className="min-h-0 overflow-hidden">
         <div className="px-4 pt-1 pb-2">
-          {/* モードの切り替えはタグの並び替えでないので、モードごとに描き直し、前のモードのタグの位置から滑らせない。 */}
-          <SeriesPanelTagFilter
-            key={isCrossThemeOpen ? "cross-theme" : "on-map"}
-            {...filter}
-          />
+          <SeriesPanelTagFilter {...filter} />
         </div>
       </div>
     </div>

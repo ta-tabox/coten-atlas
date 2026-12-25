@@ -232,6 +232,27 @@ describe("SeriesPanel", () => {
     expect(getList("横断テーマ")).toBe(list);
   });
 
+  it("モードを切り替えても、タグの並び替えの動きが付くよう、タグの列を作り直さずに中身を替える", () => {
+    const panel = (isCrossThemeOpen: boolean) => (
+      <OpenableSeriesPanel
+        seriesOnMap={SERIES_ON_MAP}
+        crossThemeSeries={[ROUSHI]}
+        isCrossThemeOpen={isCrossThemeOpen}
+        selectedSeriesId={null}
+        {...TAG_FILTER_PROPS}
+        onSelect={vi.fn()}
+      />
+    );
+    const getTagList = () =>
+      screen.getByRole("list", { name: "タグで絞り込む" });
+    const { rerender } = render(panel(false));
+    const list = getTagList();
+
+    rerender(panel(true));
+
+    expect(getTagList()).toBe(list);
+  });
+
   it("パネルの見出しで、並べているのがコテンラジオのシリーズだと言う", () => {
     render(
       <OpenableSeriesPanel
