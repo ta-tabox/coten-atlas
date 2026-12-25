@@ -40,6 +40,7 @@ export default function EpisodeRow({
   const popoverId = useId();
   const rowRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
   const { ripple, startRipple, clearRipple } = usePressRipple();
   const { episodeNumber, titleWithoutBrackets } = getEpisodeTitleParts(
     episode.title,
@@ -60,6 +61,7 @@ export default function EpisodeRow({
     }
 
     event.preventDefault();
+    setIsOpening(true);
     void openLinksAfter(onBeforeOpenLinks());
   }
 
@@ -73,7 +75,19 @@ export default function EpisodeRow({
       document
         .getElementById(popoverId)
         ?.togglePopover({ force: true, source });
+      return;
     }
+
+    setIsOpening(false);
+  }
+
+  /**
+   * `ListenLinksPopover` の開閉（`nextIsOpen`）を反映し、開くのを待つ状態を終える。
+   * 開いた知らせは `togglePopover` より遅れて届くので、待つ状態を先に終えると、その間だけ行の色が普段の色へ戻る。
+   */
+  function applyOpenChange(nextIsOpen: boolean): void {
+    setIsOpen(nextIsOpen);
+    setIsOpening(false);
   }
 
   return (
@@ -84,7 +98,7 @@ export default function EpisodeRow({
         popoverTarget={popoverId}
         onClick={press}
         data-episode-row
-        data-open={isOpen || undefined}
+        data-open={isOpen || isOpening || undefined}
         className={`relative block w-full cursor-pointer overflow-hidden rounded-control border border-transparent bg-fill pr-9 pb-2.5 pl-3.5 text-left transition-colors duration-150 motion-reduce:transition-none episode-active:border-point/45 episode-active:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
       >
         {episodeNumber !== null && (
@@ -109,7 +123,7 @@ export default function EpisodeRow({
         id={popoverId}
         anchorRef={rowRef}
         isOpen={isOpen}
-        onOpenChange={setIsOpen}
+        onOpenChange={applyOpenChange}
       >
         {hasLinks ? (
           <ListenLinks episode={episode} />
