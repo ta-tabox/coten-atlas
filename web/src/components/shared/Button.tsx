@@ -9,9 +9,7 @@ import type { ComponentProps } from "react";
 
 /** 種類と状態ごとの、地と文字の色。 */
 const COLOR_CLASS_NAMES = {
-  // 波の青は青い地の上で見えないので、波を白くする。
-  primary:
-    "bg-point text-paper hover:opacity-90 active:opacity-80 **:data-press-ripple:bg-paper/30",
+  primary: "bg-point text-paper hover:opacity-90 active:opacity-80",
   secondary: "bg-fill hover:bg-ink/10 hover:text-ink active:bg-ink/14",
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",
@@ -59,7 +57,7 @@ export default function Button({
     <button
       type="button"
       {...buttonProps}
-      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 rounded-full font-body font-medium whitespace-nowrap transition-[color,background-color,opacity] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:transition-none ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
+      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 rounded-full font-body font-medium whitespace-nowrap transition-[color,background-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:transition-none ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
     />
   );
 }
