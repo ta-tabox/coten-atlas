@@ -536,7 +536,7 @@
 }
 
 /* era スライダーの下の余白は、`peek` の段でシートの下端の余白を兼ねる。
-   スライダーの下にタグの絞り込みの行が並ぶ段では、行をその余白へ重ねて詰める。 */
+   スライダーの下にタグの絞り込みの区画が並ぶ段では、区画をその余白へ重ねて詰める。 */
 [data-sheet-tag-filter] {
   transition: margin-top var(--duration-sheet) var(--ease-sheet);
 }

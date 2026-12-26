@@ -149,7 +149,7 @@ describe("BottomSheet の段ごとの表示", () => {
     }
   });
 
-  it("peek の段では見出しの行に低い段のボタンを出してタグの行を隠し、half と expanded の段では入れ替える", () => {
+  it("peek の段では見出しの行に低い段のボタンを出してタグの絞り込みの区画を隠し、half と expanded の段では入れ替える", () => {
     renderSheet("peek");
     expect(isRegionHidden("絞り込む")).toBe(false);
     expect(isRegionHidden("タグ")).toBe(true);

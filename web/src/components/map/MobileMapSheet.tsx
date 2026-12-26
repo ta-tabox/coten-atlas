@@ -18,7 +18,7 @@ import type {
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
 import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterSection from "@/components/series-panel/SeriesPanelTagFilterSection";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
@@ -158,7 +158,7 @@ export default function MobileMapSheet({
               hasRestoreButton: !list.isCrossThemeOpen,
               onShownChange: onEraSliderShownChange,
             }}
-            tagFilter={<SeriesPanelTagFilterRow {...list} />}
+            tagFilter={<SeriesPanelTagFilterSection {...list} />}
             onTargetHeightChange={onTargetHeightChange}
           >
             <div className="flex min-h-0 flex-1 flex-col leading-[1.6]">

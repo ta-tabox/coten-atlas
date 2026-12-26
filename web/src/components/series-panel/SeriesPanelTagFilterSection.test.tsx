@@ -7,16 +7,16 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterSection from "@/components/series-panel/SeriesPanelTagFilterSection";
 
-/** 開閉を親の代わりに持ち、閉じた状態から始めて、`props` で上書きした行を描く。 */
-function OpenableTagFilterRow(
-  props: Partial<ComponentProps<typeof SeriesPanelTagFilterRow>>,
+/** 開閉を親の代わりに持ち、閉じた状態から始めて、`props` で上書きした区画を描く。 */
+function OpenableTagFilterSection(
+  props: Partial<ComponentProps<typeof SeriesPanelTagFilterSection>>,
 ) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <SeriesPanelTagFilterRow
+    <SeriesPanelTagFilterSection
       tags={[
         { tag: "戦争", seriesCount: 2 },
         { tag: "人物", seriesCount: 1 },
@@ -54,9 +54,9 @@ function pressButton(name: string): void {
   vi.useRealTimers();
 }
 
-describe("SeriesPanelTagFilterRow", () => {
+describe("SeriesPanelTagFilterSection", () => {
   it("初めはタグの列を閉じていて、ボタンを押すとタグの列が開き、もう一度押すと閉じる", () => {
-    render(<OpenableTagFilterRow />);
+    render(<OpenableTagFilterSection />);
 
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
     expect(isTagListClosed()).toBe(true);
@@ -70,13 +70,13 @@ describe("SeriesPanelTagFilterRow", () => {
   });
 
   it("絞り込んだまま列を閉じている間だけ開閉するボタンに点を付け、絞り込み中だとは列を開いても読み上げる", () => {
-    const { container, rerender } = render(<OpenableTagFilterRow />);
+    const { container, rerender } = render(<OpenableTagFilterSection />);
     const dot = () => container.querySelector("[data-tag-filter-dot]");
 
     expect(dot()).toHaveAttribute("data-shown", "false");
     expect(toggle()).toHaveAccessibleName("タグで絞り込む");
 
-    rerender(<OpenableTagFilterRow selectedTags={["戦争", "人物"]} />);
+    rerender(<OpenableTagFilterSection selectedTags={["戦争", "人物"]} />);
     expect(dot()).toHaveAttribute("data-shown", "true");
     expect(toggle()).toHaveAccessibleName("タグで絞り込む（絞り込み中）");
 
@@ -86,7 +86,7 @@ describe("SeriesPanelTagFilterRow", () => {
   });
 
   it("絞り込んでいる間だけ、解除のボタンを出す", () => {
-    const { rerender } = render(<OpenableTagFilterRow />);
+    const { rerender } = render(<OpenableTagFilterSection />);
     // jsdom は Tailwind の CSS を読まないので、見えるかでなく、出し入れを決める属性で見る。
     const clearButton = screen
       .getByRole("button", { name: "絞り込みを解除" })
@@ -94,7 +94,7 @@ describe("SeriesPanelTagFilterRow", () => {
 
     expect(clearButton).toHaveAttribute("data-open", "false");
 
-    rerender(<OpenableTagFilterRow selectedTags={["戦争"]} />);
+    rerender(<OpenableTagFilterSection selectedTags={["戦争"]} />);
     expect(clearButton).toHaveAttribute("data-open", "true");
   });
 
@@ -102,7 +102,7 @@ describe("SeriesPanelTagFilterRow", () => {
     const onSelectedTagsChange = vi.fn();
 
     render(
-      <OpenableTagFilterRow
+      <OpenableTagFilterSection
         selectedTags={["戦争", "人物"]}
         onSelectedTagsChange={onSelectedTagsChange}
       />,
@@ -117,7 +117,7 @@ describe("SeriesPanelTagFilterRow", () => {
     const onSelectedTagsChange = vi.fn();
 
     render(
-      <OpenableTagFilterRow
+      <OpenableTagFilterSection
         selectedTags={["戦争"]}
         onSelectedTagsChange={onSelectedTagsChange}
       />,

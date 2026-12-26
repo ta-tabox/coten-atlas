@@ -11,7 +11,7 @@ import SeriesPanelTagFilterDrawer from "@/components/series-panel/SeriesPanelTag
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 
-type SeriesPanelTagFilterRowProps = Pick<
+type SeriesPanelTagFilterSectionProps = Pick<
   SeriesListValues,
   | "tags"
   | "selectedTags"
@@ -25,13 +25,13 @@ type SeriesPanelTagFilterRowProps = Pick<
  * 絞り込んでいる間だけ、開閉するボタンと同じ行の右端に解除のボタンを出す。
  * タグと解除の押下は、押したときの動きが見えるよう `PRESS_WAIT_MS` 待ってから `onSelectedTagsChange` へ渡す。
  */
-export default function SeriesPanelTagFilterRow({
+export default function SeriesPanelTagFilterSection({
   tags,
   selectedTags,
   onSelectedTagsChange,
   isTagFilterOpen,
   onTagFilterOpenChange,
-}: SeriesPanelTagFilterRowProps) {
+}: SeriesPanelTagFilterSectionProps) {
   const isFiltering = selectedTags.length > 0;
   // 待っている間に別の押下を受けると古い選択で上書きするので、タグと解除で一つの待ちを使う。
   const { press: changeTagsAfterPress } = useDelayedPress(onSelectedTagsChange);

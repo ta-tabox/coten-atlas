@@ -87,7 +87,7 @@ type BottomSheetProps = {
    */
   eraSlider: BottomSheetEraSlider | null;
   /**
-   * `half` と `expanded` の段で、era スライダーと `children` の間に出す、タグの絞り込みの行。
+   * `half` と `expanded` の段で、era スライダーと `children` の間に出す、タグの絞り込みの区画。
    * `peek` の段の高さには含めない。
    * 省けば置かない。
    */
@@ -286,7 +286,7 @@ export default function BottomSheet({
         </div>
       )}
 
-      {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定で、タグの行と中身の領域の両方に付ける。 */}
+      {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定で、タグの絞り込みの区画と中身の領域の両方に付ける。 */}
       {tagFilter !== undefined && (
         <div
           data-sheet-tag-filter

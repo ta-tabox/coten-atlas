@@ -48,7 +48,7 @@ import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetB
 import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterSection from "@/components/series-panel/SeriesPanelTagFilterSection";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
@@ -1268,26 +1268,28 @@ describe("MapCanvas（スマホの幅）", () => {
     );
   }
 
-  /** 一覧のシートの、タグの行の props を返す。 */
-  function tagRowProps(): ComponentProps<typeof SeriesPanelTagFilterRow> {
+  /** 一覧のシートの、タグの絞り込みの区画の props を返す。 */
+  function tagFilterSectionProps(): ComponentProps<
+    typeof SeriesPanelTagFilterSection
+  > {
     return propsOfElement(
       bottomSheetProps().tagFilter,
-      SeriesPanelTagFilterRow,
+      SeriesPanelTagFilterSection,
     );
   }
 
   /** 一覧のシートのタグの列で、絞り込みのタグを `tags` に変える。 */
   function changeSheetTags(tags: string[]): void {
-    act(() => tagRowProps().onSelectedTagsChange(tags));
+    act(() => tagFilterSectionProps().onSelectedTagsChange(tags));
   }
 
   it("タグの列は閉じた状態から始まり、peek の段の漏斗のボタンを押すと、シートを half の段へ広げて列を開く", async () => {
     await renderMapCanvas();
-    expect(tagRowProps().isTagFilterOpen).toBe(false);
+    expect(tagFilterSectionProps().isTagFilterOpen).toBe(false);
 
     pressTagButton();
     expect(bottomSheetProps().stage).toBe("half");
-    expect(tagRowProps().isTagFilterOpen).toBe(true);
+    expect(tagFilterSectionProps().isTagFilterOpen).toBe(true);
   });
 
   it.each(["half", "expanded"] as const)(
@@ -1297,9 +1299,9 @@ describe("MapCanvas（スマホの幅）", () => {
       act(() => bottomSheetProps().onStageChange(stage));
 
       for (const isOpen of [true, false]) {
-        act(() => tagRowProps().onTagFilterOpenChange(isOpen));
+        act(() => tagFilterSectionProps().onTagFilterOpenChange(isOpen));
 
-        expect(tagRowProps().isTagFilterOpen).toBe(isOpen);
+        expect(tagFilterSectionProps().isTagFilterOpen).toBe(isOpen);
         expect(bottomSheetProps().stage).toBe(stage);
       }
     },
