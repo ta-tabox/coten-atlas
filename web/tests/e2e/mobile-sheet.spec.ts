@@ -1309,7 +1309,7 @@ test("expanded の段でエピソードの行を続けて押すと、配信基�
 for (const { from, swipeTarget } of [
   { from: "押した行", swipeTarget: "ol > li:first-child button" },
   {
-    from: "リンクを出す中身",
+    from: "中身",
     swipeTarget: "[data-listen-popover]:popover-open",
   },
 ]) {
