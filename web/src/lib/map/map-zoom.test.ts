@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { canZoomIn, canZoomOut, type MapZoomState } from "@/lib/map/map-zoom";
 
-/** 世界の高さが地図の高さと等しくなるズームが 1 の地図。 */
+/**
+ * 縮小も拡大もできるズーム（3）にある、高さ 1024px の地図。
+ * 世界の高さは、ズーム 1 でこの地図の高さと等しくなる。
+ */
 const STATE: MapZoomState = {
   zoom: 3,
   minZoom: -2,
