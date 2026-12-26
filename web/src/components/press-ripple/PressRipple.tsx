@@ -1,12 +1,12 @@
 /**
  * 押した要素の中に、押した位置から広がって薄れる波を描く部品を置く。
- * 波の中心を求めて保持するのは持たず、`@/components/press-ripple/use-press-ripple` が持つ。
+ * 波の中心は持たず、`@/components/press-ripple/use-press-ripple` が保持する。
  *
  * 波の色は、どの地の色の上でも要素の色と揃うよう、押した要素の文字の色を薄めて使う。
  * 波は押した要素からはみ出すので、`PressRippleButton` が押した要素に `relative` と `overflow-hidden` を付ける。
  */
 
-import type { RippleOrigin } from "@/components/press-ripple/use-press-ripple";
+import type { RippleOrigin } from "@/components/press-ripple/ripple-origin";
 
 type PressRippleProps = {
   /** 押した要素の左上からの波の中心で、null なら何も描かない。 */
