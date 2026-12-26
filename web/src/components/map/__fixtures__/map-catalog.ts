@@ -9,7 +9,6 @@ import {
   ANCHOR_UNLOCATED,
   type Series,
   type SeriesList,
-  type SeriesTimeRange,
   TIME_RANGE_UNTIMED,
   type TimedSeries,
 } from "@/lib/schema/series";
@@ -45,9 +44,6 @@ export const SPARTA: TimedSeries = {
   links: {},
   tags: ["集団"],
 };
-
-/** `SPARTA` の年代。 */
-export const SPARTA_TIME_RANGE: SeriesTimeRange = { start: -900, end: -200 };
 
 /** 位置なしで時期を持たないシリーズ。 */
 export const OKANE: Series = {

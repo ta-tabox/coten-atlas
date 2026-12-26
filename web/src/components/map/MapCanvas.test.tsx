@@ -30,7 +30,6 @@ import {
   SERIES,
   SPARTA,
   SPARTA_COORDINATES,
-  SPARTA_TIME_RANGE,
 } from "@/components/map/__fixtures__/map-catalog";
 import { mouseEventOn } from "@/components/map/__fixtures__/map-events";
 import BasemapErrorCover from "@/components/map/basemap/BasemapErrorCover";
@@ -338,9 +337,9 @@ describe("MapCanvas の era の位置", () => {
 
     expect(overlaysProps().eraSliderValues).toMatchObject({
       position: INITIAL_POSITION,
-      lockedWindow: SPARTA_TIME_RANGE,
+      lockedWindow: SPARTA.timeRange,
     });
-    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
+    expect(seriesLayersProps().currentWindow).toEqual(SPARTA.timeRange);
 
     deselectFromEraSlider();
 
