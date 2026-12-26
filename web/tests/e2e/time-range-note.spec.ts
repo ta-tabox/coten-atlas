@@ -168,7 +168,7 @@ test("画面の右端の近くで開いた吹き出しは、本体だけが内�
   ).toBeLessThanOrEqual(TOLERANCE_PX);
 });
 
-test("年代の行の高さは「諸説あり」の有無で変わらず、老子・荘子の年代と地名は 1 行に収まる", async ({
+test("年代の行の高さは「諸説あり」の有無で変わらず、地名の長いオスマン帝国でも 1 行に収まる", async ({
   page,
 }) => {
   await openSeries(page, "chinggis-khan");
@@ -176,12 +176,26 @@ test("年代の行の高さは「諸説あり」の有無で変わらず、老�
 
   const plainRow = await getRestingRect(periodRow(page, "1162年頃〜1227年"));
 
-  await openSeries(page, "roshi-soshi");
+  for (const { seriesId, period, place } of [
+    {
+      seriesId: "roshi-soshi",
+      period: "前571年〜前286年",
+      place: "苦県（伝承地）",
+    },
+    {
+      seriesId: "osman-teikoku",
+      period: "1299年〜1922年",
+      place: "コンスタンティノープル",
+    },
+  ]) {
+    await openSeries(page, seriesId);
 
-  const notedRow = await getRestingRect(periodRow(page, "前571年〜前286年"));
+    const notedRow = await getRestingRect(periodRow(page, period));
 
-  await expect(page.getByText("苦県（伝承地）")).toBeVisible();
-  expect(Math.abs(notedRow.height - plainRow.height)).toBeLessThanOrEqual(
-    TOLERANCE_PX,
-  );
+    await expect(periodRow(page, period).getByText(place)).toBeVisible();
+    expect(
+      Math.abs(notedRow.height - plainRow.height),
+      `${seriesId} の年代の行の高さの差`,
+    ).toBeLessThanOrEqual(TOLERANCE_PX);
+  }
 });
