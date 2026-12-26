@@ -14,6 +14,7 @@ import {
 import {
   getMapInstance,
   getOnMapSeriesCards,
+  hasRunningMotion,
   type MapInstance,
 } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
@@ -305,7 +306,7 @@ test("横断テーマのモードの間はボタンを出さず、モードか�
   await expect(controls).toHaveCount(1);
 });
 
-test("スマホの幅では、シートの上端のすぐ上の右端に出て、全面の段では出ない", async ({
+test("スマホの幅では、コンパスはヘッダーの下に出て、シートの段を変えても動かず、全面の段では出ない", async ({
   page,
 }) => {
   test.skip(!isMobileWidth(page), "シートはスマホの幅だけに置く");
@@ -318,6 +319,17 @@ test("スマホの幅では、シートの上端のすぐ上の右端に出て�
   await expectApart(controls, sheet);
   await expectApart(controls, page.locator(".maplibregl-ctrl-attrib"));
   await expectApart(controls, page.getByRole("banner"));
+
+  // コンパスが現れる動きの途中の位置と比べない。
+  await expect.poll(() => hasRunningMotion(page)).toBe(false);
+
+  const position = await controls.boundingBox();
+
+  await sheet.locator('[data-tag-filter-toggle="compact"]').click();
+  await expect(sheet).toHaveAttribute("data-stage", "list");
+  await expect.poll(() => hasRunningMotion(page)).toBe(false);
+  expect(await controls.boundingBox()).toEqual(position);
+  await expectApart(controls, sheet);
 
   await sheet.getByTestId("bottom-sheet-handle").click();
   await expect(sheet).toHaveAttribute("data-stage", "full");

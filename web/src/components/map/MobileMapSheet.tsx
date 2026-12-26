@@ -106,9 +106,9 @@ export default function MobileMapSheet({
         />
       </div>
 
-      {/* 幅の狭い端末では出典表記が右端の近くまで届くので、シートとの間に出典表記の一行の分を空ける。 */}
+      {/* シートの段を変えても動かないよう、ヘッダーの下に置く。 */}
       {isCompassShown && (
-        <div className="absolute right-4 bottom-[calc(var(--sheet-height,0px)+--spacing(6))] z-(--z-panel) animate-panel-in motion-reduce:animate-none">
+        <div className="absolute top-header right-4 z-(--z-panel) mt-4 animate-panel-in motion-reduce:animate-none">
           <MapCompass />
         </div>
       )}
