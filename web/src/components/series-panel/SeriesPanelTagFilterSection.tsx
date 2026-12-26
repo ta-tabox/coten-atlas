@@ -38,7 +38,7 @@ export default function SeriesPanelTagFilterSection({
 
   return (
     <div className="shrink-0">
-      <div className="flex items-center justify-between gap-2 px-panel-inset pb-1">
+      <div className="flex items-center justify-between gap-2 px-frame-inset pb-1">
         <SeriesPanelTagFilterToggle
           isOpen={isTagFilterOpen}
           onOpenChange={onTagFilterOpenChange}

@@ -254,7 +254,7 @@ export default function BottomSheet({
         <div
           ref={headingRowRef}
           inert={stage === SHEET_STAGE.collapsed}
-          className="flex min-h-9.5 flex-none items-center justify-between gap-1.5 px-panel-inset pb-2"
+          className="flex min-h-9.5 flex-none items-center justify-between gap-1.5 px-frame-inset pb-2"
         >
           {modeSwitch}
           {!isHalfOrExpandedStage && lowStageAction && (
@@ -278,7 +278,7 @@ export default function BottomSheet({
             <div
               ref={eraContentRef}
               data-sheet-horizontal
-              className="px-panel-inset pb-3"
+              className="px-frame-inset pb-3"
             >
               {eraSlider.slider}
             </div>

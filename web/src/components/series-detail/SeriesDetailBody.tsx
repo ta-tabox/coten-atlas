@@ -42,7 +42,7 @@ export default function SeriesDetailBody({
 }: SeriesDetailBodyProps) {
   return (
     <>
-      <header className="flex items-start gap-3 px-panel-inset pb-2">
+      <header className="flex items-start gap-3 px-frame-inset pb-2">
         <div className="grow">
           <h2
             id={SERIES_DETAIL_TITLE_ID}

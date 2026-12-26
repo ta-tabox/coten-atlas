@@ -232,7 +232,7 @@ export default function SeriesDetailSheetBody({
 
   return (
     <>
-      <div className="flex items-start gap-3 px-panel-inset">
+      <div className="flex items-start gap-3 px-frame-inset">
         <h2 className="grow font-heading text-[1.2rem] font-bold text-heading">
           {series.title}
         </h2>
