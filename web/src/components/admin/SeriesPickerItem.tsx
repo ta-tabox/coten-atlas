@@ -8,7 +8,7 @@
  * 押されたシリーズの id は `onSelect`、戻す代表点は `onReset` で返す。
  */
 
-import Button from "@/components/shared/Button";
+import Button from "@/components/button/Button";
 import type { MovedLocus } from "@/lib/catalog-editor/moved-loci";
 import { formatCoordinates } from "@/lib/format";
 import { ANCHOR_UNLOCATED, type Series } from "@/lib/schema/series";

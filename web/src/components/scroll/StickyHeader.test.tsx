@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import StickyHeader from "@/components/shared/StickyHeader";
+import StickyHeader from "@/components/scroll/StickyHeader";
 
 /** 見出しを入れた区画を描き、区画の上端が見出しの上端より `hiddenPx` だけ上にある配置にする関数と、描いた要素を返す。 */
 function renderInSection(hasEdge: boolean) {

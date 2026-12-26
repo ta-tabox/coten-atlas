@@ -5,10 +5,10 @@
  * 開いているかは保持せず、`isOpen` で受け取り、押した後の開閉を `onOpenChange` で返す。
  */
 
+import Button from "@/components/button/Button";
 import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import FilterIcon from "@/components/icons/FilterIcon";
 import PressRippleButton from "@/components/press-ripple/PressRippleButton";
-import Button from "@/components/shared/Button";
 
 type SeriesPanelTagFilterToggleProps = {
   isOpen: boolean;

@@ -8,8 +8,8 @@
  */
 
 import type { SeriesListValues } from "@/components/screen/layout-values";
+import ScrollFrame from "@/components/scroll/ScrollFrame";
 import SeriesPanelSection from "@/components/series-panel/SeriesPanelSection";
-import ScrollFrame from "@/components/shared/ScrollFrame";
 import { formatTagCondition } from "@/lib/format";
 
 type SeriesPanelBodyProps = Omit<

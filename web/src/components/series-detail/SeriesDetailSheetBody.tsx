@@ -22,6 +22,7 @@ import ContemporarySeriesSection from "@/components/contemporary-series/Contempo
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import StickyHeader from "@/components/scroll/StickyHeader";
 import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
@@ -32,7 +33,6 @@ import SeriesDetailTabs, {
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
-import StickyHeader from "@/components/shared/StickyHeader";
 import {
   isSheetContentOverflowing,
   useMeasureSheet,

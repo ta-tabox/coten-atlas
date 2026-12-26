@@ -5,8 +5,8 @@
  * ボタンの並びは持たず、`RelatedSeriesList` が持つ。
  */
 
+import StickyHeader from "@/components/scroll/StickyHeader";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
-import StickyHeader from "@/components/shared/StickyHeader";
 import type { RelatedSeries } from "@/lib/map/related-series";
 
 /**

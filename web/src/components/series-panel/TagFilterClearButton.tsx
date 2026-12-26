@@ -5,9 +5,9 @@
  * いつ出すかと、押下を解除へ反映するまでの待ちは持たず、使う側が決める。
  */
 
+import Button from "@/components/button/Button";
 import CloseIcon from "@/components/icons/CloseIcon";
 import PressRippleButton from "@/components/press-ripple/PressRippleButton";
-import Button from "@/components/shared/Button";
 
 type TagFilterClearButtonProps = {
   /** false の間は、透明にして押せなくする。 */

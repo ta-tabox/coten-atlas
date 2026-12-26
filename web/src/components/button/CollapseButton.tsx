@@ -5,10 +5,10 @@
  * × は選択中のシリーズを示すチップが選択を外す操作に使うので、閉じる操作は向きのあるアイコンで見分けさせる。
  */
 
+import Button from "@/components/button/Button";
 import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import PanelLeftCloseIcon from "@/components/icons/PanelLeftCloseIcon";
 import PanelRightCloseIcon from "@/components/icons/PanelRightCloseIcon";
-import Button from "@/components/shared/Button";
 
 /** 閉じる向きごとのアイコン。 */
 const COLLAPSE_ICONS = {

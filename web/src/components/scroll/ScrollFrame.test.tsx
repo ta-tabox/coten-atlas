@@ -4,7 +4,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import ScrollFrame from "@/components/shared/ScrollFrame";
+import ScrollFrame from "@/components/scroll/ScrollFrame";
 
 it("先頭から離れている間だけ、上端のぼかしを出す", () => {
   const { container } = render(

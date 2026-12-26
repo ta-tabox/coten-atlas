@@ -4,7 +4,7 @@
  */
 
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
-import ScrollFrame from "@/components/shared/ScrollFrame";
+import ScrollFrame from "@/components/scroll/ScrollFrame";
 import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 
 type ContemporarySeriesPanelBodyProps = ContemporaryTimelineValues & {

@@ -5,8 +5,8 @@
  */
 
 import { describe, expect, it } from "vitest";
+import Button from "@/components/button/Button";
 import PressRippleButton from "@/components/press-ripple/PressRippleButton";
-import Button from "@/components/shared/Button";
 
 /** `PressRippleButton` に渡す、波を出すだけの `onPress`。 */
 const onPress = () => true;

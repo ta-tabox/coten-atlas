@@ -6,8 +6,8 @@
  */
 
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
+import Button from "@/components/button/Button";
 import PressRippleButton from "@/components/press-ripple/PressRippleButton";
-import Button from "@/components/shared/Button";
 
 type MapControlButtonProps = Pick<
   ComponentProps<typeof Button>,

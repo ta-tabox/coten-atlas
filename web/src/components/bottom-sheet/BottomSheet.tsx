@@ -36,8 +36,8 @@ import {
   useSheetSwapHeight,
 } from "@/components/bottom-sheet/SheetSwap";
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
+import Button from "@/components/button/Button";
 import HistoryIcon from "@/components/icons/HistoryIcon";
-import Button from "@/components/shared/Button";
 import {
   MeasureSheetContext,
   useSheetHeight,

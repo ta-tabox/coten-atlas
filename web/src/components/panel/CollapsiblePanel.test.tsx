@@ -5,7 +5,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
+import CollapsiblePanel from "@/components/panel/CollapsiblePanel";
 
 /** 開いたパネルを描き、開閉の値を渡して描き直す関数と、`onOpen` の呼び出しの記録を返す。 */
 function renderPanel() {

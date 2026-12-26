@@ -15,7 +15,7 @@
 @import "../components/series-detail/EpisodeRow.css";
 @import "../components/series-detail/ListenLinksPopover.css";
 @import "../components/series-panel/SeriesPanelTagFilterDrawer.css";
-@import "../components/shared/ScrollFrame.css";
+@import "../components/scroll/ScrollFrame.css";
 
 /* 二つ以上の用途のトークンが同じ値で使う色。
    部品がユーティリティで直に使えないよう、`@theme` の外に置く。 */

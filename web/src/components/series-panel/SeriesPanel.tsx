@@ -9,14 +9,14 @@
  */
 
 import { useId } from "react";
+import CollapseButton from "@/components/button/CollapseButton";
+import CollapsiblePanel from "@/components/panel/CollapsiblePanel";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterSwitch from "@/components/series-panel/SeriesPanelTagFilterSwitch";
 import { usePanelBodyMotion } from "@/components/series-panel/use-panel-body-motion";
-import CollapseButton from "@/components/shared/CollapseButton";
-import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
 import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 
 type SeriesPanelProps = SeriesListValues & {

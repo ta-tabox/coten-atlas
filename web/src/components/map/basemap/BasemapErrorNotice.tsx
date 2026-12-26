@@ -5,7 +5,7 @@
  * 失敗の判定は持たず、地図の部品が持つ。
  */
 
-import Button from "@/components/shared/Button";
+import Button from "@/components/button/Button";
 
 type BasemapErrorNoticeProps = {
   /** ページを読み直す処理で、呼ぶ側が渡す。 */
