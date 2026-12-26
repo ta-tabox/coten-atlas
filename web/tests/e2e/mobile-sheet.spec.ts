@@ -759,6 +759,22 @@ test("一覧から 1 件選ぶと、一覧のシートが隠れ、詳細のシ�
   });
 });
 
+test("一覧から 1 件選んだ間は、一覧のシートのタグのボタンを操作できない", async ({
+  page,
+}) => {
+  await withSheetPage(page, async ({ detailSheet, listItem }) => {
+    await swipeHandle(page, -70);
+    await listItem.click();
+    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+
+    const isInert = await tagRowToggle(page).evaluate(
+      (button) => button.closest("[inert]") !== null,
+    );
+
+    expect(isInert).toBe(true);
+  });
+});
+
 test("全面の段で一覧から選んで詳細を閉じると、一覧のシートが全面の段で戻る", async ({
   page,
 }) => {

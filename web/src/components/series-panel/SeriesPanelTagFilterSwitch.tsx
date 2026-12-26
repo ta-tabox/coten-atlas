@@ -6,6 +6,7 @@
  */
 
 import type { ComponentProps } from "react";
+import type { SeriesListValues } from "@/components/screen/layout-values";
 import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
 
 /**
@@ -13,7 +14,8 @@ import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFil
  * 隠している間は、絞り込みに使うタグ（`selectedTags`）があるときだけ、選択を解除すると絞り込みが戻ることを一文で知らせる。
  */
 export default function SeriesPanelTagFilterSwitch(
-  props: ComponentProps<typeof SeriesPanelTagFilterRow>,
+  props: ComponentProps<typeof SeriesPanelTagFilterRow> &
+    Pick<SeriesListValues, "selectedSeriesId">,
 ) {
   if (props.selectedSeriesId === null) {
     return <SeriesPanelTagFilterRow {...props} />;

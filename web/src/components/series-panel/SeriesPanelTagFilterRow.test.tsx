@@ -1,5 +1,5 @@
 /**
- * 検証するのは、タグの列の開閉と、絞り込み中を示す点と、タグと解除の押下を待ってから返すことと、選択中に行を操作できなくすることである。
+ * 検証するのは、タグの列の開閉と、絞り込み中を示す点と、タグと解除の押下を待ってから返すことである。
  * 開いた列の中の表示は `SeriesPanelTagFilter.test.tsx`、画面の幅ごとの配線は `MapCanvas.test.tsx` が検証する。
  */
 
@@ -25,7 +25,6 @@ function OpenableTagFilterRow(
       onSelectedTagsChange={() => {}}
       isTagFilterOpen={isOpen}
       onTagFilterOpenChange={setIsOpen}
-      selectedSeriesId={null}
       {...props}
     />
   );
@@ -131,11 +130,5 @@ describe("SeriesPanelTagFilterRow", () => {
     vi.useRealTimers();
 
     expect(onSelectedTagsChange).toHaveBeenCalledExactlyOnceWith([]);
-  });
-
-  it("選択中は、開閉するボタンも含めて操作できなくする", () => {
-    render(<OpenableTagFilterRow selectedSeriesId="sparta" />);
-
-    expect(toggle().closest("[inert]")).not.toBeNull();
   });
 });

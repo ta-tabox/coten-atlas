@@ -73,7 +73,7 @@ paths:
 
 | 状態 | 持つ部品 | 書く部品 | 読む部品 |
 |---|---|---|---|
-| 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`ContemporarySeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard`・`EraSliderDeselectButton` | `SeriesLayers`・`SeriesPanelTagFilterRow`・`SeriesPanelTagFilterSwitch`・`SeriesPanelBody`・`ContemporarySeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard` |
+| 選択中のシリーズ（`selectedSeriesId`） | `src/components/screen/use-url-state.ts` | `MapCanvas`・`SeriesPanelBody`・`ContemporarySeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard`・`EraSliderDeselectButton` | `SeriesLayers`・`SeriesPanelTagFilterSwitch`・`SeriesPanelBody`・`ContemporarySeriesPanelBody`・`SeriesDetailBody`・`SeriesDetailSheetBody`・`SeriesDetailCard` |
 | era スライダーの位置（`eraPosition`） | `src/components/screen/use-url-state.ts` | `EraSlider`・`MapCanvas` | `EraSlider`・`SeriesLayers`・`SeriesPanelBody` |
 | タグの絞り込みに使うタグ（`selectedTags`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelTagFilterRow`・`MapCanvas` | `SeriesLayers`・`SeriesPanelTagFilterRow`・`SeriesPanelTagFilterSwitch`・`SeriesPanelBody`・`MobileMapSheet`・`DesktopMapOverlays` |
 | タグの絞り込みの列を開いているか（`isTagFilterOpen`） | `src/components/map/MapCanvas.tsx` | `SeriesPanelTagFilterToggle`・`MobileMapSheet` | `SeriesPanelTagFilterRow` |
