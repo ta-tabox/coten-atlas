@@ -8,7 +8,8 @@ import { REORDER_KEY_ATTRIBUTE } from "@/components/motion/use-reorder-motion";
 
 type ReorderListItemProps = Omit<ComponentProps<"li">, "ref"> & {
   /**
-   * 並びの中で行を見分ける値で、並びの中で重ならないものにする。
+   * 並びの中で行を見分ける値。
+   * 同じ値の行が二つあると片方の行が並び替えで動かなくなるので、並びの中で重ならないものにする。
    * React の `key` にも同じ値を渡す。
    */
   itemKey: string;
