@@ -7,6 +7,7 @@
  * `start` が `end` より大きい範囲は、1 年も含まない。
  *
  * カレントウィンドウとシリーズの `timeRange` のどちらも、この形で比べる。
+ * `seriesTimeRangeSchema` から導かないのは、スキーマが逆転した範囲を拒否し、目盛りを置ける年が無い範囲をこの型で表せなくなるためである。
  */
 export type YearRange = {
   start: number;
