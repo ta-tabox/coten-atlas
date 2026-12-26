@@ -4,7 +4,7 @@
  * 地図の画面を組み立てる。
  * ベースマップを画面いっぱいに描き、その上に重ねる部品を子に並べる。
  *
- * 画面の複数の部品が読む状態はこのコンポーネントとそのフックが持ち、子へは props で渡す。
+ * 画面の複数の部品が読む状態はこのコンポーネントか、状態を持つフック（`useUrlState`・`useMapSelection` など）が持ち、子へは props で渡す。
  */
 
 import { useMemo, useRef, useState } from "react";
