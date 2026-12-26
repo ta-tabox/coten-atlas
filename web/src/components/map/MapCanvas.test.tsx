@@ -1585,8 +1585,8 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
 
     const props = getChildProps(SeriesCandidateOverlay);
 
-    expect(props.topClearance).toBe(HEADER_HEIGHT_PX);
-    expect(props.bottomClearance).toBe(0);
+    expect(props.clearance.top).toBe(HEADER_HEIGHT_PX);
+    expect(props.clearance.bottom).toBe(0);
   });
 
   it("スマホの幅で候補の一覧を出すとき、下をシートの目標の高さだけ空ける", async () => {
@@ -1596,7 +1596,7 @@ describe("MapCanvas（重なった代表点の選び分け）", () => {
     act(() => getChildProps(BottomSheet).onTargetHeightChange(300));
     act(() => lastProps().onClick?.(mouseEventOnCluster("sparta", "athens")));
 
-    expect(getChildProps(SeriesCandidateOverlay).bottomClearance).toBe(300);
+    expect(getChildProps(SeriesCandidateOverlay).clearance.bottom).toBe(300);
   });
 
   it.each(["sparta", "athens"])(
@@ -1751,7 +1751,7 @@ describe("MapCanvas（代表点へのホバー）", () => {
     );
     wait(TOOLTIP_SHOW_DELAY_MS);
 
-    expect(getChildProps(SeriesTooltipOverlay).topClearance).toBe(
+    expect(getChildProps(SeriesTooltipOverlay).clearance.top).toBe(
       HEADER_HEIGHT_PX,
     );
   });

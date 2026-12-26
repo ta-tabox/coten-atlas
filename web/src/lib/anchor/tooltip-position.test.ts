@@ -40,7 +40,7 @@ describe("getTooltipTop", () => {
         pointY: 300,
         tooltipHeight: 40,
         gap: 12,
-        topClearance: 56,
+        clearance: { top: 56 },
         viewportHeight: 800,
       }),
     ).toBe(248);
@@ -52,7 +52,7 @@ describe("getTooltipTop", () => {
         pointY: 80,
         tooltipHeight: 40,
         gap: 12,
-        topClearance: 56,
+        clearance: { top: 56 },
         viewportHeight: 800,
       }),
     ).toBe(92);
@@ -64,7 +64,7 @@ describe("getTooltipTop", () => {
         pointY: 108,
         tooltipHeight: 40,
         gap: 12,
-        topClearance: 56,
+        clearance: { top: 56 },
         viewportHeight: 800,
       }),
     ).toBe(56);
@@ -77,7 +77,7 @@ describe("getTooltipTop", () => {
         pointY: 120,
         tooltipHeight: 60,
         gap: 12,
-        topClearance: 56,
+        clearance: { top: 56 },
         viewportHeight: 150,
       }),
     ).toBe(48);

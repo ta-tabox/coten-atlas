@@ -515,9 +515,11 @@ export default function MapCanvas({
         <SeriesTooltipOverlay
           series={hover.view.series}
           anchor={hover.view.anchor}
-          topClearance={HEADER_HEIGHT_PX}
-          leftClearance={viewPadding.left}
-          rightClearance={viewPadding.right}
+          clearance={{
+            top: HEADER_HEIGHT_PX,
+            left: viewPadding.left,
+            right: viewPadding.right,
+          }}
         />
       )}
 
@@ -527,10 +529,12 @@ export default function MapCanvas({
           key={overlap.view.id}
           candidates={overlap.view.candidates}
           anchor={overlap.view.anchor}
-          topClearance={HEADER_HEIGHT_PX}
-          bottomClearance={viewPadding.bottom}
-          leftClearance={viewPadding.left}
-          rightClearance={viewPadding.right}
+          clearance={{
+            top: HEADER_HEIGHT_PX,
+            right: viewPadding.right,
+            bottom: viewPadding.bottom,
+            left: viewPadding.left,
+          }}
           onSelect={selectFromCandidates}
           onClose={overlap.close}
         />

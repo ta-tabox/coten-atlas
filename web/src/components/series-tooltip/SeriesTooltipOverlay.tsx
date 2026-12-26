@@ -8,6 +8,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import SeriesTooltip from "@/components/series-tooltip/SeriesTooltip";
 import { getTooltipLeft, getTooltipTop } from "@/lib/anchor/tooltip-position";
+import type { EdgeClearance } from "@/lib/map/edge-clearance";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series } from "@/lib/schema/series";
 
@@ -21,12 +22,8 @@ type SeriesTooltipOverlayProps = {
   series: Series[];
   /** ツールチップが指す代表点の、地図の左上からの位置。 */
   anchor: ScreenPoint;
-  /** 画面の上端から、ヘッダーに隠れて使えない高さ（px）。 */
-  topClearance: number;
-  /** 画面の左端から、一覧パネルに隠れて使えない幅（px）。 */
-  leftClearance: number;
-  /** 画面の右端から、詳細カードに隠れて使えない幅（px）。 */
-  rightClearance: number;
+  /** ツールチップは画面の下端まで使うので、下端の幅は受け取らない。 */
+  clearance: Omit<EdgeClearance, "bottom">;
 };
 
 /**
@@ -37,9 +34,7 @@ type SeriesTooltipOverlayProps = {
 export default function SeriesTooltipOverlay({
   series,
   anchor,
-  topClearance,
-  leftClearance,
-  rightClearance,
+  clearance,
 }: SeriesTooltipOverlayProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -64,14 +59,14 @@ export default function SeriesTooltipOverlay({
       className="pointer-events-none absolute z-(--z-map-floating) w-max"
       style={{
         left: getTooltipLeft(anchor.x, size.width, {
-          start: leftClearance,
-          end: window.innerWidth - rightClearance,
+          start: clearance.left,
+          end: window.innerWidth - clearance.right,
         }),
         top: getTooltipTop({
           pointY: anchor.y,
           tooltipHeight: size.height,
           gap: TOOLTIP_GAP_PX,
-          topClearance,
+          clearance,
           viewportHeight: window.innerHeight,
         }),
       }}
