@@ -13,7 +13,7 @@ import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
 const TOP_TOLERANCE_PX = 16;
 
-/** 最も高く広げた全面の段のシートの上端の位置（px）。 */
+/** 最も高く広げた`expanded` の段のシートの上端の位置（px）。 */
 const EXPANDED_SHEET_TOP_PX = 5.5 * 16;
 
 /**
@@ -517,7 +517,7 @@ async function expectAttributionOnSheet(
   );
 }
 
-test("どの段でも、出典表記はシートの上端のすぐ上の左端にあり、全面の段でもヘッダーに隠れない", async ({
+test("どの段でも、出典表記はシートの上端のすぐ上の左端にあり、expanded の段でもヘッダーに隠れない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -692,7 +692,7 @@ test("expanded の段でも era スライダーを出して閉じられ、広げ
   });
 });
 
-test("peek の段で取っ手を押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
+test("peek の段で取っ手を押すとexpanded の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -762,7 +762,7 @@ test("一覧から 1 件選んだ間は、一覧のシートのタグのボタ�
   });
 });
 
-test("全面の段で一覧から選んで詳細を閉じると、一覧のシートが全面の段で戻る", async ({
+test("expanded の段で一覧から選んで詳細を閉じると、一覧のシートがexpanded の段で戻る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
@@ -821,7 +821,7 @@ test("詳細を閉じた後は、詳細のシートの文字が一覧のシー�
   });
 });
 
-test("全面の段の一覧から選ぶと、詳細のシートは一覧のシートの上端から動き始める", async ({
+test("expanded の段の一覧から選ぶと、詳細のシートは一覧のシートの上端から動き始める", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
@@ -857,7 +857,7 @@ test("全面の段の一覧から選ぶと、詳細のシートは一覧のシ�
   });
 });
 
-test("全面の段で閉じた詳細のシートをもう一度開くと、詳細のシートも出典表記も、止まる位置より上へ大きく越えない", async ({
+test("expanded の段で閉じた詳細のシートをもう一度開くと、詳細のシートも出典表記も、止まる位置より上へ大きく越えない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
@@ -1003,7 +1003,7 @@ test("詳細の見出しの × を押すと、選択が外れて一覧の項目�
   });
 });
 
-test("シートの中身の上から上へ動かすと全面の段へ、全面の段で下へ動かすと half の段へ移る", async ({
+test("シートの中身の上から上へ動かすとexpanded の段へ、expanded の段で下へ動かすと half の段へ移る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
@@ -1018,7 +1018,7 @@ test("シートの中身の上から上へ動かすと全面の段へ、全面�
   });
 });
 
-test("peek の段で、押せる要素でない中身を押すと全面の段へ広がる", async ({
+test("peek の段で、押せる要素でない中身を押すとexpanded の段へ広がる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -1044,10 +1044,10 @@ async function openDetail(
   await getRect(detailSheet);
 }
 
-/** エピソードの一覧が、全面の段のシートに収まらないシリーズの id。 */
+/** エピソードの一覧が、`expanded` の段のシートに収まらないシリーズの id。 */
 const LONG_SERIES_ID = "mughal-teikoku";
 
-/** エピソードと近い主題が全面の段のシートに収まり、同じ時代は収まらないシリーズの id。 */
+/** エピソードと近い主題が`expanded` の段のシートに収まり、同じ時代は収まらないシリーズの id。 */
 const SHORT_SERIES_ID = "wrightkyodai";
 
 /**
@@ -1104,7 +1104,7 @@ test("詳細のシートの half の段に、エピソードの 1 件目の全�
   });
 });
 
-test("half の段でエピソードのタブを押すと全面の段へ広がり、題とタブの行だけが上に残り、最後のエピソードまで辿り着ける", async ({
+test("half の段でエピソードのタブを押すとexpanded の段へ広がり、題とタブの行だけが上に残り、最後のエピソードまで辿り着ける", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
@@ -1139,10 +1139,10 @@ test("half の段でエピソードのタブを押すと全面の段へ広がり
 /** スクロールが止まった後に、位置を直す動きが起きるなら終わっている時間（ms）。 */
 const SETTLE_WAIT_MS = 1000;
 
-test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
+test("expanded の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
   page,
 }) => {
-  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけである。
+  // 区画の途中で止まれるのは、一覧が`expanded` の段の枠より長いシリーズだけである。
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet.getByTestId("bottom-sheet-handle").click();
     await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
@@ -1217,7 +1217,7 @@ test("年代と札を隠した詳細のシートを取っ手で half の段へ�
   });
 });
 
-test("half の段でエピソードの行を押すと、全面の段へ広がって題とタブの行だけが上に残り、その行の角に配信サービスのリンクが出る", async ({
+test("half の段でエピソードの行を押すと、expanded の段へ広がって題とタブの行だけが上に残り、その行の角に配信サービスのリンクが出る", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
@@ -1258,7 +1258,7 @@ test("half の段でエピソードの行を押すと、全面の段へ広がっ
   });
 });
 
-test("全面の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信サービスのリンクが出る", async ({
+test("expanded の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信サービスのリンクが出る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1279,7 +1279,7 @@ test("全面の段で年代と札が見えているときにエピソードの�
   });
 });
 
-test("全面の段でエピソードの行を続けて押すと、配信サービスのリンクが押すたびに開閉する", async ({
+test("expanded の段でエピソードの行を続けて押すと、配信サービスのリンクが押すたびに開閉する", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1307,7 +1307,7 @@ for (const { from, swipeTarget } of [
   { from: "押した行", swipeTarget: "ol > li:first-child button" },
   { from: "リンクの並び", swipeTarget: "[data-listen-popover]:popover-open" },
 ]) {
-  test(`全面の段で配信サービスのリンクを出したまま${from}の上から下へ動かすと、リンクが消えて half の段へ移る`, async ({
+  test(`expanded の段で配信サービスのリンクを出したまま${from}の上から下へ動かすと、リンクが消えて half の段へ移る`, async ({
     page,
   }) => {
     await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1419,7 +1419,7 @@ function detailTab(detailSheet: Locator, name: string): Locator {
 /** 中身がシートに収まるとき、最後の行の下端とシートの下端の間に空白が無いと見なす高さの上限（px）。 */
 const BLANK_TOLERANCE_PX = 24;
 
-test("中身が全面の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えると全面の段まで広がって隠れる", async ({
+test("中身がexpanded の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えるとexpanded の段まで広がって隠れる", async ({
   page,
 }) => {
   await withSeriesDetail(page, SHORT_SERIES_ID, async (detailSheet) => {

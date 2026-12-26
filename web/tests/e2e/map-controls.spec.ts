@@ -315,7 +315,7 @@ test("横断テーマのモードの間はボタンを出さず、モードか�
   await expect(controls).toHaveCount(1);
 });
 
-test("スマホの幅では、コンパスはヘッダーの下に出て、シートの段を変えても動かず、全面の段では出ない", async ({
+test("スマホの幅では、コンパスはヘッダーの下に出て、シートの段を変えても動かず、expanded の段では出ない", async ({
   page,
 }) => {
   test.skip(!isMobileWidth(page), "シートはスマホの幅だけに置く");
