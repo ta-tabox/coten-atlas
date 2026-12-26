@@ -14,10 +14,9 @@ import {
   type ReactNode,
   type RefObject,
   type ToggleEvent,
-  useEffect,
   useRef,
 } from "react";
-import { getPointerAxis } from "@/lib/gesture/axis";
+import { useClosePopoverOnMove } from "@/components/series-detail/use-close-popover-on-move";
 
 /**
  * 並びの上端を、`anchorRef` の要素の下端より上へずらす量（px）。
@@ -50,52 +49,7 @@ export default function ListenLinksPopover({
 }: ListenLinksPopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    let pressed: { x: number; y: number } | null = null;
-
-    const close = () => popoverRef.current?.hidePopover();
-
-    /** 押した位置を覚える。 */
-    function startPress(event: PointerEvent): void {
-      pressed = { x: event.clientX, y: event.clientY };
-    }
-
-    /**
-     * 押したまま縦に動かしたら閉じる。
-     * シートを動かすドラッグではスクロールが起きず、並びだけが元の位置に残る。
-     */
-    function closeOnVerticalMove(event: PointerEvent): void {
-      if (pressed === null || event.buttons === 0) {
-        return;
-      }
-
-      const axis = getPointerAxis({
-        dx: event.clientX - pressed.x,
-        dy: event.clientY - pressed.y,
-      });
-
-      if (axis === "vertical") {
-        close();
-      }
-    }
-
-    // 一覧のスクロールは window まで泡立たないので、capture で受ける。
-    window.addEventListener("scroll", close, { capture: true, passive: true });
-    window.addEventListener("resize", close);
-    window.addEventListener("pointerdown", startPress);
-    window.addEventListener("pointermove", closeOnVerticalMove);
-
-    return () => {
-      window.removeEventListener("scroll", close, { capture: true });
-      window.removeEventListener("resize", close);
-      window.removeEventListener("pointerdown", startPress);
-      window.removeEventListener("pointermove", closeOnVerticalMove);
-    };
-  }, [isOpen]);
+  useClosePopoverOnMove(popoverRef, isOpen);
 
   /** 開く直前に、並びを `anchorRef` の要素の右下の角へ置く。 */
   function placeBeforeOpen(event: ToggleEvent<HTMLDivElement>): void {
