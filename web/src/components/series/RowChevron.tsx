@@ -22,7 +22,7 @@ export default function RowChevron({
       aria-hidden="true"
       data-series-chevron
       viewBox="0 0 24 24"
-      className={`absolute ${position} size-4 fill-none stroke-ink-muted stroke-2 transition-transform duration-200 ease-tap group-hover:translate-x-0.5 group-active:translate-x-1 group-data-pressed:translate-x-1 motion-reduce:transition-none`}
+      className={`absolute ${position} size-4 fill-none stroke-ink-muted stroke-2 transition-transform duration-200 ease-tap group-hover:translate-x-0.5 group-active:translate-x-1 group-data-rippling:translate-x-1 motion-reduce:transition-none`}
     >
       <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
