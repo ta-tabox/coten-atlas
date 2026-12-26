@@ -72,6 +72,22 @@ async function expectApart(a: Locator, b: Locator): Promise<void> {
     .toBe(true);
 }
 
+/** `upper` の下端が `lower` の上端より上にあることを、`upper` の動きが落ち着くまで待って確かめる。 */
+async function expectAbove(upper: Locator, lower: Locator): Promise<void> {
+  await expect(async () => {
+    const [first, second] = [
+      await upper.boundingBox(),
+      await lower.boundingBox(),
+    ];
+
+    if (first === null || second === null) {
+      throw new Error("矩形を取れない");
+    }
+
+    expect(first.y + first.height).toBeLessThanOrEqual(second.y);
+  }).toPass({ timeout: 5_000 });
+}
+
 test("拡大を押すと 1 段拡大し、縮小を押すと 1 段縮小する", async ({ page }) => {
   const map = await getMapInstance(page);
 
@@ -182,7 +198,7 @@ test("スマホの幅では、シートの上端のすぐ上の右端に出て�
 });
 
 for (const width of [768, 1440, 1600]) {
-  test(`幅 ${width}px のデスクトップの幅で、ボタンは出典表記・era スライダー・詳細カードのどれとも重ならない`, async ({
+  test(`幅 ${width}px のデスクトップの幅で、ボタンは出典表記・era スライダー・詳細カードのどれとも重ならず、一覧パネルと詳細カードは era スライダーより上で止まる`, async ({
     page,
   }) => {
     test.skip(isMobileWidth(page), "詳細カードはデスクトップの幅だけに置く");
@@ -199,5 +215,13 @@ for (const width of [768, 1440, 1600]) {
     await expectApart(card, controls);
     await expectApart(controls, page.locator(".maplibregl-ctrl-attrib"));
     await expectApart(controls, page.getByRole("slider").first());
+
+    const panel = page.getByRole("complementary").filter({
+      has: page.getByRole("heading", { name: "コテンラジオのシリーズ" }),
+    });
+    const eraSlider = page.getByTestId("era-slider");
+
+    await expectAbove(panel, eraSlider);
+    await expectAbove(card, eraSlider);
   });
 }
