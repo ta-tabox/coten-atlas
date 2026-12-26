@@ -182,6 +182,12 @@ export const seriesTimeRangeSchema = z
   });
 
 /**
+ * `approximateYears` に置ける、`timeRange` の端の名前。
+ * 年表も絞り込みも `timeRange` の年をそのまま使い、詳細だけがこの端の年に「頃」を付ける。
+ */
+const approximateYearSchema = z.enum(["start", "end"]);
+
+/**
  * `catalog/series.json` の要素 1 件の zod スキーマ。
  * 地図の描画・一覧パネル・詳細カード・RSS 同期の全部がここを読む。
  */
@@ -205,10 +211,29 @@ export const seriesSchema = z
     anchor: trimmedNonEmptyStringSchema,
 
     /**
+     * 代表点が伝承の地のように確かでないとき、詳細の地名に括弧で添える短い語（`伝承の生地`）。
+     * 位置なしのシリーズには置けない。
+     */
+    anchorNote: trimmedNonEmptyStringSchema.optional(),
+
+    /**
      * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
      * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
      */
     timeRange: z.union([seriesTimeRangeSchema, z.literal(TIME_RANGE_UNTIMED)]),
+
+    /**
+     * 並立する説が数年ずれるだけの端で、詳細の年に「頃」を付ける。
+     * 時期を持たないシリーズには置けない。
+     */
+    approximateYears: z.array(approximateYearSchema).min(1).optional(),
+
+    /**
+     * 年代が諸説の一つであることを利用者に伝える文で、詳細の「諸説あり」を押すと開く。
+     * 時期を持たないシリーズには置けない。
+     * 置くシリーズの条件は skill `series-vocabulary` の手順 7（`timeRange` を年で書くか時期なしにするか）が持つ。
+     */
+    timeRangeNote: trimmedNonEmptyStringSchema.optional(),
 
     /**
      * そのシリーズが扱う地理の広がりを表す区画。
@@ -298,6 +323,25 @@ export const seriesSchema = z
         message: `tags に種別でも主題の一覧（SERIES_TOPIC_TAGS）の語でもない語がある: ${tag}`,
       });
     }
+  })
+  .superRefine((series, ctx) => {
+    if (series.timeRange === TIME_RANGE_UNTIMED) {
+      for (const key of ["approximateYears", "timeRangeNote"] as const) {
+        if (series[key] !== undefined) {
+          ctx.addIssue({
+            code: "custom",
+            message: `timeRange が ${TIME_RANGE_UNTIMED} なのに、${key} がある`,
+          });
+        }
+      }
+    }
+
+    if (series.anchor === ANCHOR_UNLOCATED && series.anchorNote !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        message: `anchor が ${ANCHOR_UNLOCATED} なのに、anchorNote がある`,
+      });
+    }
   });
 
 /**
@@ -325,6 +369,7 @@ export const seriesListSchema = z
 export type Series = z.infer<typeof seriesSchema>;
 export type SeriesList = z.infer<typeof seriesListSchema>;
 export type SeriesTimeRange = z.infer<typeof seriesTimeRangeSchema>;
+export type ApproximateYear = z.infer<typeof approximateYearSchema>;
 
 /**
  * 時期を持つシリーズ。

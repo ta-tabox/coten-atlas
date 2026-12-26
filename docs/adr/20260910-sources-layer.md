@@ -1,6 +1,6 @@
 # `catalog/` の値の典拠を `docs/sources/<シリーズ id>.md` に置く
 
-- **状態**: 採用
+- **状態**: supersede 済み（→ 20261226-sources-with-public-notes）
 - **決定日**: 2026-09-10（#152）
 - **関係する ADR**: 20260823-quote-titles-only（引用は題号に限る）、20260902-local-only-admin（データを編集する管理画面は手元でだけ動かす）、20260906-catalog-rename（データの置き場の名前を `catalog/` にする）、20260906-docs-under-docs（リポジトリ自身の文書は `docs/` に置く）、20260907-series-vocabulary（手で書く欄の語彙）、20260909-history-review-lane（歴史の裏どりを `@historian` の別レーンに分ける）
 
