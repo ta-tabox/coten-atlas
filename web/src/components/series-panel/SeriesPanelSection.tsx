@@ -7,7 +7,8 @@
  * 選択中のシリーズは props で受け取り、シリーズの押下は `onSelect` で返す。
  */
 
-import { useReorderMotion } from "@/components/motion/use-reorder-motion";
+import ReorderList from "@/components/motion/ReorderList";
+import ReorderListItem from "@/components/motion/ReorderListItem";
 import SeriesPanelItem from "@/components/series-panel/SeriesPanelItem";
 import type { Series } from "@/lib/schema/series";
 
@@ -37,24 +38,25 @@ export default function SeriesPanelSection({
   selectedSeriesId,
   onSelect,
 }: SeriesPanelSectionProps) {
-  const listRef = useReorderMotion<HTMLUListElement>(selectedSeriesId);
-
   return (
     <section aria-label={label} data-section={sectionKey} className="shrink-0">
       {seriesList.length === 0 ? (
         <p className="text-[0.85rem] text-ink-muted">{emptyNote}</p>
       ) : (
-        <ul ref={listRef} className="flex flex-col gap-1.5">
+        <ReorderList
+          focusKey={selectedSeriesId}
+          className="flex flex-col gap-1.5"
+        >
           {seriesList.map((series) => (
-            <li key={series.id} data-reorder-key={series.id}>
+            <ReorderListItem key={series.id} itemKey={series.id}>
               <SeriesPanelItem
                 series={series}
                 isSelected={series.id === selectedSeriesId}
                 onSelect={onSelect}
               />
-            </li>
+            </ReorderListItem>
           ))}
-        </ul>
+        </ReorderList>
       )}
     </section>
   );

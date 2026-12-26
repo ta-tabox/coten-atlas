@@ -7,7 +7,8 @@
  */
 
 import ContemporarySeriesItem from "@/components/contemporary-series/ContemporarySeriesItem";
-import { useReorderMotion } from "@/components/motion/use-reorder-motion";
+import ReorderList from "@/components/motion/ReorderList";
+import ReorderListItem from "@/components/motion/ReorderListItem";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ContemporarySeriesListProps = {
@@ -32,8 +33,6 @@ export default function ContemporarySeriesList({
   onSelect,
   onHoverChange,
 }: ContemporarySeriesListProps) {
-  const listRef = useReorderMotion<HTMLUListElement>();
-
   const orderedSeries = isByStartYear
     ? contemporarySeries.toSorted(
         (a, b) => a.timeRange.start - b.timeRange.start,
@@ -41,8 +40,7 @@ export default function ContemporarySeriesList({
     : contemporarySeries;
 
   return (
-    <ul
-      ref={listRef}
+    <ReorderList
       data-appear-on-select
       aria-label="同じ時代のシリーズ"
       // 行の間のすき間を通るたびに外れないよう、離れたことは行でなく並びで受ける。
@@ -50,9 +48,9 @@ export default function ContemporarySeriesList({
       className="group/rows flex flex-col gap-1.5"
     >
       {orderedSeries.map((series) => (
-        <li
+        <ReorderListItem
           key={series.id}
-          data-reorder-key={series.id}
+          itemKey={series.id}
           data-timeline-row
           // タッチでは指を離した後も載ったままになるので、マウスだけを受ける。
           onPointerEnter={(event) => {
@@ -68,8 +66,8 @@ export default function ContemporarySeriesList({
             frame={frame}
             onSelect={onSelect}
           />
-        </li>
+        </ReorderListItem>
       ))}
-    </ul>
+    </ReorderList>
   );
 }
