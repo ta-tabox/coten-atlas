@@ -129,7 +129,7 @@ export default function SeriesDetailSheetBody({
       count: contemporarySeries.length,
       isShown: isTimedSeries(series),
       content: isTimedSeries(series) && (
-        <div className="pt-3">
+        <div className="pt-2">
           <ContemporarySeriesSection
             selectedSeries={series}
             contemporarySeries={contemporarySeries}
