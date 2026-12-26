@@ -7,6 +7,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import SeriesCandidateCard from "@/components/series-candidates/SeriesCandidateCard";
+import type { EdgeClearance } from "@/lib/anchor/edge-clearance";
 import {
   CANDIDATE_CARD_WIDTH_PX,
   CANDIDATE_LIST_MAX_HEIGHT_PX,
@@ -14,7 +15,6 @@ import {
   getCandidateCardLeft,
   getCandidateCardPlacement,
 } from "@/lib/map/candidate-card";
-import type { EdgeClearance } from "@/lib/map/edge-clearance";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series } from "@/lib/schema/series";
 

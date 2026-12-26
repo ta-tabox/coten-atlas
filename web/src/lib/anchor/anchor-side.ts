@@ -4,7 +4,7 @@
  * 水平位置と、選んだ側での枠の位置の計算は持たず、`tooltip-position.ts` と `@/lib/map/candidate-card` が持つ。
  */
 
-import type { EdgeClearance } from "@/lib/map/edge-clearance";
+import type { EdgeClearance } from "@/lib/anchor/edge-clearance";
 
 export type AnchorSide = "above" | "below";
 

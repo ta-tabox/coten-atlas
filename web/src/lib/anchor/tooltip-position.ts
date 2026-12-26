@@ -7,7 +7,7 @@ import {
   type HorizontalRange,
   type VerticalAnchorArgs,
 } from "@/lib/anchor/anchor-side";
-import type { EdgeClearance } from "@/lib/map/edge-clearance";
+import type { EdgeClearance } from "@/lib/anchor/edge-clearance";
 
 /** ツールチップと、置いてよい範囲の左右の端の間に残す幅（px）。 */
 export const TOOLTIP_MARGIN_PX = 8;

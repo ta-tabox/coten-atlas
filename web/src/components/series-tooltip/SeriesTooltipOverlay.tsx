@@ -7,8 +7,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import SeriesTooltip from "@/components/series-tooltip/SeriesTooltip";
+import type { EdgeClearance } from "@/lib/anchor/edge-clearance";
 import { getTooltipLeft, getTooltipTop } from "@/lib/anchor/tooltip-position";
-import type { EdgeClearance } from "@/lib/map/edge-clearance";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series } from "@/lib/schema/series";
 
