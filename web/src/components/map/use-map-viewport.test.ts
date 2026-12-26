@@ -6,6 +6,7 @@
 import { renderHook } from "@testing-library/react";
 import type { MapRef } from "react-map-gl/maplibre";
 import { describe, expect, it, vi } from "vitest";
+import { projectAsIs } from "@/components/map/__fixtures__/fake-map";
 import {
   getViewPadding,
   getVisibleCenter,
@@ -94,10 +95,7 @@ function renderViewport(centerLongitude = 0, inputs = PANEL_OPEN) {
   const easeTo = vi.fn();
   const map = {
     getCenter: () => ({ lng: centerLongitude, lat: 0 }),
-    project: (position: [number, number] | { lng: number; lat: number }) =>
-      Array.isArray(position)
-        ? { x: position[0], y: position[1] }
-        : { x: position.lng, y: position.lat },
+    project: projectAsIs,
     panBy,
     easeTo,
   };

@@ -21,15 +21,16 @@ type MockMapProps = MapProps & { ref?: Ref<MapRef> };
 export const easeTo = vi.fn();
 
 /**
- * MapLibreMap のモックが `ref` に入れる地図の `project`。
- * 座標をそのまま画面の位置（px）として返し、テストが経度・緯度の値で画面上の距離を決められるようにする。
+ * 偽の地図の `project` に渡す関数で、経度と緯度をそのまま画面の位置（px）として返す。
+ * テストが経度・緯度の値で画面上の距離を決められるようにする。
  */
-const project = vi.fn(
-  (position: [number, number] | { lng: number; lat: number }) =>
-    Array.isArray(position)
-      ? { x: position[0], y: position[1] }
-      : { x: position.lng, y: position.lat },
-);
+export function projectAsIs(
+  position: [number, number] | { lng: number; lat: number },
+): { x: number; y: number } {
+  return Array.isArray(position)
+    ? { x: position[0], y: position[1] }
+    : { x: position.lng, y: position.lat };
+}
 
 /**
  * `react-map-gl/maplibre` の既定の export と差し替えるモック関数。
@@ -42,7 +43,7 @@ export const mapMock = vi.fn<(props: MockMapProps) => null>((props) => {
       // 中心が (0, 0) で `project` が座標をそのまま返すので、動かす差分は移動先の経度と緯度に一致する。
       panBy: (offset: [number, number], options: object) =>
         easeTo({ center: offset, ...options }),
-      project,
+      project: projectAsIs,
       getCenter: () => ({ lng: 0, lat: 0 }),
       getMap: () => ({
         getLayer: () => undefined,
