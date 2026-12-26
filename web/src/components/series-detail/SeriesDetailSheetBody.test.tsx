@@ -190,6 +190,20 @@ describe("SeriesDetailSheetBody", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("注釈を持つシリーズでは、「諸説あり」を押すと注釈の文が開き、もう一度押すと閉じる", () => {
+    const note = "始まりの年は諸説の一つです。";
+
+    render(<SheetFixture series={{ ...SPARTA, timeRangeNote: note }} />);
+
+    const button = screen.getByRole("button", { name: "諸説あり" });
+
+    expect(screen.getByText(note)).not.toBeVisible();
+    fireEvent.click(button);
+    expect(screen.getByText(note)).toBeVisible();
+    fireEvent.click(button);
+    expect(screen.getByText(note)).not.toBeVisible();
+  });
+
   it("YouTube の公式チャンネルへのリンクは、エピソードのタブを選んでいる間だけ出す", () => {
     render(<SheetFixture />);
 

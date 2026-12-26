@@ -807,4 +807,26 @@ describe("SeriesDetailCard", () => {
 
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
   });
+
+  it("年代の注釈を開いたまま別のシリーズに替えると、注釈が閉じた状態に戻る", () => {
+    const renderCard = (series: Series) => (
+      <SeriesDetailCard
+        series={{ ...series, timeRangeNote: `${series.title}の注釈` }}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
+        isCollapsible={true}
+      />
+    );
+    const { rerender } = render(renderCard(SPARTA));
+
+    fireEvent.click(screen.getByRole("button", { name: "諸説あり" }));
+    expect(screen.getByText("スパルタの注釈")).toBeVisible();
+
+    rerender(renderCard(OSMAN));
+    expect(screen.getByText("オスマン帝国の注釈")).not.toBeVisible();
+  });
 });

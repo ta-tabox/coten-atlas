@@ -51,7 +51,11 @@ export default function SeriesDetailBody({
             {series.title}
           </h2>
 
-          <SeriesPeriodPlace series={series} placeName={placeName} />
+          <SeriesPeriodPlace
+            key={series.id}
+            series={series}
+            placeName={placeName}
+          />
           <SeriesLabels series={series} />
         </div>
 
