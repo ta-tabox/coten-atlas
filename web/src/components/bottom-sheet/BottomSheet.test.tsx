@@ -18,7 +18,7 @@ function pointerAt(clientY: number, clientX = 100) {
 }
 
 /** jsdom はレイアウトを持たないので、ドラッグを始めたときのシートの高さとして返す値（px）。 */
-const LIST_HEIGHT_PX = 400;
+const HALF_HEIGHT_PX = 400;
 
 /** `performance.now()` が呼ばれるたびに進める時間（ms）。 */
 let msPerMove = 500;
@@ -57,7 +57,7 @@ beforeEach(() => {
     function (this: HTMLElement) {
       const height = this.style.height.endsWith("px")
         ? Number.parseFloat(this.style.height)
-        : LIST_HEIGHT_PX;
+        : HALF_HEIGHT_PX;
 
       return { height } as DOMRect;
     },
@@ -477,7 +477,7 @@ describe("BottomSheet の出典表記の位置", () => {
 
     expect(
       document.documentElement.style.getPropertyValue("--sheet-height"),
-    ).toBe(`${LIST_HEIGHT_PX}px`);
+    ).toBe(`${HALF_HEIGHT_PX}px`);
   });
 
   it("SheetSwap が隠しているシートは、段にかかわらず、前に出していたシートの高さ（`--sheet-height`）を取る", () => {

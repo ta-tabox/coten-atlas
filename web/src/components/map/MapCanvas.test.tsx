@@ -1439,7 +1439,7 @@ function selectFromSheetList(seriesId: string): void {
  * シートが `half` の段の高さを報告したことにする。
  * 地図の部品のモックはシートを描かないので、シートが段の変更ごとに渡す高さを、ここで渡す。
  */
-function reportListHeight(): void {
+function reportHalfHeight(): void {
   act(() => bottomSheetProps().onTargetHeightChange(400));
 
   // 高さを報告した余白の同期は、選択の移動の検査の対象でないので、呼び出しの記録から外す。
@@ -1492,7 +1492,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
 
   it("一覧でシリーズを選ぶと、代表点をヘッダーと half の段のシートの間の領域の中央へ移す", async () => {
     await renderMapCanvas();
-    reportListHeight();
+    reportHalfHeight();
 
     selectFromSheetList("sparta");
 
@@ -1509,7 +1509,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
 
   it("地図の点を押すと、代表点を half の段のシートに隠れない領域の中央へ移す", async () => {
     await renderMapCanvas();
-    reportListHeight();
+    reportHalfHeight();
 
     act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
 
@@ -1523,7 +1523,7 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
 
   it("選択で half の段へ移った後に、余白だけの移動で選択の移動を打ち切らない", async () => {
     await renderMapCanvas();
-    reportListHeight();
+    reportHalfHeight();
 
     selectFromSheetList("sparta");
 

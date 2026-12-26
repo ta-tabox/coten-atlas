@@ -86,7 +86,7 @@ paths:
 | 一覧のシートの段（`listSheet.stage`） | `src/components/map/use-list-sheet.ts` | `MapCanvas`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | 詳細のシートの段（`detailSheetStage`） | `src/components/map/MapCanvas.tsx` | `MapCanvas`・`MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` | `MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` |
 | 詳細のシートで選んだタブ（`selectedId`） | `src/components/series-detail/SeriesDetailSheetBody.tsx` | `SeriesDetailSheetBody`・`SeriesDetailTabs` | `SeriesDetailSheetBody`・`SeriesDetailTabs` |
-| シートの `list` と `full` の段で era スライダーを出すか（`listSheet.isEraSliderShown`） | `src/components/map/use-list-sheet.ts` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
+| シートの `half` と `expanded` の段で era スライダーを出すか（`listSheet.isEraSliderShown`） | `src/components/map/use-list-sheet.ts` | `MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | シートの目標の高さ（`sheetTargetHeightPx`） | `src/components/map/MapCanvas.tsx` | `BottomSheet` | `MapCanvas` |
 
 ## プロジェクト固有（育てる欄）
