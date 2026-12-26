@@ -14,8 +14,8 @@ import {
 import {
   getMapInstance,
   getOnMapSeriesCards,
-  hasRunningMotion,
   type MapInstance,
+  waitForMotionEnd,
 } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 import { PANEL_RIGHT_EDGE_PX } from "@/components/screen/panel-layout";
@@ -54,37 +54,38 @@ async function expectZoom(
     .toBeCloseTo(zoom, 3);
 }
 
-/** `a` と `b` の矩形が重ならないことを、`a` の動きが落ち着くまで待って確かめる。 */
-async function expectApart(a: Locator, b: Locator): Promise<void> {
-  await expect
-    .poll(async () => {
-      const [first, second] = [await a.boundingBox(), await b.boundingBox()];
+/** `locator` の矩形を返し、画面に無ければ throw する。 */
+async function getRect(
+  locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const rect = await locator.boundingBox();
 
-      if (first === null || second === null) {
-        return false;
-      }
+  if (rect === null) {
+    throw new Error(`${locator} が画面に無い`);
+  }
 
-      return (
-        first.x + first.width <= second.x ||
-        second.x + second.width <= first.x ||
-        first.y + first.height <= second.y ||
-        second.y + second.height <= first.y
-      );
-    })
-    .toBe(true);
+  return rect;
 }
 
-/** `upper` の下端が `lower` の上端より上にあることを、`upper` の動きが落ち着くまで待って確かめる。 */
+/** `a` と `b` の矩形が重ならないことを、動きが落ち着くまで待って確かめる。 */
+async function expectApart(a: Locator, b: Locator): Promise<void> {
+  await expect(async () => {
+    const [first, second] = [await getRect(a), await getRect(b)];
+    const gap = Math.max(
+      second.x - (first.x + first.width),
+      first.x - (second.x + second.width),
+      second.y - (first.y + first.height),
+      first.y - (second.y + second.height),
+    );
+
+    expect(gap).toBeGreaterThanOrEqual(0);
+  }).toPass({ timeout: 5_000 });
+}
+
+/** `upper` の下端が `lower` の上端より上にあることを、動きが落ち着くまで待って確かめる。 */
 async function expectAbove(upper: Locator, lower: Locator): Promise<void> {
   await expect(async () => {
-    const [first, second] = [
-      await upper.boundingBox(),
-      await lower.boundingBox(),
-    ];
-
-    if (first === null || second === null) {
-      throw new Error("矩形を取れない");
-    }
+    const [first, second] = [await getRect(upper), await getRect(lower)];
 
     expect(first.y + first.height).toBeLessThanOrEqual(second.y);
   }).toPass({ timeout: 5_000 });
@@ -329,13 +330,13 @@ test("スマホの幅では、コンパスはヘッダーの下に出て、シ�
   await expectApart(controls, page.getByRole("banner"));
 
   // コンパスが現れる動きの途中の位置と比べない。
-  await expect.poll(() => hasRunningMotion(page)).toBe(false);
+  await waitForMotionEnd(page);
 
   const position = await controls.boundingBox();
 
   await sheet.locator('[data-tag-filter-toggle="compact"]').click();
   await expect(sheet).toHaveAttribute("data-stage", "list");
-  await expect.poll(() => hasRunningMotion(page)).toBe(false);
+  await waitForMotionEnd(page);
   expect(await controls.boundingBox()).toEqual(position);
   await expectApart(controls, sheet);
 

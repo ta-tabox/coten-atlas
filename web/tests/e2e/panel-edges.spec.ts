@@ -4,7 +4,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { getOnMapSeriesCards, hasRunningMotion } from "@scripts/e2e";
+import { getOnMapSeriesCards, waitForMotionEnd } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** 揃っていると見なす、端の位置の差の上限（px）。 */
@@ -78,14 +78,6 @@ async function expectScrollable(
   await expect(async () => {
     expect((await getScrollState(content)).isScrollable).toBe(isScrollable);
   }).toPass({ timeout: 5_000 });
-}
-
-/**
- * 終わりのある CSS の動きがすべて止まるまで待ち、5 秒たっても止まらなければ throw する。
- * シートは目標の高さを越えた所で一度止まってから戻るので、Playwright の `click` が待つだけでは、押す途中で要素がずれて click が届かないことがある。
- */
-async function waitForMotionEnd(page: Page): Promise<void> {
-  await expect.poll(() => hasRunningMotion(page)).toBe(false);
 }
 
 /**

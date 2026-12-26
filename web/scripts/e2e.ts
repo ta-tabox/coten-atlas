@@ -98,6 +98,22 @@ export function hasRunningMotion(page: Page): Promise<boolean> {
   );
 }
 
+/**
+ * 終わりのある CSS の動きがすべて止まるまで待ち、5 秒たっても止まらなければ throw する。
+ * シートは目標の高さを越えた所で一度止まってから戻るので、Playwright の `click` が待つだけでは、押す途中で要素がずれて click が届かないことがある。
+ */
+export async function waitForMotionEnd(page: Page): Promise<void> {
+  const deadline = Date.now() + 5_000;
+
+  while (await hasRunningMotion(page)) {
+    if (Date.now() > deadline) {
+      throw new Error("CSS の動きが 5 秒たっても止まらない");
+    }
+
+    await page.waitForTimeout(50);
+  }
+}
+
 /** 経度・緯度（度）の点を、`view` の視野で描いた画面上の座標（CSS ピクセル、左上が原点）。 */
 export type ScreenPoint = { x: number; y: number };
 
