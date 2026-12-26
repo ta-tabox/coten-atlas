@@ -2138,12 +2138,10 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
 /** 地図の操作を止めるために `MapCanvas` が地図へ渡すハンドラの props の名前。 */
 const MAP_HANDLER_PROPS = [
   "dragPan",
-  "dragRotate",
   "scrollZoom",
   "boxZoom",
   "doubleClickZoom",
   "touchZoomRotate",
-  "touchPitch",
   "keyboard",
 ] as const;
 
@@ -2172,6 +2170,35 @@ function panelModeTabsProps(): ComponentProps<typeof SeriesListModeSwitch> {
 function pressPanelModeTab(isOpen: boolean): void {
   act(() => panelModeTabsProps().onCrossThemeOpenChange(isOpen));
 }
+
+describe("MapCanvas（地図の回転と傾き）", () => {
+  beforeEach(() => {
+    map.mockClear();
+    stubFetch({ ok: true, json: () => Promise.resolve(BASEMAP_STYLE) });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    { width: "デスクトップ", isDesktop: true, dragRotate: false },
+    { width: "スマホ", isDesktop: false, dragRotate: true },
+  ])(
+    "$width の幅では、ドラッグで回せるかを $dragRotate にし、傾けられなくする",
+    async ({ isDesktop, dragRotate }) => {
+      stubDesktop(isDesktop);
+      await renderMapCanvas();
+
+      expect(lastProps()).toMatchObject({
+        dragRotate,
+        touchPitch: false,
+        maxPitch: 0,
+      });
+    },
+  );
+});
 
 describe("MapCanvas（横断テーマのモード）", () => {
   beforeEach(() => {
@@ -2222,6 +2249,7 @@ describe("MapCanvas（横断テーマのモード）", () => {
     expect(Object.values(mapHandlerProps())).toEqual(
       MAP_HANDLER_PROPS.map(() => false),
     );
+    expect(lastProps().dragRotate).toBe(false);
     expect(seriesLayersProps().selectedSeries).toBeNull();
   });
 

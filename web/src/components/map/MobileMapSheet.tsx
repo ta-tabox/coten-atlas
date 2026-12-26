@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * スマホの幅で、シリーズを探す一覧と、選んだシリーズの詳細を、画面の下から引き出すシートで出し、タグの絞り込みを解除するボタンを地図の上に重ねる部品である。
+ * スマホの幅で、シリーズを探す一覧と、選んだシリーズの詳細を、画面の下から引き出すシートで出し、タグの絞り込みを解除するボタンと地図の向きを示すコンパスを地図の上に重ねる部品である。
  * 一覧と詳細は別のシートに入れ、選んでいる間は詳細のシートを一覧のシートの上に出す。
  * シートの段と era スライダーを出すかの状態は持たず、`MapCanvas` が持つ。
  */
@@ -9,6 +9,7 @@
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SheetSwap from "@/components/bottom-sheet/SheetSwap";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
+import MapCompass from "@/components/map/controls/MapCompass";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -83,6 +84,11 @@ export default function MobileMapSheet({
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 
+  // `full` の段では地図がほとんど見えず、横断テーマのモードの間は地図の操作を止めるので、コンパスを出さない。
+  const shownStage = isDetailShown ? detailStage : listStage;
+  const isCompassShown =
+    shownStage !== SHEET_STAGE.full && !list.isCrossThemeOpen;
+
   /** タグの列を開き、タグの列と絞り込んだ一覧が一緒に見える `list` の段へシートを広げる。 */
   function openTagFilter(): void {
     list.onTagFilterOpenChange(true);
@@ -99,6 +105,13 @@ export default function MobileMapSheet({
           onClear={onTagsClear}
         />
       </div>
+
+      {/* 幅の狭い端末では出典表記が右端の近くまで届くので、シートとの間に出典表記の一行の分を空ける。 */}
+      {isCompassShown && (
+        <div className="absolute right-4 bottom-[calc(var(--sheet-height,0px)+--spacing(6))] z-(--z-panel) animate-panel-in motion-reduce:animate-none">
+          <MapCompass />
+        </div>
+      )}
 
       <div className="absolute inset-x-0 bottom-0 z-(--z-panel)">
         <SheetSwap isShown={!isDetailShown} layer="under">

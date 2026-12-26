@@ -1,0 +1,354 @@
+/**
+ * 地図の上の拡大・縮小のボタン（デスクトップの幅）と、北を上に戻すコンパス（スマホの幅）が、地図を動かすことと、ほかの部品と重ならない位置に出ることを見る。
+ * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
+ */
+
+import type http from "node:http";
+import {
+  expect,
+  type JSHandle,
+  type Locator,
+  type Page,
+  test,
+} from "@playwright/test";
+import {
+  getMapInstance,
+  getOnMapSeriesCards,
+  type MapInstance,
+} from "@scripts/e2e";
+import { exportRoot, getViewport, openExport } from "@scripts/smoke";
+import { PUBLIC_MAP_MAX_ZOOM } from "@/lib/map/config";
+
+let server: http.Server | undefined;
+
+test.beforeEach(async ({ page }) => {
+  server = await openExport(page, exportRoot(), { pagePath: "/" });
+});
+
+test.afterEach(() => {
+  server?.close();
+  server = undefined;
+});
+
+/** 地図の上の、`name` のボタンを返す。 */
+function getControl(page: Page, name: string): Locator {
+  return page
+    .locator("[data-map-controls]")
+    .getByRole("button", { name, exact: true });
+}
+
+/** 画面がスマホの幅かを返す。 */
+function isMobileWidth(page: Page): boolean {
+  return getViewport(page).width < 768;
+}
+
+/** 地図のズームが `zoom` になるまで待つ。 */
+async function expectZoom(
+  map: JSHandle<MapInstance>,
+  zoom: number,
+): Promise<void> {
+  await expect
+    .poll(() => map.evaluate((instance) => instance.getZoom()))
+    .toBeCloseTo(zoom, 3);
+}
+
+/** `a` と `b` の矩形が重ならないことを、`a` の動きが落ち着くまで待って確かめる。 */
+async function expectApart(a: Locator, b: Locator): Promise<void> {
+  await expect
+    .poll(async () => {
+      const [first, second] = [await a.boundingBox(), await b.boundingBox()];
+
+      if (first === null || second === null) {
+        return false;
+      }
+
+      return (
+        first.x + first.width <= second.x ||
+        second.x + second.width <= first.x ||
+        first.y + first.height <= second.y ||
+        second.y + second.height <= first.y
+      );
+    })
+    .toBe(true);
+}
+
+/** `upper` の下端が `lower` の上端より上にあることを、`upper` の動きが落ち着くまで待って確かめる。 */
+async function expectAbove(upper: Locator, lower: Locator): Promise<void> {
+  await expect(async () => {
+    const [first, second] = [
+      await upper.boundingBox(),
+      await lower.boundingBox(),
+    ];
+
+    if (first === null || second === null) {
+      throw new Error("矩形を取れない");
+    }
+
+    expect(first.y + first.height).toBeLessThanOrEqual(second.y);
+  }).toPass({ timeout: 5_000 });
+}
+
+/** 画面の中央にある地点の、経度と緯度を返す。 */
+function getScreenCenter(
+  page: Page,
+  map: JSHandle<MapInstance>,
+): Promise<{ lng: number; lat: number }> {
+  const { width, height } = getViewport(page);
+
+  return map.evaluate(
+    (instance, point) => {
+      const { lng, lat } = instance.unproject(point);
+
+      return { lng, lat };
+    },
+    [width / 2, height / 2] as [number, number],
+  );
+}
+
+/** 地図の方位が 0 になるまで待つ。 */
+async function expectNorthUp(map: JSHandle<MapInstance>): Promise<void> {
+  await expect
+    .poll(() => map.evaluate((instance) => Math.abs(instance.getBearing())))
+    .toBe(0);
+}
+
+test("デスクトップの幅では、拡大と縮小を押すと、画面の中央の地点を動かさずに 1 段ずつ変わる", async ({
+  page,
+}) => {
+  test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
+
+  const map = await getMapInstance(page);
+
+  await map.evaluate((instance) => instance.jumpTo({ zoom: 4 }));
+
+  const center = await getScreenCenter(page, map);
+
+  for (const [name, zoom] of [
+    ["拡大", 5],
+    ["縮小", 4],
+  ] as const) {
+    await getControl(page, name).click();
+    await expectZoom(map, zoom);
+
+    const moved = await getScreenCenter(page, map);
+
+    expect(moved.lng).toBeCloseTo(center.lng, 3);
+    expect(moved.lat).toBeCloseTo(center.lat, 3);
+  }
+});
+
+test("拡大の上限では拡大を、縮小の下限では縮小を押せない", async ({ page }) => {
+  test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
+
+  const map = await getMapInstance(page);
+  const zoomIn = getControl(page, "拡大");
+  const zoomOut = getControl(page, "縮小");
+
+  await map.evaluate(
+    (instance, zoom) => instance.jumpTo({ zoom }),
+    PUBLIC_MAP_MAX_ZOOM - 0.5,
+  );
+  await zoomIn.click();
+  await expectZoom(map, PUBLIC_MAP_MAX_ZOOM);
+  await expect(zoomIn).toBeDisabled();
+  await expect(zoomOut).toBeEnabled();
+
+  // 下限は画面の高さで変わるので、値を決めず、下限より小さいズームを渡して MapLibre に下限で止めさせる。
+  await map.evaluate((instance) => instance.jumpTo({ zoom: -2 }));
+  await expect(zoomOut).toBeDisabled();
+  await expect(zoomIn).toBeEnabled();
+});
+
+test("動きを減らす設定では、押した時点で拡大が終わっている", async ({
+  page,
+}) => {
+  test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  const map = await getMapInstance(page);
+
+  await map.evaluate((instance) => instance.jumpTo({ zoom: 4 }));
+
+  const zoom = await map.evaluate((instance) => {
+    document
+      .querySelector<HTMLElement>('[data-map-controls] [aria-label="拡大"]')
+      ?.click();
+
+    return instance.getZoom();
+  });
+
+  expect(zoom).toBeCloseTo(5, 3);
+});
+
+test("デスクトップの幅では、コンパスを出さず、右ボタンのドラッグでも Shift と矢印のキーでも地図が回らず傾かない", async ({
+  page,
+}) => {
+  test.skip(isMobileWidth(page), "スマホの幅では地図を回せる");
+
+  const map = await getMapInstance(page);
+
+  await expect(getControl(page, "拡大")).toBeVisible();
+  await expect(getControl(page, "北を上に戻す")).toHaveCount(0);
+
+  await page.mouse.move(900, 300);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(1100, 450, { steps: 10 });
+  await page.mouse.up({ button: "right" });
+
+  await page.locator(".maplibregl-canvas").focus();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowUp");
+  // キーで回す動きは 300ms かけて進む。
+  await page.waitForTimeout(500);
+
+  expect(
+    await map.evaluate((instance) => [
+      Math.abs(instance.getBearing()),
+      instance.getPitch(),
+    ]),
+  ).toEqual([0, 0]);
+});
+
+test("スマホの幅では、北が上のときからコンパスだけを出し、地図を回すと針も回り、押すと北が上に戻る", async ({
+  page,
+}) => {
+  test.skip(!isMobileWidth(page), "コンパスはスマホの幅だけに置く");
+
+  const map = await getMapInstance(page);
+  const compass = getControl(page, "北を上に戻す");
+  const needle = compass.locator("svg").first();
+
+  await expect(compass).toBeVisible();
+  await expect(getControl(page, "拡大")).toHaveCount(0);
+  await expect(getControl(page, "縮小")).toHaveCount(0);
+
+  await map.evaluate((instance) => instance.jumpTo({ bearing: 60 }));
+  await expect(needle).toHaveAttribute("style", /rotate\(-60deg\)/);
+
+  await compass.click();
+  await expectNorthUp(map);
+  await expect(needle).toHaveAttribute("style", /rotate\(-?0deg\)/);
+});
+
+test("スマホの幅では、2 本の指をひねると地図が回り、傾きは付かない", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== "e2e-android",
+    "2 本の指の操作は、Chromium の CDP でだけ送れる",
+  );
+
+  const map = await getMapInstance(page);
+  const cdp = await page.context().newCDPSession(page);
+  const center = { x: 200, y: 260 };
+
+  /** 中心を挟んで向かい合う 2 本の指を、`degrees` だけひねった位置で返す。 */
+  function getFingers(degrees: number): { x: number; y: number }[] {
+    const angle = (degrees * Math.PI) / 180;
+    const [dx, dy] = [80 * Math.cos(angle), 80 * Math.sin(angle)];
+
+    return [
+      { x: center.x - dx, y: center.y - dy },
+      { x: center.x + dx, y: center.y + dy },
+    ];
+  }
+
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: getFingers(0),
+  });
+
+  for (let degrees = 5; degrees <= 60; degrees += 5) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: getFingers(degrees),
+    });
+    await page.waitForTimeout(20);
+  }
+
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+
+  await expect
+    .poll(() => map.evaluate((instance) => Math.abs(instance.getBearing())))
+    .toBeGreaterThan(20);
+  expect(await map.evaluate((instance) => instance.getPitch())).toBe(0);
+});
+
+test("スマホの幅で地図を回した後にデスクトップの幅へ広げると、北が上に戻る", async ({
+  page,
+}) => {
+  test.skip(!isMobileWidth(page), "地図を回せるのはスマホの幅だけ");
+
+  const map = await getMapInstance(page);
+
+  await map.evaluate((instance) => instance.jumpTo({ bearing: 60 }));
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(getControl(page, "拡大")).toBeVisible();
+  await expectNorthUp(map);
+});
+
+test("横断テーマのモードの間はボタンを出さず、モードから出ると出す", async ({
+  page,
+}) => {
+  const controls = page.locator("[data-map-controls]");
+  const modeSwitch = page.locator("[data-mode-switch]");
+
+  await expect(controls).toHaveCount(1);
+  await modeSwitch.getByRole("button", { name: /横断テーマ/ }).click();
+  await expect(controls).toHaveCount(0);
+
+  await modeSwitch.getByRole("button", { name: /^地図/ }).click();
+  await expect(controls).toHaveCount(1);
+});
+
+test("スマホの幅では、シートの上端のすぐ上の右端に出て、全面の段では出ない", async ({
+  page,
+}) => {
+  test.skip(!isMobileWidth(page), "シートはスマホの幅だけに置く");
+
+  const controls = page.locator("[data-map-controls]");
+  const sheet = page.getByTestId("bottom-sheet");
+
+  // 出典表記が右端の近くまで届く、狭い端末の幅にする。
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expectApart(controls, sheet);
+  await expectApart(controls, page.locator(".maplibregl-ctrl-attrib"));
+  await expectApart(controls, page.getByRole("banner"));
+
+  await sheet.getByTestId("bottom-sheet-handle").click();
+  await expect(sheet).toHaveAttribute("data-stage", "full");
+  await expect(controls).toHaveCount(0);
+});
+
+for (const width of [768, 1440, 1600]) {
+  test(`幅 ${width}px のデスクトップの幅で、ボタンは出典表記・era スライダー・詳細カードのどれとも重ならず、一覧パネルと詳細カードは era スライダーより上で止まる`, async ({
+    page,
+  }) => {
+    test.skip(isMobileWidth(page), "詳細カードはデスクトップの幅だけに置く");
+
+    await page.setViewportSize({ width, height: 900 });
+    await getOnMapSeriesCards(page).first().click();
+
+    const controls = page.locator("[data-map-controls]");
+    const card = page
+      .getByRole("complementary")
+      .filter({ has: page.getByRole("button", { name: "詳細を閉じる" }) });
+
+    await expect(card).toBeVisible();
+    await expectApart(card, controls);
+    await expectApart(controls, page.locator(".maplibregl-ctrl-attrib"));
+    await expectApart(controls, page.getByRole("slider").first());
+
+    const panel = page.getByRole("complementary").filter({
+      has: page.getByRole("heading", { name: "コテンラジオのシリーズ" }),
+    });
+    const eraSlider = page.getByTestId("era-slider");
+
+    await expectAbove(panel, eraSlider);
+    await expectAbove(card, eraSlider);
+  });
+}

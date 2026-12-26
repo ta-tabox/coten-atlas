@@ -26,6 +26,7 @@ paths:
 | MapLibre の DOM とイベント（公開の地図の画面・source・layer） | `src/components/map/MapCanvas.tsx`（source と layer は子の `src/components/map/layers/SeriesLayers.tsx`、クラスターの source と layer はその子の `src/components/map/layers/ClusterLayers.tsx`、選択中の点をクラスターの上に描くのはその子の `src/components/map/layers/SelectedSeriesCircleLayer.tsx`、地図の error からベースマップの失敗を判定するのは子のフック `src/components/map/basemap/use-basemap-failure.ts`） | 呼ばない | 描画だけで、値は返さない |
 | MapLibre の DOM とイベント（公開の地図の点の判定） | 押した位置の判定は子のフック `src/components/map/pointer/use-overlap-candidates.ts`、マウスを載せた点の判定は子のフック `src/components/map/pointer/use-hover-tooltip.ts`、どの点の取得も `src/components/map/pointer/targets-under.ts` | 呼ばない | 押した位置の候補の `seriesId` の配列 |
 | MapLibre の DOM とイベント（公開の地図の動き） | 描く事物のクラスターへのまとめは子のフック `src/components/map/layers/use-clusters.ts`、クラスターが現れる・消える動きは子のフック `src/components/map/motion/use-cluster-presence.ts`、点が現れる・消える動きは子のフック `src/components/map/motion/use-point-presence.ts`（どちらも feature-state と filter へ設定する）、その二つの毎フレームの書き換えは孫のフック `src/components/map/motion/use-presence-frames.ts`、選択の変化を知らせるのは子のフック `src/components/map/motion/use-selection-change.ts`、その知らせを受けて選んだ点の動きを paint へ設定するのは子のフック `src/components/map/motion/use-point-motion.ts`、同じ知らせを受けて粒を描くのは子の `src/components/map/motion/SelectionParticles.tsx`、選んだ代表点への地図の中心の移動と、その移動で除く視野の余白は子のフック `src/components/map/use-map-viewport.ts` | 呼ばない | 描画だけで、値は返さない |
+| MapLibre の DOM とイベント（公開の地図を動かすボタン） | 拡大と縮小は `src/components/map/controls/MapZoomControls.tsx`、北を上に戻すコンパスは `src/components/map/controls/MapCompass.tsx`（ズームと向きの変化の購読はどちらも子のフック `src/components/map/controls/use-map-camera-value.ts`）、デスクトップの幅で北を上に固定するのは `src/components/map/controls/MapNorthLock.tsx` | 呼ばない | 描画だけで、値は返さない |
 | MapLibre の DOM とイベント（管理画面の地図） | `src/components/admin/map/**`（ベースマップは `EditorMap.tsx`、編集の機能ごとのレイヤはその子） | 呼ばない | ドラッグして離した事物の `LocusPatch` |
 
 ## 境界の禁止則
@@ -92,7 +93,7 @@ paths:
 
 - 動きを扱う関数とフックは、一つの画面の要素の中だけで使うならその要素のディレクトリに、ほかの画面の要素からも使うなら `src/components/motion/` に置く
   要素のディレクトリに置いたまま外から使うと、関係の無い要素どうしが import し合う向きになる
-- 公開の地図の部品とフックは `src/components/map/` の下に役割で分けて置き、ベースマップの取得と失敗は `basemap/`、source と layer とクラスターへのまとめは `layers/`、点が現れる・消える動きと選択の変化は `motion/`、押した位置とマウスを載せた位置の判定は `pointer/`、どれにも当たらない地図の組み立てと視野は直下に置く
+- 公開の地図の部品とフックは `src/components/map/` の下に役割で分けて置き、ベースマップの取得と失敗は `basemap/`、source と layer とクラスターへのまとめは `layers/`、点が現れる・消える動きと選択の変化は `motion/`、押した位置とマウスを載せた位置の判定は `pointer/`、地図を動かすボタンと向きの固定は `controls/`、どれにも当たらない地図の組み立てと視野は直下に置く
   直下に並べると、足すたびにどの役割のファイルかを名前からしか読めなくなる
 - 複数の画面の要素が使う見た目の部品は、シリーズを描くか選ばせる部品なら `src/components/series/` に、シリーズに限らず使える部品なら `src/components/shared/` に置く
   使う要素の数だけで `shared/` に置くと、どの画面の要素にも属さない部品が集まり、名前から中身を判断できなくなる

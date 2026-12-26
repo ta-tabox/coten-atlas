@@ -7,18 +7,13 @@
  */
 
 import type { MapLocusCollection } from "@/lib/map/loci";
+import { WORLD_SIZE_AT_ZOOM_0_PX } from "@/lib/map/map-zoom";
 
 /**
  * 事物をクラスターにまとめる、中心間の距離（px）。
  * 円の直径（半径 6px の 2 倍）で、これより近い点は円が重なって指でも狙い分けられない。
  */
 export const CLUSTER_DISTANCE_PX = 12;
-
-/**
- * ズーム 0 で世界全体を描く正方形の一辺（px）。
- * MapLibre のタイルの大きさ 512px と同じ。
- */
-const WORLD_SIZE_AT_ZOOM_0_PX = 512;
 
 /**
  * 重なった事物 2 件以上をまとめたクラスター 1 つ。

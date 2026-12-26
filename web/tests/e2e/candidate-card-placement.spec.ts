@@ -19,6 +19,9 @@ const SEARCH_TOP_PX = 100;
 /** クラスターを押す位置を、見つけた最上部の画素から下へずらす距離（px）。 */
 const CLUSTER_CORE_OFFSET_PX = 8;
 
+/** 地図を掴む位置の、画面の右端からの距離（px）で、右端に並ぶ地図を動かすボタンより左にする。 */
+const GRAB_RIGHT_OFFSET_PX = 70;
+
 /** クラスターをヘッダーの下のこの高さまで寄せて押す（px）。 */
 const CLUSTER_TARGET_Y_PX = 140;
 
@@ -84,8 +87,8 @@ test("ヘッダーのすぐ下のクラスターを押すと、吹き出しが�
 
     await dragMap(
       page,
-      { x: size.width - 30, y: grabY },
-      { x: size.width - 30, y: grabY - shift },
+      { x: size.width - GRAB_RIGHT_OFFSET_PX, y: grabY },
+      { x: size.width - GRAB_RIGHT_OFFSET_PX, y: grabY - shift },
     );
   }
 
