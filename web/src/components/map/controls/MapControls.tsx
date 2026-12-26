@@ -10,9 +10,9 @@
 
 import type { MouseEvent } from "react";
 import { type MapRef, useMap } from "react-map-gl/maplibre";
+import MinusIcon from "@/components/icons/MinusIcon";
 import NorthIcon from "@/components/icons/NorthIcon";
-import ZoomInIcon from "@/components/icons/ZoomInIcon";
-import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
+import PlusIcon from "@/components/icons/PlusIcon";
 import MapControlButton from "@/components/map/controls/MapControlButton";
 import { useMapCameraFlag } from "@/components/map/controls/use-map-camera-flag";
 import { canZoomIn, canZoomOut, type MapZoomState } from "@/lib/map/map-zoom";
@@ -84,13 +84,13 @@ export default function MapControls() {
       </div>
       <MapControlButton
         label="拡大"
-        icon={<ZoomInIcon className="size-4" />}
+        icon={<PlusIcon className="size-4" />}
         isDisabled={!isZoomInEnabled}
         onPress={(event) => move("zoomIn", event)}
       />
       <MapControlButton
         label="縮小"
-        icon={<ZoomOutIcon className="size-4" />}
+        icon={<MinusIcon className="size-4" />}
         isDisabled={!isZoomOutEnabled}
         onPress={(event) => move("zoomOut", event)}
       />
