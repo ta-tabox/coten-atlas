@@ -11,23 +11,23 @@ import { readReducedMotion } from "@/components/motion/reduced-motion";
 import type { RippleOrigin } from "@/components/press-ripple/ripple-origin";
 
 /**
- * 波の中心（`ripple`）と、渡した中心から波を始める関数（`startRipple`）と、波を消す関数（`clearRipple`）を返す。
- * 波が出ていなければ `ripple` は null。
+ * 波の中心（`origin`）と、渡した中心から波を始める関数（`startRipple`）と、波を消す関数（`clearRipple`）を返す。
+ * 波が出ていなければ `origin` は null。
  *
  * 動きを減らす設定（`prefers-reduced-motion`）の端末では、`startRipple` を呼んでも波を始めない。
  */
 export function usePressRipple(): {
-  ripple: RippleOrigin | null;
+  origin: RippleOrigin | null;
   startRipple: (origin: RippleOrigin) => void;
   clearRipple: () => void;
 } {
-  const [ripple, setRipple] = useState<RippleOrigin | null>(null);
+  const [origin, setOrigin] = useState<RippleOrigin | null>(null);
 
-  function startRipple(origin: RippleOrigin): void {
+  function startRipple(nextOrigin: RippleOrigin): void {
     if (!readReducedMotion()) {
-      setRipple(origin);
+      setOrigin(nextOrigin);
     }
   }
 
-  return { ripple, startRipple, clearRipple: () => setRipple(null) };
+  return { origin, startRipple, clearRipple: () => setOrigin(null) };
 }

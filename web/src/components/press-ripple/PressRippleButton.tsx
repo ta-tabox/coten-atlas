@@ -35,15 +35,15 @@ export default function PressRippleButton<
   children,
   ...buttonProps
 }: PressRippleButtonProps<T>) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
+  const { origin, startRipple, clearRipple } = usePressRipple();
   const Component: ElementType = as ?? "button";
 
   function press(event: MouseEvent<HTMLButtonElement>): void {
     // `onPress` がボタンを動かしても波が押した位置から出るよう、呼ぶ前に中心を求める。
-    const origin = getRippleOrigin(event);
+    const nextOrigin = getRippleOrigin(event);
 
     if (onPress(event)) {
-      startRipple(origin);
+      startRipple(nextOrigin);
     }
   }
 
@@ -52,11 +52,11 @@ export default function PressRippleButton<
       type="button"
       {...buttonProps}
       onClick={press}
-      data-rippling={ripple !== null || undefined}
+      data-rippling={origin !== null || undefined}
       className={`relative overflow-hidden ${className}`}
     >
       {children}
-      <PressRipple origin={ripple} onEnd={clearRipple} />
+      <PressRipple origin={origin} onEnd={clearRipple} />
     </Component>
   );
 }
