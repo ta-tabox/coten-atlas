@@ -42,7 +42,11 @@ import {
   MeasureSheetContext,
   useSheetHeight,
 } from "@/components/sheet-height/use-sheet-height";
-import { nextSheetStage, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import {
+  nextSheetStage,
+  SHEET_STAGE,
+  type SheetStage,
+} from "@/lib/sheet/sheet";
 
 /** シートの見出しの行の下へ出す era スライダーと、`half` と `expanded` の段でスライダーを隠す・出し直す設定。 */
 export type BottomSheetEraSlider = {

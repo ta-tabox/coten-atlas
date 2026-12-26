@@ -38,9 +38,9 @@ import {
   useMeasureSheet,
 } from "@/components/sheet-height/use-sheet-height";
 import type { EraScale } from "@/lib/era/scale";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { isTimedSeries } from "@/lib/schema/series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
+import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
 
 /** タブと、そのタブを選ぶと出す中身。 */
 type DetailSection = SeriesDetailTab & {

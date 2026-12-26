@@ -10,7 +10,7 @@ import {
   halfHeightPx,
   isSheetScrollNeeded,
   type MeasuredSheetHeights,
-} from "@/lib/map/sheet-height";
+} from "@/lib/sheet/sheet-height";
 
 /** `half` の段が 400px、`expanded` の段が最も高くて 712px になる画面。 */
 const VIEWPORT = { heightPx: 800, rootFontSizePx: 16 };

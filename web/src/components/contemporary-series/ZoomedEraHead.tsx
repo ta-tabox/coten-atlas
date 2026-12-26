@@ -8,8 +8,8 @@ import CrossFade from "@/components/motion/presence/CrossFade";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";
-import { listYearTicks } from "@/lib/map/timeline-bar";
 import type { TimedSeries } from "@/lib/schema/series";
+import { listYearTicks } from "@/lib/series/timeline-bar";
 
 type ZoomedEraHeadProps = EraScale & {
   selectedSeries: TimedSeries;

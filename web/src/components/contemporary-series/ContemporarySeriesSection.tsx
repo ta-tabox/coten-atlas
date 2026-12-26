@@ -10,8 +10,8 @@ import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesC
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggle";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
-import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 import type { SeriesTimeRange } from "@/lib/schema/series";
+import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 type ContemporarySeriesSectionProps = ContemporaryTimelineValues & {
   onSelect: (seriesId: string) => void;

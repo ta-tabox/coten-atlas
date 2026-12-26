@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getCubicBezier } from "@/lib/map/cubic-bezier";
+import { getCubicBezier } from "@/lib/motion/cubic-bezier";
 
 describe("getCubicBezier", () => {
   it("始まりで 0、終わりで 1 を返す", () => {

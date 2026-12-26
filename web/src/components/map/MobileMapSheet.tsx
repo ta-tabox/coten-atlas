@@ -21,13 +21,13 @@ import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterSection from "@/components/series-panel/SeriesPanelTagFilterSection";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
 import {
   DETAIL_SHEET_STAGES,
   SHEET_STAGE,
   SHEET_STAGES,
   type SheetStage,
-} from "@/lib/map/sheet";
+} from "@/lib/sheet/sheet";
 
 type MobileMapSheetProps = {
   /** 一覧のシートの段で、詳細を出している間も、詳細を閉じたときに戻す段として保つ。 */

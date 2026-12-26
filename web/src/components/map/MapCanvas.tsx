@@ -50,7 +50,6 @@ import {
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
-import { getSeriesSelection } from "@/lib/map/contemporary-series";
 import {
   getInitialCenter,
   getInitialEraPosition,
@@ -66,9 +65,13 @@ import {
   lociForSeries,
   type MapLocusCollection,
 } from "@/lib/map/loci";
-import { listCrossThemeSeries, listSeriesOnMap } from "@/lib/map/series-panel";
-import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import type { SeriesList } from "@/lib/schema/series";
+import { getSeriesSelection } from "@/lib/series/contemporary-series";
+import {
+  listCrossThemeSeries,
+  listSeriesOnMap,
+} from "@/lib/series/series-panel";
+import { getPanelTags, getTaggedSeries } from "@/lib/series/tag-filter";
 
 type MapCanvasProps = EraScale & {
   loci: MapLocusCollection;

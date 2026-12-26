@@ -19,8 +19,8 @@ import type {
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import { isTimedSeries } from "@/lib/schema/series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
 
 type DesktopMapOverlaysProps = {
   list: SeriesListValues;

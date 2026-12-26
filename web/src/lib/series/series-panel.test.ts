@@ -9,15 +9,15 @@ import { describe, expect, it } from "vitest";
 import type { CurrentWindow } from "@/lib/era/window";
 import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
 import {
-  listCrossThemeSeries,
-  listPanelSeries,
-  listSeriesOnMap,
-} from "@/lib/map/series-panel";
-import {
   ANCHOR_UNLOCATED,
   type Series,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
+import {
+  listCrossThemeSeries,
+  listPanelSeries,
+  listSeriesOnMap,
+} from "@/lib/series/series-panel";
 
 /** シリーズのうち、並べるシリーズの選び方に関わる欄。 */
 type SeriesFixture = Pick<Series, "id" | "anchor" | "season" | "timeRange">;

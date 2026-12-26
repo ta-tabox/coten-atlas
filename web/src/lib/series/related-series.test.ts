@@ -5,11 +5,11 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 import {
   getRelatedSeries,
   RELATED_SERIES_LIMIT,
-} from "@/lib/map/related-series";
-import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
+} from "@/lib/series/related-series";
 
 /** シリーズのうち、関連の判定に関わる欄。 */
 type SeriesFixture = Pick<Series, "id" | "region" | "timeRange" | "tags">;

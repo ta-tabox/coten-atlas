@@ -60,9 +60,9 @@ import {
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
-import { listPanelSeries, listSeriesOnMap } from "@/lib/map/series-panel";
-import { getPanelTags } from "@/lib/map/tag-filter";
 import type { SeriesList } from "@/lib/schema/series";
+import { listPanelSeries, listSeriesOnMap } from "@/lib/series/series-panel";
+import { getPanelTags } from "@/lib/series/tag-filter";
 
 vi.mock("react-map-gl/maplibre", async () => {
   const { mapMock } = await import("@/components/map/__fixtures__/fake-map");

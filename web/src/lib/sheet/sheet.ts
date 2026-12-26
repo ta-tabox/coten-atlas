@@ -1,6 +1,6 @@
 /**
  * スマホの幅のシートが取る 4 つの段と、段の移り方を決める計算を置く。
- * 段ごとの高さの計算は `@/lib/map/sheet-height` が持つ。
+ * 段ごとの高さの計算は `@/lib/sheet/sheet-height` が持つ。
  * シートの描画と指の操作の受け取りは `@/components/bottom-sheet/BottomSheet` が持つ。
  */
 

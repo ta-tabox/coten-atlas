@@ -6,15 +6,18 @@
 import { type EpisodesState, getSeriesEpisodesState } from "@/lib/episodes";
 import type { EraScale } from "@/lib/era/scale";
 import type { CurrentWindow } from "@/lib/era/window";
+import { getPlaceName, type MapLocusCollection } from "@/lib/map/loci";
+import type { Series, SeriesList } from "@/lib/schema/series";
 import {
   type ContemporarySeriesValues,
   getAdjacentSeries,
   type SeriesSelection,
-} from "@/lib/map/contemporary-series";
-import { getPlaceName, type MapLocusCollection } from "@/lib/map/loci";
-import { getRelatedSeries, type RelatedSeries } from "@/lib/map/related-series";
-import type { PanelTag } from "@/lib/map/tag-filter";
-import type { Series, SeriesList } from "@/lib/schema/series";
+} from "@/lib/series/contemporary-series";
+import {
+  getRelatedSeries,
+  type RelatedSeries,
+} from "@/lib/series/related-series";
+import type { PanelTag } from "@/lib/series/tag-filter";
 
 /** 一覧パネルとシートの一覧に並べる、シリーズの区画とタグの絞り込み。 */
 export type SeriesListValues = {

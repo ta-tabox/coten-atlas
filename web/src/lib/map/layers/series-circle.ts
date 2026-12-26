@@ -8,10 +8,6 @@
 
 import type { CurrentWindow } from "@/lib/era/window";
 import {
-  getShownSeries,
-  type SeriesSelection,
-} from "@/lib/map/contemporary-series";
-import {
   getCoreRadius,
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
@@ -25,6 +21,10 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
+import {
+  getShownSeries,
+  type SeriesSelection,
+} from "@/lib/series/contemporary-series";
 
 type CircleColor = NonNullable<
   SeriesLayerSpecification["paint"]

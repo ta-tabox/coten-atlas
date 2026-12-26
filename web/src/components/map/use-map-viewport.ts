@@ -15,9 +15,9 @@ import {
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
 import { getDelayedEasing } from "@/lib/map/camera-easing";
-import { halfHeightPx } from "@/lib/map/sheet-height";
 import { toNearestWorldCopy } from "@/lib/map/world-copy";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { halfHeightPx } from "@/lib/sheet/sheet-height";
 
 /** 選んだシリーズの代表点へ、地図の中心を移すのにかける時間（ミリ秒）。 */
 const PAN_DURATION_MS = 1200;

@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { getDelayedEasing } from "@/lib/map/camera-easing";
-import { EASE, getCubicBezier } from "@/lib/map/cubic-bezier";
+import { EASE, getCubicBezier } from "@/lib/motion/cubic-bezier";
 
 describe("getDelayedEasing", () => {
   const easing = getDelayedEasing(400, 1200);

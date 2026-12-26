@@ -5,7 +5,7 @@
 
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import ScrollFrame from "@/components/scroll/ScrollFrame";
-import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
+import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 type ContemporarySeriesPanelBodyProps = ContemporaryTimelineValues & {
   onSelect: (seriesId: string) => void;

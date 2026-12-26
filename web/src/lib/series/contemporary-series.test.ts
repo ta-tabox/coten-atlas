@@ -6,15 +6,15 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  getAdjacentSeries,
-  getContemporarySeries,
-  getShownSeries,
-} from "@/lib/map/contemporary-series";
-import {
   ANCHOR_UNLOCATED,
   type Series,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
+import {
+  getAdjacentSeries,
+  getContemporarySeries,
+  getShownSeries,
+} from "@/lib/series/contemporary-series";
 
 /** `id` のシリーズを、`timeRange` の年で 1 件作る。 */
 function getSeries<TimeRange extends Series["timeRange"]>(

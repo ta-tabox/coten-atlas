@@ -8,13 +8,13 @@ import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
-import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   TIME_RANGE_UNTIMED,
   type TimedSeries,
 } from "@/lib/schema/series";
+import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 const SPARTA: TimedSeries = {
   id: "sparta",

@@ -3,7 +3,7 @@
  * DOM は読まず、測った値と画面の大きさは `@/components/sheet-height/measure-sheet` が読んで渡す。
  */
 
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
 
 /** `half` の段のシートの高さが、画面の高さ（`dvh`）に占める割合。 */
 const SHEET_HALF_RATIO = 0.5;

@@ -2,7 +2,7 @@
 
 /**
  * シートの上の指とマウスの押下を、シートを指に付けて動かすドラッグと、段を移すタップに分けて受けるフックを置く。
- * 段ごとのシートの高さと、離した後にどの段へ移すかの計算は持たず、高さは呼び出し側の `getStops`、行き先は `@/lib/map/sheet` が持つ。
+ * 段ごとのシートの高さと、離した後にどの段へ移すかの計算は持たず、高さは呼び出し側の `getStops`、行き先は `@/lib/sheet/sheet` が持つ。
  *
  * 押した指が最初に動いた向き（`getPointerAxis`）で、シートを動かすか、中身の操作に任せるかを一度だけ決める。
  * 横なら中身（era スライダー）に任せ、縦ならシートを動かす。
@@ -28,7 +28,7 @@ import {
   type SheetDragSample,
   type SheetStage,
   type SheetStop,
-} from "@/lib/map/sheet";
+} from "@/lib/sheet/sheet";
 
 /**
  * タップしても段を移さない要素。

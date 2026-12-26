@@ -17,10 +17,10 @@ import { type ComponentProps, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import { DETAIL_SHEET_STAGES, type SheetStage } from "@/lib/map/sheet";
 import type { Episode } from "@/lib/schema/episode";
 import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
 import { TIME_RANGE_UNTIMED, type TimedSeries } from "@/lib/schema/series";
+import { DETAIL_SHEET_STAGES, type SheetStage } from "@/lib/sheet/sheet";
 
 const SPARTA: TimedSeries = {
   id: "sparta",

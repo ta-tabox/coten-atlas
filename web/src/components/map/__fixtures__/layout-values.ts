@@ -17,8 +17,8 @@ import type {
   SeriesListValues,
 } from "@/components/screen/layout-values";
 import { EPISODES_KIND } from "@/lib/episodes";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import type { Series } from "@/lib/schema/series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
 
 /** 選択も絞り込みも無く、横断テーマのモードの外にいるときの一覧の値。 */
 export const LIST_VALUES: SeriesListValues = {

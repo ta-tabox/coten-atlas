@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
 
 /** `useListSheet` が返す、一覧のシートの状態と、それを変える関数。 */
 export type ListSheet = {

@@ -13,7 +13,7 @@ import {
 } from "@/components/map/__fixtures__/layout-values";
 import { SPARTA } from "@/components/map/__fixtures__/map-catalog";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
-import type { SheetStage } from "@/lib/map/sheet";
+import type { SheetStage } from "@/lib/sheet/sheet";
 
 type SheetProps = ComponentProps<typeof MobileMapSheet>;
 

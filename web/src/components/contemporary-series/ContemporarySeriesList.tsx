@@ -2,7 +2,7 @@
 
 /**
  * 同じ時代のシリーズの全件を、期間の横棒の付いた行で並べる部品を置く。
- * どのシリーズを並べるかは決めず、`@/lib/map/contemporary-series` の `getContemporarySeries` が選んだ結果を受け取る。
+ * どのシリーズを並べるかは決めず、`@/lib/series/contemporary-series` の `getContemporarySeries` が選んだ結果を受け取る。
  * 並べる順を選ぶ操作は持たず、`SeriesOrderToggle` が持つ。
  */
 

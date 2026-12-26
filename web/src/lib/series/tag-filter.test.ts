@@ -2,7 +2,7 @@
  * タグの並べ方と、タグで絞ったシリーズから組んだ一覧パネルのシリーズと地図の事物を見る。
  *
  * 相手は現物でなく手で置いた最小の組み合わせである。
- * 一覧パネルに並べるシリーズの選び方そのものは `@/lib/map/series-panel.test.ts` が持つ。
+ * 一覧パネルに並べるシリーズの選び方そのものは `@/lib/series/series-panel.test.ts` が持つ。
  */
 
 import { describe, expect, it } from "vitest";
@@ -13,17 +13,17 @@ import {
   type MapLocusCollection,
   type MapLocusFeature,
 } from "@/lib/map/loci";
-import { listPanelSeries } from "@/lib/map/series-panel";
-import {
-  getPanelTags,
-  getTaggedSeries,
-  getToggledTags,
-} from "@/lib/map/tag-filter";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
+import { listPanelSeries } from "@/lib/series/series-panel";
+import {
+  getPanelTags,
+  getTaggedSeries,
+  getToggledTags,
+} from "@/lib/series/tag-filter";
 
 /** シリーズのうち、区画の分け方とタグの絞り込みに関わる欄。 */
 type SeriesFixture = Pick<

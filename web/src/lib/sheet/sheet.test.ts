@@ -17,7 +17,7 @@ import {
   SHEET_STAGES,
   SHEET_VELOCITY_WINDOW_MS,
   type SheetStop,
-} from "@/lib/map/sheet";
+} from "@/lib/sheet/sheet";
 
 /** 画面の高さ 800px のときの、一覧のシートの段と高さ。 */
 const STOPS: readonly SheetStop[] = [

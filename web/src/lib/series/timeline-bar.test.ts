@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getBarSpan, listYearTicks } from "@/lib/map/timeline-bar";
+import { getBarSpan, listYearTicks } from "@/lib/series/timeline-bar";
 
 const FRAME = { start: 1800, end: 1899 };
 

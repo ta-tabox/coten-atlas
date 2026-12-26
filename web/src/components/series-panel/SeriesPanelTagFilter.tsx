@@ -5,12 +5,12 @@
  *
  * 選んだタグを保持しない。
  * 選んだタグは props で受け取り、押したタグを足し引きした選択は `onSelectedTagsChange` で返す。
- * 並べるタグを数えるのは `@/lib/map/tag-filter` である。
+ * 並べるタグを数えるのは `@/lib/series/tag-filter` である。
  */
 
 import ReorderList from "@/components/motion/reorder/ReorderList";
 import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
-import { getToggledTags, type PanelTag } from "@/lib/map/tag-filter";
+import { getToggledTags, type PanelTag } from "@/lib/series/tag-filter";
 
 type SeriesPanelTagFilterProps = {
   /**

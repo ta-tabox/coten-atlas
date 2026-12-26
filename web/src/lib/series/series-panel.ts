@@ -6,10 +6,6 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
-import {
-  getShownSeries,
-  type SeriesSelection,
-} from "@/lib/map/contemporary-series";
 import { seriesIdsOnMapIn } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -18,6 +14,10 @@ import {
   type SeriesList,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
+import {
+  getShownSeries,
+  type SeriesSelection,
+} from "@/lib/series/contemporary-series";
 
 /**
  * シリーズ（`series`）が扱う年代の始まりの年を、地図の区画を並べるキーとして返す。

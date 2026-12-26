@@ -10,12 +10,12 @@
 
 import { useState } from "react";
 import { type ListSheet, useListSheet } from "@/components/map/use-list-sheet";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   type SeriesList,
 } from "@/lib/schema/series";
+import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
 
 type UseMapSelectionArgs = {
   seriesList: SeriesList;
