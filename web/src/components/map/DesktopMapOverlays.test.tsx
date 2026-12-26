@@ -66,6 +66,7 @@ function renderOverlays(
         onPositionChange: () => {},
         lockedWindow: null,
       }}
+      viewPadding={{ top: 0, left: 0, right: 0, bottom: 0 }}
       detail={getDetail(selectedSeries)}
       isDetailCardOpen={true}
       onDetailCardOpenChange={() => {}}
