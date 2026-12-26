@@ -17,6 +17,7 @@ on:
   # 使うのは、マージ直後の動作確認・series.json へシリーズを足した直後の割当の更新・失敗した run の走らせ直しである。
   # 起動できるのは書き込み権限を持つ人で、Actions タブの「Sync feed」の「Run workflow」か、gh workflow run sync.yml --ref main で起動する。
   # main 以外のブランチを選ぶと、job sync の if で全 job が skipped になる。
+  # 定期実行は既定のブランチ（develop）の上で起動するが、どちらの job も main を checkout し、PR も main へ開く。
   # 入力 backfill を選ぶと、pnpm sync --backfill で、最新の取得の代わりに、URL を持たない古い回の配信基盤の URL だけを取得する。
   workflow_dispatch:
     inputs:
@@ -37,8 +38,9 @@ env:
 
 jobs:
   sync:
-    # 変化の判定は起動したブランチの episodes.json と比べ、PR は main へ開くので、main 以外から起動すると食い違った差分の PR が開く。
-    if: github.ref == 'refs/heads/main'
+    # 変化の判定は checkout した main の episodes.json と比べ、PR も main へ開く。
+    # 手動の起動は main を選んだときだけ走らせ、定期実行は起動したブランチに依らず走らせる。
+    if: github.ref == 'refs/heads/main' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     # 入力 backfill を選ぶと、Apple Podcasts の検索が URL を持たない回の数だけ 3.5 秒おきに続くので、上限を延ばす。
     timeout-minutes: ${{ inputs.backfill && 120 || 10 }}
@@ -60,6 +62,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
+          ref: main
           fetch-depth: 1
           persist-credentials: false
 
@@ -129,9 +132,11 @@ jobs:
       GH_REPO: ${{ github.repository }}
 
     steps:
+      # 同期のブランチは main から作り直すので、定期実行でも main を checkout する。
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Download sync result

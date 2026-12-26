@@ -1,0 +1,64 @@
+name: Back-merge main into develop
+
+# main にあって develop に無い commit（配信フィードの同期と hotfix/*）を develop へ戻す PR を開く。
+# 戻さないと、次の develop から main への PR が、main で入れた変更を消す差分か、コンフリクトを持つ。
+# develop から main への PR のマージでできる merge commit は、develop の変更そのものなので数えない。
+# develop と main の間の PR は merge commit でマージする。
+# squash すると、元の commit が相手のブランチから辿れなくなり、戻す PR が毎回開く。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: back-merge
+  cancel-in-progress: false
+
+jobs:
+  open-back-merge-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      # main と develop の履歴を比べるので、両方のブランチを履歴ごと取得する。
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Open pull request from main to develop
+        run: |
+          missing=$(git log --no-merges --oneline origin/develop..origin/main)
+          if [ -z "$missing" ]; then
+            echo "develop は main の commit をすべて含む"
+            exit 0
+          fi
+
+          {
+            echo "main にあって develop に無い commit を develop へ戻す。"
+            echo "開いたのは \`.github/workflows/back-merge.yml\` で、ボットが開いた PR なので \`check.yml\` などの run は承認待ちになる。"
+            echo
+            echo "**merge commit でマージする**（squash すると、同じ PR が次の main への push でまた開く）。"
+            echo
+            echo '```'
+            printf '%s\n' "$missing"
+            echo '```'
+          } > "$RUNNER_TEMP/back-merge-body.md"
+
+          # PR が開いている間も main への push で差分が増えるので、本文の commit の一覧を書き直す。
+          open_pr=$(gh pr list --base develop --head main --state open --json number --jq '.[0].number')
+          if [ -z "$open_pr" ]; then
+            gh pr create --base develop --head main \
+              --title "main の変更を develop へ戻す" \
+              --body-file "$RUNNER_TEMP/back-merge-body.md"
+          else
+            gh pr edit "$open_pr" --body-file "$RUNNER_TEMP/back-merge-body.md"
+          fi

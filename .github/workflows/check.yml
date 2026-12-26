@@ -8,7 +8,7 @@ name: Check
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop, "hotfix/**"]
 
 # 検査は checkout・ランタイムの取得・`pnpm check` の段だけで、リポジトリへ書き込まないので、トークンを読み取りに絞る。
 # 絞らないとトークンの権限はリポジトリの設定に依り、書き込みを許す設定のとき、依存のコードが書き込みの権限を持つ。
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 # PR は連続 push で古い run を捨てる（cancel-in-progress: true）。
-# main は捨てると直近の commit が緑を持たなくなるので false。
+# main・develop・hotfix/* は捨てると直近の commit が緑を持たなくなるので false。
 # ジョブに置くと、同じ group を持つ並列のジョブどうしが止め合う。
 concurrency:
   group: check-${{ github.ref }}
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   # PR がコード（docs/・.claude/・md のどれでもないファイル）を変えたかを `code` に出す。
-  # main への push は配信物の元になるので、変更の中身によらず `true` にする。
+  # main・develop・hotfix/* への push は配信物の元になるので、変更の中身によらず `true` にする。
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -116,7 +116,7 @@ jobs:
 
       - run: pnpm exec playwright test --project='${{ matrix.project }}'
 
-  # main の ruleset が必須にしている検査で、ほかのジョブの結果を一つにまとめる。
+  # main と develop の ruleset が必須にする検査で、ほかのジョブの結果を一つにまとめる。
   # always() を外すと、先のジョブが落ちたときに飛ばされ、飛ばされた必須の検査は通った扱いになる。
   check:
     needs: [changes, static, browser]
