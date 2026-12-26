@@ -76,23 +76,23 @@ export default function MobileMapSheet({
 }: MobileMapSheetProps) {
   const isDetailShown = detail !== null;
 
-  // `closed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
+  // `collapsed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
   // 選択中は絞り込みが効かないので出さない。
   const isClearButtonShown =
-    listStage === SHEET_STAGE.closed &&
+    listStage === SHEET_STAGE.collapsed &&
     !isDetailShown &&
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 
-  // `full` の段では地図がほとんど見えず、横断テーマのモードの間は地図の操作を止めるので、コンパスを出さない。
+  // `expanded` の段では地図がほとんど見えず、横断テーマのモードの間は地図の操作を止めるので、コンパスを出さない。
   const shownStage = isDetailShown ? detailStage : listStage;
   const isCompassShown =
-    shownStage !== SHEET_STAGE.full && !list.isCrossThemeOpen;
+    shownStage !== SHEET_STAGE.expanded && !list.isCrossThemeOpen;
 
-  /** タグの列を開き、タグの列と絞り込んだ一覧が一緒に見える `list` の段へシートを広げる。 */
+  /** タグの列を開き、タグの列と絞り込んだ一覧が一緒に見える `half` の段へシートを広げる。 */
   function openTagFilter(): void {
     list.onTagFilterOpenChange(true);
-    onListStageChange(SHEET_STAGE.list);
+    onListStageChange(SHEET_STAGE.half);
   }
 
   return (
@@ -147,8 +147,8 @@ export default function MobileMapSheet({
                   // 隠す設定のままシートを広げるときに、縮んでいくスライダーの中で閉じるボタンが広がらないよう、出す設定のときだけ出す。
                   isCloseShown={
                     isEraSliderShown &&
-                    (listStage === SHEET_STAGE.list ||
-                      listStage === SHEET_STAGE.full)
+                    (listStage === SHEET_STAGE.half ||
+                      listStage === SHEET_STAGE.expanded)
                   }
                 />
               ),

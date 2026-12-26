@@ -7,19 +7,19 @@
 /** シートの段の名前で、シートの高さが低い順に並べる。 */
 export const SHEET_STAGE = {
   /** 取っ手だけを出す。 */
-  closed: "closed",
+  collapsed: "collapsed",
   /**
    * 中身の頭だけを出す。
    * 一覧のシートは見出しと era スライダーまで、詳細のシートは題・年代・地名までを見せる。
    */
-  era: "era",
+  peek: "peek",
   /** 画面の高さの半分まで出す。 */
-  list: "list",
+  half: "half",
   /**
    * 画面の上端のヘッダーの下まで出す。
-   * 詳細のシートは、中身がそれより短ければ中身に合わせて低くし、`list` の段より低くはしない。
+   * 詳細のシートは、中身がそれより短ければ中身に合わせて低くし、`half` の段より低くはしない。
    */
-  full: "full",
+  expanded: "expanded",
 } as const;
 
 export type SheetStage = (typeof SHEET_STAGE)[keyof typeof SHEET_STAGE];
@@ -29,20 +29,20 @@ export type SheetStage = (typeof SHEET_STAGE)[keyof typeof SHEET_STAGE];
  * キーボードの循環とドラッグの行き先が移る順を決める。
  */
 export const SHEET_STAGES: readonly SheetStage[] = [
-  SHEET_STAGE.closed,
-  SHEET_STAGE.era,
-  SHEET_STAGE.list,
-  SHEET_STAGE.full,
+  SHEET_STAGE.collapsed,
+  SHEET_STAGE.peek,
+  SHEET_STAGE.half,
+  SHEET_STAGE.expanded,
 ];
 
 /**
  * 詳細のシートが取る段を低い順に並べたもの。
- * 下げきっても `era` の段で止まり、詳細を閉じる操作はシートの外のボタンが持つ。
+ * 下げきっても `peek` の段で止まり、詳細を閉じる操作はシートの外のボタンが持つ。
  */
 export const DETAIL_SHEET_STAGES: readonly SheetStage[] = [
-  SHEET_STAGE.era,
-  SHEET_STAGE.list,
-  SHEET_STAGE.full,
+  SHEET_STAGE.peek,
+  SHEET_STAGE.half,
+  SHEET_STAGE.expanded,
 ];
 
 /** 指を離したときの速さ（px/ms）のうち、離した位置に最も近い段でなく、動いた向きの隣の段へ移す下限。 */
@@ -71,23 +71,25 @@ export function nextSheetStage(
 
 /**
  * 取っ手を指かマウスでタップしたときに移る段を返す。
- * `closed` の段は `era` の段へ、`era` と `list` の段は `full` の段へ広げ、`full` の段は `list` の段へ戻す。
+ * `collapsed` の段は `peek` の段へ、`peek` と `half` の段は `expanded` の段へ広げ、`expanded` の段は `half` の段へ戻す。
  */
 export function getHandleTapStage(stage: SheetStage): SheetStage {
-  if (stage === SHEET_STAGE.closed) {
-    return SHEET_STAGE.era;
+  if (stage === SHEET_STAGE.collapsed) {
+    return SHEET_STAGE.peek;
   }
 
-  return stage === SHEET_STAGE.full ? SHEET_STAGE.list : SHEET_STAGE.full;
+  return stage === SHEET_STAGE.expanded
+    ? SHEET_STAGE.half
+    : SHEET_STAGE.expanded;
 }
 
 /**
  * シートの中の押せる要素でない場所をタップしたときに移る段を返す。
- * `era` と `list` の段は `full` の段へ広げ、`closed` と `full` の段は変えない。
+ * `peek` と `half` の段は `expanded` の段へ広げ、`collapsed` と `expanded` の段は変えない。
  */
 export function getBodyTapStage(stage: SheetStage): SheetStage {
-  return stage === SHEET_STAGE.era || stage === SHEET_STAGE.list
-    ? SHEET_STAGE.full
+  return stage === SHEET_STAGE.peek || stage === SHEET_STAGE.half
+    ? SHEET_STAGE.expanded
     : stage;
 }
 

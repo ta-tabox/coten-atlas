@@ -52,7 +52,7 @@ beforeEach(() => {
     return now;
   });
 
-  // jsdom の矩形は高さが 0 なので、ドラッグで直に書いた高さか、書いていなければ list の段の高さを返す。
+  // jsdom の矩形は高さが 0 なので、ドラッグで直に書いた高さか、書いていなければ half の段の高さを返す。
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     function (this: HTMLElement) {
       const height = this.style.height.endsWith("px")
@@ -132,30 +132,30 @@ function isBodyHidden(): boolean {
 }
 
 describe("BottomSheet の段ごとの表示", () => {
-  it("closed の段では、era スライダーも中身も隠す", () => {
-    renderSheet("closed");
+  it("collapsed の段では、era スライダーも中身も隠す", () => {
+    renderSheet("collapsed");
 
     expect(isEraHidden()).toBe(true);
     expect(isBodyHidden()).toBe(true);
   });
 
-  it("closed の段では一覧の切り替えを隠し、ほかの段では出す", () => {
+  it("collapsed の段では一覧の切り替えを隠し、ほかの段では出す", () => {
     for (const stage of SHEET_STAGES) {
       renderSheet(stage);
 
-      expect(isRegionHidden("切り替え"), stage).toBe(stage === "closed");
+      expect(isRegionHidden("切り替え"), stage).toBe(stage === "collapsed");
 
       cleanup();
     }
   });
 
-  it("era の段では見出しの行に低い段のボタンを出してタグの行を隠し、list と full の段では入れ替える", () => {
-    renderSheet("era");
+  it("peek の段では見出しの行に低い段のボタンを出してタグの行を隠し、half と expanded の段では入れ替える", () => {
+    renderSheet("peek");
     expect(isRegionHidden("絞り込む")).toBe(false);
     expect(isRegionHidden("タグ")).toBe(true);
     cleanup();
 
-    for (const stage of ["list", "full"] as const) {
+    for (const stage of ["half", "expanded"] as const) {
       renderSheet(stage);
 
       expect(screen.queryByText("絞り込む"), stage).toBeNull();
@@ -165,14 +165,14 @@ describe("BottomSheet の段ごとの表示", () => {
     }
   });
 
-  it("era の段では、中身を隠して era スライダーを出す", () => {
-    renderSheet("era", { isEraSliderShown: false });
+  it("peek の段では、中身を隠して era スライダーを出す", () => {
+    renderSheet("peek", { isEraSliderShown: false });
 
     expect(isEraHidden()).toBe(false);
     expect(isBodyHidden()).toBe(true);
   });
 
-  it.each(["list", "full"] as const)(
+  it.each(["half", "expanded"] as const)(
     "%s の段では、中身を出し、era スライダーは出す設定のときだけ出す",
     (stage) => {
       for (const isEraSliderShown of [true, false]) {
@@ -188,7 +188,7 @@ describe("BottomSheet の段ごとの表示", () => {
 });
 
 describe("BottomSheet の era スライダーの出し入れ", () => {
-  it.each(["list", "full"] as const)(
+  it.each(["half", "expanded"] as const)(
     "%s の段で era スライダーを出していないとき、「時代を変える」ボタンを押すと、出す設定を返す",
     (stage) => {
       const { onEraSliderShownChange } = renderSheet(stage, {
@@ -201,8 +201,8 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
     },
   );
 
-  it("見出しの行へ出し直すボタンを出さない設定なら、list の段で era スライダーを隠しても「時代を変える」ボタンを出さない", () => {
-    renderSheet("list", {
+  it("見出しの行へ出し直すボタンを出さない設定なら、half の段で era スライダーを隠しても「時代を変える」ボタンを出さない", () => {
+    renderSheet("half", {
       isEraSliderShown: false,
       hasRestoreEraSliderButton: false,
     });
@@ -211,7 +211,7 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
   });
 
   it("「時代を変える」ボタンに、カレントウィンドウの年の範囲を表示する", () => {
-    renderSheet("list", { isEraSliderShown: false });
+    renderSheet("half", { isEraSliderShown: false });
 
     expect(
       screen.getByRole("button", { name: /時代を変える/ }),
@@ -219,13 +219,13 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
   });
 
   it("era スライダーを出しているときは「時代を変える」ボタンを出さない", () => {
-    renderSheet("list");
+    renderSheet("half");
 
     expect(screen.queryByRole("button", { name: /時代を変える/ })).toBeNull();
   });
 
   it("「時代を変える」ボタンを押しても、取っ手のタップとして段を移さない", () => {
-    const { onStageChange } = renderSheet("list", { isEraSliderShown: false });
+    const { onStageChange } = renderSheet("half", { isEraSliderShown: false });
     const button = screen.getByRole("button", { name: /時代を変える/ });
 
     fireEvent.pointerDown(button, pointerAt(40));
@@ -234,8 +234,8 @@ describe("BottomSheet の era スライダーの出し入れ", () => {
     expect(onStageChange).not.toHaveBeenCalled();
   });
 
-  it("era の段では、「時代を変える」ボタンを出さない", () => {
-    renderSheet("era", { isEraSliderShown: false });
+  it("peek の段では、「時代を変える」ボタンを出さない", () => {
+    renderSheet("peek", { isEraSliderShown: false });
 
     expect(screen.queryByRole("button", { name: /時代を変える/ })).toBeNull();
   });
@@ -258,48 +258,48 @@ function tap(target: HTMLElement): void {
 }
 
 describe("BottomSheet のタップ", () => {
-  it("era と list の段で取っ手をタップすると、full の段を返す", () => {
-    for (const stage of ["era", "list"] as const) {
+  it("peek と half の段で取っ手をタップすると、expanded の段を返す", () => {
+    for (const stage of ["peek", "half"] as const) {
       const { onStageChange } = renderSheet(stage);
 
       tap(handleRow());
 
-      expect(onStageChange).toHaveBeenCalledExactlyOnceWith("full");
+      expect(onStageChange).toHaveBeenCalledExactlyOnceWith("expanded");
 
       cleanup();
     }
   });
 
-  it("full の段で取っ手をタップすると、list の段を返す", () => {
-    const { onStageChange } = renderSheet("full");
+  it("expanded の段で取っ手をタップすると、half の段を返す", () => {
+    const { onStageChange } = renderSheet("expanded");
 
     tap(handleRow());
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("list");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("half");
   });
 
-  it("closed の段で取っ手をタップすると、era の段を返す", () => {
-    const { onStageChange } = renderSheet("closed");
+  it("collapsed の段で取っ手をタップすると、peek の段を返す", () => {
+    const { onStageChange } = renderSheet("collapsed");
 
     tap(handleRow());
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("era");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("peek");
   });
 
-  it("era と list の段で、押せる要素でない中身をタップすると、full の段を返す", () => {
-    for (const stage of ["era", "list"] as const) {
+  it("peek と half の段で、押せる要素でない中身をタップすると、expanded の段を返す", () => {
+    for (const stage of ["peek", "half"] as const) {
       const { onStageChange } = renderSheet(stage);
 
       tap(screen.getByText("中身"));
 
-      expect(onStageChange).toHaveBeenCalledExactlyOnceWith("full");
+      expect(onStageChange).toHaveBeenCalledExactlyOnceWith("expanded");
 
       cleanup();
     }
   });
 
   it("中身の中の押せる要素と era スライダーの上をタップしても、段を移さない", () => {
-    const { onStageChange } = renderSheet("list");
+    const { onStageChange } = renderSheet("half");
 
     tap(screen.getByRole("button", { name: "行" }));
     tap(screen.getByText("スライダー"));
@@ -308,7 +308,7 @@ describe("BottomSheet のタップ", () => {
   });
 
   it("一覧の切り替えとタグの列の、ボタンの間の隙間をタップしても、段を移さない", () => {
-    const { onStageChange } = renderSheet("era");
+    const { onStageChange } = renderSheet("peek");
 
     tap(screen.getByText("切り替え"));
     tap(screen.getByText("タグ"));
@@ -316,8 +316,8 @@ describe("BottomSheet のタップ", () => {
     expect(onStageChange).not.toHaveBeenCalled();
   });
 
-  it("full の段で中身をタップしても、段を移さない", () => {
-    const { onStageChange } = renderSheet("full");
+  it("expanded の段で中身をタップしても、段を移さない", () => {
+    const { onStageChange } = renderSheet("expanded");
 
     tap(screen.getByText("中身"));
 
@@ -325,25 +325,25 @@ describe("BottomSheet のタップ", () => {
   });
 
   it("キーボードで取っ手のボタンを押すと、次の段を返す", () => {
-    const { onStageChange } = renderSheet("era");
+    const { onStageChange } = renderSheet("peek");
 
     fireEvent.click(screen.getByRole("button", { name: "一覧" }));
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("list");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("half");
   });
 
-  it("closed の段を持たないシートで、full の段からキーボードで取っ手のボタンを押すと、era の段を返す", () => {
-    const { onStageChange } = renderSheet("full", {
+  it("collapsed の段を持たないシートで、expanded の段からキーボードで取っ手のボタンを押すと、peek の段を返す", () => {
+    const { onStageChange } = renderSheet("expanded", {
       stages: DETAIL_SHEET_STAGES,
     });
 
     fireEvent.click(screen.getByRole("button", { name: "一覧" }));
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("era");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("peek");
   });
 
   it("ポインタの操作で起きた click は、タップの処理と重ねて段を移さない", () => {
-    const { onStageChange } = renderSheet("era");
+    const { onStageChange } = renderSheet("peek");
 
     fireEvent.click(screen.getByRole("button", { name: "一覧" }), {
       detail: 1,
@@ -354,43 +354,43 @@ describe("BottomSheet のタップ", () => {
 });
 
 describe("BottomSheet のドラッグ", () => {
-  it("list の段で中身を上へゆっくり動かして離すと、離した高さに最も近い full の段を返す", () => {
-    const { onStageChange } = renderSheet("list");
+  it("half の段で中身を上へゆっくり動かして離すと、離した高さに最も近い expanded の段を返す", () => {
+    const { onStageChange } = renderSheet("half");
 
     dragSheet(400, 120);
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("full");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("expanded");
   });
 
-  it("list の段で中身を少しだけ下へ動かして離すと、最も近い list の段へ戻す", () => {
-    const { onStageChange } = renderSheet("list");
+  it("half の段で中身を少しだけ下へ動かして離すと、最も近い half の段へ戻す", () => {
+    const { onStageChange } = renderSheet("half");
 
     dragSheet(400, 440);
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("list");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("half");
   });
 
-  it("list の段で中身を上へ少しだけ速く動かして離すと、隣の full の段を返す", () => {
-    const { onStageChange } = renderSheet("list");
+  it("half の段で中身を上へ少しだけ速く動かして離すと、隣の expanded の段を返す", () => {
+    const { onStageChange } = renderSheet("half");
     msPerMove = 10;
 
     dragSheet(400, 380);
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("full");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("expanded");
   });
 
-  it("closed の段を持たないシートを下げきって離しても、era の段で止まる", () => {
-    const { onStageChange } = renderSheet("list", {
+  it("collapsed の段を持たないシートを下げきって離しても、peek の段で止まる", () => {
+    const { onStageChange } = renderSheet("half", {
       stages: DETAIL_SHEET_STAGES,
     });
 
     dragSheet(400, 790);
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("era");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("peek");
   });
 
   it("ドラッグの間は、シートの高さを指の位置に合わせる", () => {
-    renderSheet("list");
+    renderSheet("half");
     const sheet = screen.getByTestId("bottom-sheet");
 
     fireEvent.pointerDown(screen.getByText("中身"), pointerAt(400));
@@ -401,7 +401,7 @@ describe("BottomSheet のドラッグ", () => {
   });
 
   it("指が最初に横へ動いたら、シートを動かさない", () => {
-    const { onStageChange } = renderSheet("list");
+    const { onStageChange } = renderSheet("half");
     const sheet = screen.getByTestId("bottom-sheet");
 
     fireEvent.pointerDown(screen.getByText("中身"), pointerAt(400, 100));
@@ -413,7 +413,7 @@ describe("BottomSheet のドラッグ", () => {
   });
 
   it("マウスで era スライダーを押して縦へ動かしても、シートを動かさない", () => {
-    const { onStageChange } = renderSheet("era");
+    const { onStageChange } = renderSheet("peek");
     const sheet = screen.getByTestId("bottom-sheet");
     const slider = screen.getByText("スライダー");
 
@@ -426,7 +426,7 @@ describe("BottomSheet のドラッグ", () => {
   });
 
   it("指で era スライダーを押して縦へ動かすと、シートを動かす", () => {
-    renderSheet("era");
+    renderSheet("peek");
     const sheet = screen.getByTestId("bottom-sheet");
     const slider = screen.getByText("スライダー");
 
@@ -436,36 +436,36 @@ describe("BottomSheet のドラッグ", () => {
     expect(sheet).toHaveAttribute("data-dragging", "true");
   });
 
-  it("full の段で中身を上へ動かすと、シートを動かさず中身のスクロールに任せる", () => {
-    const { onStageChange } = renderSheet("full");
+  it("expanded の段で中身を上へ動かすと、シートを動かさず中身のスクロールに任せる", () => {
+    const { onStageChange } = renderSheet("expanded");
 
     dragSheet(400, 200);
 
     expect(onStageChange).not.toHaveBeenCalled();
   });
 
-  it("full の段で中身が先頭にあるとき、下へ動かすとシートを下げる", () => {
-    const { onStageChange } = renderSheet("full");
+  it("expanded の段で中身が先頭にあるとき、下へ動かすとシートを下げる", () => {
+    const { onStageChange } = renderSheet("expanded");
 
     dragSheet(100, 220);
 
-    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("list");
+    expect(onStageChange).toHaveBeenCalledExactlyOnceWith("half");
   });
 });
 
 describe("BottomSheet の目標の高さ", () => {
-  it("list の段では、画面の高さの半分を渡す", () => {
+  it("half の段では、画面の高さの半分を渡す", () => {
     vi.stubGlobal("innerHeight", 800);
 
-    const { onTargetHeightChange } = renderSheet("list");
+    const { onTargetHeightChange } = renderSheet("half");
 
     expect(onTargetHeightChange).toHaveBeenLastCalledWith(400);
   });
 
-  it("full の段では、画面の高さから上端に残す高さを引いた高さを渡す", () => {
+  it("expanded の段では、画面の高さから上端に残す高さを引いた高さを渡す", () => {
     vi.stubGlobal("innerHeight", 800);
 
-    const { onTargetHeightChange } = renderSheet("full");
+    const { onTargetHeightChange } = renderSheet("expanded");
 
     expect(onTargetHeightChange).toHaveBeenLastCalledWith(712);
   });
@@ -473,7 +473,7 @@ describe("BottomSheet の目標の高さ", () => {
 
 describe("BottomSheet の出典表記の位置", () => {
   it("出しているシートは、シートの高さをルート要素の --sheet-height に書く", () => {
-    renderSheet("list");
+    renderSheet("half");
 
     expect(
       document.documentElement.style.getPropertyValue("--sheet-height"),
@@ -484,7 +484,7 @@ describe("BottomSheet の出典表記の位置", () => {
     render(
       <SheetSwap isShown={false} layer="over">
         <BottomSheet
-          stage="full"
+          stage="expanded"
           stages={SHEET_STAGES}
           onStageChange={vi.fn()}
           label="詳細"
@@ -509,7 +509,7 @@ describe("BottomSheet の出典表記の位置", () => {
     render(
       <SheetSwap isShown={false} layer="under">
         <BottomSheet
-          stage="list"
+          stage="half"
           stages={SHEET_STAGES}
           onStageChange={vi.fn()}
           label="一覧"

@@ -129,7 +129,7 @@ test("スクロールで行が見出しの下へ隠れている間だけ、見�
         await detail
           .locator("[data-detail-tabs] button", { hasText: "エピソード" })
           .click();
-        await expect(detail).toHaveAttribute("data-stage", "full");
+        await expect(detail).toHaveAttribute("data-stage", "expanded");
       }
 
       const edge = detail.locator("[data-scroll-edge]").first();

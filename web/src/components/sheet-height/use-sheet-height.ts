@@ -67,8 +67,8 @@ export function useSheetHeight({
   const [measured, setMeasured] = useState<
     MeasuredSheetHeights & { isContentOverflowing: boolean }
   >({
-    closed: 0,
-    era: 0,
+    collapsed: 0,
+    peek: 0,
     content: null,
     isContentOverflowing: false,
   });
@@ -84,7 +84,7 @@ export function useSheetHeight({
     const heights = measureSheetHeights({
       sheet,
       handleRow,
-      eraStageRows: [headingRowRef.current, eraContentRef.current],
+      peekStageRows: [headingRowRef.current, eraContentRef.current],
     });
 
     const next = {
@@ -93,8 +93,8 @@ export function useSheetHeight({
     };
 
     setMeasured((previous) =>
-      previous.closed === next.closed &&
-      previous.era === next.era &&
+      previous.collapsed === next.collapsed &&
+      previous.peek === next.peek &&
       previous.content === next.content &&
       previous.isContentOverflowing === next.isContentOverflowing
         ? previous

@@ -6,7 +6,7 @@
  *
  * 押した指が最初に動いた向き（`getPointerAxis`）で、シートを動かすか、中身の操作に任せるかを一度だけ決める。
  * 横なら中身（era スライダー）に任せ、縦ならシートを動かす。
- * ただし `full` の段では、中身が先頭までスクロールしているときの下向きの動きだけをシートの移動に使い、それ以外は中身のスクロールに任せる。
+ * ただし `expanded` の段では、中身が先頭までスクロールしているときの下向きの動きだけをシートの移動に使い、それ以外は中身のスクロールに任せる。
  * ドラッグの間の高さは React の描画を通さずシートの `style.height` へ直に書き、離したときに行き先の段の高さへ書き戻してから `onStageChange` を呼ぶ。
  */
 
@@ -209,7 +209,7 @@ export function useSheetDrag({
 
   /**
    * 押した指の動き（`event`）が、シートを動かす操作（`drag`）か、中身の操作に任せるもの（`ignored`）か、まだ決まらない（`pending`）かを返す。
-   * `full` の段では、中身が先頭までスクロールしていて指が下へ動いたときだけ `drag` にする。
+   * `expanded` の段では、中身が先頭までスクロールしていて指が下へ動いたときだけ `drag` にする。
    */
   function getDragMode(
     state: Press,
@@ -238,7 +238,7 @@ export function useSheetDrag({
       return "ignored";
     }
 
-    if (stage !== SHEET_STAGE.full) {
+    if (stage !== SHEET_STAGE.expanded) {
       return "drag";
     }
 

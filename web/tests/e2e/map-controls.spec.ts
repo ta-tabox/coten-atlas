@@ -335,13 +335,13 @@ test("スマホの幅では、コンパスはヘッダーの下に出て、シ�
   const position = await controls.boundingBox();
 
   await sheet.locator('[data-tag-filter-toggle="compact"]').click();
-  await expect(sheet).toHaveAttribute("data-stage", "list");
+  await expect(sheet).toHaveAttribute("data-stage", "half");
   await waitForMotionEnd(page);
   expect(await controls.boundingBox()).toEqual(position);
   await expectApart(controls, sheet);
 
   await sheet.getByTestId("bottom-sheet-handle").click();
-  await expect(sheet).toHaveAttribute("data-stage", "full");
+  await expect(sheet).toHaveAttribute("data-stage", "expanded");
   await expect(controls).toHaveCount(0);
 });
 
