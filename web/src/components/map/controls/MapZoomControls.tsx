@@ -52,7 +52,6 @@ export default function MapZoomControls({ viewPadding }: MapZoomControlsProps) {
   /**
    * 地図を、パネルに隠れない領域の中央の地点を動かさずに `levels` 段だけ拡大する（負なら縮小する）。
    * 地図が持つ余白はパネルを開閉しても変わらないので、焦点を渡さないと、閉じたパネルの分だけずれる。
-   * 押下のイベントを `originalEvent` に渡し、ドラッグと同じ利用者の操作として、候補の一覧とツールチップを閉じさせる。
    */
   function zoomBy(levels: number, event: MouseEvent<HTMLButtonElement>): void {
     if (map === null) {

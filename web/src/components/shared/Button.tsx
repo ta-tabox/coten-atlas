@@ -68,7 +68,8 @@ export default function Button({
   const shapeClassName = isGrouped
     ? "focus-visible:-outline-offset-2"
     : "rounded-full focus-visible:outline-offset-2";
-  const textColorClassName = size === "icon" ? "text-ink-muted" : "text-ink";
+  const isIconOnly = size === "icon" || size === "iconLarge";
+  const textColorClassName = isIconOnly ? "text-ink-muted" : "text-ink";
 
   return (
     <button

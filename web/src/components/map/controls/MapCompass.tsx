@@ -32,7 +32,6 @@ export default function MapCompass() {
             style={{ transform: `rotate(${-bearing}deg)` }}
           />
         }
-        // 押下のイベントを `originalEvent` に渡し、ドラッグと同じ利用者の操作として、候補の一覧とツールチップを閉じさせる。
         onPress={(event) =>
           map?.resetNorth(
             { duration: CONTROL_DURATION_MS },

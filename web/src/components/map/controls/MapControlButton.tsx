@@ -18,6 +18,7 @@ type MapControlButtonProps = Pick<
   label: string;
   icon: ReactNode;
   isDisabled?: boolean;
+  /** 地図を動かすときに `event` を `originalEvent` に渡すと、ドラッグと同じ利用者の操作として、候補の一覧とツールチップが閉じる。 */
   onPress: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
