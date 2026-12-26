@@ -14,6 +14,12 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { EASE_TAP, MOTION_TOKENS } from "@/lib/motion/tokens";
 
+/**
+ * 並びの行を見分ける値を持つ属性の名前。
+ * 行に付ける `ReorderListItem` と、行を探すこのモジュールの関数が、同じ名前を使う。
+ */
+export const REORDER_KEY_ATTRIBUTE = "data-reorder-key";
+
 /** 並び替えで要素が動く時間（ミリ秒）。 */
 export const REORDER_MS = MOTION_TOKENS["duration-reorder"];
 
@@ -86,12 +92,12 @@ function getItems(
 ): Map<string, { element: HTMLElement; offset: Offset }> {
   const items = [...list.children].filter(
     (child): child is HTMLElement =>
-      child instanceof HTMLElement && child.dataset.reorderKey !== undefined,
+      child instanceof HTMLElement && child.hasAttribute(REORDER_KEY_ATTRIBUTE),
   );
 
   return new Map(
     items.map((element) => [
-      element.dataset.reorderKey ?? "",
+      element.getAttribute(REORDER_KEY_ATTRIBUTE) ?? "",
       { element, offset: getOffsetInList(element, list) },
     ]),
   );
@@ -105,13 +111,16 @@ function getItems(
 export function findReorderItem(
   target: Element,
 ): { element: HTMLElement; itemKey: string } | null {
-  const element = target.closest<HTMLElement>("[data-reorder-key]");
+  const element = target.closest<HTMLElement>(`[${REORDER_KEY_ATTRIBUTE}]`);
 
   if (element === null) {
     return null;
   }
 
-  return { element, itemKey: element.dataset.reorderKey ?? "" };
+  return {
+    element,
+    itemKey: element.getAttribute(REORDER_KEY_ATTRIBUTE) ?? "",
+  };
 }
 
 /**

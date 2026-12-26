@@ -4,6 +4,7 @@
  */
 
 import type { ComponentProps } from "react";
+import { REORDER_KEY_ATTRIBUTE } from "@/components/motion/use-reorder-motion";
 
 type ReorderListItemProps = Omit<ComponentProps<"li">, "ref"> & {
   /**
@@ -18,5 +19,5 @@ export default function ReorderListItem({
   itemKey,
   ...itemProps
 }: ReorderListItemProps) {
-  return <li data-reorder-key={itemKey} {...itemProps} />;
+  return <li {...{ [REORDER_KEY_ATTRIBUTE]: itemKey }} {...itemProps} />;
 }
