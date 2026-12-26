@@ -8,7 +8,8 @@
  * 並べるタグを数えるのは `@/lib/map/tag-filter` である。
  */
 
-import { useReorderMotion } from "@/components/motion/use-reorder-motion";
+import ReorderList from "@/components/motion/ReorderList";
+import ReorderListItem from "@/components/motion/ReorderListItem";
 import { getToggledTags, type PanelTag } from "@/lib/map/tag-filter";
 
 type SeriesPanelTagFilterProps = {
@@ -35,8 +36,6 @@ export default function SeriesPanelTagFilter({
   selectedTags,
   onSelectedTagsChange,
 }: SeriesPanelTagFilterProps) {
-  const listRef = useReorderMotion<HTMLUListElement>();
-
   if (tags.length === 0) {
     return (
       <p className="text-[0.85rem] text-ink-muted">並べるタグはありません。</p>
@@ -44,8 +43,7 @@ export default function SeriesPanelTagFilter({
   }
 
   return (
-    <ul
-      ref={listRef}
+    <ReorderList
       aria-label="タグで絞り込む"
       className="flex flex-wrap gap-1.5 whitespace-nowrap"
     >
@@ -53,7 +51,7 @@ export default function SeriesPanelTagFilter({
         const isSelected = selectedTags.includes(tag);
 
         return (
-          <li key={tag} data-reorder-key={tag} className="flex-none">
+          <ReorderListItem key={tag} itemKey={tag} className="flex-none">
             {/* 選択中のタグを、色だけでなく色以外の見た目でも示す。 */}
             <button
               type="button"
@@ -65,9 +63,9 @@ export default function SeriesPanelTagFilter({
             >
               {tag}
             </button>
-          </li>
+          </ReorderListItem>
         );
       })}
-    </ul>
+    </ReorderList>
   );
 }
