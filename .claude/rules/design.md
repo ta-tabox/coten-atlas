@@ -14,10 +14,11 @@ UI に当てる規則だけを置き、なぜこの見た目かの決定と経�
   生の値はトークンの定義にだけ現れる
 - トークンの置き場は `web/src/app/globals.css` の `@theme` で、部品は Tailwind のユーティリティの名前（`bg-paper`・`text-ink-muted`・`font-heading`・`rounded-box`）で参照する
 - 足すときは、同じ役割の既存のトークンで表せないことを確かめてから、`@theme` に名前空間（`--color-*`・`--font-*`・`--radius-*`）を付けて 1 行足す
-  色の名前は色相でなく役割（地・罫線・文字・見出し・点・選択）で付ける
+  色の名前は色相でなく役割（地・罫線・文字・見出し・点・選択・操作・フォーカス）で付ける
 - 一つの用途の色だけを変えてもほかの用途の色が変わらないよう、用途が違えば、値が同じ色でも別のトークンにする
 - 二つ以上の用途が同じ値を使う色は、値を `web/src/app/globals.css` の `:root` に `--palette-<色相>` で一度だけ置き、用途のトークンがその変数を参照する
   `--palette-*` を `@theme` に入れるとユーティリティができて部品が色相の名前で参照できてしまうので、`@theme` の外に置く
+  色相で名前を付けるのは `--palette-*` だけで、`@theme` のトークンは役割で付ける
 - 地図の上で選んでいるシリーズは `--color-selected`（赤）で、画面の操作で選んでいる・開いている状態（タブ・トグル・タグ・`isActive` のボタン）は `--color-active`（青）で示し、互いに代用しない
   エピソードの行は、配信のリンクを開いている間もホバーと同じ見た目にするので、`--color-active` でなく `--color-action`・`--color-action-fill` を使う
 - 地図の円と輪の色のトークン（`--color-dot`・`--color-dot-mid`・`--color-dot-faint`・`--color-selected`）を変えるときは、`web/src/lib/map/layers/shared.ts` の `MAP_COLORS` も同じ値に直す
