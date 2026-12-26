@@ -67,7 +67,7 @@ export default function MapControls() {
   }
 
   return (
-    // ボタンの間と、見せていないボタンの場所では、下の地図を動かせるようにする。
+    // 並びの `div` は操作を受けず、ボタンの間と、見せていないボタンの場所では、下の地図が操作を受ける。
     <div
       data-map-controls
       className="pointer-events-none flex flex-col gap-1.5"
