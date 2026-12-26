@@ -1,0 +1,16 @@
+/* `timeline-hover-band` は、年表の行の後ろに敷く、マウスを載せた行の期間の縦の帯に当てる。
+   細い帯は見失いやすいので、最小の幅を取って色を濃くする。 */
+@utility timeline-hover-band {
+  @apply pointer-events-none absolute inset-y-0 min-w-1.5 bg-hover-band/11 opacity-0 transition-[opacity,left,width,background-color] duration-140 motion-reduce:transition-none;
+
+  &[data-narrow="true"] {
+    @apply bg-hover-band/18;
+  }
+
+  &[data-visible="true"] {
+    /* タップの後に、ブラウザがマウスの動きも送ることがあるので、マウスを持たない端末では出さない。 */
+    @media (hover: hover) {
+      @apply opacity-100 starting:opacity-0;
+    }
+  }
+}

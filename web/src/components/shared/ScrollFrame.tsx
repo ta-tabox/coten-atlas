@@ -3,7 +3,7 @@
 /**
  * 縦にスクロールする枠と、スクロールしている間だけ枠の上端で中身をぼかす部品を置く。
  * 枠の余白と、中身の並べ方は持たず、使う側が `className` で渡す。
- * ぼかしの見た目は `globals.css` の `[data-scroll-edge]` が持つ。
+ * ぼかしの見た目は `ScrollFrame.css` の `[data-scroll-edge]` が持つ。
  */
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";

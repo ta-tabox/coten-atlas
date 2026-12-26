@@ -1,0 +1,35 @@
+/* タグの絞り込みの列（`SeriesPanelTagFilterDrawer`）は、中身の高さまで開きながら現れ、閉じると高さを 0 にして、動き終わってから見えなくする。
+   シートの中では、段が移るのと同時に開くので、時間とイージングをシートの高さと揃える。 */
+[data-tag-filter-drawer] {
+  --drawer-duration: 200ms;
+  --drawer-ease: ease;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--drawer-duration) var(--drawer-ease),
+    opacity var(--drawer-duration) var(--drawer-ease),
+    visibility 0s linear var(--drawer-duration);
+}
+
+[data-bottom-sheet] [data-tag-filter-drawer] {
+  --drawer-duration: var(--duration-sheet);
+  --drawer-ease: var(--ease-sheet);
+}
+
+[data-tag-filter-drawer][data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: inherit;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--drawer-duration) var(--drawer-ease),
+    opacity var(--drawer-duration) var(--drawer-ease),
+    visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tag-filter-drawer][data-open] {
+    transition: none;
+  }
+}

@@ -3,7 +3,7 @@
 /**
  * スクロールしても上端に留まる区画の見出しと、中身が見出しの下へ隠れている間だけ見出しのすぐ下で中身をぼかす部品を置く。
  * 見出しの中身と余白は持たず、使う側が渡す。
- * ぼかしの見た目は `globals.css` の `[data-scroll-edge]` が持つ。
+ * ぼかしの見た目は `ScrollFrame.css` の `[data-scroll-edge]` が持つ。
  */
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
