@@ -8,6 +8,7 @@ import type { MapRef } from "react-map-gl/maplibre";
 import { describe, expect, it, vi } from "vitest";
 import {
   getViewPadding,
+  getVisibleCenter,
   useMapViewport,
 } from "@/components/map/use-map-viewport";
 import {
@@ -15,6 +16,17 @@ import {
   HEADER_HEIGHT_PX,
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
+
+describe("getVisibleCenter", () => {
+  it("4 辺の余白を除いた領域の中央を、地図の左上からの位置で返す", () => {
+    expect(
+      getVisibleCenter(
+        { top: 50, left: 400, right: 200, bottom: 150 },
+        { width: 1000, height: 800 },
+      ),
+    ).toEqual([600, 350]);
+  });
+});
 
 describe("getViewPadding", () => {
   it("デスクトップの幅では、開いている一覧パネルと詳細カードの幅だけを左と右に取る", () => {
