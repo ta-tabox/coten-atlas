@@ -1,6 +1,6 @@
 /**
  * デスクトップの幅で、一覧パネルを閉じたときに地図の上へ出る、タグの絞り込みを解除するボタンの e2e。
- * スマホの幅のボタンは `mobile-sheet.spec.ts` が見る。
+ * スマホの幅のボタンは `tests/e2e/bottom-sheet/mobile-sheet.spec.ts` が見る。
  */
 
 import { expect, test } from "@playwright/test";

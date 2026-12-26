@@ -1,6 +1,6 @@
 /**
  * 出典表記が、どの幅でも、画面の端で字が欠けずに全文を出すことを見る。
- * スマホの幅での位置とシートとの関係は `mobile-sheet.spec.ts` が見る。
+ * スマホの幅での位置とシートとの関係は `tests/e2e/bottom-sheet/mobile-sheet.spec.ts` が見る。
  */
 
 import { expect, test } from "@playwright/test";

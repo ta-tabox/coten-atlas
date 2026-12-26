@@ -2,7 +2,7 @@
  * スマホの幅のシートに置いた詳細の中身（`SeriesDetailSheetBody`）の単体テストを置く。
  * 関心は、受け取ったシリーズに応じた表示と、利用者の操作に対する応答と、囲むシートとの連携である。
  *
- * jsdom は配置を計算しないので、実際の配置で決まる見え方は `tests/e2e/mobile-sheet.spec.ts` が検証する。
+ * jsdom は配置を計算しないので、実際の配置で決まる見え方は `tests/e2e/bottom-sheet/mobile-sheet.spec.ts` が検証する。
  */
 
 import {

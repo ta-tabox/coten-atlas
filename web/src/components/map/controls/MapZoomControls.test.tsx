@@ -1,6 +1,6 @@
 /**
  * MapLibre は jsdom で描画できないので、`useMap` が返す地図を、ズームをテストが決める偽物に差し替える。
- * 見るのは、地図の状態に応じたボタンの出し方と、押したときに地図へ渡す値で、地図が実際に動くことは `tests/e2e/map-controls.spec.ts` が見る。
+ * 見るのは、地図の状態に応じたボタンの出し方と、押したときに地図へ渡す値で、地図が実際に動くことは `tests/e2e/map/map-controls.spec.ts` が見る。
  */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
