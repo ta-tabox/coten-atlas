@@ -46,6 +46,17 @@ UI に当てる規則だけを置き、なぜこの見た目かの決定と経�
 - className の並びを定数に持たない
   同じ並びを名指したくなったら、それはその要素を部品として切り出す合図
 - ユーティリティクラスの並びが一行で読めない長さになったら、CSS へ移す
+- CSS の置き場は、使う部品の数と、規則が指す要素で次の表から選ぶ
+  部品の隣の CSS は、部品と同じ名前（`BottomSheet.css`）にし、`globals.css` から `@import` する
+  部品の `.tsx` から `import` すると、`@utility` も `@apply` も解決されない別の CSS になる
+
+  | 書くもの | 置き場 |
+  |---|---|
+  | トークン | `web/src/app/globals.css` |
+  | 二つ以上の部品が className で使う `@utility` | `web/src/app/globals.css` |
+  | MapLibre が描く要素の規則 | `web/src/app/globals.css` |
+  | 一つの部品だけが使う `@utility`・`@custom-variant`・`data-*` の規則 | その部品の隣の CSS |
+  | 二つの部品が使う `data-*` の規則 | 動きや状態を決める部品の隣の CSS |
 - 公開画面の部品は `web/src/components/<画面の要素>/` に置き、管理画面の部品は `web/src/components/admin/` に置く
   ファイル名は部品の名前の PascalCase（`SeriesPanelItem.tsx`）にし、テストは隣に `<名前>.test.tsx` で置く
 
