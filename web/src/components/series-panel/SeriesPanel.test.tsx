@@ -1,6 +1,6 @@
 /**
  * 検証するのは、props のシリーズとタグがパネルのどこに並ぶかと、パネル全体の開閉である。
- * 区画 1 つの表示は `SeriesPanelSection.test.tsx`、タグの絞り込みの表示は `SeriesPanelTagFilter.test.tsx`、シリーズ 1 件の表示は `SeriesPanelItem.test.tsx`、props に何を渡すかを決める配線は `MapCanvas.test.tsx` が検証する。
+ * 区画 1 つの表示は `SeriesPanelSection.test.tsx`、タグの絞り込みの表示は `SeriesPanelTagFilter.test.tsx`、シリーズ 1 件の表示は `SeriesPanelItem.test.tsx`、props に何を渡すかを決める配線は `DesktopMapOverlays.test.tsx` と `MapCanvas.test.tsx` が検証する。
  */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";

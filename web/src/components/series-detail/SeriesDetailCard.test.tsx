@@ -1,6 +1,6 @@
 /**
  * 検証するのは、props の `Series` と `EpisodesState` から何が表示されるかである。
- * props に何を渡すかを決める配線は `MapCanvas.test.tsx` が検証する。
+ * props に何を渡すかを決める配線は `DesktopMapOverlays.test.tsx` と `MapCanvas.test.tsx` が検証する。
  */
 
 import { fireEvent, render, screen, within } from "@testing-library/react";

@@ -5,26 +5,11 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BASEMAP_STYLE } from "@/components/map/__fixtures__/basemap-style";
 import { useBasemapStyle } from "@/components/map/basemap/use-basemap-style";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
 import { BASEMAP_STYLE_URL } from "@/lib/map/config";
-
-/** 取得したスタイルとして返す、国名のレイヤ 1 つだけを持つスタイル。 */
-const BASEMAP_STYLE = {
-  version: 8,
-  sources: {},
-  layers: [
-    {
-      id: "label_country_1",
-      type: "symbol",
-      source: "openmaptiles",
-      layout: {
-        "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]],
-      },
-    },
-  ],
-};
 
 /** `fetch` が `response` を返す中でフックを描画し、取得が終わった後の値を返す。 */
 async function renderStyleHook(response: Partial<Response>) {

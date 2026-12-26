@@ -11,6 +11,7 @@ import type {
 } from "react-map-gl/maplibre";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OVERLAPPING_SERIES } from "@/components/map/__fixtures__/map-catalog";
+import { mouseEventOn } from "@/components/map/__fixtures__/map-events";
 import { useHoverTooltip } from "@/components/map/pointer/use-hover-tooltip";
 import {
   resetTooltipDelay,
@@ -21,30 +22,6 @@ import {
 const queryRenderedFeatures = vi.fn();
 /** 経度と緯度をそのまま画面の位置にする。 */
 const project = vi.fn(([x, y]: [number, number]) => ({ x, y }));
-
-/** 位置 (0, 0) にある、`seriesIds` のシリーズを持つ feature。 */
-function featureOf(...seriesIds: string[]) {
-  return {
-    properties:
-      seriesIds.length === 1
-        ? { seriesId: seriesIds[0] }
-        : { seriesIds: JSON.stringify(seriesIds) },
-    geometry: { type: "Point", coordinates: [0, 0] },
-  };
-}
-
-/** `pointerType` の入力で、位置 (0, 0) の `features` の上へ動いたイベントを作る。 */
-function moveOver(
-  features: ReturnType<typeof featureOf>[],
-  pointerType = "mouse",
-): MapLayerMouseEvent {
-  return {
-    point: { x: 0, y: 0 },
-    lngLat: { lng: 0, lat: 0 },
-    features,
-    originalEvent: { pointerType },
-  } as unknown as MapLayerMouseEvent;
-}
 
 /** 偽の地図を `mapRef` に持つフックを描画し、フックを操作する関数を返す。 */
 function renderHoverHook() {
@@ -57,9 +34,7 @@ function renderHoverHook() {
 
   /** `seriesIds` の feature の上へマウスを動かし、渡さなければ feature の無い所へ動かす。 */
   function move(...seriesIds: string[]): void {
-    const features = seriesIds.length === 0 ? [] : [featureOf(...seriesIds)];
-
-    act(() => result.current.showTooltipAt(moveOver(features)));
+    act(() => result.current.showTooltipAt(mouseEventOn(...seriesIds)));
   }
 
   /** `seriesIds` の feature へホバーし、ツールチップが出るまでの待ちを明けさせる。 */
@@ -193,10 +168,13 @@ describe("useHoverTooltip", () => {
   it("タッチの入力では、押した位置に代表点があってもツールチップを出さない", () => {
     const { result, tooltipIds } = renderHoverHook();
 
-    queryRenderedFeatures.mockReturnValue([featureOf("sparta")]);
-    act(() =>
-      result.current.showTooltipAt(moveOver([featureOf("sparta")], "touch")),
-    );
+    const touched = {
+      ...mouseEventOn("sparta"),
+      originalEvent: { pointerType: "touch" },
+    } as unknown as MapLayerMouseEvent;
+
+    queryRenderedFeatures.mockReturnValue(touched.features);
+    act(() => result.current.showTooltipAt(touched));
     wait(TOOLTIP_SHOW_DELAY_MS);
 
     expect(tooltipIds()).toBeUndefined();
@@ -208,7 +186,7 @@ describe("useHoverTooltip", () => {
     firePointer("pointerdown", "touch");
     act(() =>
       result.current.showTooltipAt({
-        ...moveOver([featureOf("sparta")]),
+        ...mouseEventOn("sparta"),
         originalEvent: undefined,
       } as unknown as MapLayerMouseEvent),
     );
