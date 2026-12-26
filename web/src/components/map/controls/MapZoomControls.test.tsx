@@ -29,6 +29,9 @@ const map = vi.hoisted(() => {
 
 vi.mock("react-map-gl/maplibre", () => ({ useMap: () => ({ current: map }) }));
 
+/** 左に 400px、右に 200px のパネルを開いているときの、視野の余白。 */
+const VIEW_PADDING = { top: 0, left: 400, right: 200, bottom: 0 };
+
 /** 地図のズームを `zoom` に変え、動いたことを知らせる。 */
 function moveCamera(zoom: number): void {
   camera.zoom = zoom;
@@ -46,7 +49,7 @@ describe("MapZoomControls", () => {
   });
 
   it("ズームが上限に届くと拡大だけを、下限に届くと縮小だけを押せなくする", () => {
-    render(<MapZoomControls />);
+    render(<MapZoomControls viewPadding={VIEW_PADDING} />);
 
     const zoomIn = screen.getByRole("button", { name: "拡大" });
     const zoomOut = screen.getByRole("button", { name: "縮小" });
@@ -67,13 +70,13 @@ describe("MapZoomControls", () => {
     { name: "拡大", zoom: 4 },
     { name: "縮小", zoom: 2 },
   ])(
-    "$name を押すと、画面の中央を焦点に、押下のイベントを添えて 1 段動かす",
+    "$name を押すと、パネルに隠れない領域の中央を焦点に、押下のイベントを添えて 1 段動かす",
     ({ name, zoom }) => {
-      render(<MapZoomControls />);
+      render(<MapZoomControls viewPadding={VIEW_PADDING} />);
       fireEvent.click(screen.getByRole("button", { name }));
 
       expect(map.easeTo).toHaveBeenCalledExactlyOnceWith(
-        { zoom, around: [500, 256], duration: 300 },
+        { zoom, around: [600, 256], duration: 300 },
         { originalEvent: expect.any(MouseEvent) },
       );
     },

@@ -14,7 +14,16 @@ import PlusIcon from "@/components/icons/PlusIcon";
 import { CONTROL_DURATION_MS } from "@/components/map/controls/control-duration";
 import MapControlButton from "@/components/map/controls/MapControlButton";
 import { useMapCameraValue } from "@/components/map/controls/use-map-camera-value";
+import {
+  getVisibleCenter,
+  type ViewPadding,
+} from "@/components/map/use-map-viewport";
 import { canZoomIn, canZoomOut, type MapZoomState } from "@/lib/map/map-zoom";
+
+type MapZoomControlsProps = {
+  /** いま開いているパネルに隠れる分の、視野の余白。 */
+  viewPadding: ViewPadding;
+};
 
 /** 地図から、ズームの判定に使う値を読む。 */
 function readZoomState(map: MapRef): MapZoomState {
@@ -27,7 +36,7 @@ function readZoomState(map: MapRef): MapZoomState {
 }
 
 /** 拡大のボタンと縮小のボタンを、上からこの順に、線で区切って描く。 */
-export default function MapZoomControls() {
+export default function MapZoomControls({ viewPadding }: MapZoomControlsProps) {
   const map = useMap().current ?? null;
   const isZoomInEnabled = useMapCameraValue(
     map,
@@ -41,8 +50,8 @@ export default function MapZoomControls() {
   );
 
   /**
-   * 地図を、画面の中央の地点を動かさずに `levels` 段だけ拡大する（負なら縮小する）。
-   * 焦点を渡さないと、MapLibre は一覧パネルと詳細カードの幅を除いた領域の中央を焦点にし、画面の中央からずれる。
+   * 地図を、パネルに隠れない領域の中央の地点を動かさずに `levels` 段だけ拡大する（負なら縮小する）。
+   * 地図が持つ余白はパネルを開閉しても変わらないので、焦点を渡さないと、閉じたパネルの分だけずれる。
    * 押下のイベントを `originalEvent` に渡し、ドラッグと同じ利用者の操作として、候補の一覧とツールチップを閉じさせる。
    */
   function zoomBy(levels: number, event: MouseEvent<HTMLButtonElement>): void {
@@ -55,7 +64,12 @@ export default function MapZoomControls() {
     map.easeTo(
       {
         zoom: map.getZoom() + levels,
-        around: map.unproject([clientWidth / 2, clientHeight / 2]),
+        around: map.unproject(
+          getVisibleCenter(viewPadding, {
+            width: clientWidth,
+            height: clientHeight,
+          }),
+        ),
         duration: CONTROL_DURATION_MS,
       },
       { originalEvent: event.nativeEvent },

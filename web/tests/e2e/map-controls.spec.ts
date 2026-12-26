@@ -18,6 +18,7 @@ import {
   type MapInstance,
 } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
+import { PANEL_RIGHT_EDGE_PX } from "@/components/screen/panel-layout";
 import { PUBLIC_MAP_MAX_ZOOM } from "@/lib/map/config";
 
 let server: http.Server | undefined;
@@ -89,21 +90,16 @@ async function expectAbove(upper: Locator, lower: Locator): Promise<void> {
   }).toPass({ timeout: 5_000 });
 }
 
-/** 画面の中央にある地点の、経度と緯度を返す。 */
-function getScreenCenter(
-  page: Page,
+/** 地図の左上から `point`（px）の位置にある地点の、経度と緯度を返す。 */
+function getLocationAt(
   map: JSHandle<MapInstance>,
+  point: [number, number],
 ): Promise<{ lng: number; lat: number }> {
-  const { width, height } = getViewport(page);
+  return map.evaluate((instance, position) => {
+    const { lng, lat } = instance.unproject(position);
 
-  return map.evaluate(
-    (instance, point) => {
-      const { lng, lat } = instance.unproject(point);
-
-      return { lng, lat };
-    },
-    [width / 2, height / 2] as [number, number],
-  );
+    return { lng, lat };
+  }, point);
 }
 
 /** 地図の方位が 0 になるまで待つ。 */
@@ -113,30 +109,42 @@ async function expectNorthUp(map: JSHandle<MapInstance>): Promise<void> {
     .toBe(0);
 }
 
-test("デスクトップの幅では、拡大と縮小を押すと、画面の中央の地点を動かさずに 1 段ずつ変わる", async ({
-  page,
-}) => {
-  test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
+for (const { state, isPanelOpen } of [
+  { state: "開いている", isPanelOpen: true },
+  { state: "閉じた", isPanelOpen: false },
+]) {
+  test(`デスクトップの幅で一覧パネルを${state}とき、拡大と縮小を押すと、パネルに隠れない領域の中央の地点を動かさずに 1 段ずつ変わる`, async ({
+    page,
+  }) => {
+    test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
 
-  const map = await getMapInstance(page);
+    const map = await getMapInstance(page);
+    const { width, height } = getViewport(page);
+    const left = isPanelOpen ? PANEL_RIGHT_EDGE_PX : 0;
+    const focus: [number, number] = [(left + width) / 2, height / 2];
 
-  await map.evaluate((instance) => instance.jumpTo({ zoom: 4 }));
+    if (!isPanelOpen) {
+      await page.getByRole("button", { name: "一覧を閉じる" }).click();
+    }
 
-  const center = await getScreenCenter(page, map);
+    await map.evaluate((instance) => instance.jumpTo({ zoom: 4 }));
 
-  for (const [name, zoom] of [
-    ["拡大", 5],
-    ["縮小", 4],
-  ] as const) {
-    await getControl(page, name).click();
-    await expectZoom(map, zoom);
+    const location = await getLocationAt(map, focus);
 
-    const moved = await getScreenCenter(page, map);
+    for (const [name, zoom] of [
+      ["拡大", 5],
+      ["縮小", 4],
+    ] as const) {
+      await getControl(page, name).click();
+      await expectZoom(map, zoom);
 
-    expect(moved.lng).toBeCloseTo(center.lng, 3);
-    expect(moved.lat).toBeCloseTo(center.lat, 3);
-  }
-});
+      const moved = await getLocationAt(map, focus);
+
+      expect(moved.lng).toBeCloseTo(location.lng, 3);
+      expect(moved.lat).toBeCloseTo(location.lat, 3);
+    }
+  });
+}
 
 test("拡大の上限では拡大を、縮小の下限では縮小を押せない", async ({ page }) => {
   test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");

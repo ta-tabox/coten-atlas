@@ -8,6 +8,7 @@
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import MapNorthLock from "@/components/map/controls/MapNorthLock";
 import MapZoomControls from "@/components/map/controls/MapZoomControls";
+import type { ViewPadding } from "@/components/map/use-map-viewport";
 import HeightMotionBox from "@/components/motion/HeightMotionBox";
 import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
 import type {
@@ -27,6 +28,7 @@ type DesktopMapOverlaysProps = {
   onPanelOpenChange: (isOpen: boolean) => void;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   eraSliderValues: EraSliderValues;
+  viewPadding: ViewPadding;
   /** 選択が無ければ null で、詳細カードを置かない。 */
   detail: (SeriesDetailValues & ContemporarySeriesValues) | null;
   isDetailCardOpen: boolean;
@@ -48,6 +50,7 @@ export default function DesktopMapOverlays({
   onPanelOpenChange,
   onCrossThemeOpenChange,
   eraSliderValues,
+  viewPadding,
   detail,
   isDetailCardOpen,
   onDetailCardOpenChange,
@@ -127,7 +130,7 @@ export default function DesktopMapOverlays({
       {/* 画面の下端との間には、出典表記の一行の分を空ける。 */}
       {!list.isCrossThemeOpen && (
         <div className="absolute right-4 bottom-8 z-(--z-panel)">
-          <MapZoomControls />
+          <MapZoomControls viewPadding={viewPadding} />
         </div>
       )}
       {/* 詳細カードは、下の中央の era スライダーと下の右の地図を動かすボタンに重ならないよう、一覧パネルと同じ高さで止める。 */}

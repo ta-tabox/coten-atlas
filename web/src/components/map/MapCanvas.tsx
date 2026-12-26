@@ -489,6 +489,7 @@ export default function MapCanvas({
           onPanelOpenChange={setIsPanelOpen}
           onCrossThemeOpenChange={changeCrossThemeOpen}
           eraSliderValues={eraSliderValues}
+          viewPadding={viewPadding}
           detail={detail}
           isDetailCardOpen={isDetailCardOpen}
           onDetailCardOpenChange={setIsDetailCardOpen}
