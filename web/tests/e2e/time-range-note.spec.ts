@@ -1,0 +1,197 @@
+/**
+ * 詳細の「諸説あり」を押すと開く注釈の吹き出しの、開閉の操作と、位置と、年代の行を動かさないことを、デスクトップとスマホの幅で見る。
+ * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
+ * シートの段との組み合わせは `mobile-sheet.spec.ts` が見る。
+ */
+
+import type http from "node:http";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { exportRoot, getViewport, openExport } from "@scripts/smoke";
+
+/** 矢印とアイコンの中心のずれと、動かない要素の位置のずれを許す幅（px）。 */
+const TOLERANCE_PX = 1;
+
+let server: http.Server | undefined;
+
+test.afterEach(() => {
+  server?.close();
+  server = undefined;
+});
+
+/** シリーズ `seriesId` を選んだ状態で画面を開き、エピソードの 1 件目が出て、詳細が動き終わるまで待つ。 */
+async function openSeries(page: Page, seriesId: string): Promise<void> {
+  server?.close();
+  server = await openExport(page, exportRoot(), {
+    pagePath: `/?series=${seriesId}`,
+  });
+  await expect(firstEpisode(page)).toBeVisible();
+  await getStableRect(firstEpisode(page));
+}
+
+/** 「諸説あり」のボタンを返す。 */
+function noteButton(page: Page): Locator {
+  return page.getByRole("button", { name: "諸説あり" });
+}
+
+/** 注釈の吹き出しを返す。 */
+function noteBubble(page: Page): Locator {
+  return page.locator("[data-time-range-note]");
+}
+
+/** エピソードの 1 件目の行を返す。 */
+function firstEpisode(page: Page): Locator {
+  return page.locator("li:has([data-listen-popover])").first();
+}
+
+/** 年代の文字（`period`）を持つ、年代と地名の行を返す。 */
+function periodRow(page: Page, period: string): Locator {
+  return page.locator("p").filter({ hasText: period });
+}
+
+/** 動きが止まり、続けて測った 2 回の矩形が一致するまで待って、`locator` の画面上の矩形を返す。 */
+async function getStableRect(locator: Locator) {
+  let previous = "";
+
+  await expect
+    .poll(async () => {
+      const current = JSON.stringify(await locator.boundingBox());
+      const isStable = current === previous;
+
+      previous = current;
+
+      return isStable;
+    })
+    .toBe(true);
+
+  const rect = await locator.boundingBox();
+
+  if (rect === null) {
+    throw new Error("矩形を測る要素が描かれていない");
+  }
+
+  return rect;
+}
+
+test("「諸説あり」を押すと注釈が開き、もう一度押す・外を押す・Esc のどれでも閉じる", async ({
+  page,
+}) => {
+  await openSeries(page, "roshi-soshi");
+
+  const button = noteButton(page);
+  const note = noteBubble(page);
+  const closings = [
+    () => button.click(),
+    // ヘッダーの題とリンクの間は、押しても選択とシートの段を変えない。
+    () => page.mouse.click(getViewport(page).width / 2, 8),
+    () => page.keyboard.press("Escape"),
+  ];
+
+  await expect(note).toBeHidden();
+
+  for (const close of closings) {
+    await button.click();
+    await expect(note).toBeVisible();
+    await expect(note).toHaveText(
+      "老子の生年は伝承の一つで、実在にも定説がありません。",
+    );
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+
+    await close();
+    await expect(note).toBeHidden();
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  }
+
+  // 注釈を閉じる操作で、選んだシリーズまで外れない。
+  await expect(button).toBeVisible();
+});
+
+test("「諸説あり」は、キーボードで注釈を開閉でき、別の操作へ移ると閉じる", async ({
+  page,
+}) => {
+  await openSeries(page, "roshi-soshi");
+
+  const button = noteButton(page);
+  const note = noteBubble(page);
+
+  await button.press("Enter");
+  await expect(note).toBeVisible();
+
+  await button.press("Space");
+  await expect(note).toBeHidden();
+
+  await button.press("Enter");
+  await expect(note).toBeVisible();
+  await firstEpisode(page).getByRole("button").focus();
+  await expect(note).toBeHidden();
+});
+
+for (const seriesId of ["roshi-soshi", "murasaki-shikibu", "gilgamesh"]) {
+  test(`${seriesId} の注釈は、矢印がアイコンの真下に来て、画面の左右からはみ出さず、下の要素を動かさない`, async ({
+    page,
+  }) => {
+    await openSeries(page, seriesId);
+
+    const episodeBefore = await getStableRect(firstEpisode(page));
+
+    await noteButton(page).click();
+    await expect(noteBubble(page)).toBeVisible();
+
+    const bubble = await getStableRect(noteBubble(page));
+    const arrow = await getStableRect(page.locator("[data-note-arrow]"));
+    const icon = await getStableRect(noteButton(page).locator("svg"));
+
+    expect(
+      Math.abs(arrow.x + arrow.width / 2 - (icon.x + icon.width / 2)),
+      "矢印とアイコンの中心のずれ",
+    ).toBeLessThanOrEqual(TOLERANCE_PX);
+    expect(arrow.y, "矢印の先").toBeGreaterThanOrEqual(icon.y + icon.height);
+    expect(bubble.x).toBeGreaterThanOrEqual(0);
+    expect(bubble.x + bubble.width).toBeLessThanOrEqual(
+      getViewport(page).width,
+    );
+    expect(await getStableRect(firstEpisode(page))).toEqual(episodeBefore);
+  });
+}
+
+test("画面の右端の近くで開いた吹き出しは、本体だけが内側へずれ、矢印はアイコンを指したままになる", async ({
+  page,
+}) => {
+  await openSeries(page, "roshi-soshi");
+
+  // どのシリーズの年代も画面の端に届かないので、行を右へ寄せて端の近くを作る。
+  await periodRow(page, "前571年").evaluate((row) => {
+    const right = row.querySelector("svg")?.getBoundingClientRect().right ?? 0;
+
+    row.style.translate = `${document.documentElement.clientWidth - right - 40}px 0`;
+  });
+  // スマホの幅では行の右端がシートの外に切れるので、位置を探さずにボタンへ直に送る。
+  await noteButton(page).press("Enter");
+  await expect(noteBubble(page)).toBeVisible();
+
+  const bubble = await getStableRect(noteBubble(page));
+  const arrow = await getStableRect(page.locator("[data-note-arrow]"));
+  const icon = await getStableRect(noteButton(page).locator("svg"));
+
+  expect(bubble.x + bubble.width).toBeLessThanOrEqual(getViewport(page).width);
+  expect(
+    Math.abs(arrow.x + arrow.width / 2 - (icon.x + icon.width / 2)),
+  ).toBeLessThanOrEqual(TOLERANCE_PX);
+});
+
+test("年代の行の高さは「諸説あり」の有無で変わらず、老子・荘子の年代と地名は 1 行に収まる", async ({
+  page,
+}) => {
+  await openSeries(page, "chinggis-khan");
+  await expect(noteButton(page)).toHaveCount(0);
+
+  const plainRow = await getStableRect(periodRow(page, "1162年頃〜1227年"));
+
+  await openSeries(page, "roshi-soshi");
+
+  const notedRow = await getStableRect(periodRow(page, "前571年〜前286年"));
+
+  await expect(page.getByText("苦県（伝承地）")).toBeVisible();
+  expect(Math.abs(notedRow.height - plainRow.height)).toBeLessThanOrEqual(
+    TOLERANCE_PX,
+  );
+});

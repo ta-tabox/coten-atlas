@@ -823,10 +823,20 @@ describe("SeriesDetailCard", () => {
     );
     const { rerender } = render(renderCard(SPARTA));
 
-    fireEvent.click(screen.getByRole("button", { name: "諸説あり" }));
-    expect(screen.getByText("スパルタの注釈")).toBeVisible();
+    fireEvent(
+      screen.getByText("スパルタの注釈"),
+      Object.assign(new Event("toggle"), { newState: "open" }),
+    );
+    expect(screen.getByRole("button", { name: "諸説あり" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
 
     rerender(renderCard(OSMAN));
+    expect(screen.getByRole("button", { name: "諸説あり" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
     expect(screen.getByText("オスマン帝国の注釈")).not.toBeVisible();
   });
 });

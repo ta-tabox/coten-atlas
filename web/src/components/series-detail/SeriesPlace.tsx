@@ -9,7 +9,7 @@ type SeriesPlaceProps = {
   anchorNote: string | null;
 };
 
-/** 代表点の事物の日本語の地名（`name`）を、補足（`anchorNote`）があれば「苦県（伝承の生地）」の形で描く。 */
+/** 代表点の事物の日本語の地名（`name`）を、補足（`anchorNote`）があれば「苦県（伝承地）」の形で描く。 */
 export default function SeriesPlace({ name, anchorNote }: SeriesPlaceProps) {
   return <span>{anchorNote === null ? name : `${name}（${anchorNote}）`}</span>;
 }

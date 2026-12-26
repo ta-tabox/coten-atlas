@@ -1217,45 +1217,47 @@ test("年代と札を隠した詳細のシートを取っ手で list の段へ�
   });
 });
 
-test("era の段で「諸説あり」を押すと、シートが注釈の文の下端まで高くなり、もう一度押すと元の高さへ戻る", async ({
+test("era の段で「諸説あり」を押すと、シートの高さを変えずに注釈が画面の中へ重なって開く", async ({
   page,
 }) => {
   await withSeriesDetail(page, NOTED_SERIES_ID, async (detailSheet) => {
-    const button = detailSheet.getByRole("button", { name: "諸説あり" });
-    const note = detailSheet.getByText(/^老子の生年は伝承の一つ/);
+    const note = detailSheet.locator("[data-time-range-note]");
 
     await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 300);
     await expect(detailSheet).toHaveAttribute("data-stage", "era");
 
     const closedHeight = (await getRect(detailSheet)).height;
 
-    await expect(note).toBeHidden();
-    await button.click();
+    await detailSheet.getByRole("button", { name: "諸説あり" }).click();
     await expect(note).toBeVisible();
+    await expect(note).toBeInViewport({ ratio: 1 });
     await expect(detailSheet).toHaveAttribute("data-stage", "era");
-    expect((await getRect(detailSheet)).height).toBeGreaterThan(closedHeight);
-    expect(await isInsideSheet(note, detailSheet)).toBe(true);
-
-    await button.click();
-    await expect(note).toBeHidden();
     expect((await getRect(detailSheet)).height).toBeCloseTo(closedHeight, 0);
   });
 });
 
-test("注釈を開いたまま詳細を閉じて同じシリーズを開き直すと、注釈は閉じている", async ({
+test("注釈を開いたままブラウザの「進む」でシートが閉じると、注釈も消え、戻って開き直しても閉じている", async ({
   page,
 }) => {
   await withSeriesDetail(page, NOTED_SERIES_ID, async (detailSheet) => {
-    const button = detailSheet.getByRole("button", { name: "諸説あり" });
+    const note = detailSheet.locator("[data-time-range-note]");
 
-    await button.click();
-    await expect(button).toHaveAttribute("aria-expanded", "true");
     await detailSheet.getByRole("button", { name: "選択を解除" }).click();
     await expect(detailSheet).toBeHidden();
+    await page.goBack();
+    await expect(detailSheet).toBeVisible();
+    await getRect(detailSheet);
+
+    await detailSheet.getByRole("button", { name: "諸説あり" }).click();
+    await expect(note).toBeVisible();
+
+    await page.goForward();
+    await expect(detailSheet).toBeHidden();
+    await expect(note).toBeHidden();
 
     await page.goBack();
     await expect(detailSheet).toBeVisible();
-    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(note).toBeHidden();
   });
 });
 

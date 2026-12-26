@@ -1,6 +1,7 @@
 /**
  * 年代と地名の行（`SeriesPeriodPlace`）が、シリーズの注釈と補足の欄から何を出すかの単体テストを置く。
  * シリーズを替えたときに注釈が閉じることは、`key` を渡す側のテストが見る。
+ * jsdom は `popover` を開閉しないので、押して開くことと閉じることと位置は `tests/e2e/time-range-note.spec.ts` が見る。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -14,7 +15,7 @@ const ROSHI_SOSHI: Series = {
   id: "roshi-soshi",
   title: "老子・荘子",
   anchor: "ku",
-  anchorNote: "伝承の生地",
+  anchorNote: "伝承地",
   timeRange: { start: -571, end: -286 },
   timeRangeNote: NOTE,
   region: "中国",
@@ -33,24 +34,40 @@ function renderPeriodPlace(overrides: Partial<Series> = {}): void {
   );
 }
 
+/** ブラウザが `popover` を開閉した後に出す `toggle` のイベントを、`popover` に送る。 */
+function firePopoverToggle(
+  popover: HTMLElement,
+  newState: "open" | "closed",
+): void {
+  fireEvent(popover, Object.assign(new Event("toggle"), { newState }));
+}
+
 describe("SeriesPeriodPlace", () => {
-  it("注釈を持つシリーズでは、押す前は「諸説あり」だけを見せ、押すと注釈の文を開き、もう一度押すと閉じる", () => {
+  it("注釈を持つシリーズでは、「諸説あり」のボタンが、押す前は見えない注釈の文を開閉の相手に指す", () => {
+    renderPeriodPlace();
+
+    const note = screen.getByText(NOTE);
+
+    expect(note).not.toBeVisible();
+    expect(note).toHaveAttribute("popover", "auto");
+    expect(screen.getByRole("button", { name: "諸説あり" })).toHaveAttribute(
+      "popovertarget",
+      note.id,
+    );
+  });
+
+  it("注釈が開いている間だけ、「諸説あり」は開いていることを読み上げに伝える", () => {
     renderPeriodPlace();
 
     const button = screen.getByRole("button", { name: "諸説あり" });
 
     expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText(NOTE)).not.toBeVisible();
 
-    fireEvent.click(button);
-
+    firePopoverToggle(screen.getByText(NOTE), "open");
     expect(button).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(NOTE)).toBeVisible();
 
-    fireEvent.click(button);
-
+    firePopoverToggle(screen.getByText(NOTE), "closed");
     expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText(NOTE)).not.toBeVisible();
   });
 
   it("注釈を持たないシリーズには「諸説あり」を出さない", () => {
@@ -63,7 +80,7 @@ describe("SeriesPeriodPlace", () => {
   it("補足を持つシリーズの地名は、補足を括弧で添える", () => {
     renderPeriodPlace();
 
-    expect(screen.getByText("苦県（伝承の生地）")).toBeVisible();
+    expect(screen.getByText("苦県（伝承地）")).toBeVisible();
   });
 
   it("補足を持たないシリーズの地名は、そのまま出す", () => {

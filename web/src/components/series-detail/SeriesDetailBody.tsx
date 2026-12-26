@@ -42,24 +42,25 @@ export default function SeriesDetailBody({
 }: SeriesDetailBodyProps) {
   return (
     <>
-      <header className="flex items-start gap-3 px-panel-inset pb-2">
-        <div className="grow">
+      <header className="px-panel-inset pb-2">
+        <div className="flex items-start gap-3">
           <h2
             id={SERIES_DETAIL_TITLE_ID}
-            className="font-heading text-[1.2rem] font-bold text-heading"
+            className="grow font-heading text-[1.2rem] font-bold text-heading"
           >
             {series.title}
           </h2>
 
-          <SeriesPeriodPlace
-            key={series.id}
-            series={series}
-            placeName={placeName}
-          />
-          <SeriesLabels series={series} />
+          {closeButton}
         </div>
 
-        {closeButton}
+        {/* 年代と地名が 1 行に収まるよう、閉じるボタンの下まで使う。 */}
+        <SeriesPeriodPlace
+          key={series.id}
+          series={series}
+          placeName={placeName}
+        />
+        <SeriesLabels series={series} />
       </header>
 
       {/*

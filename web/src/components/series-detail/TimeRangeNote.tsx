@@ -1,0 +1,125 @@
+"use client";
+
+/**
+ * 年代に諸説があることを常に示す「諸説あり」のボタンと、押すと最前面に重ねて開く注釈の吹き出しを描く部品を置く。
+ *
+ * 開閉はブラウザが持ち、`popovertarget` で吹き出しの id を指すボタンが開閉し、外を押すか Esc で閉じる。
+ * 吹き出しは画面に固定した位置に出るので、行の高さも、囲むシートの高さも変えない。
+ */
+
+import { type ToggleEvent, useId, useRef, useState } from "react";
+import InfoIcon from "@/components/icons/InfoIcon";
+import { useClosePopoverOnMove } from "@/components/series-detail/use-close-popover-on-move";
+import { getTooltipLeft } from "@/lib/anchor/tooltip-position";
+
+/** 吹き出しの幅（px）。 */
+const NOTE_WIDTH_PX = 288;
+
+/**
+ * 吹き出しの辺を、アイコンの端から離す距離（px）。
+ * 辺から 8px ほど突き出す矢印の先が、アイコンに重ならないようにする。
+ */
+const ARROW_GAP_PX = 11;
+
+/** 年代の注釈の文（`note`）を吹き出しに持つ、文字とアイコンだけのボタンを描く。 */
+export default function TimeRangeNote({ note }: { note: string }) {
+  const noteId = useId();
+  const iconRef = useRef<HTMLSpanElement>(null);
+  const popoverRef = useRef<HTMLSpanElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useClosePopoverOnMove(popoverRef, isOpen);
+
+  /** 開く直前に、吹き出しをアイコンの下へ、矢印がアイコンの中央を指すように置く。 */
+  function placeBeforeOpen(event: ToggleEvent<HTMLSpanElement>): void {
+    const icon = iconRef.current;
+
+    if (event.newState !== "open" || icon === null) {
+      return;
+    }
+
+    const popover = event.currentTarget;
+    const rect = icon.getBoundingClientRect();
+    const iconX = rect.left + rect.width / 2;
+    const left = getTooltipLeft(iconX, NOTE_WIDTH_PX, {
+      start: 0,
+      end: document.documentElement.clientWidth,
+    });
+
+    // React の再描画を待つと、前に開いた位置で一度描かれるので、style を直に書く。
+    popover.dataset.side = "below";
+    popover.style.left = `${left}px`;
+    popover.style.top = `${rect.bottom + ARROW_GAP_PX}px`;
+    popover.style.setProperty("--arrow-left", `${iconX - left}px`);
+  }
+
+  /** 開いた吹き出しが画面の下端からはみ出していたら、アイコンの上へ置き直す。 */
+  function placeAboveIfOverflowing(popover: HTMLSpanElement): void {
+    const icon = iconRef.current;
+    // 開く動きの途中は `scale` で縮んでいるので、高さと位置は変形の掛からない値で測る。
+    const { offsetHeight, offsetTop } = popover;
+
+    if (icon === null || offsetTop + offsetHeight <= window.innerHeight) {
+      return;
+    }
+
+    const iconTop = icon.getBoundingClientRect().top;
+
+    popover.dataset.side = "above";
+    popover.style.top = `${iconTop - ARROW_GAP_PX - offsetHeight}px`;
+  }
+
+  /** 開閉を読み上げへ伝える状態を合わせ、開いたときは画面の下端からはみ出さない位置へ置き直す。 */
+  function syncOpenState(event: ToggleEvent<HTMLSpanElement>): void {
+    const nextIsOpen = event.newState === "open";
+
+    if (nextIsOpen) {
+      placeAboveIfOverflowing(event.currentTarget);
+    }
+
+    setIsOpen(nextIsOpen);
+  }
+
+  return (
+    <>
+      {/* 押せる範囲だけを上下へ広げ、同じ大きさの負の余白で行の高さを保つ。 */}
+      <button
+        type="button"
+        popoverTarget={noteId}
+        aria-expanded={isOpen}
+        // Tab で別の操作へ移ったら閉じ、その操作でシートが動いたときに吹き出しだけを残さない。
+        onBlur={(event) => {
+          if (event.relatedTarget !== null) {
+            popoverRef.current?.hidePopover();
+          }
+        }}
+        className="group -my-3 cursor-pointer py-3 pl-1 font-bold whitespace-nowrap text-link outline-none"
+      >
+        <span className="flex items-center gap-0.5 rounded-sm underline-offset-2 group-hover:underline group-focus-visible:outline-2 group-focus-visible:outline-point">
+          諸説あり
+          <span ref={iconRef}>
+            <InfoIcon className="size-3.5" />
+          </span>
+        </span>
+      </button>
+      <span
+        ref={popoverRef}
+        id={noteId}
+        popover="auto"
+        data-time-range-note
+        onBeforeToggle={placeBeforeOpen}
+        onToggle={syncOpenState}
+        style={{ width: NOTE_WIDTH_PX }}
+        className="group/note inset-auto m-0 origin-[var(--arrow-left)_0%] overflow-visible rounded-box border border-rule bg-paper px-3.5 py-2.5 font-body text-[0.8rem] leading-[1.65] text-balance text-ink shadow-md data-[side=above]:origin-[var(--arrow-left)_100%]"
+      >
+        {note}
+        {/* 矢印の大きさを変えるときは、`ARROW_GAP_PX` と、下の `left` の計算に使う矢印の半幅も合わせる。 */}
+        <span
+          aria-hidden="true"
+          data-note-arrow
+          className="absolute -top-1.5 left-[calc(var(--arrow-left)-0.375rem-1px)] size-3 rotate-45 border-t border-l border-rule bg-paper group-data-[side=above]/note:top-auto group-data-[side=above]/note:-bottom-1.5 group-data-[side=above]/note:border-t-0 group-data-[side=above]/note:border-l-0 group-data-[side=above]/note:border-r group-data-[side=above]/note:border-b"
+        />
+      </span>
+    </>
+  );
+}

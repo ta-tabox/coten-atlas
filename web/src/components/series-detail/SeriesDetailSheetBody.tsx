@@ -83,16 +83,14 @@ export default function SeriesDetailSheetBody({
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [selectedId, setSelectedId] = useState<SeriesDetailTabId>("episodes");
-  const [shownCount, setShownCount] = useState(0);
   const [wasSheetShown, setWasSheetShown] = useState(isSheetShown);
 
-  // シートは閉じた後も中身を描き続けるので、同じシリーズを開き直したときに、前に選んだタブと、開いた年代の注釈を残さない。
+  // シートは閉じた後も中身を描き続けるので、同じシリーズを開き直したときに、前に選んだタブを残さない。
   if (isSheetShown !== wasSheetShown) {
     setWasSheetShown(isSheetShown);
 
     if (isSheetShown) {
       setSelectedId("episodes");
-      setShownCount(shownCount + 1);
     }
   }
 
@@ -250,8 +248,9 @@ export default function SeriesDetailSheetBody({
       >
         {/* 年代も地名も無いシリーズでは高さが 0 になり、`era` の段は題の下端までになる。 */}
         <div data-sheet-era-end>
+          {/* 年代の注釈は画面の最前面に出るので、シートが閉じるときも作り直し、開いた注釈を画面に残さない。 */}
           <SeriesPeriodPlace
-            key={`${series.id}-${shownCount}`}
+            key={`${series.id}-${isSheetShown}`}
             series={series}
             placeName={placeName}
           />
