@@ -85,6 +85,19 @@ export function getOnMapSeriesCards(list: Page | Locator): Locator {
     .getByRole("button");
 }
 
+/** 画面のどこかで、終わりのある CSS の動きが進んでいれば true を返す。 */
+export function hasRunningMotion(page: Page): Promise<boolean> {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .some(
+        (animation) =>
+          animation.playState === "running" &&
+          animation.effect?.getComputedTiming().endTime !== Infinity,
+      ),
+  );
+}
+
 /** 経度・緯度（度）の点を、`view` の視野で描いた画面上の座標（CSS ピクセル、左上が原点）。 */
 export type ScreenPoint = { x: number; y: number };
 
