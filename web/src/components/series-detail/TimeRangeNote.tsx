@@ -110,7 +110,7 @@ export default function TimeRangeNote({ note }: { note: string }) {
         onBeforeToggle={placeBeforeOpen}
         onToggle={syncOpenState}
         style={{ width: NOTE_WIDTH_PX }}
-        className="group/note inset-auto m-0 origin-[var(--arrow-left)_0%] overflow-visible rounded-box border border-rule bg-paper px-3.5 py-2.5 font-body text-[0.8rem] leading-[1.65] text-balance text-ink shadow-md data-[side=above]:origin-[var(--arrow-left)_100%]"
+        className="group/note inset-auto m-0 origin-[var(--arrow-left)_0%] overflow-visible rounded-box border border-rule bg-paper px-3.5 py-2.5 font-body text-[0.8rem] leading-[1.65] text-balance [word-break:auto-phrase] text-ink shadow-md data-[side=above]:origin-[var(--arrow-left)_100%]"
       >
         {note}
         {/* 矢印の大きさを変えるときは、`ARROW_GAP_PX` と、下の `left` の計算に使う矢印の半幅も合わせる。 */}
