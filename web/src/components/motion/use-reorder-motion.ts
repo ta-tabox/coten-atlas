@@ -98,6 +98,23 @@ function getItems(
 }
 
 /**
+ * 要素（`target`）を含む並びの行を探し、行と行を見分ける値を返す。
+ * 押された要素から、どの行が押されたかを並びの外の部品が知るのに使う。
+ * 並びの行の中に無ければ null。
+ */
+export function findReorderItem(
+  target: Element,
+): { element: HTMLElement; itemKey: string } | null {
+  const element = target.closest<HTMLElement>("[data-reorder-key]");
+
+  if (element === null) {
+    return null;
+  }
+
+  return { element, itemKey: element.dataset.reorderKey ?? "" };
+}
+
+/**
  * 要素（`element`）を、前の位置からの差（`dx`・`dy`）だけずらした位置から今の位置へ滑らせる。
  * `isFocused` なら、滑る間だけほかの要素より手前に、地の色で塗って描き、下の要素の文字と重ねない。
  */

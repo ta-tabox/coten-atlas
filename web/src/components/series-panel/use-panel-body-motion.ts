@@ -14,7 +14,10 @@ import {
   useRef,
 } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { REORDER_MS } from "@/components/motion/use-reorder-motion";
+import {
+  findReorderItem,
+  REORDER_MS,
+} from "@/components/motion/use-reorder-motion";
 import { EASE_TAP } from "@/lib/motion/tokens";
 
 /** 滑り終えたカードの中に、× が現れる時間（ミリ秒）。 */
@@ -156,18 +159,16 @@ export function usePanelBodyMotion(timelineSeriesId: string | null): {
 
   /** 押された行の位置を、中身が替わる前に覚える。 */
   function onClickCapture(event: MouseEvent<HTMLElement>): void {
-    const row =
-      event.target instanceof Element
-        ? event.target.closest<HTMLElement>("[data-reorder-key]")
-        : null;
+    const item =
+      event.target instanceof Element ? findReorderItem(event.target) : null;
 
-    if (row === null) {
+    if (item === null) {
       return;
     }
 
-    const { x, y } = row.getBoundingClientRect();
+    const { x, y } = item.element.getBoundingClientRect();
 
-    pressedRow.current = { seriesId: row.dataset.reorderKey ?? "", x, y };
+    pressedRow.current = { seriesId: item.itemKey, x, y };
   }
 
   return { frameRef, onClickCapture };
