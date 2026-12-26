@@ -24,7 +24,7 @@ type PressRippleButtonProps<T extends "button" | typeof Button> =
 /**
  * `children` を入れたボタンを描き、押すと `onPress` を呼んで、true が返れば押した位置から波を出す。
  *
- * 波が出ている間は `data-pressed` が付くので、中の要素は `group-data-pressed:` で押した見た目を保てる（`className` に `group` も要る）。
+ * 波が出ている間は `data-rippling` が付くので、中の要素は `group-data-rippling:` で押した見た目を保てる（`className` に `group` も要る）。
  */
 export default function PressRippleButton<
   T extends "button" | typeof Button = "button",
@@ -52,7 +52,7 @@ export default function PressRippleButton<
       type="button"
       {...buttonProps}
       onClick={press}
-      data-pressed={ripple !== null || undefined}
+      data-rippling={ripple !== null || undefined}
       className={`relative overflow-hidden ${className}`}
     >
       {children}
