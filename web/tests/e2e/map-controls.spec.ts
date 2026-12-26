@@ -88,6 +88,23 @@ async function expectAbove(upper: Locator, lower: Locator): Promise<void> {
   }).toPass({ timeout: 5_000 });
 }
 
+/** 画面の中央にある地点の、経度と緯度を返す。 */
+function getScreenCenter(
+  page: Page,
+  map: JSHandle<MapInstance>,
+): Promise<{ lng: number; lat: number }> {
+  const { width, height } = getViewport(page);
+
+  return map.evaluate(
+    (instance, point) => {
+      const { lng, lat } = instance.unproject(point);
+
+      return { lng, lat };
+    },
+    [width / 2, height / 2] as [number, number],
+  );
+}
+
 /** 地図の方位が 0 になるまで待つ。 */
 async function expectNorthUp(map: JSHandle<MapInstance>): Promise<void> {
   await expect
@@ -95,7 +112,7 @@ async function expectNorthUp(map: JSHandle<MapInstance>): Promise<void> {
     .toBe(0);
 }
 
-test("デスクトップの幅では、拡大と縮小を押すと 1 段ずつ変わる", async ({
+test("デスクトップの幅では、拡大と縮小を押すと、画面の中央の地点を動かさずに 1 段ずつ変わる", async ({
   page,
 }) => {
   test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
@@ -104,12 +121,19 @@ test("デスクトップの幅では、拡大と縮小を押すと 1 段ずつ�
 
   await map.evaluate((instance) => instance.jumpTo({ zoom: 4 }));
 
+  const center = await getScreenCenter(page, map);
+
   for (const [name, zoom] of [
     ["拡大", 5],
     ["縮小", 4],
   ] as const) {
     await getControl(page, name).click();
     await expectZoom(map, zoom);
+
+    const moved = await getScreenCenter(page, map);
+
+    expect(moved.lng).toBeCloseTo(center.lng, 3);
+    expect(moved.lat).toBeCloseTo(center.lat, 3);
   }
 });
 

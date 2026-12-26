@@ -253,6 +253,8 @@ export type MapInstance = {
   getBearing: () => number;
   getPitch: () => number;
   jumpTo: (camera: { zoom?: number; bearing?: number; pitch?: number }) => void;
+  /** 地図の左上からの位置（px）にある地点の、経度と緯度を返す。 */
+  unproject: (point: [number, number]) => { lng: number; lat: number };
 };
 
 /**

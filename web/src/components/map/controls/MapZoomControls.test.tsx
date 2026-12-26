@@ -10,7 +10,7 @@ import MapZoomControls from "@/components/map/controls/MapZoomControls";
 /** 偽物の地図が返すズーム。 */
 const camera = vi.hoisted(() => ({ zoom: 3 }));
 
-/** `useMap` が返す偽物の地図で、`listeners` に `move` の購読を持ち。 */
+/** `useMap` が返す偽物の地図で、`listeners` に `move` の購読を持ち、`unproject` は画面の位置をそのまま返す。 */
 const map = vi.hoisted(() => {
   const listeners = new Set<() => void>();
 
@@ -21,7 +21,8 @@ const map = vi.hoisted(() => {
     getZoom: () => camera.zoom,
     getMinZoom: () => 0,
     getMaxZoom: () => 10,
-    getContainer: () => ({ clientHeight: 512 }),
+    getContainer: () => ({ clientWidth: 1000, clientHeight: 512 }),
+    unproject: (point: [number, number]) => point,
     easeTo: vi.fn(),
   };
 });
@@ -65,13 +66,16 @@ describe("MapZoomControls", () => {
   it.each([
     { name: "拡大", zoom: 4 },
     { name: "縮小", zoom: 2 },
-  ])("$name を押すと、押下のイベントを添えて 1 段動かす", ({ name, zoom }) => {
-    render(<MapZoomControls />);
-    fireEvent.click(screen.getByRole("button", { name }));
+  ])(
+    "$name を押すと、画面の中央を焦点に、押下のイベントを添えて 1 段動かす",
+    ({ name, zoom }) => {
+      render(<MapZoomControls />);
+      fireEvent.click(screen.getByRole("button", { name }));
 
-    expect(map.easeTo).toHaveBeenCalledExactlyOnceWith(
-      { zoom, duration: 300 },
-      { originalEvent: expect.any(MouseEvent) },
-    );
-  });
+      expect(map.easeTo).toHaveBeenCalledExactlyOnceWith(
+        { zoom, around: [500, 256], duration: 300 },
+        { originalEvent: expect.any(MouseEvent) },
+      );
+    },
+  );
 });

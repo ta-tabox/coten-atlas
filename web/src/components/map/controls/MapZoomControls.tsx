@@ -41,7 +41,8 @@ export default function MapZoomControls() {
   );
 
   /**
-   * 地図を `levels` 段だけ拡大する（負なら縮小する）。
+   * 地図を、画面の中央の地点を動かさずに `levels` 段だけ拡大する（負なら縮小する）。
+   * 焦点を渡さないと、MapLibre は一覧パネルと詳細カードの幅を除いた領域の中央を焦点にし、画面の中央からずれる。
    * 押下のイベントを `originalEvent` に渡し、ドラッグと同じ利用者の操作として、候補の一覧とツールチップを閉じさせる。
    */
   function zoomBy(levels: number, event: MouseEvent<HTMLButtonElement>): void {
@@ -49,9 +50,12 @@ export default function MapZoomControls() {
       return;
     }
 
+    const { clientWidth, clientHeight } = map.getContainer();
+
     map.easeTo(
       {
         zoom: map.getZoom() + levels,
+        around: map.unproject([clientWidth / 2, clientHeight / 2]),
         duration: CONTROL_DURATION_MS,
       },
       { originalEvent: event.nativeEvent },
