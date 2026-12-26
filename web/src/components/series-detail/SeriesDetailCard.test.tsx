@@ -357,7 +357,7 @@ describe("SeriesDetailCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("回の行を押すボタンは、その回の配信リンクの並びを開く先に指す", () => {
+  it("回の行を押すボタンは、その回の配信リンクを出す中身を開く先に指す", () => {
     const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
     const popoverId = within(row)
       .getByRole("button")
@@ -377,13 +377,13 @@ describe("SeriesDetailCard", () => {
     ).toEqual([SPOTIFY_EPISODE_URL, APPLE_EPISODE_URL]);
   });
 
-  it("配信リンクの並びを開いている間だけ、行のボタンは data-open を持つ", () => {
+  it("配信リンクを出す中身を開いている間だけ、行のボタンは data-open を持つ", () => {
     const row = renderEpisodeRow(EPISODES, "【2-1】スパルタ編1");
     const button = within(row).getByRole("button");
     const popover = row.querySelector("[data-listen-popover]");
 
     if (popover === null) {
-      throw new Error("行に配信リンクの並びが無い");
+      throw new Error("行に配信リンクを出す中身が無い");
     }
 
     fireEvent(

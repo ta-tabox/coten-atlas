@@ -1217,7 +1217,7 @@ test("年代と札を隠した詳細のシートを取っ手で half の段へ�
   });
 });
 
-test("half の段でエピソードの行を押すと、expanded の段へ広がって題とタブの行だけが上に残り、その行の角に配信サービスのリンクが出る", async ({
+test("half の段でエピソードの行を押すと、expanded の段へ広がって題とタブの行だけが上に残り、その行の角に配信基盤のリンクが出る", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
@@ -1235,7 +1235,7 @@ test("half の段でエピソードの行を押すと、expanded の段へ広が
 
     expect(
       Math.abs(popoverRect.y - (rowRect.y + rowRect.height)),
-      "リンクの並びの上端と行の下端の差",
+      "リンクを出す中身の上端と行の下端の差",
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
 
     const scrollRect = await getRect(
@@ -1258,7 +1258,7 @@ test("half の段でエピソードの行を押すと、expanded の段へ広が
   });
 });
 
-test("expanded の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信サービスのリンクが出る", async ({
+test("expanded の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信基盤のリンクが出る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1279,7 +1279,7 @@ test("expanded の段で年代と札が見えているときにエピソード�
   });
 });
 
-test("expanded の段でエピソードの行を続けて押すと、配信サービスのリンクが押すたびに開閉する", async ({
+test("expanded の段でエピソードの行を続けて押すと、配信基盤のリンクが押すたびに開閉する", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1305,9 +1305,12 @@ test("expanded の段でエピソードの行を続けて押すと、配信サ�
 
 for (const { from, swipeTarget } of [
   { from: "押した行", swipeTarget: "ol > li:first-child button" },
-  { from: "リンクの並び", swipeTarget: "[data-listen-popover]:popover-open" },
+  {
+    from: "リンクを出す中身",
+    swipeTarget: "[data-listen-popover]:popover-open",
+  },
 ]) {
-  test(`expanded の段で配信サービスのリンクを出したまま${from}の上から下へ動かすと、リンクが消えて half の段へ移る`, async ({
+  test(`expanded の段で配信基盤のリンクを出したまま${from}の上から下へ動かすと、リンクが消えて half の段へ移る`, async ({
     page,
   }) => {
     await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1336,7 +1339,7 @@ for (const { from, swipeTarget } of [
   });
 }
 
-test("配信サービスのリンクを出したまま取っ手をキーボードで押して half の段へ戻すと、リンクが消える", async ({
+test("配信基盤のリンクを出したまま取っ手をキーボードで押して half の段へ戻すと、リンクが消える", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {

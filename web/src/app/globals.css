@@ -596,9 +596,9 @@
   opacity: 1;
 }
 
-/* 配信のボタンの並び（`ListenLinksPopover`）は、開くときに角から広がって現れ、閉じるときに同じ角へ縮んで消える。
+/* `ListenLinksPopover` の中身は、開くときに角から広がって現れ、閉じるときに同じ角へ縮んで消える。
    時間とイージングは、一覧パネルと詳細カードの出入り（`--animate-panel-in`・`--animate-panel-out`）と揃える。
-   `display` と `overlay` を離散的に遷移させ、閉じる動きが終わるまで並びを最前面に残す。 */
+   `display` と `overlay` を離散的に遷移させ、閉じる動きが終わるまで中身を最前面に残す。 */
 [data-listen-popover] {
   opacity: 0;
   scale: 0.95;

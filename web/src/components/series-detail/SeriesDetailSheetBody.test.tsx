@@ -292,7 +292,7 @@ describe("SeriesDetailSheetBody", () => {
     const popover = container.querySelector("[data-listen-popover]");
 
     if (popover === null) {
-      throw new Error("配信のリンクの並びが描かれていない");
+      throw new Error("配信のリンクを出す中身が描かれていない");
     }
 
     // jsdom は ToggleEvent を持たない。
