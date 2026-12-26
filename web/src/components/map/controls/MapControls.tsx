@@ -53,14 +53,14 @@ export default function MapControls() {
   );
 
   /**
-   * `method` の名前の操作で地図を動かす。
+   * 地図を、拡大・縮小・北を上に戻すのうち、`operation` の操作で動かす。
    * 押下のイベントを `originalEvent` に渡し、ドラッグと同じ利用者の操作として、候補の一覧とツールチップを閉じさせる。
    */
   function move(
-    method: "zoomIn" | "zoomOut" | "resetNorthPitch",
+    operation: "zoomIn" | "zoomOut" | "resetNorthPitch",
     event: MouseEvent<HTMLButtonElement>,
   ): void {
-    map?.[method](
+    map?.[operation](
       { duration: CONTROL_DURATION_MS },
       { originalEvent: event.nativeEvent },
     );
