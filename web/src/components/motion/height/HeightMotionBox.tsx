@@ -8,7 +8,7 @@
  */
 
 import type { ReactNode } from "react";
-import { useHeightMotion } from "@/components/motion/use-height-motion";
+import { useHeightMotion } from "@/components/motion/height/use-height-motion";
 
 type HeightMotionBoxProps = {
   className: string;

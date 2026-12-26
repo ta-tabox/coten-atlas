@@ -9,8 +9,8 @@
 
 import type { ReactNode } from "react";
 import Button from "@/components/button/Button";
-import { useHeightMotion } from "@/components/motion/use-height-motion";
-import { usePresenceMotion } from "@/components/motion/use-presence-motion";
+import { useHeightMotion } from "@/components/motion/height/use-height-motion";
+import { usePresenceMotion } from "@/components/motion/presence/use-presence-motion";
 
 /** 画面のどちらの端へ閉じるかごとの、枠と開くボタンが広がる元の角。 */
 const ORIGIN_CLASS_NAMES = {

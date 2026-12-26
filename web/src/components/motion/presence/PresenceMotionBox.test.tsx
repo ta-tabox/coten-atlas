@@ -5,7 +5,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
+import PresenceMotionBox from "@/components/motion/presence/PresenceMotionBox";
 
 /** 中身の入った枠を描き、枠の要素を返す `frame` と、渡した中身で描き直す `redraw` を返す。 */
 function renderBox() {

@@ -8,7 +8,7 @@
  */
 
 import type { ComponentProps } from "react";
-import { useReorderMotion } from "@/components/motion/use-reorder-motion";
+import { useReorderMotion } from "@/components/motion/reorder/use-reorder-motion";
 
 type ReorderListProps = Omit<ComponentProps<"ul">, "ref"> & {
   /**

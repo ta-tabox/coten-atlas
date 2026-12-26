@@ -7,8 +7,8 @@
  * 選択中のシリーズは props で受け取り、シリーズの押下は `onSelect` で返す。
  */
 
-import ReorderList from "@/components/motion/ReorderList";
-import ReorderListItem from "@/components/motion/ReorderListItem";
+import ReorderList from "@/components/motion/reorder/ReorderList";
+import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
 import SeriesPanelItem from "@/components/series-panel/SeriesPanelItem";
 import type { Series } from "@/lib/schema/series";
 

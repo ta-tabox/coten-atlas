@@ -8,8 +8,8 @@
  */
 
 import type { ReactNode } from "react";
-import { useLastChildren } from "@/components/motion/use-last-children";
-import { usePresenceMotion } from "@/components/motion/use-presence-motion";
+import { useLastChildren } from "@/components/motion/presence/use-last-children";
+import { usePresenceMotion } from "@/components/motion/presence/use-presence-motion";
 
 type PresenceMotionBoxProps = {
   /**

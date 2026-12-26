@@ -9,8 +9,8 @@ import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import MapNorthLock from "@/components/map/controls/MapNorthLock";
 import MapZoomControls from "@/components/map/controls/MapZoomControls";
 import type { ViewPadding } from "@/components/map/use-map-viewport";
-import HeightMotionBox from "@/components/motion/HeightMotionBox";
-import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
+import HeightMotionBox from "@/components/motion/height/HeightMotionBox";
+import PresenceMotionBox from "@/components/motion/presence/PresenceMotionBox";
 import type {
   EraSliderValues,
   SeriesDetailValues,

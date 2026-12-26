@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getOffsetInList,
   getReorderMoves,
-} from "@/components/motion/use-reorder-motion";
+} from "@/components/motion/reorder/use-reorder-motion";
 
 describe("getReorderMoves", () => {
   it("位置が変わった要素を、前の位置からの差で返し、変わらない要素を含めない", () => {

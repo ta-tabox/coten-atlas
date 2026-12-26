@@ -8,8 +8,8 @@
  * 並べるタグを数えるのは `@/lib/map/tag-filter` である。
  */
 
-import ReorderList from "@/components/motion/ReorderList";
-import ReorderListItem from "@/components/motion/ReorderListItem";
+import ReorderList from "@/components/motion/reorder/ReorderList";
+import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
 import { getToggledTags, type PanelTag } from "@/lib/map/tag-filter";
 
 type SeriesPanelTagFilterProps = {

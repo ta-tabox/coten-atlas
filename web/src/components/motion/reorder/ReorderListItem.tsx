@@ -4,7 +4,7 @@
  */
 
 import type { ComponentProps } from "react";
-import { REORDER_KEY_ATTRIBUTE } from "@/components/motion/use-reorder-motion";
+import { REORDER_KEY_ATTRIBUTE } from "@/components/motion/reorder/use-reorder-motion";
 
 type ReorderListItemProps = Omit<ComponentProps<"li">, "ref"> & {
   /**

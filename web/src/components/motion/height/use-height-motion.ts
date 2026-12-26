@@ -7,7 +7,7 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { REORDER_MS } from "@/components/motion/use-reorder-motion";
+import { REORDER_MS } from "@/components/motion/reorder/use-reorder-motion";
 import { EASE_TAP } from "@/lib/motion/tokens";
 
 /** 動いていない間に測った要素の高さと、測ったときの画面の大きさ（px）。 */

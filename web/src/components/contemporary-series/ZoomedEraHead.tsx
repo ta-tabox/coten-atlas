@@ -4,7 +4,7 @@
  * 高さを変えるときは、留める位置の計算に使う `ZoomedEraSlider` の `--timeline-head-height` も直す。
  */
 
-import CrossFade from "@/components/motion/CrossFade";
+import CrossFade from "@/components/motion/presence/CrossFade";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";

@@ -5,7 +5,7 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useHeightMotion } from "@/components/motion/use-height-motion";
+import { useHeightMotion } from "@/components/motion/height/use-height-motion";
 
 const animate = vi.fn();
 

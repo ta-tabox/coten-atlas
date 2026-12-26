@@ -18,8 +18,8 @@ import {
   useEffect,
   useState,
 } from "react";
+import { useLastChildren } from "@/components/motion/presence/use-last-children";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
-import { useLastChildren } from "@/components/motion/use-last-children";
 
 /**
  * 枠の中のシートを出しているかと、段の高さの代わりにシートへ渡す `height` の値。

@@ -7,8 +7,8 @@
  */
 
 import ContemporarySeriesItem from "@/components/contemporary-series/ContemporarySeriesItem";
-import ReorderList from "@/components/motion/ReorderList";
-import ReorderListItem from "@/components/motion/ReorderListItem";
+import ReorderList from "@/components/motion/reorder/ReorderList";
+import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ContemporarySeriesListProps = {

@@ -4,7 +4,7 @@
  */
 
 import TimelineHoverBand from "@/components/contemporary-series/TimelineHoverBand";
-import CrossFade from "@/components/motion/CrossFade";
+import CrossFade from "@/components/motion/presence/CrossFade";
 import { listYearTicks } from "@/lib/map/timeline-bar";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
