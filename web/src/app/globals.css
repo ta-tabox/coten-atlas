@@ -5,7 +5,7 @@
    Tailwind の preflight が担う。
 
    色・字体・間隔・角丸のトークンは、この下の `@theme` へ置く。
-   ユーティリティを擬似要素や複数の状態へ当てるためのバリアントも、この下の `@custom-variant` へ置く。 */
+   ユーティリティを複数の状態へ当てるためのバリアントも、この下の `@custom-variant` へ置く。 */
 
 @import "tailwindcss";
 
@@ -423,29 +423,6 @@
     [data-episode-row]:is(:focus-visible, [data-open]),
     [data-episode-row]:is(:focus-visible, [data-open]) *
   ) {
-    @slot;
-  }
-}
-
-/* `range-thumb:` と `range-track:` は、`<input type="range">` のつまみとトラックへユーティリティを当てる。
-   擬似要素の名前はブラウザごとに違う。
-   2 つの擬似要素を 1 つのセレクタリストにまとめると、片方を解釈できないブラウザが規則ごと無視するので、WebKit と Firefox の規則を別々のブロックに書く。 */
-@custom-variant range-thumb {
-  &::-webkit-slider-thumb {
-    @slot;
-  }
-
-  &::-moz-range-thumb {
-    @slot;
-  }
-}
-
-@custom-variant range-track {
-  &::-webkit-slider-runnable-track {
-    @slot;
-  }
-
-  &::-moz-range-track {
     @slot;
   }
 }
