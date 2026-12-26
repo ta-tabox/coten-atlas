@@ -36,7 +36,7 @@ test("詳細のシートをスクロールしても、留まったタブの行�
         await scroll.evaluate((element, top) => {
           element.scrollTop = top;
         }, offset);
-        // 札の途中で止まったと見なす動きとシートの高さの動きが終わるまで、枠の位置は変わる。
+        // ラベルの途中で止まったと見なす動きとシートの高さの動きが終わるまで、枠の位置は変わる。
         await page.waitForTimeout(500);
 
         const box = await scroll.boundingBox();

@@ -1,6 +1,6 @@
 /**
  * 管理画面から事物 1 件を書き換える要求を受け、`catalog/loci.geojson` へ保存する Route Handler を置く。
- * `next dev` でだけ立ち、`next build` の成果物には入らない（拡張子の扱いは `next.config.ts` が正）。
+ * `next dev` でだけ配信され、`next build` の成果物には入らない（拡張子の扱いは `next.config.ts` が正）。
  */
 
 import { loadLoci, saveLoci } from "@/lib/catalog-dir";

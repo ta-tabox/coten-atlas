@@ -77,7 +77,7 @@ export default function MobileMapSheet({
   const isDetailShown = detail !== null;
 
   // `collapsed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
-  // 選択中は絞り込みが効かないので出さない。
+  // 選択中は絞り込みを適用しないので出さない。
   const isClearButtonShown =
     listStage === SHEET_STAGE.collapsed &&
     !isDetailShown &&

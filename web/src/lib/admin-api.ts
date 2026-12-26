@@ -1,6 +1,6 @@
 /**
  * 管理画面のブラウザから、管理画面の API を呼ぶ関数を置く。
- * API の本体は `src/app/admin/api/` の下にあり、`next dev` でだけ立つ。
+ * API の本体は `src/app/admin/api/` の下にあり、`next dev` でだけ配信される。
  */
 
 import { BASE_PATH } from "@/lib/base-path";

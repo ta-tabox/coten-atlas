@@ -453,7 +453,7 @@ describe("SeriesDetailSheetBody", () => {
 });
 
 describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => {
-  /** 年代と地名と札が占める、区画の上端までの高さ（px）。 */
+  /** 年代と地名とラベルが占める、区画の上端までの高さ（px）。 */
   const HEADER_HEIGHT_PX = 60;
 
   /** 画面の高さ 800px とルートの文字の大きさ 16px で、`expanded` の段が取れる最も高い高さ（px）。 */
@@ -512,7 +512,7 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
     document.documentElement.style.fontSize = "";
   });
 
-  it("中身が大の段に収まるタブを押すと、シートは中身の高さまで広がり、年代と札を隠すスクロールをしない", () => {
+  it("中身が大の段に収まるタブを押すと、シートは中身の高さまで広がり、年代とラベルを隠すスクロールをしない", () => {
     renderInBottomSheet({ エピソード: 500 });
     pressTab(/エピソード/);
 
@@ -524,7 +524,7 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
     expect(getLastScrollTop()).toBe(0);
   });
 
-  it("中身が大の段に収まらないタブを押すと、シートは最も高い高さまで広がり、年代と札を隠す位置までスクロールする", () => {
+  it("中身が大の段に収まらないタブを押すと、シートは最も高い高さまで広がり、年代とラベルを隠す位置までスクロールする", () => {
     renderInBottomSheet({ エピソード: MAX_EXPANDED_HEIGHT_PX + 1 });
     pressTab(/エピソード/);
 
@@ -532,7 +532,7 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
     expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
   });
 
-  it("中身の高さが大の段とちょうど同じなら、年代と札を隠すスクロールをしない", () => {
+  it("中身の高さが大の段とちょうど同じなら、年代とラベルを隠すスクロールをしない", () => {
     renderInBottomSheet({ エピソード: MAX_EXPANDED_HEIGHT_PX });
     pressTab(/エピソード/);
 
@@ -554,7 +554,7 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
     expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
   });
 
-  it("中身が収まるシリーズでエピソードの行を押しても、年代と札を隠すスクロールをしない", async () => {
+  it("中身が収まるシリーズでエピソードの行を押しても、年代とラベルを隠すスクロールをしない", async () => {
     renderInBottomSheet({ エピソード: 500 });
     Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
 

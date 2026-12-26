@@ -70,7 +70,7 @@ describe("toUrlSearch と getUrlState の往復", () => {
 });
 
 describe("getUrlState が読めない値", () => {
-  it("シリーズの全件に無い id は、選択なしとして年を読み、id を読み捨てた理由を返す", () => {
+  it("シリーズの全件に無い id は、選択なしとして年を読み、id を無視した理由を返す", () => {
     const { state, warnings } = read("?series=unknown&year=1850");
 
     expect(state).toEqual({
@@ -94,22 +94,19 @@ describe("getUrlState が読めない値", () => {
     ["数でない年", "?year=abc"],
     ["空の年", "?year="],
     ["空白だけの年", "?year=%20"],
-  ])(
-    "%s は、era の位置を既定の値にし、年を読み捨てた理由を返す",
-    (_, search) => {
-      const { state, warnings } = read(search);
+  ])("%s は、era の位置を既定の値にし、年を無視した理由を返す", (_, search) => {
+    const { state, warnings } = read(search);
 
-      expect(state.eraPosition).toBe(FALLBACK);
-      expect(warnings).toHaveLength(1);
-    },
-  );
+    expect(state.eraPosition).toBe(FALLBACK);
+    expect(warnings).toHaveLength(1);
+  });
 
   it("era の両端の年は範囲の内として読む", () => {
     expect(read("?year=-800").state.eraPosition).toBe(0);
     expect(read("?year=2026").state.eraPosition).toBe(1);
   });
 
-  it("シリーズの id を読めたときは、年が範囲の内でも era の位置を読まず、年を読み捨てた理由を返す", () => {
+  it("シリーズの id を読めたときは、年が範囲の内でも era の位置を読まず、年を無視した理由を返す", () => {
     const { state, warnings } = read("?series=sparta&year=1850");
 
     expect(state.eraPosition).toBe(FALLBACK);

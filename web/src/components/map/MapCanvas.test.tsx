@@ -252,7 +252,7 @@ describe("MapCanvas が地図へ渡す設定", () => {
       props: { attributionControl: { compact: false } },
     },
     {
-      name: "クリックを拾う相手に、代表点・選択中の代表点・クラスターの淡い円のレイヤだけ",
+      name: "クリックを検出する相手に、代表点・選択中の代表点・クラスターの淡い円のレイヤだけ",
       props: {
         interactiveLayerIds: [
           SERIES_UNDERLAY_LAYER.id,
@@ -506,7 +506,7 @@ describe("MapCanvas のタグの絞り込み", () => {
     expect(seriesLayersProps().loci).toEqual(LOCI);
   });
 
-  it("選択中は絞り込みを効かせず、選択を外すと元の絞り込みへ戻す", async () => {
+  it("選択中は絞り込みを適用せず、選択を外すと元の絞り込みへ戻す", async () => {
     await renderMapCanvas();
 
     clickMap("sparta");

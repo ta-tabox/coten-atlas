@@ -9,7 +9,7 @@ import {
 
 /**
  * フィードの 1 件。
- * 題名と pubDate だけが結果に効く。
+ * 題名と pubDate だけが結果に影響する。
  */
 function item(overrides: Partial<FeedItem>): FeedItem {
   return {

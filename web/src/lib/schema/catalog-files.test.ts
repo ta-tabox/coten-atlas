@@ -15,7 +15,7 @@ describe("unvalidatedNames", () => {
     ]);
   });
 
-  it("geojson も拾う", () => {
+  it("geojson も検出する", () => {
     expect(unvalidatedNames(["borders.geojson"])).toEqual(["borders.geojson"]);
   });
 

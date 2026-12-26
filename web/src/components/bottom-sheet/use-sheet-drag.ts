@@ -107,7 +107,7 @@ export function useSheetDrag({
   useEffect(() => () => stopListening.current?.(), []);
 
   // ブラウザがドラッグをスクロールに使い始めると pointercancel が届いて指を追えなくなるので、シートを動かしている間の touchmove の既定の動作を止める。
-  // React の onTouchMove は passive で登録されて preventDefault が効かないので、要素へ直に登録する。
+  // React の onTouchMove は passive で登録されて preventDefault を呼んでも既定の動作が止まらないので、要素へ直に登録する。
   useEffect(() => {
     const sheet = sheetRef.current;
 
@@ -229,7 +229,7 @@ export function useSheetDrag({
       return "ignored";
     }
 
-    // 横へ動かす部品は、指のときだけ縦の動きをシートへ譲り、マウスとペンでは押してから離すまでを自分の操作として受ける。
+    // 横へ動かす部品は、指のときだけ縦の動きの処理をシートへ渡し、マウスとペンでは押してから離すまでを自分の操作として受ける。
     // シートがポインタを捕まえると、その部品へ離す操作が届かなくなる。
     if (
       state.pointerType !== "touch" &&

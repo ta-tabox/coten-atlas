@@ -1123,7 +1123,9 @@ test("half の段でエピソードのタブを押すと expanded の段へ広�
     expect(tabsTop - (title.y + title.height)).toBeLessThanOrEqual(
       TOP_TOLERANCE_PX,
     );
-    expect(labels.y + labels.height, "札の下端").toBeLessThanOrEqual(tabsTop);
+    expect(labels.y + labels.height, "ラベルの下端").toBeLessThanOrEqual(
+      tabsTop,
+    );
 
     const lastRow = detailSheet.locator("ol > li").last();
 
@@ -1139,7 +1141,7 @@ test("half の段でエピソードのタブを押すと expanded の段へ広�
 /** スクロールが止まった後に、位置を直す動きが起きるなら終わっている時間（ms）。 */
 const SETTLE_WAIT_MS = 1000;
 
-test("expanded の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
+test("expanded の段でラベルの途中までスクロールしても、ラベルが題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
   page,
 }) => {
   // 区画の途中で止まれるのは、一覧が `expanded` の段の枠より長いシリーズだけである。
@@ -1181,7 +1183,7 @@ test("expanded の段で札の途中までスクロールしても、札が題�
   });
 });
 
-test("年代と札を隠した詳細のシートを取っ手で half の段へ戻すと、年代と札から見え、peek の段の高さも変わらない", async ({
+test("年代とラベルを隠した詳細のシートを取っ手で half の段へ戻すと、年代とラベルから見え、peek の段の高さも変わらない", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
@@ -1252,13 +1254,14 @@ test("half の段でエピソードの行を押すと、expanded の段へ広が
       tabRect.y - scrollRect.y,
       "スクロールの枠の上端とタブの差",
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
-    expect(labelsRect.y + labelsRect.height, "札の下端").toBeLessThanOrEqual(
-      scrollRect.y + 1,
-    );
+    expect(
+      labelsRect.y + labelsRect.height,
+      "ラベルの下端",
+    ).toBeLessThanOrEqual(scrollRect.y + 1);
   });
 });
 
-test("expanded の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信基盤のリンクが出る", async ({
+test("expanded の段で年代とラベルが見えているときにエピソードの行を押すと、スクロールせずに配信基盤のリンクが出る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1422,7 +1425,7 @@ function detailTab(detailSheet: Locator, name: string): Locator {
 /** 中身がシートに収まるとき、最後の行の下端とシートの下端の間に空白が無いと見なす高さの上限（px）。 */
 const BLANK_TOLERANCE_PX = 24;
 
-test("中身が expanded の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えると expanded の段まで広がって隠れる", async ({
+test("中身が expanded の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代とラベルも見えたままになり、収まらないタブへ替えると expanded の段まで広がって隠れる", async ({
   page,
 }) => {
   await withSeriesDetail(page, SHORT_SERIES_ID, async (detailSheet) => {

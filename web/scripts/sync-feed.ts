@@ -28,11 +28,11 @@
  *
  * `--report-out <ファイル>`（出力）を渡すと、前回の `episodes.json` との差（新しい回・割当が変わった回・消えた回）を、同期の PR の本文に載せる Markdown で書く。
  *
- * 失敗は黙って捨てずに throw する。
+ * 失敗はエラーを出さずに無視せず、 throw する。
  * 空の結果を正常な差分として書くと、フィードが壊れた日に `episodes.json` が消える。
  *
  * `pnpm check` の連鎖には入れない。
- * ネットワークへ出るので、配信元が落ちている日に検査が赤くなる。
+ * ネットワークへ出るので、配信元が停止している日に検査が失敗する。
  *
  * 入口は `pnpm sync`。
  */
@@ -182,7 +182,7 @@ function warnDisappeared(
 /**
  * `season-corrections.json` の行のうち、`guid` がフィードのどの回にも無い行を報せる。
  *
- * guid を書き間違えた行も、フィードから消えた回の行も、どの回の割当にも効かないまま残る。
+ * guid を書き間違えた行も、フィードから消えた回の行も、どの回の割当にも影響しないまま残る。
  */
 function warnUnmatchedCorrections(
   items: FeedItem[],

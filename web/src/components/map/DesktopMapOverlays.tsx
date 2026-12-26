@@ -59,7 +59,7 @@ export default function DesktopMapOverlays({
   onTagsClear,
 }: DesktopMapOverlaysProps) {
   // 一覧パネルを閉じるとタグの列も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
-  // 選択中は絞り込みが効かないので出さない。
+  // 選択中は絞り込みを適用しないので出さない。
   const isClearButtonShown =
     !isPanelOpen &&
     detail === null &&

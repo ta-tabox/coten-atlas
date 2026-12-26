@@ -24,7 +24,7 @@ function series(id: string, season: number): Series {
 
 /**
  * フィードの 1 件。
- * guid・題名・season だけが割当に効く。
+ * guid・題名・season だけが割当に影響する。
  */
 function item(overrides: Partial<FeedItem>): FeedItem {
   return {
@@ -87,7 +87,7 @@ describe("getSeasonKey", () => {
       {
         guid: MISLABELED_ITEMS.saladinBirth.guid,
         season: 62,
-        reason: "訂正表が題名と itunes:season より先に効くことを確かめる",
+        reason: "訂正表が題名と itunes:season より先に適用されることを確かめる",
       },
     ];
 
@@ -148,7 +148,7 @@ describe("getSeasonKey", () => {
       {
         guid: bonus.guid,
         season: 66,
-        reason: "番外編の除外が訂正表より先に効くことを確かめる",
+        reason: "番外編の除外が訂正表より先に適用されることを確かめる",
       },
     ];
 

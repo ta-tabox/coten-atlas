@@ -211,7 +211,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText(/年|｜/)).toBeNull();
   });
 
-  it("region の札を先頭に置き、tags の札を series の順に並べる", () => {
+  it("region のラベルを先頭に置き、tags のラベルを series の順に並べる", () => {
     render(
       <SeriesDetailCard
         series={{ ...SPARTA, tags: ["集団", "戦争"] }}
@@ -232,7 +232,7 @@ describe("SeriesDetailCard", () => {
     ).toEqual(["ヨーロッパ", "#集団", "#戦争"]);
   });
 
-  it("region が地域なしのシリーズは、region の札を出さず tags の札だけを出す", () => {
+  it("region が地域なしのシリーズは、region のラベルを出さず tags のラベルだけを出す", () => {
     render(
       <SeriesDetailCard
         series={{ ...SPARTA, region: "地域なし", tags: ["経済", "概念史"] }}
@@ -254,7 +254,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText("地域なし")).toBeNull();
   });
 
-  it("region と tags の札は押せる要素でない", () => {
+  it("region と tags のラベルは押せる要素でない", () => {
     render(
       <SeriesDetailCard
         series={SPARTA}
@@ -274,7 +274,7 @@ describe("SeriesDetailCard", () => {
     expect(labels.queryAllByRole("link")).toEqual([]);
   });
 
-  it("回の行は、題号から先頭と末尾の括弧を外して出し、行の左上の角の札に回の番号を出す", () => {
+  it("回の行は、題号から先頭と末尾の括弧を外して出し、行の左上の角のラベルに回の番号を出す", () => {
     const row = renderEpisodeRow(
       [
         toFixtureEpisode({
@@ -324,7 +324,7 @@ describe("SeriesDetailCard", () => {
     );
   });
 
-  it("題号の先頭に番号の括弧が無い回の行は、番号の札を出さない", () => {
+  it("題号の先頭に番号の括弧が無い回の行は、番号のラベルを出さない", () => {
     const row = renderEpisodeRow(
       [
         toFixtureEpisode({

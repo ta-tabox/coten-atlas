@@ -84,7 +84,7 @@ describe("useUrlState", () => {
     expect(result.current.eraPosition).toBe(FALLBACK_ERA_POSITION);
   });
 
-  it("URL が未知のシリーズの id を持てば、選択なしで開き、読み捨てた id を console.warn に出す", () => {
+  it("URL が未知のシリーズの id を持てば、選択なしで開き、無視した id を console.warn に出す", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { result } = renderUrlState("?series=unknown");
 
