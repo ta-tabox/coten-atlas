@@ -42,6 +42,7 @@ import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import SiteHeader from "@/components/site-header/SiteHeader";
+import type { EraScale } from "@/lib/era/scale";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import {
@@ -68,23 +69,19 @@ import {
 import { listCrossThemeSeries, listSeriesOnMap } from "@/lib/map/series-panel";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
-import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   type SeriesList,
 } from "@/lib/schema/series";
 
-type MapCanvasProps = {
+type MapCanvasProps = EraScale & {
   loci: MapLocusCollection;
   /**
    * シリーズの全件。
    * 地図のクリックが返すのは `Locus` なので、`seriesId` に一致する `Series` をこの配列から検索する。
    */
   seriesList: SeriesList;
-  eras: EraList;
-  /** `end` が `ERA_END_PRESENT` の era の右端に置く年。 */
-  presentEnd: number;
 };
 
 /** ベースマップの上に、上端のヘッダー・`loci` の代表点・`seriesList` の一覧・`eras` の era スライダー・選択したシリーズの詳細カードを重ねて描く。 */
