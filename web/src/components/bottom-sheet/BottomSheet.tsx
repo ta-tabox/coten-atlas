@@ -141,13 +141,14 @@ export default function BottomSheet({
   // 動かすと、最初の描画で高さ 0 から伸びる。
   const [isAnimated, setIsAnimated] = useState(false);
 
-  const isHalfStage =
+  const isHalfOrExpandedStage =
     stage === SHEET_STAGE.half || stage === SHEET_STAGE.expanded;
 
   // era スライダーを置かないシートは、`peek` の段でも中身の頭を見せる。
   const isListShown =
-    isHalfStage || (eraSlider === null && stage === SHEET_STAGE.peek);
-  const isEraSliderHidden = isHalfStage && !(eraSlider?.isShown ?? false);
+    isHalfOrExpandedStage || (eraSlider === null && stage === SHEET_STAGE.peek);
+  const isEraSliderHidden =
+    isHalfOrExpandedStage && !(eraSlider?.isShown ?? false);
   const isEraShown = stage !== SHEET_STAGE.collapsed && !isEraSliderHidden;
 
   useEffect(() => setIsAnimated(true), []);
@@ -256,7 +257,7 @@ export default function BottomSheet({
           className="flex min-h-9.5 flex-none items-center justify-between gap-1.5 px-panel-inset pb-2"
         >
           {modeSwitch}
-          {!isHalfStage && lowStageAction && (
+          {!isHalfOrExpandedStage && lowStageAction && (
             <div className="animate-panel-in motion-reduce:animate-none">
               {lowStageAction}
             </div>
