@@ -7,9 +7,11 @@
 
 import type { ComponentProps } from "react";
 
-/** 種類と状態ごとの、地と文字の色。 */
+/** 種類と状態ごとの、地と文字の色と、`deselect` だけが持つ枠の色。 */
 const COLOR_CLASS_NAMES = {
   primary: "bg-point text-paper hover:opacity-90 active:opacity-80",
+  deselect:
+    "border border-selected-rule bg-selected/8 text-selected-text hover:border-selected/48 hover:bg-selected/14 hover:text-selected-text-hover focus-visible:border-selected/48 focus-visible:bg-selected/14 focus-visible:text-selected-text-hover active:bg-selected/20",
   secondary: "bg-fill hover:bg-ink/10 hover:text-ink active:bg-ink/14",
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",
@@ -41,8 +43,8 @@ type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
 };
 
 /**
- * 角の丸い、枠の無いボタンを描く。
- * 副と三つ目のボタンの地は半透明なので、地図の上には `floating` を置くか、使う側が地の要素で包む。
+ * 角の丸いボタンを描く。
+ * 副と三つ目と選択解除のボタンの地は半透明なので、地図の上には `floating` を置くか、使う側が地の要素で包む。
  */
 export default function Button({
   variant = "secondary",
@@ -59,7 +61,7 @@ export default function Button({
     <button
       type="button"
       {...buttonProps}
-      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 rounded-full font-body font-medium whitespace-nowrap transition-[color,background-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:transition-none ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
+      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 rounded-full font-body font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:transition-none ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
     />
   );
 }
