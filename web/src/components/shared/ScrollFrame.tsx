@@ -42,7 +42,8 @@ export default function ScrollFrame({
     }
   }, [resetKey]);
 
-  // overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
+  // 縦の overflow だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。
+  // `--scroll-overflow` は、枠を囲む要素の高さが動く間だけ `useHeightMotion` が hidden にする。
   return (
     <div className="@container relative flex min-h-0 flex-col">
       {hasEdge && (
@@ -50,10 +51,11 @@ export default function ScrollFrame({
       )}
       <div
         ref={scrollRef}
+        data-scroll-frame
         onScroll={(event) =>
           setIsScrolled(event.currentTarget.scrollTop > SCROLLED_THRESHOLD_PX)
         }
-        className={`min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar ${className}`}
+        className={`min-h-0 overflow-x-hidden [overflow-y:var(--scroll-overflow,auto)] overscroll-contain stable-scrollbar ${className}`}
       >
         {children}
       </div>

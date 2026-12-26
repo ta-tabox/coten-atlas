@@ -129,17 +129,19 @@ export default function SeriesDetailSheetBody({
       count: contemporarySeries.length,
       isShown: isTimedSeries(series),
       content: isTimedSeries(series) && (
-        <ContemporarySeriesSection
-          selectedSeries={series}
-          contemporarySeries={contemporarySeries}
-          adjacentSeries={adjacentSeries}
-          eras={eras}
-          presentEnd={presentEnd}
-          onSelect={onSelect}
-          // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
-          onDeselect={null}
-          isSelectedCardSticky={false}
-        />
+        <div className="pt-2">
+          <ContemporarySeriesSection
+            selectedSeries={series}
+            contemporarySeries={contemporarySeries}
+            adjacentSeries={adjacentSeries}
+            eras={eras}
+            presentEnd={presentEnd}
+            onSelect={onSelect}
+            // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
+            onDeselect={null}
+            isSelectedCardSticky={false}
+          />
+        </div>
       ),
     },
   ];
@@ -230,7 +232,7 @@ export default function SeriesDetailSheetBody({
 
   return (
     <>
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3 px-panel-inset">
         <h2 className="grow font-heading text-[1.2rem] font-bold text-heading">
           {series.title}
         </h2>
@@ -242,7 +244,7 @@ export default function SeriesDetailSheetBody({
         ref={scrollRef}
         data-sheet-scroll
         onScrollEnd={settleHeader}
-        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar"
+        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar scroll-frame-inset"
       >
         {/* 年代も地名も無いシリーズでは高さが 0 になり、`era` の段は題の下端までになる。 */}
         <div data-sheet-era-end>

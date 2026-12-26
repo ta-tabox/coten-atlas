@@ -42,7 +42,7 @@ export default function SeriesDetailBody({
 }: SeriesDetailBodyProps) {
   return (
     <>
-      <header className="flex items-start gap-3 pb-2">
+      <header className="flex items-start gap-3 px-panel-inset pb-2">
         <div className="grow">
           <h2
             id={SERIES_DETAIL_TITLE_ID}
@@ -62,7 +62,7 @@ export default function SeriesDetailBody({
         エピソードと関連するシリーズは一つの縦のスクロールに並べ、各区画の見出しはスクロールしても上端に残す。
         シリーズ名と年代はスクロールの外に置くので、エピソードの多いシリーズでも画面の外に出ない。
       */}
-      <ScrollFrame className="pr-1.5" hasEdge={false}>
+      <ScrollFrame className="scroll-frame-inset" hasEdge={false}>
         <section>
           <StickyHeader className="flex items-center justify-between gap-2 pt-4 pb-2">
             <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">

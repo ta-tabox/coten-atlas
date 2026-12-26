@@ -33,6 +33,18 @@ function measure(element: HTMLElement): Measurement | null {
       };
 }
 
+/**
+ * 高さが `height`（px）のときのキーフレームを返す。
+ * 伸びる途中の要素に収まらない中身がスクロールバーを出さないよう、動く間だけ `--scroll-overflow` で中のスクロールの枠も止める。
+ */
+function toKeyframe(height: number): Keyframe {
+  return {
+    height: `${height}px`,
+    overflow: "hidden",
+    "--scroll-overflow": "hidden",
+  };
+}
+
 /** 2 つの測定が、同じ大きさの画面で測ったものかを返す。 */
 function isSameViewport(before: Measurement, current: Measurement): boolean {
   return (
@@ -140,11 +152,8 @@ export function useHeightMotion<T extends HTMLElement>(): RefObject<T | null> {
     animation.current =
       element.animate?.(
         [
-          {
-            height: `${stopped?.visibleHeight ?? before.height}px`,
-            overflow: "hidden",
-          },
-          { height: `${current.height}px`, overflow: "hidden" },
+          toKeyframe(stopped?.visibleHeight ?? before.height),
+          toKeyframe(current.height),
         ],
         { duration: REORDER_MS, easing: EASE_TAP },
       ) ?? null;

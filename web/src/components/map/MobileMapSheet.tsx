@@ -167,7 +167,7 @@ export default function MobileMapSheet({
               eraSlider={null}
               onTargetHeightChange={onTargetHeightChange}
             >
-              <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
+              <div className="@container flex min-h-0 flex-1 flex-col pt-1 pb-4 leading-[1.7]">
                 {/* 別のシリーズへ選択を移したら、選んだタブとスクロールの位置を引き継がずに描き直す。 */}
                 <SeriesDetailSheetBody
                   key={detail.series.id}

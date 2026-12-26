@@ -38,6 +38,13 @@
   --color-hover-band: #d48a58;
   --color-ink: #474c51;
   --color-ink-muted: #62676d;
+  /* スクロールバーのつまみの普段の色と、枠を操作している間の色。 */
+  --color-scrollbar: color-mix(in oklab, var(--color-ink) 25%, transparent);
+  --color-scrollbar-active: color-mix(
+    in oklab,
+    var(--color-ink) 65%,
+    transparent
+  );
   --color-heading: #6e4e48;
   --color-point: #507db2;
   --color-link: #507db2;
@@ -84,6 +91,8 @@
 
   --spacing: 0.25rem;
   --spacing-header: 3.5rem;
+  /* 一覧パネル・詳細カード・一覧と詳細のシートの、枠から中身までの左右の余白。 */
+  --spacing-panel-inset: 1rem;
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
@@ -217,18 +226,39 @@
 }
 
 /* `stable-scrollbar` は、縦にスクロールする枠に、スクロールバーの幅を常に空けておく。
-   絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。 */
+   絞り込みや開閉で行の数が変わり、スクロールバーが出たり消えたりしても、行の幅と山形の位置が変わらない。
+   つまみは細く薄くし、枠にマウスを載せるかフォーカスが入ると、地とのコントラスト比が 3:1 を超える濃さにする。 */
 @utility stable-scrollbar {
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar) transparent;
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: var(--color-scrollbar-active) transparent;
+  }
 }
 
-/* `scroll-frame-inset` は、`ScrollFrame` の中身の左右の端を、枠の端から 1rem に揃える。
-   余白で空けると、スクロールバーの幅の分だけ右の端が内側へずれるので、スクロールバーを含まない外枠の幅（`100cqw`）から中身の幅を決める。 */
+/* `scroll-frame-inset` は、スクロールの枠の中身の左右の端を、枠の端から `--spacing-panel-inset` に揃える。
+   余白で空けると、スクロールバーの幅の分だけ右の端が内側へずれるので、スクロールバーの幅も含む外枠の幅（`100cqw`）から中身の幅を決める。 */
 @utility scroll-frame-inset {
-  @apply pl-4;
+  @apply pl-panel-inset;
 
   & > * {
-    width: calc(100cqw - 2rem);
+    width: calc(100cqw - 2 * var(--spacing-panel-inset));
+  }
+}
+
+/* `sticky-gap-cover` は、上端に留まる要素の白い地を上へ 2px 伸ばす。
+   画素比が端数の端末では、スクロールの枠と留まる要素の位置が別々に画素へ丸められ、間に空いた隙間から下を通る中身が見える。
+   `box-shadow` は要素との境目にも隙間が残るので、要素に 2px 重ねた疑似要素で塞ぐ。 */
+@utility sticky-gap-cover {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 4px;
+    background: var(--color-paper);
   }
 }
 

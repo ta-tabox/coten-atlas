@@ -773,7 +773,7 @@ describe("SeriesDetailCard", () => {
     );
     const { container, rerender } = render(card(SPARTA));
     const scrollArea = () =>
-      container.querySelector(".overflow-y-auto") as HTMLElement;
+      container.querySelector("[data-scroll-frame]") as HTMLElement;
 
     scrollArea().scrollTop = 60;
     rerender(card(SPARTA));

@@ -50,7 +50,7 @@ export default function SeriesPanelBody({
   };
 
   return (
-    <ScrollFrame className="flex scroll-frame-inset flex-col gap-3 pt-3 pb-1">
+    <ScrollFrame className="flex scroll-frame-inset flex-col gap-3 py-1">
       {isCrossThemeOpen && (
         <p className="text-[0.8125rem] text-ink-muted">
           場所や時代をまたいで、一つのテーマの歴史をたどるシリーズです。
