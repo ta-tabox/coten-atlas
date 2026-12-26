@@ -14,7 +14,8 @@
   --color-rule: #d8e0ea;
   /* タブ・ボタン・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
-  /* 地図の上に浮くボタンの、ホバーと押下の地。下の地図が透けないよう、白に混ぜて不透明にする。 */
+  /* 地図の上に浮くボタンの、ホバーと押下の地。
+     下の地図が透けないよう、白に混ぜて不透明にする。 */
   --color-paper-hover: color-mix(
     in oklab,
     var(--color-ink) 6%,
@@ -61,7 +62,8 @@
     var(--color-selected) 15%,
     transparent
   );
-  /* 選択の色の薄い地に載せるボタンの文字と、ホバーと押下の文字。`--color-selected` のままでは、薄い地の上の小さな文字が読みにくい。 */
+  /* 選択の色の薄い地に載せるボタンの文字と、ホバーと押下の文字。
+     `--color-selected` のままでは、薄い地の上の小さな文字が読みにくい。 */
   --color-selected-text: #b84232;
   --color-selected-text-hover: #9f3020;
   --color-particle-1: #ff6859;
