@@ -46,13 +46,13 @@ export default function ToggleButton({
           onPress();
         }
       }}
-      className={`flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${VARIANT_CLASS_NAMES[variant]} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
+      className={`flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${VARIANT_CLASS_NAMES[variant]} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
       {count !== null && (
         // 件数の桁数が変わってもボタンの幅が変わらないよう、3 桁が収まる幅を常に空けておく。
         <span
-          className={`min-w-6 text-center text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-point" : ""}`}
+          className={`min-w-6 text-center text-[0.75rem] tabular-nums ${isSelected ? "font-bold text-active" : ""}`}
         >
           {count}
         </span>

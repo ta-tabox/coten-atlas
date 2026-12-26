@@ -28,7 +28,7 @@ export default function SeriesCandidateRow({
   return (
     <PressRippleButton
       onPress={() => onPress(series.id)}
-      className="group block w-full cursor-pointer py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="group block w-full cursor-pointer py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
     >
       <span data-series-title className="block text-[0.9rem]">
         {series.title}

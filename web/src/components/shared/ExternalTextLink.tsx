@@ -31,7 +31,7 @@ export default function ExternalTextLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group flex rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${className}`}
+      className={`group flex rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}
     >
       {/* 角丸が下線の両端を切るので、下線はリンクの要素でなく内側の要素に当てる。 */}
       <span className="muted-link flex items-center gap-1 whitespace-nowrap">

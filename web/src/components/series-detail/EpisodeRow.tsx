@@ -96,13 +96,13 @@ export default function EpisodeRow({
         onPress={press}
         data-episode-row
         data-open={isOpen || isOpening || undefined}
-        className={`block w-full cursor-pointer rounded-control border border-transparent bg-fill pr-9 pb-2.5 pl-3.5 text-left transition-colors duration-150 motion-reduce:transition-none episode-active:border-point/45 episode-active:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
+        className={`block w-full cursor-pointer rounded-control border border-transparent bg-fill pr-9 pb-2.5 pl-3.5 text-left transition-colors duration-150 motion-reduce:transition-none episode-active:border-action/45 episode-active:bg-action-fill/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
       >
         {episodeNumber !== null && (
           <span
             aria-hidden="true"
             data-episode-number
-            className="absolute top-0 left-0 flex h-4.25 min-w-6 items-center justify-center rounded-br-md bg-ink/9 px-1.75 text-[0.625rem] leading-none font-semibold text-ink-muted tabular-nums transition-colors duration-150 motion-reduce:transition-none episode-active:bg-point/14 episode-active:text-point"
+            className="absolute top-0 left-0 flex h-4.25 min-w-6 items-center justify-center rounded-br-md bg-ink/9 px-1.75 text-[0.625rem] leading-none font-semibold text-ink-muted tabular-nums transition-colors duration-150 motion-reduce:transition-none episode-active:bg-action-fill/14 episode-active:text-action"
           >
             {episodeNumber}
           </span>
@@ -111,7 +111,7 @@ export default function EpisodeRow({
           {titleWithoutBrackets}
         </span>
         {hasLinks && (
-          <HeadphonesIcon className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted transition-colors duration-150 motion-reduce:transition-none episode-active:text-point" />
+          <HeadphonesIcon className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted transition-colors duration-150 motion-reduce:transition-none episode-active:text-action" />
         )}
         <span className="sr-only">{episode.title}</span>
       </PressRippleButton>

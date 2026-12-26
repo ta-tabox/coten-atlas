@@ -9,6 +9,12 @@
 
 @import "tailwindcss";
 
+/* 二つ以上の用途のトークンが同じ値で使う色。
+   部品がユーティリティで直に使えないよう、`@theme` の外に置く。 */
+:root {
+  --palette-blue: #507db2;
+}
+
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d8e0ea;
@@ -32,7 +38,7 @@
     var(--color-ink) 1.5%,
     var(--color-paper)
   );
-  /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-point` と見分ける。 */
+  /* 年表で、選択中のシリーズと重なる期間を示す横棒。タブの下線の `--color-active` と見分ける。 */
   --color-bar-overlap: #b86b35;
   /* マウスを載せた年表の行の期間を示す縦の帯。広く敷いても白い地が濁らないよう `--color-bar-overlap` より明るくする。 */
   --color-hover-band: #d48a58;
@@ -46,8 +52,18 @@
     transparent
   );
   --color-heading: #6e4e48;
-  --color-point: #507db2;
-  --color-link: #507db2;
+  /* フォーカスの輪。 */
+  --color-focus: var(--palette-blue);
+  /* 押せるボタンの地と文字、ホバーの枠と文字。 */
+  --color-action: var(--palette-blue);
+  /* ホバーと押下の間だけ敷く地で、部品が濃さを付けて薄くする。 */
+  --color-action-fill: var(--palette-blue);
+  /* 画面の操作で選んでいる・開いている状態。地図の上で選んでいるシリーズは `--color-selected` で示す。 */
+  --color-active: var(--palette-blue);
+  /* era スライダーの窓とつまみと、時代のセルの地。 */
+  --color-window: var(--palette-blue);
+  /* ページや外部サイトへ移る文字のリンク。 */
+  --color-link: var(--palette-blue);
   /* 次の 4 色は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --color-dot: #8c4a32;
   --color-dot-mid: #ad7e6c;
@@ -270,15 +286,15 @@
    ドラッグ中は、指に合わせて動く要素の transition を外し、動きが指に遅れないようにする。 */
 @utility era-slider-shell {
   @apply relative flex h-11.5 items-stretch overflow-hidden rounded-md border border-rule bg-paper transition-[border-color,box-shadow] duration-200;
-  @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-point;
+  @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus;
 
   [data-zoomed="true"] & {
-    @apply border-point/40 ring-2 ring-point/10;
+    @apply border-window/40 ring-2 ring-window/10;
   }
 }
 
 @utility era-slider-cell {
-  @apply absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-point/5 px-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-ink-muted transition-[left,width,background-color,color] duration-250 ease-out-expo;
+  @apply absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-window/5 px-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-ink-muted transition-[left,width,background-color,color] duration-250 ease-out-expo;
 
   /* 最後の era の右には、トラックの枠の罫線があるので、セルの罫線を重ねて二重にしない。 */
   &:last-child {
@@ -333,7 +349,7 @@
 /* `era-slider-window` は、トラックの上の窓の帯と、見出しの横の帯の見本に、窓の色を当てる。
    窓を固定している間は、選択中のシリーズに合わせた窓であることを示すため、選択の色にする。 */
 @utility era-slider-window {
-  @apply border-x-2 border-point bg-point/15;
+  @apply border-x-2 border-window bg-window/15;
 
   [data-locked="true"] & {
     @apply border-selected bg-selected-range;
@@ -341,7 +357,7 @@
 }
 
 @utility era-slider-thumb {
-  @apply absolute -bottom-1 h-4 w-2.5 -translate-x-1/2 touch-none rounded-full border-2 border-paper bg-point opacity-0 shadow-sm transition-[left,opacity] duration-200 ease-out-expo;
+  @apply absolute -bottom-1 h-4 w-2.5 -translate-x-1/2 touch-none rounded-full border-2 border-paper bg-window opacity-0 shadow-sm transition-[left,opacity] duration-200 ease-out-expo;
 
   /* つまみは小さいので、見える範囲より広く押せるようにする。 */
   &::before {
@@ -377,14 +393,14 @@
 
   &:focus-visible,
   a:focus-visible > & {
-    color: var(--color-point);
+    color: var(--color-link);
     background-size: 100% 1px;
   }
 
   @media (hover: hover) {
     &:hover,
     a:hover > & {
-      color: var(--color-point);
+      color: var(--color-link);
       background-size: 100% 1px;
     }
   }

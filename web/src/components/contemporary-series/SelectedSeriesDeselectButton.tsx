@@ -27,7 +27,7 @@ export default function SelectedSeriesDeselectButton({
   return (
     <PressRippleButton
       onPress={onDeselect}
-      className="group flex w-full cursor-pointer items-center gap-2 rounded-[inherit] pt-2 pr-1.5 pb-1 pl-3.5 text-left transition-colors duration-200 hover:bg-selected/7 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+      className="group flex w-full cursor-pointer items-center gap-2 rounded-[inherit] pt-2 pr-1.5 pb-1 pl-3.5 text-left transition-colors duration-200 hover:bg-selected/7 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
     >
       {children}
       <span className="sr-only">の選択を解除</span>

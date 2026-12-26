@@ -98,7 +98,7 @@ test("行の枠は普段は透明で、マウスを載せている間だけ枠�
     const point = await row.evaluate((element) => {
       const probe = document.createElement("span");
 
-      probe.className = "text-point";
+      probe.className = "text-action";
       element.append(probe);
 
       const { color } = getComputedStyle(probe);

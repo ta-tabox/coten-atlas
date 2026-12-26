@@ -57,7 +57,7 @@ export default function SeriesPanelTagFilterToggle({
           aria-hidden="true"
           data-tag-filter-dot
           data-shown={isFiltering && !isOpen}
-          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-point ring-[1.5px] ring-paper transition-[opacity,scale] duration-200 ease-tap data-[shown=false]:scale-0 data-[shown=false]:opacity-0 motion-reduce:transition-none"
+          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-active ring-[1.5px] ring-paper transition-[opacity,scale] duration-200 ease-tap data-[shown=false]:scale-0 data-[shown=false]:opacity-0 motion-reduce:transition-none"
         />
       </span>
       <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
