@@ -29,16 +29,9 @@ const SIZE_CLASS_NAMES = {
   iconLarge: "size-10",
 } as const;
 
-type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
-  /** 省くと `secondary`（副）になる。 */
-  variant?: Exclude<keyof typeof COLOR_CLASS_NAMES, "secondaryActive">;
+type ButtonBaseProps = Omit<ComponentProps<"button">, "type"> & {
   /** `icon` と `iconLarge` は、文字を出さずにアイコンだけを入れる円で、`icon` は `small` と同じ高さ、`iconLarge` は `medium` より高い。 */
   size: keyof typeof SIZE_CLASS_NAMES;
-  /**
-   * 副のボタンが開閉や入り切りを切り替えるとき、開いている・入っている間だけ true にし、地と文字を青にする。
-   * 読み上げには伝わらないので、`aria-expanded` か `aria-pressed` も渡す。
-   */
-  isActive?: boolean;
   /**
    * 1 枚の枠の中にほかのボタンと並べるとき true にし、角の丸みと影を付けない。
    * 角と影は、使う側が枠に付ける。
@@ -47,6 +40,29 @@ type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
   /** 置く位置と、現れるときの動きと、中の要素が状態を読むための `group` だけを渡す。 */
   className?: string;
 };
+
+/**
+ * ボタンの種類（`variant`）と、開いている・入っている状態（`isActive`）の組み合わせ。
+ *
+ * 地と文字の青は読み上げに伝わらないので、`isActive` を渡すなら `aria-expanded` か `aria-pressed` も要る。
+ * 青にする地は副のボタンにしか無いので、ほかの種類は `isActive` を受け付けない。
+ */
+type ButtonStateProps =
+  | {
+      /** 省くと `secondary`（副）になる。 */
+      variant?: Exclude<keyof typeof COLOR_CLASS_NAMES, "secondaryActive">;
+      isActive?: never;
+    }
+  | ({
+      variant?: "secondary";
+      /** 開いている・入っている間だけ true にし、地と文字を青にする。 */
+      isActive: boolean | undefined;
+    } & (
+      | { "aria-expanded": ComponentProps<"button">["aria-expanded"] }
+      | { "aria-pressed": ComponentProps<"button">["aria-pressed"] }
+    ));
+
+type ButtonProps = ButtonBaseProps & ButtonStateProps;
 
 /**
  * ボタンを描く。
