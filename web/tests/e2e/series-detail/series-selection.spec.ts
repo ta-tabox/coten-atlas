@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   // 操作の手順はデスクトップの幅の一覧パネルに合わせてあるので、デスクトップの条件でだけ回す。
   test.skip(
     testInfo.project.name !== "e2e-desktop",
-    "スマホの幅でシートの一覧から選ぶ操作は mobile-sheet.spec.ts が見る",
+    "スマホの幅でシートの一覧から選ぶ操作は tests/e2e/bottom-sheet/mobile-sheet.spec.ts が見る",
   );
 
   server = await openExport(page, exportRoot(), { pagePath: "/" });
