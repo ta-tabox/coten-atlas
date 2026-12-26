@@ -6,6 +6,7 @@
 
 import type http from "node:http";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { waitForMotionEnd } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** 矢印とアイコンの中心のずれと、動かない要素の位置のずれを許す幅（px）。 */
@@ -25,7 +26,7 @@ async function openSeries(page: Page, seriesId: string): Promise<void> {
     pagePath: `/?series=${seriesId}`,
   });
   await expect(firstEpisode(page)).toBeVisible();
-  await getStableRect(firstEpisode(page));
+  await waitForMotionEnd(page);
 }
 
 /** 「諸説あり」のボタンを返す。 */
@@ -48,20 +49,9 @@ function periodRow(page: Page, period: string): Locator {
   return page.locator("p").filter({ hasText: period });
 }
 
-/** 動きが止まり、続けて測った 2 回の矩形が一致するまで待って、`locator` の画面上の矩形を返す。 */
-async function getStableRect(locator: Locator) {
-  let previous = "";
-
-  await expect
-    .poll(async () => {
-      const current = JSON.stringify(await locator.boundingBox());
-      const isStable = current === previous;
-
-      previous = current;
-
-      return isStable;
-    })
-    .toBe(true);
+/** CSS の動きが止まるのを待って、`locator` の画面上の矩形を返し、要素が描かれていなければ throw する。 */
+async function getRestingRect(locator: Locator) {
+  await waitForMotionEnd(locator.page());
 
   const rect = await locator.boundingBox();
 
@@ -131,14 +121,14 @@ for (const seriesId of ["roshi-soshi", "murasaki-shikibu", "gilgamesh"]) {
   }) => {
     await openSeries(page, seriesId);
 
-    const episodeBefore = await getStableRect(firstEpisode(page));
+    const episodeBefore = await getRestingRect(firstEpisode(page));
 
     await noteButton(page).click();
     await expect(noteBubble(page)).toBeVisible();
 
-    const bubble = await getStableRect(noteBubble(page));
-    const arrow = await getStableRect(page.locator("[data-note-arrow]"));
-    const icon = await getStableRect(noteButton(page).locator("svg"));
+    const bubble = await getRestingRect(noteBubble(page));
+    const arrow = await getRestingRect(page.locator("[data-note-arrow]"));
+    const icon = await getRestingRect(noteButton(page).locator("svg"));
 
     expect(
       Math.abs(arrow.x + arrow.width / 2 - (icon.x + icon.width / 2)),
@@ -149,7 +139,7 @@ for (const seriesId of ["roshi-soshi", "murasaki-shikibu", "gilgamesh"]) {
     expect(bubble.x + bubble.width).toBeLessThanOrEqual(
       getViewport(page).width,
     );
-    expect(await getStableRect(firstEpisode(page))).toEqual(episodeBefore);
+    expect(await getRestingRect(firstEpisode(page))).toEqual(episodeBefore);
   });
 }
 
@@ -168,9 +158,9 @@ test("画面の右端の近くで開いた吹き出しは、本体だけが内�
   await noteButton(page).press("Enter");
   await expect(noteBubble(page)).toBeVisible();
 
-  const bubble = await getStableRect(noteBubble(page));
-  const arrow = await getStableRect(page.locator("[data-note-arrow]"));
-  const icon = await getStableRect(noteButton(page).locator("svg"));
+  const bubble = await getRestingRect(noteBubble(page));
+  const arrow = await getRestingRect(page.locator("[data-note-arrow]"));
+  const icon = await getRestingRect(noteButton(page).locator("svg"));
 
   expect(bubble.x + bubble.width).toBeLessThanOrEqual(getViewport(page).width);
   expect(
@@ -184,11 +174,11 @@ test("年代の行の高さは「諸説あり」の有無で変わらず、老�
   await openSeries(page, "chinggis-khan");
   await expect(noteButton(page)).toHaveCount(0);
 
-  const plainRow = await getStableRect(periodRow(page, "1162年頃〜1227年"));
+  const plainRow = await getRestingRect(periodRow(page, "1162年頃〜1227年"));
 
   await openSeries(page, "roshi-soshi");
 
-  const notedRow = await getStableRect(periodRow(page, "前571年〜前286年"));
+  const notedRow = await getRestingRect(periodRow(page, "前571年〜前286年"));
 
   await expect(page.getByText("苦県（伝承地）")).toBeVisible();
   expect(Math.abs(notedRow.height - plainRow.height)).toBeLessThanOrEqual(
