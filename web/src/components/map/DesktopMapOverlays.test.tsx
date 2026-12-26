@@ -6,23 +6,13 @@
 import { render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
+import { SPARTA } from "@/components/map/__fixtures__/map-catalog";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
-
-const SPARTA: Series = {
-  id: "sparta",
-  title: "スパルタ",
-  anchor: "sparta-city",
-  timeRange: { start: -900, end: -200 },
-  region: "ヨーロッパ",
-  season: 2,
-  links: {},
-  tags: ["集団"],
-};
 
 /** `series` を選んだときに `DesktopMapOverlays` へ渡す詳細の値を、同じ時代のシリーズを空にして返す。 */
 function getDetail(

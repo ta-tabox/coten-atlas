@@ -28,6 +28,19 @@ import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SheetSwap from "@/components/bottom-sheet/SheetSwap";
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
+import {
+  ATHENS,
+  ERAS,
+  INITIAL_POSITION,
+  LOCI,
+  OKANE,
+  OVERLAPPING_SERIES,
+  PRESENT_END,
+  SERIES,
+  SPARTA,
+  SPARTA_COORDINATES,
+  SPARTA_TIME_RANGE,
+} from "@/components/map/__fixtures__/map-catalog";
 import BasemapErrorCover from "@/components/map/basemap/BasemapErrorCover";
 import BasemapErrorNotice from "@/components/map/basemap/BasemapErrorNotice";
 import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
@@ -71,19 +84,11 @@ import {
   SELECTED_ABOVE_CLUSTER_LAYER_IDS,
 } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
-import type { MapLocusCollection } from "@/lib/map/loci";
 import { listPanelSeries, listSeriesOnMap } from "@/lib/map/series-panel";
 import { getPanelTags } from "@/lib/map/tag-filter";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
-import {
-  ANCHOR_UNLOCATED,
-  type Series,
-  type SeriesList,
-  type SeriesTimeRange,
-  TIME_RANGE_UNTIMED,
-  type TimedSeries,
-} from "@/lib/schema/series";
+import type { SeriesList } from "@/lib/schema/series";
 
 /** MapLibreMap のモックが受け取る props。 */
 type MockMapProps = MapProps & { ref?: Ref<MapRef> };
@@ -150,76 +155,6 @@ vi.mock("@/lib/episodes", async (importOriginal) => ({
 afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
-
-/** スパルタの代表点の座標。 */
-const SPARTA_COORDINATES: [number, number] = [22.43, 37.08];
-
-/** スパルタの代表点 1 件だけを持つ、地図に渡す `Locus` の全件。 */
-const LOCI: MapLocusCollection = {
-  type: "FeatureCollection",
-  features: [
-    {
-      type: "Feature",
-      geometry: { type: "Point", coordinates: SPARTA_COORDINATES },
-      properties: {
-        id: "sparta-city",
-        seriesId: "sparta",
-        name: "スパルタ",
-        timeStart: -900,
-        timeEnd: -200,
-      },
-    },
-  ],
-};
-
-const SPARTA: TimedSeries = {
-  id: "sparta",
-  title: "スパルタ",
-  anchor: "sparta-city",
-  timeRange: { start: -900, end: -200 },
-  region: "ヨーロッパ",
-  season: 2,
-  links: {},
-  tags: ["集団"],
-};
-
-/** `SPARTA` の年代。 */
-const SPARTA_TIME_RANGE: SeriesTimeRange = { start: -900, end: -200 };
-
-/** 位置なしで時期を持たないシリーズ。 */
-const OKANE: Series = {
-  ...SPARTA,
-  id: "okane-no-rekishi",
-  title: "お金の歴史",
-  anchor: ANCHOR_UNLOCATED,
-  timeRange: TIME_RANGE_UNTIMED,
-  region: "地域なし",
-  season: 12,
-  tags: ["経済", "概念史"],
-};
-
-const SERIES: SeriesList = [SPARTA, OKANE];
-
-/** スパルタと同じ座標に代表点を持つシリーズ。 */
-const ATHENS: TimedSeries = { ...SPARTA, id: "athens", title: "アテネ" };
-
-/** 重なる代表点を持つシリーズを含む、シリーズの全件。 */
-const OVERLAPPING_SERIES: SeriesList = [SPARTA, ATHENS, OKANE];
-
-/**
- * 19 世紀の区間の中央が era 空間の `INITIAL_POSITION` に当たる時代区分。
- * 19 世紀は末尾の区間なので、`INITIAL_POSITION` は区間を足したときに合わせて直す。
- */
-const ERAS: EraList = [
-  { id: "prehistory", label: "先史", start: -10000, end: -800 },
-  { id: "ancient", label: "古代", start: -800, end: 550 },
-  { id: "medieval", label: "中世", start: 550, end: 1800 },
-  { id: "modern19", label: "19世紀", start: 1800, end: 1900 },
-];
-
-const INITIAL_POSITION = 0.875;
-
-const PRESENT_END = 2026;
 
 /** ベースマップのスタイルの取得が返す、国名のレイヤ 1 つだけを持つスタイル。 */
 const BASEMAP_STYLE = {
