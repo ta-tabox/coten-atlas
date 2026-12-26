@@ -192,6 +192,48 @@ describe("時期を持たないことを表す timeRange", () => {
   });
 });
 
+describe("年代と代表点の不確かさを表す欄", () => {
+  it("年代の注釈・「頃」を付ける端・地名の補足を持つシリーズを受ける", () => {
+    const notes = {
+      timeRangeNote: "始まりの年は諸説の一つです。",
+      approximateYears: ["start"],
+      anchorNote: "伝承の生地",
+    };
+
+    expect(parseSeries([seriesWith(notes)])[0]).toMatchObject(notes);
+  });
+
+  it.each([
+    ["timeRangeNote", "始まりの年は諸説の一つです。"],
+    ["approximateYears", ["start"]],
+  ])("時期を持たないシリーズに %s があれば拒否する", (key, value) => {
+    expect(() =>
+      parseSeries([
+        seriesWith({
+          anchor: "unlocated",
+          timeRange: TIME_RANGE_UNTIMED,
+          tags: ["概念史"],
+          [key]: value,
+        }),
+      ]),
+    ).toThrow(new RegExp(`${key} がある`));
+  });
+
+  it("位置なしのシリーズに anchorNote があれば拒否する", () => {
+    expect(() =>
+      parseSeries([
+        seriesWith({ anchor: "unlocated", anchorNote: "伝承の生地" }),
+      ]),
+    ).toThrow(/anchorNote がある/);
+  });
+
+  it("approximateYears に端の名前でない語があれば拒否する", () => {
+    expect(() =>
+      parseSeries([seriesWith({ approximateYears: ["middle"] })]),
+    ).toThrow();
+  });
+});
+
 describe("parseSeries", () => {
   it("落とした理由を文脈付きで投げる", () => {
     expect(() => parseSeries([seriesWith({ region: "ギリシア" })])).toThrow(
