@@ -7,7 +7,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { getOnMapSeriesCards } from "@scripts/e2e";
+import { getOnMapSeriesCards, hasRunningMotion } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
@@ -15,19 +15,6 @@ const TOP_TOLERANCE_PX = 16;
 
 /** 最も高く広げた全面の段のシートの上端の位置（px）。 */
 const FULL_SHEET_TOP_PX = 5.5 * 16;
-
-/** 画面のどこかで、終わりのある CSS の動きが進んでいれば true を返す。 */
-function hasRunningMotion(page: Page): Promise<boolean> {
-  return page.evaluate(() =>
-    document
-      .getAnimations()
-      .some(
-        (animation) =>
-          animation.playState === "running" &&
-          animation.effect?.getComputedTiming().endTime !== Infinity,
-      ),
-  );
-}
 
 /**
  * `locator` の矩形を、動きが止まるまで待ってから返す。

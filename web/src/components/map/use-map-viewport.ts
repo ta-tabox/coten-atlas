@@ -33,7 +33,7 @@ const PAN_DELAY_MS = MOTION_TOKENS["duration-tap"];
 const PAN_EASING = getDelayedEasing(PAN_DELAY_MS, PAN_DURATION_MS);
 
 /** 地図の視野の上・左・右・下の余白（px）。 */
-type ViewPadding = {
+export type ViewPadding = {
   top: number;
   left: number;
   right: number;
@@ -77,6 +77,14 @@ export function getViewPadding({
     right: isDetailCardOpen ? DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX : 0,
     bottom: 0,
   };
+}
+
+/** 大きさが `width`・`height`（px）の地図から余白を除いた、パネルなどに隠れない領域の中央の、地図の左上からの位置（px）を返す。 */
+export function getVisibleCenter(
+  { top, left, right, bottom }: ViewPadding,
+  { width, height }: { width: number; height: number },
+): [number, number] {
+  return [(left + width - right) / 2, (top + height - bottom) / 2];
 }
 
 /**
