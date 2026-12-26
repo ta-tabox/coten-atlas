@@ -56,7 +56,7 @@
   --color-focus: var(--palette-blue);
   /* 押せるボタンの地と文字、ホバーの枠と文字。 */
   --color-action: var(--palette-blue);
-  /* ホバーと押下の間だけ敷く地で、部品が濃さを付けて薄くする。 */
+  /* ホバーと押下の地。値は不透明なので、部品は `bg-action-fill/10` のように不透明度を付けて使う。 */
   --color-action-fill: var(--palette-blue);
   /* 画面の操作で選んでいる・開いている状態。地図の上で選んでいるシリーズは `--color-selected` で示す。 */
   --color-active: var(--palette-blue);
