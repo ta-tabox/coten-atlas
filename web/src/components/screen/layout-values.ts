@@ -70,7 +70,7 @@ export type EraSliderValues = EraScale & {
 };
 
 /**
- * 選択（`selection`）の選択中のシリーズの地名・エピソード・関連するシリーズ・前後で最も近いシリーズを、事物（`loci`）・シリーズの全件（`seriesList`）・エピソードの取得の状態（`episodes`）から求め、選択の年が重なるシリーズを添えて返す。
+ * 選択中のシリーズ（`selection.series`）の地名・エピソード・関連するシリーズ・前後で最も近いシリーズを、事物（`loci`）・シリーズの全件（`seriesList`）・エピソードの取得の状態（`episodes`）から求め、年が重なるシリーズ（`selection.contemporarySeries`）を添えて返す。
  * `selection` が null なら null を返す。
  */
 export function getSeriesDetailValues({

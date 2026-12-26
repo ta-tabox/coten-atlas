@@ -166,7 +166,7 @@ export function seriesCircleLayerIn(
 }
 
 /**
- * `seriesCircleLayerIn` の円のうち、選択（`selection`）の選択中のシリーズと年が重なるシリーズの事物だけを描くレイヤを返す。
+ * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selection.series`）と年が重なるシリーズ（`selection.contemporarySeries`）の事物だけを描くレイヤを返す。
  * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、重なったほかの事物より手前に描く。
  * 年が重なるシリーズの事物は、選択の無いときと同じ `getDotColor` の 3 段の色で塗る。
  * 選択中のシリーズが時期を持たなければ、どの事物も描かない `filter` を設定する。
