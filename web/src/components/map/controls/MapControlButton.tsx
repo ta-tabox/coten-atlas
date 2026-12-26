@@ -6,8 +6,7 @@
  */
 
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 import Button from "@/components/shared/Button";
 
 type MapControlButtonProps = Pick<
@@ -31,25 +30,23 @@ export default function MapControlButton({
   isDisabled = false,
   onPress,
 }: MapControlButtonProps) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
-
-  function press(event: MouseEvent<HTMLButtonElement>): void {
-    startRipple(event);
+  function press(event: MouseEvent<HTMLButtonElement>): boolean {
     onPress(event);
+
+    return true;
   }
 
   return (
-    <Button
+    <PressRippleButton
+      as={Button}
       variant="floating"
       size={size}
       isGrouped={isGrouped}
       aria-label={label}
       disabled={isDisabled}
-      onClick={press}
-      className="relative overflow-hidden"
+      onPress={press}
     >
       {icon}
-      <PressRipple origin={ripple} onEnd={clearRipple} />
-    </Button>
+    </PressRippleButton>
   );
 }

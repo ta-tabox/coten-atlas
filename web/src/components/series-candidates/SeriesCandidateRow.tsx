@@ -5,9 +5,7 @@
  * 押した後の処理は持たず、`onPress` を受ける側が決める。
  */
 
-import type { MouseEvent } from "react";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 import RowChevron from "@/components/series/RowChevron";
 import { formatTimeRange } from "@/lib/format";
 import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
@@ -27,19 +25,10 @@ export default function SeriesCandidateRow({
   series,
   onPress,
 }: SeriesCandidateRowProps) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
-
-  function press(event: MouseEvent<HTMLButtonElement>): void {
-    if (onPress(series.id)) {
-      startRipple(event);
-    }
-  }
-
   return (
-    <button
-      type="button"
-      onClick={press}
-      className="group relative block w-full cursor-pointer overflow-hidden py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+    <PressRippleButton
+      onPress={() => onPress(series.id)}
+      className="group block w-full cursor-pointer py-2 pr-9 pl-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
     >
       <span data-series-title className="block text-[0.9rem]">
         {series.title}
@@ -49,8 +38,7 @@ export default function SeriesCandidateRow({
           {formatTimeRange(series.timeRange)}
         </span>
       )}
-      <RowChevron isPressed={ripple !== null} />
-      <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+      <RowChevron />
+    </PressRippleButton>
   );
 }

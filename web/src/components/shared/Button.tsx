@@ -2,7 +2,7 @@
  * 画面の操作に使うボタンの、地・角・文字の色と大きさ・高さ・ホバーと押下の見た目を決める部品を置く。
  * どの操作にどの種類を使うかは `.claude/rules/design.md`「プロジェクト固有」が持つ。
  *
- * 押した位置から出る波は持たず、使う側が `PressRipple` を `children` に入れる。
+ * 押した位置から出る波は持たず、使う側が `PressRippleButton` の `as` にこの部品を渡して付ける。
  */
 
 import type { ComponentProps } from "react";
@@ -44,7 +44,7 @@ type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
    * 角と影は、使う側が枠に付ける。
    */
   isGrouped?: boolean;
-  /** 置く位置と、現れるときの動きと、`PressRipple` を入れるための指定だけを渡す。 */
+  /** 置く位置と、現れるときの動きと、中の要素が状態を読むための `group` だけを渡す。 */
   className?: string;
 };
 

@@ -5,9 +5,8 @@
  * 中に並べる題名や年代は持たず、使う側が `children` で渡す。
  */
 
-import type { MouseEvent, ReactNode } from "react";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import type { ReactNode } from "react";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 import RowChevron from "@/components/series/RowChevron";
 
 type SeriesSelectButtonProps = {
@@ -32,22 +31,19 @@ export default function SeriesSelectButton({
   chevronPosition,
   children,
 }: SeriesSelectButtonProps) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
-
-  function press(event: MouseEvent<HTMLButtonElement>): void {
+  function press(): boolean {
     onSelect(seriesId);
-    startRipple(event);
+
+    return true;
   }
 
   return (
-    <button
-      type="button"
-      onClick={press}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-lg border border-rule text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
+    <PressRippleButton
+      onPress={press}
+      className={`group w-full cursor-pointer rounded-lg border border-rule text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${className}`}
     >
       {children}
-      <RowChevron position={chevronPosition} isPressed={ripple !== null} />
-      <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+      <RowChevron position={chevronPosition} />
+    </PressRippleButton>
   );
 }

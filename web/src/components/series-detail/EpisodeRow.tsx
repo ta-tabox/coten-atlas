@@ -7,8 +7,7 @@
 
 import { type MouseEvent, useId, useRef, useState } from "react";
 import HeadphonesIcon from "@/components/icons/HeadphonesIcon";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 import ListenLinks from "@/components/series-detail/ListenLinks";
 import ListenLinksPopover from "@/components/series-detail/ListenLinksPopover";
 import { getEpisodeTitleParts } from "@/lib/format";
@@ -41,7 +40,6 @@ export default function EpisodeRow({
   const rowRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isOpening, setIsOpening] = useState(false);
-  const { ripple, startRipple, clearRipple } = usePressRipple();
   const { episodeNumber, titleWithoutBrackets } = getEpisodeTitleParts(
     episode.title,
   );
@@ -50,19 +48,19 @@ export default function EpisodeRow({
   );
 
   /**
-   * 押した位置から波を出し、`ListenLinksPopover` を開閉する。
+   * `ListenLinksPopover` を開閉し、いつも波を出すので true を返す。
    * 開く前に待つものが無いときと、開いている `ListenLinksPopover` を閉じるときは、開閉をブラウザ（`popovertarget`）に任せる。
    */
-  function press(event: MouseEvent<HTMLButtonElement>): void {
-    startRipple(event);
-
+  function press(event: MouseEvent<HTMLButtonElement>): boolean {
     if (onBeforeOpenLinks === undefined || isOpen) {
-      return;
+      return true;
     }
 
     event.preventDefault();
     setIsOpening(true);
     void openLinksAfter(onBeforeOpenLinks());
+
+    return true;
   }
 
   /** `canOpen` が true で解決したら、`ListenLinksPopover` を開く。 */
@@ -92,14 +90,13 @@ export default function EpisodeRow({
 
   return (
     <>
-      <button
+      <PressRippleButton
         ref={rowRef}
-        type="button"
         popoverTarget={popoverId}
-        onClick={press}
+        onPress={press}
         data-episode-row
         data-open={isOpen || isOpening || undefined}
-        className={`relative block w-full cursor-pointer overflow-hidden rounded-control border border-transparent bg-fill pr-9 pb-2.5 pl-3.5 text-left transition-colors duration-150 motion-reduce:transition-none episode-active:border-point/45 episode-active:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
+        className={`block w-full cursor-pointer rounded-control border border-transparent bg-fill pr-9 pb-2.5 pl-3.5 text-left transition-colors duration-150 motion-reduce:transition-none episode-active:border-point/45 episode-active:bg-point/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
       >
         {episodeNumber !== null && (
           <span
@@ -117,8 +114,7 @@ export default function EpisodeRow({
           <HeadphonesIcon className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted transition-colors duration-150 motion-reduce:transition-none episode-active:text-point" />
         )}
         <span className="sr-only">{episode.title}</span>
-        <PressRipple origin={ripple} onEnd={clearRipple} />
-      </button>
+      </PressRippleButton>
       <ListenLinksPopover
         id={popoverId}
         anchorRef={rowRef}
