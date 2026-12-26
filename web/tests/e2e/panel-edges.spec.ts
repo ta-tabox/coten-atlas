@@ -4,7 +4,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { getOnMapSeriesCards } from "@scripts/e2e";
+import { getOnMapSeriesCards, waitForMotionEnd } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** 揃っていると見なす、端の位置の差の上限（px）。 */
@@ -69,14 +69,15 @@ function getScrollState(
 /**
  * `content` を囲むスクロールの枠が縦にスクロールするかが、`isScrollable` と同じであることを確かめる。
  * シートとタグの列の高さは CSS のトランジションで変わるので、同じになるまで測り直し、5 秒たっても同じにならなければ throw する。
+ * 絞り込みで外れたカードに当たるとスクロールの枠が見つからないので、そのときも測り直す。
  */
 async function expectScrollable(
   content: Locator,
   isScrollable: boolean,
 ): Promise<void> {
-  await expect
-    .poll(async () => (await getScrollState(content)).isScrollable)
-    .toBe(isScrollable);
+  await expect(async () => {
+    expect((await getScrollState(content)).isScrollable).toBe(isScrollable);
+  }).toPass({ timeout: 5_000 });
 }
 
 /**
@@ -84,7 +85,9 @@ async function expectScrollable(
  * タグは該当するシリーズの多い順に並ぶので、末尾のタグが一覧を最も短くする。
  */
 async function filterToShortList(page: Page): Promise<void> {
+  await waitForMotionEnd(page);
   await page.locator('[data-tag-filter-toggle="text"]').click();
+  await waitForMotionEnd(page);
   await page
     .getByRole("list", { name: "タグで絞り込む" })
     .getByRole("button")
