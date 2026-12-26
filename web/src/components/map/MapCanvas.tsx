@@ -222,12 +222,10 @@ export default function MapCanvas({
     seriesId: string,
     longitude: number | null = null,
   ): void {
-    select(seriesId);
-    setPressedLongitude(longitude);
+    const selected = select(seriesId);
+    const anchor = selected === null ? null : findAnchorLocus(loci, selected);
 
-    const clicked = seriesList.find((series) => series.id === seriesId);
-    const anchor =
-      clicked === undefined ? null : findAnchorLocus(loci, clicked);
+    setPressedLongitude(longitude);
 
     if (anchor === null) {
       return;

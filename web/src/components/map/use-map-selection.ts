@@ -40,7 +40,8 @@ type MapSelection = {
   listSheet: ListSheet;
   detailSheetStage: SheetStage;
   changeDetailSheetStage: (stage: SheetStage) => void;
-  select: (seriesId: string) => void;
+  /** 選択したシリーズを返し、`seriesList` に無い id なら null を返す。 */
+  select: (seriesId: string) => Series | null;
   deselect: () => void;
   changeCrossThemeOpen: (isOpen: boolean) => void;
 };
@@ -72,9 +73,9 @@ export function useMapSelection({
    * 位置なしのシリーズを選ぶと横断テーマのモードに入り、代表点を持つシリーズを選ぶとモードから出る。
    * モードに入ったときは、スマホの幅の一覧のシートを `expanded` の段にして、詳細を閉じたときの戻り先にする。
    */
-  function select(seriesId: string): void {
-    const isUnlocated =
-      findSeries(seriesList, seriesId)?.anchor === ANCHOR_UNLOCATED;
+  function select(seriesId: string): Series | null {
+    const selected = findSeries(seriesList, seriesId);
+    const isUnlocated = selected?.anchor === ANCHOR_UNLOCATED;
 
     setSelectedSeriesId(seriesId);
     setIsDetailCardOpen(true);
@@ -87,6 +88,8 @@ export function useMapSelection({
     if (isUnlocated && !isCrossThemeOpen) {
       listSheet.expandCrossTheme();
     }
+
+    return selected;
   }
 
   /**
