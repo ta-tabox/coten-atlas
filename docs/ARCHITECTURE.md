@@ -116,7 +116,7 @@ catalog/
     "id": "roshi-soshi",
     "title": "老子・荘子",
     "anchor": "ku",
-    "anchorNote": "伝承の生地", // 任意。詳細の地名に括弧で添える。位置なしのシリーズには置けない
+    "anchorNote": "伝承地", // 任意。詳細の地名に括弧で添える。位置なしのシリーズには置けない
     "timeRange": { "start": -571, "end": -286 },
     "timeRangeNote": "老子の生年は伝承の一つで、…", // 任意。詳細の「諸説あり」を押すと開く文
     "region": "中国",

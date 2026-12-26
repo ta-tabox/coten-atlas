@@ -211,7 +211,7 @@ export const seriesSchema = z
     anchor: trimmedNonEmptyStringSchema,
 
     /**
-     * 代表点が伝承の地のように確かでないとき、詳細の地名に括弧で添える短い語（`伝承の生地`）。
+     * 代表点が伝承の地のように確かでないとき、詳細の地名に括弧で添える短い語（`伝承地`）。
      * 位置なしのシリーズには置けない。
      */
     anchorNote: trimmedNonEmptyStringSchema.optional(),

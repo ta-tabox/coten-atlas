@@ -197,7 +197,7 @@ describe("年代と代表点の不確かさを表す欄", () => {
     const notes = {
       timeRangeNote: "始まりの年は諸説の一つです。",
       approximateYears: ["start"],
-      anchorNote: "伝承の生地",
+      anchorNote: "伝承地",
     };
 
     expect(parseSeries([seriesWith(notes)])[0]).toMatchObject(notes);
@@ -221,9 +221,7 @@ describe("年代と代表点の不確かさを表す欄", () => {
 
   it("位置なしのシリーズに anchorNote があれば拒否する", () => {
     expect(() =>
-      parseSeries([
-        seriesWith({ anchor: "unlocated", anchorNote: "伝承の生地" }),
-      ]),
+      parseSeries([seriesWith({ anchor: "unlocated", anchorNote: "伝承地" })]),
     ).toThrow(/anchorNote がある/);
   });
 
