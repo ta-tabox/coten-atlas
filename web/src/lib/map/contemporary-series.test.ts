@@ -17,7 +17,10 @@ import {
 } from "@/lib/schema/series";
 
 /** `id` のシリーズを、`timeRange` の年で 1 件作る。 */
-function getSeries(id: string, timeRange: Series["timeRange"]): Series {
+function getSeries<TimeRange extends Series["timeRange"]>(
+  id: string,
+  timeRange: TimeRange,
+): Series & { timeRange: TimeRange } {
   return {
     id,
     title: id,
@@ -90,17 +93,17 @@ describe("getShownSeries", () => {
     const first = getSeries("first", { start: 1810, end: 1850 });
     const second = getSeries("second", { start: 1299, end: 1922 });
 
-    expect(getShownSeries(ORIGIN, [first, second])).toEqual([
-      ORIGIN,
-      first,
-      second,
-    ]);
+    expect(
+      getShownSeries({ series: ORIGIN, contemporarySeries: [first, second] }),
+    ).toEqual([ORIGIN, first, second]);
   });
 
   it("選択中のシリーズが時期を持たなければ、空配列を返す", () => {
     const untimed = getSeries("okane", TIME_RANGE_UNTIMED);
 
-    expect(getShownSeries(untimed, [ORIGIN])).toEqual([]);
+    expect(
+      getShownSeries({ series: untimed, contemporarySeries: [ORIGIN] }),
+    ).toEqual([]);
   });
 });
 

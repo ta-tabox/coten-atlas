@@ -49,7 +49,7 @@ import {
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
-import { getContemporarySeries } from "@/lib/map/contemporary-series";
+import { getSeriesSelection } from "@/lib/map/contemporary-series";
 import {
   getInitialCenter,
   getInitialEraPosition,
@@ -65,10 +65,7 @@ import {
   lociForSeries,
   type MapLocusCollection,
 } from "@/lib/map/loci";
-import {
-  listCrossThemeSeries,
-  listSelectionPanelSeries,
-} from "@/lib/map/series-panel";
+import { listCrossThemeSeries, listSeriesOnMap } from "@/lib/map/series-panel";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
 import type { EraList } from "@/lib/schema/era";
@@ -179,7 +176,7 @@ export default function MapCanvas({
     presentEnd,
     selectedSeries,
   });
-  const contemporarySeries = getContemporarySeries(seriesList, selectedSeries);
+  const selection = getSeriesSelection(seriesList, selectedSeries);
 
   // era の位置が変わるたびに、`<Source>` が事物の GeoJSON 全件を深く比べずに済むよう、絞り込んだ事物はタグが変わるまで同じ参照を保つ。
   const taggedSeries = useMemo(
@@ -201,20 +198,18 @@ export default function MapCanvas({
   );
 
   // 横断テーマのモードの間の選択は地図に出ないシリーズなので、地図のタブに添える件数は選択が無いときの一覧から数える。
-  const seriesOnMap = listSelectionPanelSeries({
+  const seriesOnMap = listSeriesOnMap({
     seriesList: taggedSeries,
     loci: taggedLoci,
     currentWindow: eraWindow,
-    selectedSeries: isCrossThemeOpen ? null : selectedSeries,
-    contemporarySeries,
+    selection: isCrossThemeOpen ? null : selection,
   });
 
   // 芯と淡い円のレイヤと、描く事物が入れ替わるときの点が現れる・消える動きは、同じ事物と色を受け取る。
   const locusColors = getLocusColors({
     currentWindow: eraWindow,
     loci: lociOnMap,
-    selectedSeries,
-    contemporarySeries,
+    selection,
   });
 
   const { clusters, singleLocusColors, updateZoom } = useClusters({
@@ -383,8 +378,7 @@ export default function MapCanvas({
     loci,
     seriesList,
     episodes,
-    selectedSeries,
-    contemporarySeries,
+    selection,
   });
 
   // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。

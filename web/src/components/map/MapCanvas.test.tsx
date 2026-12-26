@@ -72,10 +72,7 @@ import {
 } from "@/lib/map/layers/series-circle";
 import { SERIES_UNDERLAY_LAYER } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
-import {
-  listPanelSeries,
-  listSelectionPanelSeries,
-} from "@/lib/map/series-panel";
+import { listPanelSeries, listSeriesOnMap } from "@/lib/map/series-panel";
 import { getPanelTags } from "@/lib/map/tag-filter";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import type { EraList } from "@/lib/schema/era";
@@ -85,6 +82,7 @@ import {
   type SeriesList,
   type SeriesTimeRange,
   TIME_RANGE_UNTIMED,
+  type TimedSeries,
 } from "@/lib/schema/series";
 
 /** MapLibreMap のモックが受け取る props。 */
@@ -174,7 +172,7 @@ const LOCI: MapLocusCollection = {
   ],
 };
 
-const SPARTA: Series = {
+const SPARTA: TimedSeries = {
   id: "sparta",
   title: "スパルタ",
   anchor: "sparta-city",
@@ -203,7 +201,7 @@ const OKANE: Series = {
 const SERIES: SeriesList = [SPARTA, OKANE];
 
 /** スパルタと同じ座標に代表点を持つシリーズ。 */
-const ATHENS: Series = { ...SPARTA, id: "athens", title: "アテネ" };
+const ATHENS: TimedSeries = { ...SPARTA, id: "athens", title: "アテネ" };
 
 /** 重なる代表点を持つシリーズを含む、シリーズの全件。 */
 const OVERLAPPING_SERIES: SeriesList = [SPARTA, ATHENS, OKANE];
@@ -818,12 +816,11 @@ describe("MapCanvas", () => {
     selectFromPanel("sparta");
 
     expect(seriesPanelProps().seriesOnMap).toEqual(
-      listSelectionPanelSeries({
+      listSeriesOnMap({
         seriesList: OVERLAPPING_SERIES,
         loci: LOCI,
         currentWindow: SPARTA_TIME_RANGE,
-        selectedSeries: SPARTA,
-        contemporarySeries: [ATHENS],
+        selection: { series: SPARTA, contemporarySeries: [ATHENS] },
       }),
     );
   });
@@ -893,8 +890,7 @@ describe("MapCanvas", () => {
       getLocusColors({
         currentWindow,
         loci,
-        selectedSeries: SPARTA,
-        contemporarySeries: [ATHENS],
+        selection: { series: SPARTA, contemporarySeries: [ATHENS] },
       }),
     );
   });
@@ -908,8 +904,7 @@ describe("MapCanvas", () => {
       getLocusColors({
         currentWindow,
         loci,
-        selectedSeries: null,
-        contemporarySeries: [],
+        selection: null,
       }),
     );
   });
