@@ -159,16 +159,16 @@ export function usePanelBodyMotion(timelineSeriesId: string | null): {
 
   /** 押された行の位置を、中身が替わる前に覚える。 */
   function onClickCapture(event: MouseEvent<HTMLElement>): void {
-    const item =
+    const row =
       event.target instanceof Element ? findReorderItem(event.target) : null;
 
-    if (item === null) {
+    if (row === null) {
       return;
     }
 
-    const { x, y } = item.element.getBoundingClientRect();
+    const { x, y } = row.element.getBoundingClientRect();
 
-    pressedRow.current = { seriesId: item.itemKey, x, y };
+    pressedRow.current = { seriesId: row.itemKey, x, y };
   }
 
   return { frameRef, onClickCapture };
