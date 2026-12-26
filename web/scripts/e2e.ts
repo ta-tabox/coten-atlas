@@ -236,6 +236,10 @@ export async function findCirclePoint(
 export type MapInstance = {
   getStyle: () => { layers: { id: string }[] };
   removeLayer: (id: string) => void;
+  getZoom: () => number;
+  getBearing: () => number;
+  getPitch: () => number;
+  jumpTo: (camera: { zoom?: number; bearing?: number; pitch?: number }) => void;
 };
 
 /**

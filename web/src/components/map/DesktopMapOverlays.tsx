@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・詳細カードを、ヘッダーの下の左・下の中央・ヘッダーの下の右に並べ、一覧パネルを閉じている間はタグの絞り込みを解除するボタンも出す部品である。
+ * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・地図を動かすボタン・詳細カードを、ヘッダーの下の左・下の中央・下の右・ヘッダーの下の右に並べ、一覧パネルを閉じている間はタグの絞り込みを解除するボタンも出す部品である。
  * どの値と操作を渡すかは持たず、`MapCanvas` が持つ。
  */
 
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
+import MapControls from "@/components/map/controls/MapControls";
 import HeightMotionBox from "@/components/motion/HeightMotionBox";
 import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
 import type {
@@ -120,8 +121,15 @@ export default function DesktopMapOverlays({
           </div>
         )}
       </HeightMotionBox>
-      {/* 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。 */}
-      <PresenceMotionBox className="absolute top-header right-4 z-(--z-panel) mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] origin-top-right flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">
+      {/* 横断テーマのモードの間は地図の操作を止めるので、地図を動かすボタンも出さない。 */}
+      {/* 画面の下端との間には、出典表記の一行の分を空ける。 */}
+      {!list.isCrossThemeOpen && (
+        <div className="pointer-events-none absolute right-4 bottom-8 z-(--z-panel)">
+          <MapControls />
+        </div>
+      )}
+      {/* 詳細カードは、下の中央の era スライダーと下の右の地図を動かすボタンに重ならないよう、一覧パネルと同じ高さで止める。 */}
+      <PresenceMotionBox className="absolute top-header right-4 z-(--z-panel) mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] origin-top-right flex-col items-end">
         {detail === null ? null : (
           <SeriesDetailCard
             {...detail}
