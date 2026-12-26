@@ -5,12 +5,14 @@
  * 押したときの地図の動きは持たず、使う側が `onPress` で決める。
  */
 
-import type { MouseEvent, ReactNode } from "react";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 import Button from "@/components/shared/Button";
 
-type MapControlButtonProps = {
+type MapControlButtonProps = Required<
+  Pick<ComponentProps<typeof Button>, "variant" | "size">
+> & {
   /** 画面に文字を出さないので、読み上げの名前になる文。 */
   label: string;
   icon: ReactNode;
@@ -20,6 +22,8 @@ type MapControlButtonProps = {
 
 /** 押した位置から波を出し、`onPress` を呼ぶボタンを描く。 */
 export default function MapControlButton({
+  variant,
+  size,
   label,
   icon,
   isDisabled = false,
@@ -34,12 +38,12 @@ export default function MapControlButton({
 
   return (
     <Button
-      variant="floating"
-      size="icon"
+      variant={variant}
+      size={size}
       aria-label={label}
       disabled={isDisabled}
       onClick={press}
-      className="pointer-events-auto relative overflow-hidden"
+      className="relative overflow-hidden"
     >
       {icon}
       <PressRipple origin={ripple} onEnd={clearRipple} />

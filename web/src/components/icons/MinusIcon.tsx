@@ -16,7 +16,7 @@ export default function MinusIcon({ className }: { className?: string }) {
       <path
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.6"
         strokeLinecap="round"
         d="M5 12h14"
       />

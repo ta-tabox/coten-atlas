@@ -413,12 +413,15 @@ export default function MapCanvas({
       }}
       maxZoom={PUBLIC_MAP_MAX_ZOOM}
       dragPan={isMapInteractive}
-      dragRotate={isMapInteractive}
+      // デスクトップの幅では、`DesktopMapOverlays` の `MapNorthLock` がタッチとキーボードで回す操作も止める。
+      dragRotate={isMapInteractive && !isDesktop}
       scrollZoom={isMapInteractive}
       boxZoom={isMapInteractive}
       doubleClickZoom={isMapInteractive}
       touchZoomRotate={isMapInteractive}
-      touchPitch={isMapInteractive}
+      // 傾きを戻すボタンを置かないので、どの操作でも傾けさせない。
+      touchPitch={false}
+      maxPitch={0}
       keyboard={isMapInteractive}
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。

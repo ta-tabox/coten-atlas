@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・地図を動かすボタン・詳細カードを、ヘッダーの下の左・下の中央・下の右・ヘッダーの下の右に並べ、一覧パネルを閉じている間はタグの絞り込みを解除するボタンも出す部品である。
+ * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・地図を拡大・縮小するボタン・詳細カードを、ヘッダーの下の左・下の中央・下の右・ヘッダーの下の右に並べ、一覧パネルを閉じている間はタグの絞り込みを解除するボタンも出し、地図を北が上の向きに固定する部品である。
  * どの値と操作を渡すかは持たず、`MapCanvas` が持つ。
  */
 
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
-import MapControls from "@/components/map/controls/MapControls";
+import MapNorthLock from "@/components/map/controls/MapNorthLock";
+import MapZoomControls from "@/components/map/controls/MapZoomControls";
 import HeightMotionBox from "@/components/motion/HeightMotionBox";
 import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
 import type {
@@ -76,6 +77,7 @@ export default function DesktopMapOverlays({
 
   return (
     <>
+      <MapNorthLock />
       {/* 解除のボタンは「シリーズ一覧を開く」のボタンの下に置き、開く一覧パネルが上に重なって隠すよう、一覧パネルより先に描く。 */}
       <div className="absolute top-header left-4 z-(--z-panel) mt-16">
         <TagFilterClearButton
@@ -124,8 +126,8 @@ export default function DesktopMapOverlays({
       {/* 横断テーマのモードの間は地図の操作を止めるので、地図を動かすボタンも出さない。 */}
       {/* 画面の下端との間には、出典表記の一行の分を空ける。 */}
       {!list.isCrossThemeOpen && (
-        <div className="pointer-events-none absolute right-4 bottom-8 z-(--z-panel)">
-          <MapControls />
+        <div className="absolute right-4 bottom-8 z-(--z-panel)">
+          <MapZoomControls />
         </div>
       )}
       {/* 詳細カードは、下の中央の era スライダーと下の右の地図を動かすボタンに重ならないよう、一覧パネルと同じ高さで止める。 */}

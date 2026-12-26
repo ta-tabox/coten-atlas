@@ -1,5 +1,5 @@
 /**
- * 地図の上の拡大・縮小・北を上に戻すボタンが、地図を動かすことと、ほかの部品と重ならない位置に出ることを見る。
+ * 地図の上の拡大・縮小のボタン（デスクトップの幅）と、北を上に戻すコンパス（スマホの幅）が、地図を動かすことと、ほかの部品と重ならない位置に出ることを見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  */
 
@@ -88,43 +88,34 @@ async function expectAbove(upper: Locator, lower: Locator): Promise<void> {
   }).toPass({ timeout: 5_000 });
 }
 
-test("拡大を押すと 1 段拡大し、縮小を押すと 1 段縮小する", async ({ page }) => {
+/** 地図の方位が 0 になるまで待つ。 */
+async function expectNorthUp(map: JSHandle<MapInstance>): Promise<void> {
+  await expect
+    .poll(() => map.evaluate((instance) => Math.abs(instance.getBearing())))
+    .toBe(0);
+}
+
+test("デスクトップの幅では、拡大と縮小を押すと 1 段ずつ変わる", async ({
+  page,
+}) => {
+  test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
+
   const map = await getMapInstance(page);
 
   await map.evaluate((instance) => instance.jumpTo({ zoom: 4 }));
 
-  await getControl(page, "拡大").click();
-  await expectZoom(map, 5);
-
-  await getControl(page, "縮小").click();
-  await expectZoom(map, 4);
-});
-
-test("地図を回して傾けると北を上に戻すボタンが出て、押すと方位と傾きが 0 に戻ってボタンが消える", async ({
-  page,
-}) => {
-  const map = await getMapInstance(page);
-  const north = getControl(page, "北を上に戻す");
-
-  await expect(getControl(page, "拡大")).toBeVisible();
-  await expect(north).toBeHidden();
-
-  await map.evaluate((instance) => instance.jumpTo({ bearing: 60, pitch: 30 }));
-  await expect(north).toBeVisible();
-
-  await north.click();
-  await expect
-    .poll(() =>
-      map.evaluate((instance) => [
-        Math.abs(instance.getBearing()),
-        instance.getPitch(),
-      ]),
-    )
-    .toEqual([0, 0]);
-  await expect(north).toBeHidden();
+  for (const [name, zoom] of [
+    ["拡大", 5],
+    ["縮小", 4],
+  ] as const) {
+    await getControl(page, name).click();
+    await expectZoom(map, zoom);
+  }
 });
 
 test("拡大の上限では拡大を、縮小の下限では縮小を押せない", async ({ page }) => {
+  test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
+
   const map = await getMapInstance(page);
   const zoomIn = getControl(page, "拡大");
   const zoomOut = getControl(page, "縮小");
@@ -147,6 +138,8 @@ test("拡大の上限では拡大を、縮小の下限では縮小を押せな�
 test("動きを減らす設定では、押した時点で拡大が終わっている", async ({
   page,
 }) => {
+  test.skip(isMobileWidth(page), "拡大と縮小はデスクトップの幅だけに置く");
+
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   const map = await getMapInstance(page);
@@ -162,6 +155,116 @@ test("動きを減らす設定では、押した時点で拡大が終わって�
   });
 
   expect(zoom).toBeCloseTo(5, 3);
+});
+
+test("デスクトップの幅では、コンパスを出さず、右ボタンのドラッグでも Shift と矢印のキーでも地図が回らず傾かない", async ({
+  page,
+}) => {
+  test.skip(isMobileWidth(page), "スマホの幅では地図を回せる");
+
+  const map = await getMapInstance(page);
+
+  await expect(getControl(page, "拡大")).toBeVisible();
+  await expect(getControl(page, "北を上に戻す")).toHaveCount(0);
+
+  await page.mouse.move(900, 300);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(1100, 450, { steps: 10 });
+  await page.mouse.up({ button: "right" });
+
+  await page.locator(".maplibregl-canvas").focus();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowUp");
+  // キーで回す動きは 300ms かけて進む。
+  await page.waitForTimeout(500);
+
+  expect(
+    await map.evaluate((instance) => [
+      Math.abs(instance.getBearing()),
+      instance.getPitch(),
+    ]),
+  ).toEqual([0, 0]);
+});
+
+test("スマホの幅では、北が上のときからコンパスだけを出し、地図を回すと針も回り、押すと北が上に戻る", async ({
+  page,
+}) => {
+  test.skip(!isMobileWidth(page), "コンパスはスマホの幅だけに置く");
+
+  const map = await getMapInstance(page);
+  const compass = getControl(page, "北を上に戻す");
+  const needle = compass.locator("svg").first();
+
+  await expect(compass).toBeVisible();
+  await expect(getControl(page, "拡大")).toHaveCount(0);
+  await expect(getControl(page, "縮小")).toHaveCount(0);
+
+  await map.evaluate((instance) => instance.jumpTo({ bearing: 60 }));
+  await expect(needle).toHaveAttribute("style", /rotate\(-60deg\)/);
+
+  await compass.click();
+  await expectNorthUp(map);
+  await expect(needle).toHaveAttribute("style", /rotate\(-?0deg\)/);
+});
+
+test("スマホの幅では、2 本の指をひねると地図が回り、傾きは付かない", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== "e2e-android",
+    "2 本の指の操作は、Chromium の CDP でだけ送れる",
+  );
+
+  const map = await getMapInstance(page);
+  const cdp = await page.context().newCDPSession(page);
+  const center = { x: 200, y: 260 };
+
+  /** 中心を挟んで向かい合う 2 本の指を、`degrees` だけひねった位置で返す。 */
+  function getFingers(degrees: number): { x: number; y: number }[] {
+    const angle = (degrees * Math.PI) / 180;
+    const [dx, dy] = [80 * Math.cos(angle), 80 * Math.sin(angle)];
+
+    return [
+      { x: center.x - dx, y: center.y - dy },
+      { x: center.x + dx, y: center.y + dy },
+    ];
+  }
+
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: getFingers(0),
+  });
+
+  for (let degrees = 5; degrees <= 60; degrees += 5) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: getFingers(degrees),
+    });
+    await page.waitForTimeout(20);
+  }
+
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+
+  await expect
+    .poll(() => map.evaluate((instance) => Math.abs(instance.getBearing())))
+    .toBeGreaterThan(20);
+  expect(await map.evaluate((instance) => instance.getPitch())).toBe(0);
+});
+
+test("スマホの幅で地図を回した後にデスクトップの幅へ広げると、北が上に戻る", async ({
+  page,
+}) => {
+  test.skip(!isMobileWidth(page), "地図を回せるのはスマホの幅だけ");
+
+  const map = await getMapInstance(page);
+
+  await map.evaluate((instance) => instance.jumpTo({ bearing: 60 }));
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(getControl(page, "拡大")).toBeVisible();
+  await expectNorthUp(map);
 });
 
 test("横断テーマのモードの間はボタンを出さず、モードから出ると出す", async ({

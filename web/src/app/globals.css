@@ -53,6 +53,9 @@
   --color-dot-mid: #ad7e6c;
   --color-dot-faint: #c8a99c;
   --color-selected: #d94826;
+  /* 地図の向きを示すコンパスの針の、北と南の側。 */
+  --color-compass-north: #e53935;
+  --color-compass-south: #a3a8ae;
   /* 選択中のシリーズの、カードの地・カードと選択を外すボタンの枠の線・期間を示す帯。 */
   --color-selected-fill: color-mix(
     in oklab,
