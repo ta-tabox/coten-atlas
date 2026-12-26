@@ -93,6 +93,15 @@ describe("catalog/", () => {
     },
   );
 
+  it.each(["roshi-soshi", "murasaki-shikibu", "gilgamesh"])(
+    "series.json の %s が年代の注釈を持つ",
+    (id) => {
+      const series = parseSeries(readCatalogFile("series.json"));
+
+      expect(series.find((item) => item.id === id)?.timeRangeNote).toBeTruthy();
+    },
+  );
+
   // 片方でも無いうちは、シリーズと事物の対応がまだ生まれていない。
   const withoutSeriesAndLoci =
     !fs.existsSync(seriesFile) || !fs.existsSync(lociFile);

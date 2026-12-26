@@ -250,3 +250,22 @@ test("年表を下まで読み進めても、era の帯と目盛りと選択中�
     section.locator("[data-timeline-row][data-clipping]").last(),
   ).toHaveCSS("opacity", "0.18");
 });
+
+test("詳細カードの「諸説あり」は、キーボードで注釈の文を開閉できる", async ({
+  page,
+}) => {
+  // 初めの一覧は era スライダーの年代に絞られて老子・荘子の行を持たないので、URL で選ぶ。
+  await page.goto(new URL("?series=roshi-soshi", page.url()).href);
+
+  const button = page.getByRole("button", { name: "諸説あり" });
+  const note = page.getByText(/^老子の生年は伝承の一つ/);
+
+  await expect(page.getByText("苦県（伝承の生地）")).toBeVisible();
+  await expect(note).toBeHidden();
+
+  await button.press("Enter");
+  await expect(note).toBeVisible();
+
+  await button.press("Space");
+  await expect(note).toBeHidden();
+});
