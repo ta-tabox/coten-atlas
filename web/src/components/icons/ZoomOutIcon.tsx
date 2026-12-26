@@ -7,7 +7,7 @@
  */
 
 /**
- * 表示を縮小すると示す、マイナスの付いた虫眼鏡のアイコンを置く。
+ * 表示を縮小すると示す、マイナスの付いた虫眼鏡のアイコンを描く。
  * `aria-hidden` で隠すので、ボタンの名前は呼ぶ側が文字で渡す。
  */
 export default function ZoomOutIcon({ className }: { className?: string }) {

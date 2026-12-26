@@ -7,7 +7,7 @@
  */
 
 /**
- * 北の向きを示す、上半分を塗った方位磁針の針のアイコンを置く。
+ * 北の向きを示す、上半分を塗った方位磁針の針のアイコンを描く。
  * `aria-hidden` で隠すので、ボタンの名前は呼ぶ側が文字で渡す。
  */
 export default function NorthIcon({ className }: { className?: string }) {
