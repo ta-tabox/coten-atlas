@@ -1,5 +1,5 @@
 /**
- * 一覧パネルと詳細カード（デスクトップの幅）と、一覧のシート（スマホの幅）で、中身の左右の端が縦の一本の線に揃うかを、一覧がスクロールするときとしないときの両方で見る。
+ * 一覧パネルと詳細カード（デスクトップの幅）と、一覧と詳細のシート（スマホの幅）で、中身の左右の端が縦の一本の線に揃うかを、一覧がスクロールするときとしないときの両方で見る。
  * スクロールバーは `e2e-desktop` では場所を取り、スマホの条件では重なって出るので、両方の設定を通る。
  */
 
@@ -221,6 +221,35 @@ test("スマホの幅で、モードのタブ・era スライダー・タグの�
         sheet.locator('[data-tag-filter-clear="plain"]'),
         card,
       ],
+    });
+  } finally {
+    server.close();
+  }
+});
+
+test("スマホの幅の詳細のシートで、中身の左右の端が揃い、スクロールの枠はシートの右端まで届く", async ({
+  page,
+}) => {
+  test.skip(getViewport(page).width >= 768, "シートはスマホの幅だけに置く");
+
+  const server = await openExport(page, exportRoot(), {
+    pagePath: "/?series=america-kaitakushi",
+  });
+
+  try {
+    const sheet = page.getByTestId("detail-sheet");
+    const closeButton = sheet.getByRole("button", { name: "選択を解除" });
+    const tabs = sheet.locator("[data-detail-tabs]");
+    const episode = sheet.locator("ol > li").first();
+
+    await expectAligned({
+      left: [sheet.getByRole("heading", { level: 2 }), tabs, episode],
+      right: [closeButton, tabs, episode],
+    });
+    // 枠が中身の右端で終わると、重なって出るスクロールバーがカードにかぶる。
+    await expectAligned({
+      left: [sheet, sheet.locator("[data-sheet-scroll]")],
+      right: [sheet, sheet.locator("[data-sheet-scroll]")],
     });
   } finally {
     server.close();

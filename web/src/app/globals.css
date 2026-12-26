@@ -86,7 +86,7 @@
 
   --spacing: 0.25rem;
   --spacing-header: 3.5rem;
-  /* 一覧パネル・詳細カード・一覧のシートの、枠から中身までの左右の余白。 */
+  /* 一覧パネル・詳細カード・一覧と詳細のシートの、枠から中身までの左右の余白。 */
   --spacing-panel-inset: 1rem;
 
   --radius-box: 1.25rem;
@@ -234,7 +234,7 @@
   }
 }
 
-/* `scroll-frame-inset` は、`ScrollFrame` の中身の左右の端を、枠の端から `--spacing-panel-inset` に揃える。
+/* `scroll-frame-inset` は、スクロールの枠の中身の左右の端を、枠の端から `--spacing-panel-inset` に揃える。
    余白で空けると、スクロールバーの幅の分だけ右の端が内側へずれるので、スクロールバーの幅も含む外枠の幅（`100cqw`）から中身の幅を決める。 */
 @utility scroll-frame-inset {
   @apply pl-panel-inset;
