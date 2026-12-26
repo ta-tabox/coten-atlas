@@ -8,7 +8,7 @@ import { useState } from "react";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 
 /** `useListSheet` が返す、一覧のシートの状態と、それを変える関数。 */
-type ListSheet = {
+export type ListSheet = {
   stage: SheetStage;
   changeStage: (stage: SheetStage) => void;
   /** 横断テーマの一覧の段を `expanded` にし、横断テーマのモードに入るときに呼ぶ。 */

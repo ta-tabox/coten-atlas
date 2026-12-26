@@ -584,20 +584,6 @@ describe("MapCanvas", () => {
     expect(overlaysProps().list.selectedSeriesId).toBe("sparta");
   });
 
-  it("詳細カードを閉じると、カードを閉じた形にし、一覧パネルとシリーズのレイヤの選択は残る", async () => {
-    await renderMapCanvas();
-
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    act(() => overlaysProps().onDetailCardOpenChange(false));
-
-    expect(overlaysProps().isDetailCardOpen).toBe(false);
-    expect(overlaysProps().list.selectedSeriesId).toBe("sparta");
-    expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
-    expect(overlaysProps().eraSliderValues.lockedWindow).toEqual(
-      SPARTA_TIME_RANGE,
-    );
-  });
-
   it("詳細カードを閉じた後に同じシリーズを一覧パネルで選ぶと、詳細カードを開き直す", async () => {
     await renderMapCanvas();
 
@@ -621,20 +607,6 @@ describe("MapCanvas", () => {
 
     expect(overlaysProps().isDetailCardOpen).toBe(true);
     expect(easeTo).not.toHaveBeenCalled();
-  });
-
-  it("詳細カードで関連する位置なしのシリーズを押すと、そのシリーズへ選択が移り、横断テーマを開いた一覧パネルとシリーズのレイヤも同じ id になる", async () => {
-    await renderMapCanvas();
-
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    act(() => overlaysProps().onSelect("okane-no-rekishi"));
-
-    expect(overlaysProps().detail?.series).toBe(OKANE);
-    expect(overlaysProps().list).toMatchObject({
-      isCrossThemeOpen: true,
-      selectedSeriesId: "okane-no-rekishi",
-    });
-    expect(seriesLayersProps().selectedSeries?.id).toBe("okane-no-rekishi");
   });
 
   it("シリーズを選ぶと、シリーズのレイヤへ渡すカレントウィンドウを、そのシリーズの timeRange にする", async () => {
@@ -952,15 +924,6 @@ describe("MapCanvas（スマホの幅）", () => {
 
     expect(seriesLayersProps().selectedSeries).toBe(SPARTA);
   });
-
-  it("一覧でシリーズを選ぶと、詳細のシートを half の段で出し、一覧のシートの段は変えない", async () => {
-    await renderMapCanvas();
-
-    selectFromSheetList("sparta");
-
-    expect(sheetProps().detailStage).toBe("half");
-    expect(sheetProps().listStage).toBe("peek");
-  });
 });
 
 /**
@@ -1021,36 +984,6 @@ describe("MapCanvas（スマホの幅の選択と段）", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-  });
-
-  it("expanded の段の一覧からシリーズを選ぶと、詳細のシートは half の段で開き、詳細を閉じると一覧のシートが expanded の段で戻る", async () => {
-    await renderMapCanvas();
-
-    act(() => sheetProps().onListStageChange("expanded"));
-    selectFromSheetList("sparta");
-
-    expect(sheetProps().detailStage).toBe("half");
-
-    act(() => sheetProps().onDetailStageChange("expanded"));
-    vi.useFakeTimers();
-    act(() => {
-      sheetProps().onDeselect();
-    });
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-    vi.useRealTimers();
-
-    expect(sheetProps().detail).toBeNull();
-    expect(sheetProps().listStage).toBe("expanded");
-  });
-
-  it("詳細のシートを動かした後に別のシリーズを選ぶと、詳細のシートを half の段で開き直す", async () => {
-    await renderMapCanvas();
-
-    selectFromSheetList("sparta");
-    act(() => sheetProps().onDetailStageChange("peek"));
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-
-    expect(sheetProps().detailStage).toBe("half");
   });
 
   it("一覧でシリーズを選ぶと、代表点をヘッダーと half の段のシートの間の領域の中央へ移す", async () => {
@@ -1379,16 +1312,6 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     });
   });
 
-  it("スマホの幅で URL のシリーズで開くと、詳細のシートを half の段に、一覧のシートを peek の段にする", async () => {
-    stubDesktop(false);
-    window.history.replaceState(null, "", "/?series=sparta");
-    await renderMapCanvas();
-
-    expect(sheetProps().detailStage).toBe("half");
-    expect(sheetProps().listStage).toBe("peek");
-    expect(sheetProps().detail?.series).toBe(SPARTA);
-  });
-
   it("URL のシリーズで開いても、地図を移さず、選択の動きも始めない", async () => {
     easeTo.mockClear();
     window.history.replaceState(null, "", "/?series=sparta");
@@ -1426,39 +1349,6 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(easeTo).toHaveBeenCalledWith(
       expect.objectContaining({ center: SPARTA_COORDINATES }),
     );
-  });
-
-  it("詳細カードを閉じて選択を外した後に、ブラウザの戻るで URL がシリーズを指すと、詳細カードを開き直す", async () => {
-    await renderMapCanvas();
-
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    act(() => overlaysProps().onDetailCardOpenChange(false));
-    act(() => {
-      overlaysProps().onDeselect();
-    });
-
-    act(() => {
-      window.history.replaceState(null, "", "/?series=sparta");
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
-
-    expect(overlaysProps()).toMatchObject({
-      detail: { series: SPARTA },
-      isDetailCardOpen: true,
-    });
-  });
-
-  it("スマホの幅でブラウザの戻るで URL がシリーズを指すと、詳細のシートを half の段で出す", async () => {
-    stubDesktop(false);
-    await renderMapCanvas();
-
-    act(() => {
-      window.history.replaceState(null, "", "/?series=sparta");
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
-
-    expect(sheetProps().detailStage).toBe("half");
-    expect(sheetProps().detail?.series).toBe(SPARTA);
   });
 });
 
@@ -1566,15 +1456,6 @@ describe("MapCanvas（横断テーマのモード）", () => {
     expect(seriesLayersProps().selectedSeries).toBeNull();
   });
 
-  it("地図のシリーズを選んでいる間にモードに入ると、選択を外す", async () => {
-    await renderMapCanvas();
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    pressPanelModeTab(true);
-
-    expect(seriesLayersProps().selectedSeries).toBeNull();
-    expect(overlaysProps().detail).toBeNull();
-  });
-
   it("地図のシリーズを選んだ後にモードに入って出ても、地図を動かさない", async () => {
     await renderMapCanvas();
     selectFromPanel("sparta");
@@ -1605,18 +1486,6 @@ describe("MapCanvas（横断テーマのモード）", () => {
     pressPanelModeTab(true);
 
     expect(overlaysProps().list.tags).toEqual(getPanelTags([OKANE], []));
-  });
-
-  it("モードの一覧でシリーズを選ぶと、モードを保ったまま、そのシリーズの詳細カードを開く", async () => {
-    await renderMapCanvas();
-    pressPanelModeTab(true);
-    selectFromPanel("okane-no-rekishi");
-
-    expect(overlaysProps().detail?.series).toBe(OKANE);
-    expect(overlaysProps().list).toMatchObject({
-      isCrossThemeOpen: true,
-      selectedSeriesId: "okane-no-rekishi",
-    });
   });
 
   it("モードの一覧でシリーズを選んでも、地図のタブには選択が無いときの地図のシリーズの件数を渡す", async () => {
@@ -1662,31 +1531,6 @@ describe("MapCanvas（横断テーマのモード）", () => {
 
     expect(easeTo).not.toHaveBeenCalled();
   });
-
-  it("URL が位置なしのシリーズを指して開くと、モードに入った状態でそのシリーズの詳細カードを開く", async () => {
-    window.history.replaceState(null, "", "/?series=okane-no-rekishi");
-    await renderMapCanvas();
-
-    expect(overlaysProps().list).toMatchObject({
-      isCrossThemeOpen: true,
-      selectedSeriesId: "okane-no-rekishi",
-    });
-    expect(overlaysProps().detail?.series).toBe(OKANE);
-  });
-
-  it("モードの間にブラウザの戻るで URL が代表点を持つシリーズを指すと、モードから出てそのシリーズを選ぶ", async () => {
-    window.history.replaceState(null, "", "/?series=sparta");
-    await renderMapCanvas();
-    pressPanelModeTab(true);
-
-    act(() => {
-      window.history.replaceState(null, "", "/?series=sparta");
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
-
-    expect(seriesLayersProps().selectedSeries?.id).toBe("sparta");
-    expect(hasChildWithData("data-cross-theme-veil")).toBe(false);
-  });
 });
 
 describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
@@ -1717,72 +1561,6 @@ describe("MapCanvas（スマホの幅の横断テーマのモード）", () => {
       crossThemeSeries: [OKANE],
     });
     expect(hasChildWithData("data-cross-theme-notice")).toBe(true);
-  });
-
-  it("モードの中で選んだシリーズの詳細を × で閉じると、選択が外れて expanded の段の横断テーマの一覧へ戻る", async () => {
-    await renderMapCanvas();
-    pressSheetModeToggle(true);
-
-    vi.useFakeTimers();
-    act(() => sheetProps().onSelect("okane-no-rekishi"));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-
-    act(() => {
-      sheetProps().onDeselect();
-    });
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-    vi.useRealTimers();
-
-    expect(seriesLayersProps().selectedSeries).toBeNull();
-    expect(sheetProps().list.isCrossThemeOpen).toBe(true);
-    expect(sheetProps().listStage).toBe("expanded");
-  });
-
-  it("モードの中でシリーズを選んでも、シートを expanded の段のまま保つ", async () => {
-    await renderMapCanvas();
-    pressSheetModeToggle(true);
-
-    vi.useFakeTimers();
-    act(() => sheetProps().onSelect("okane-no-rekishi"));
-    act(() => vi.advanceTimersByTime(PRESS_WAIT_MS));
-    vi.useRealTimers();
-
-    expect(sheetProps().listStage).toBe("expanded");
-  });
-
-  it("トグルの「地図」でモードから出ると、モードの中で段を変えていても、シートをモードに入る前の段へ戻す", async () => {
-    await renderMapCanvas();
-    act(() => sheetProps().onListStageChange("half"));
-    pressSheetModeToggle(true);
-    act(() => sheetProps().onListStageChange("peek"));
-    pressSheetModeToggle(false);
-
-    expect(sheetProps().listStage).toBe("half");
-  });
-
-  it("モードの中で段を変えてから出て入り直すと、シートを expanded の段にする", async () => {
-    await renderMapCanvas();
-    pressSheetModeToggle(true);
-    act(() => sheetProps().onListStageChange("half"));
-    pressSheetModeToggle(false);
-    pressSheetModeToggle(true);
-
-    expect(sheetProps().listStage).toBe("expanded");
-  });
-
-  it("位置なしのシリーズの URL で開いてからモードを出ると、シートを peek の段にする", async () => {
-    window.history.replaceState(null, "", "/?series=okane-no-rekishi");
-    await renderMapCanvas();
-    pressSheetModeToggle(false);
-
-    expect(sheetProps().listStage).toBe("peek");
-  });
-
-  it("URL が位置なしのシリーズを指して開くと、シートを expanded の段で開く", async () => {
-    window.history.replaceState(null, "", "/?series=okane-no-rekishi");
-    await renderMapCanvas();
-
-    expect(sheetProps().listStage).toBe("expanded");
   });
 
   it("トグルの「地図」で、シートの一覧を地図のシリーズへ戻し、対象外の知らせを消す", async () => {

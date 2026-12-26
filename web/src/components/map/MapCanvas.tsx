@@ -4,7 +4,7 @@
  * 地図の画面を組み立てる。
  * ベースマップを画面いっぱいに描き、その上に重ねる部品を子に並べる。
  *
- * 画面の複数の部品が読む状態はこのコンポーネントが持ち、子へは props で渡す。
+ * 画面の複数の部品が読む状態はこのコンポーネントとそのフックが持ち、子へは props で渡す。
  */
 
 import { useMemo, useRef, useState } from "react";
@@ -27,7 +27,7 @@ import { usePointPresence } from "@/components/map/motion/use-point-presence";
 import { useSelectionChange } from "@/components/map/motion/use-selection-change";
 import { useHoverTooltip } from "@/components/map/pointer/use-hover-tooltip";
 import { useOverlapCandidates } from "@/components/map/pointer/use-overlap-candidates";
-import { useListSheet } from "@/components/map/use-list-sheet";
+import { useMapSelection } from "@/components/map/use-map-selection";
 import { useMapViewport } from "@/components/map/use-map-viewport";
 import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import {
@@ -67,13 +67,8 @@ import {
   type MapLocusCollection,
 } from "@/lib/map/loci";
 import { listCrossThemeSeries, listSeriesOnMap } from "@/lib/map/series-panel";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
-import {
-  ANCHOR_UNLOCATED,
-  type Series,
-  type SeriesList,
-} from "@/lib/schema/series";
+import type { SeriesList } from "@/lib/schema/series";
 
 type MapCanvasProps = EraScale & {
   loci: MapLocusCollection;
@@ -99,7 +94,7 @@ export default function MapCanvas({
       eras,
       presentEnd,
       fallbackEraPosition: getInitialEraPosition(eras),
-      onHistorySelect: select,
+      onHistorySelect: selectAndPan,
     });
 
   // 絞り込みに使うタグは、選択中のシリーズと別の state に持ち、どちらを変えてももう片方は変えない。
@@ -112,25 +107,6 @@ export default function MapCanvas({
 
   const [isPanelOpen, setIsPanelOpen] = useState(true);
 
-  // 横断テーマのモードか。
-  // URL が位置なしのシリーズを指して開いたときは、モードに入った状態で開く。
-  const [isCrossThemeOpen, setIsCrossThemeOpen] = useState(
-    () =>
-      seriesList.find((series) => series.id === selectedSeriesId)?.anchor ===
-      ANCHOR_UNLOCATED,
-  );
-
-  // デスクトップの幅の詳細カードを閉じても選択は外さないので、カードを開いているかを選択と別の state に持つ。
-  // シリーズを選ぶたびに開き直す。
-  const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
-
-  // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅の一覧のシートを `expanded` の段にする。
-  // 一覧のシートの段は詳細のシートを出している間も保ち、詳細を閉じたときに同じ段で戻す。
-  const listSheet = useListSheet(isCrossThemeOpen);
-  const [detailSheetStage, setDetailSheetStage] = useState<SheetStage>(
-    SHEET_STAGE.half,
-  );
-
   const [sheetTargetHeightPx, setSheetTargetHeightPx] = useState(0);
 
   const [isHoveringLocus, setIsHoveringLocus] = useState(false);
@@ -140,12 +116,27 @@ export default function MapCanvas({
 
   const episodes = useEpisodes();
   const isDesktop = useIsDesktop();
+  const {
+    selectedSeries,
+    isCrossThemeOpen,
+    isDetailCardOpen,
+    changeDetailCardOpen,
+    listSheet,
+    detailSheetStage,
+    changeDetailSheetStage,
+    select,
+    deselect,
+    changeCrossThemeOpen,
+  } = useMapSelection({
+    seriesList,
+    isDesktop,
+    selectedSeriesId,
+    setSelectedSeriesId,
+  });
   const { isBasemapFailed, reportMapError } = useBasemapFailure();
   const overlap = useOverlapCandidates({ mapRef, seriesList });
   const hover = useHoverTooltip({ mapRef, seriesList });
 
-  const selectedSeries: Series | null =
-    seriesList.find((series) => series.id === selectedSeriesId) ?? null;
   const isDetailCardShown = selectedSeries !== null && isDetailCardOpen;
 
   const { viewPadding, syncPadding, panToSelection } = useMapViewport({
@@ -224,30 +215,17 @@ export default function MapCanvas({
 
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、ヘッダー・一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
-   * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅では詳細のシートを `half` の段で開き、ヘッダーと `half` の段のシートの間の中央へ移す。
-   *
-   * 位置なしのシリーズを選ぶと横断テーマのモードに入り、代表点を持つシリーズを選ぶとモードから出る。
-   * モードに入ったときは、スマホの幅の一覧のシートを `expanded` の段にして、詳細を閉じたときの戻り先にする。
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズ・ブラウザの戻るのどこから選んでも、この関数だけを呼ぶ。
    */
-  function select(seriesId: string, longitude: number | null = null): void {
-    const clicked = seriesList.find((series) => series.id === seriesId);
-    const isUnlocated = clicked?.anchor === ANCHOR_UNLOCATED;
-
-    setSelectedSeriesId(seriesId);
+  function selectAndPan(
+    seriesId: string,
+    longitude: number | null = null,
+  ): void {
+    select(seriesId);
     setPressedLongitude(longitude);
-    setIsDetailCardOpen(true);
-    setIsCrossThemeOpen(isUnlocated);
 
-    if (!isDesktop) {
-      setDetailSheetStage(SHEET_STAGE.half);
-    }
-
-    if (isUnlocated && !isCrossThemeOpen) {
-      listSheet.expandCrossTheme();
-    }
-
+    const clicked = seriesList.find((series) => series.id === seriesId);
     const anchor =
       clicked === undefined ? null : findAnchorLocus(loci, clicked);
 
@@ -259,12 +237,10 @@ export default function MapCanvas({
   }
 
   // 一覧の行と関連するシリーズの行は、選ぶと押した行が画面から消えるか一覧の先頭へ移るので、波が見える間だけ選択を待たせる。
-  const { press: selectAfterPress } = useDelayedPress(select);
+  const { press: selectAfterPress } = useDelayedPress(selectAndPan);
 
   // 選択を解除すると、押した「選択を解除」のボタンも消えるので、波が見える間だけ待たせる。
-  const { press: deselectAfterPress } = useDelayedPress<void>(() =>
-    setSelectedSeriesId(null),
-  );
+  const { press: deselectAfterPress } = useDelayedPress<void>(deselect);
 
   // 地図の上の解除のボタンも、解除すると消えるので、波が見える間だけ待たせる。
   const { press: clearTagsAfterPress } = useDelayedPress<void>(() =>
@@ -289,7 +265,7 @@ export default function MapCanvas({
       return;
     }
 
-    select(seriesIds[0], event.lngLat.lng);
+    selectAndPan(seriesIds[0], event.lngLat.lng);
   }
 
   /** 利用者の操作で地図が動き始めたとき、地図に重ねた候補の一覧とツールチップを閉じる。 */
@@ -320,31 +296,20 @@ export default function MapCanvas({
     }
   }
 
-  /**
-   * 選択を外し、`isOpen` が true なら横断テーマのモードに入り、false ならモードから出る。
-   * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `expanded` の段にして横断テーマの一覧を見せる。
-   * モードから出ると、スマホの幅のシートは、モードに入る前の段に戻る。
-   */
-  function changeCrossThemeOpen(isOpen: boolean): void {
-    if (selectedSeriesId !== null) {
-      setSelectedSeriesId(null);
+  /** 横断テーマのモードに出入りし、入るときは、地図に重ねた候補の一覧とツールチップも閉じる。 */
+  function changeModeAndCloseOverlays(isOpen: boolean): void {
+    changeCrossThemeOpen(isOpen);
+
+    if (isOpen) {
+      overlap.close();
+      hover.clear();
     }
-
-    setIsCrossThemeOpen(isOpen);
-
-    if (!isOpen) {
-      return;
-    }
-
-    overlap.close();
-    hover.clear();
-    listSheet.expandCrossTheme();
   }
 
   /** 候補の一覧の行で選んだシリーズを選択し、候補の一覧を閉じる。 */
   function selectFromCandidates(seriesId: string): void {
     overlap.close();
-    select(seriesId, overlap.view?.longitude ?? null);
+    selectAndPan(seriesId, overlap.view?.longitude ?? null);
   }
 
   if (mapStyle === null) {
@@ -478,12 +443,12 @@ export default function MapCanvas({
           list={list}
           isPanelOpen={isPanelOpen}
           onPanelOpenChange={setIsPanelOpen}
-          onCrossThemeOpenChange={changeCrossThemeOpen}
+          onCrossThemeOpenChange={changeModeAndCloseOverlays}
           eraSliderValues={eraSliderValues}
           viewPadding={viewPadding}
           detail={detail}
           isDetailCardOpen={isDetailCardOpen}
-          onDetailCardOpenChange={setIsDetailCardOpen}
+          onDetailCardOpenChange={changeDetailCardOpen}
           onSelect={selectAfterPress}
           onDeselect={() => deselectAfterPress()}
           onTagsClear={() => clearTagsAfterPress()}
@@ -493,14 +458,14 @@ export default function MapCanvas({
           listStage={listSheet.stage}
           onListStageChange={listSheet.changeStage}
           detailStage={detailSheetStage}
-          onDetailStageChange={setDetailSheetStage}
+          onDetailStageChange={changeDetailSheetStage}
           isEraSliderShown={listSheet.isEraSliderShown}
           onEraSliderShownChange={listSheet.changeEraSliderShown}
           onTargetHeightChange={setSheetTargetHeightPx}
           eraSliderValues={eraSliderValues}
           eraWindowLabel={formatTimeRange(eraWindow)}
           list={list}
-          onCrossThemeOpenChange={changeCrossThemeOpen}
+          onCrossThemeOpenChange={changeModeAndCloseOverlays}
           detail={detail}
           onSelect={selectAfterPress}
           onDeselect={() => deselectAfterPress()}
