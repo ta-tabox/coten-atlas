@@ -16,7 +16,7 @@ const COLOR_CLASS_NAMES = {
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",
   floating:
-    "bg-paper text-ink shadow-sm hover:bg-paper-hover active:bg-paper-active",
+    "bg-paper text-ink shadow-sm hover:bg-paper-hover active:bg-paper-active disabled:cursor-default disabled:bg-paper disabled:text-ink/35",
   // 短く押しても地が見えるよう、押した瞬間だけは移り変わりを付けずに地を出す。
   tertiary: "text-link hover:bg-fill active:bg-ink/10 active:duration-0",
 } as const;
