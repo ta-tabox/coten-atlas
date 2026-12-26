@@ -253,7 +253,8 @@ for (const { reducedMotion, isAnimated } of [
   }) => {
     await page.emulateMedia({ reducedMotion });
     await withSheetPage(page, async ({ sheet }) => {
-      // 押した次の描画の時点で、シートと列のそれぞれに、動いている途中の値があるかを読む。
+      // 押した直後に、シートと列のそれぞれに、動いている途中の値があるかを読む。
+      // 次の描画まで待つと、描画が動きの長さより遅れた端末で、読む前に動きが終わる。
       const moving = await sheet.evaluate(async (element) => {
         const drawer = element.querySelector("[data-tag-filter-drawer]");
 
@@ -262,7 +263,8 @@ for (const { reducedMotion, isAnimated } of [
             '[data-tag-filter-toggle="compact"]',
           )
           ?.click();
-        await new Promise(requestAnimationFrame);
+        // React は押下の変更をマイクロタスクで画面に反映する。
+        await Promise.resolve();
 
         return {
           stage: element.getAttribute("data-stage"),
