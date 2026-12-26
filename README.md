@@ -74,7 +74,7 @@ MapLibre が出す DOM は canvas と attribution だけで、Popup と built-in
 `catalog/` の年代と座標は、PR か issue に `@historian` とコメントすると、Web 検索を許した GitHub Actions のワークフローが典拠の URL を添えて裏どりする。
 採った値の典拠は、シリーズごとに `docs/sources/<シリーズ id>.md` へ置く。
 
-理由は [ADR-20260909-history-review-lane（歴史の裏どりのワークフロー）](docs/adr/20260909-history-review-lane.md) と [ADR-20260910-sources-layer（典拠の置き場）](docs/adr/20260910-sources-layer.md) が持つ。
+理由は [ADR-20260909-history-review-lane（歴史の裏どりのワークフロー）](docs/adr/20260909-history-review-lane.md) と [ADR-20261226-sources-with-public-notes（典拠の置き場）](docs/adr/20261226-sources-with-public-notes.md) が持つ。
 
 ## 検証と開発の進め方
 
@@ -131,7 +131,7 @@ Next.js (App Router) + TypeScript を static export する。
 番組そのものの権利は制作元の COTEN に帰属します。
 地図と時代区分の上への整理はこのプロジェクトが独自に行ったもので、番組の見解ではありません。
 
-載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使いません（理由は [ADR-20261112-quote-titles-only-without-summary（引用は題号に限る）](docs/adr/20261112-quote-titles-only-without-summary.md)）。
+載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使いません（理由は [ADR-20261226-quote-titles-only-with-date-notes（引用は題号に限る）](docs/adr/20261226-quote-titles-only-with-date-notes.md)）。
 
 番組公式: <https://coten.co.jp/services/cotenradio/>
 

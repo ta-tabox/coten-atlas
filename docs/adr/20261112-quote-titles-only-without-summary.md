@@ -1,6 +1,6 @@
 # 引用は題号に限り、説明文・ロゴ・カバーアートに触れず、シリーズは独自の説明の欄を持たない（20260823-quote-titles-only を supersede）
 
-- **状態**: 採用
+- **状態**: supersede 済み（→ 20261226-quote-titles-only-with-date-notes）
 - **決定日**: 2026-11-12
 - **関係する ADR**: 20260823-quote-titles-only（これを supersede する）、20260827-license（データのライセンス）
 
