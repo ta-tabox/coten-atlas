@@ -10,8 +10,9 @@ import PressRipple from "@/components/press-ripple/PressRipple";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
 import Button from "@/components/shared/Button";
 
-type MapControlButtonProps = Required<
-  Pick<ComponentProps<typeof Button>, "variant" | "size">
+type MapControlButtonProps = Pick<
+  ComponentProps<typeof Button>,
+  "size" | "isGrouped"
 > & {
   /** 画面に文字を出さないので、読み上げの名前になる文。 */
   label: string;
@@ -22,8 +23,8 @@ type MapControlButtonProps = Required<
 
 /** 押した位置から波を出し、`onPress` を呼ぶボタンを描く。 */
 export default function MapControlButton({
-  variant,
   size,
+  isGrouped,
   label,
   icon,
   isDisabled = false,
@@ -38,8 +39,9 @@ export default function MapControlButton({
 
   return (
     <Button
-      variant={variant}
+      variant="floating"
       size={size}
+      isGrouped={isGrouped}
       aria-label={label}
       disabled={isDisabled}
       onClick={press}

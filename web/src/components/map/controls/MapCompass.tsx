@@ -24,7 +24,6 @@ export default function MapCompass() {
   return (
     <div data-map-controls>
       <MapControlButton
-        variant="floating"
         size="iconLarge"
         label="北を上に戻す"
         icon={

@@ -16,39 +16,34 @@ const COLOR_CLASS_NAMES = {
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",
   floating:
-    "bg-paper text-ink shadow-sm hover:bg-paper-hover active:bg-paper-active disabled:cursor-default disabled:bg-paper disabled:text-ink/35",
-  // 影と角は、並べたボタンを囲む枠が持つ。
-  floatingCell:
     "bg-paper text-ink hover:bg-paper-hover active:bg-paper-active disabled:cursor-default disabled:bg-paper disabled:text-ink/35",
   // 短く押しても地が見えるよう、押した瞬間だけは移り変わりを付けずに地を出す。
   tertiary: "text-link hover:bg-fill active:bg-ink/10 active:duration-0",
 } as const;
 
-/** 大きさごとの、高さと横の余白と文字の大きさと、角の丸みと、フォーカスの線を描く位置。 */
+/** 大きさごとの、高さと横の余白と文字の大きさ。 */
 const SIZE_CLASS_NAMES = {
-  small:
-    "h-7.5 rounded-full px-2.5 text-[0.75rem] focus-visible:outline-offset-2",
-  medium:
-    "h-9 rounded-full px-4 text-[0.875rem] focus-visible:outline-offset-2",
-  icon: "size-7.5 rounded-full focus-visible:outline-offset-2",
-  iconLarge: "size-10 rounded-full focus-visible:outline-offset-2",
-  // 囲む枠が外側を切り取るので、フォーカスの線は内側に描く。
-  cell: "size-7.5 focus-visible:-outline-offset-2",
+  small: "h-7.5 px-2.5 text-[0.75rem]",
+  medium: "h-9 px-4 text-[0.875rem]",
+  icon: "size-7.5",
+  iconLarge: "size-10",
 } as const;
 
 type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
   /** 省くと `secondary`（副）になる。 */
   variant?: Exclude<keyof typeof COLOR_CLASS_NAMES, "secondaryActive">;
-  /**
-   * `icon` と `iconLarge` は、文字を出さずにアイコンだけを入れる円で、`icon` は `small` と同じ高さにする。
-   * `cell` は、1 枚の枠の中に並べる、アイコンだけを入れる四角。
-   */
+  /** `icon` と `iconLarge` は、文字を出さずにアイコンだけを入れる円で、`icon` は `small` と同じ高さ、`iconLarge` は `medium` より高い。 */
   size: keyof typeof SIZE_CLASS_NAMES;
   /**
    * 副のボタンが開閉や入り切りを切り替えるとき、開いている・入っている間だけ true にし、地と文字を青にする。
    * 読み上げには伝わらないので、`aria-expanded` か `aria-pressed` も渡す。
    */
   isActive?: boolean;
+  /**
+   * 1 枚の枠の中にほかのボタンと並べるとき true にし、角の丸みと影を付けない。
+   * 角と影は、使う側が枠に付ける。
+   */
+  isGrouped?: boolean;
   /** 置く位置と、現れるときの動きと、`PressRipple` を入れるための指定だけを渡す。 */
   className?: string;
 };
@@ -61,18 +56,25 @@ export default function Button({
   variant = "secondary",
   size,
   isActive = false,
+  isGrouped = false,
   className = "",
   ...buttonProps
 }: ButtonProps) {
   const color =
     variant === "secondary" && isActive ? "secondaryActive" : variant;
+  const shadowClassName =
+    variant === "floating" && !isGrouped ? "shadow-sm" : "";
+  // 枠が外側を切り取るので、並べるときのフォーカスの線は内側に描く。
+  const shapeClassName = isGrouped
+    ? "focus-visible:-outline-offset-2"
+    : "rounded-full focus-visible:outline-offset-2";
   const textColorClassName = size === "icon" ? "text-ink-muted" : "text-ink";
 
   return (
     <button
       type="button"
       {...buttonProps}
-      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 font-body font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-point motion-reduce:transition-none ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
+      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 font-body font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-point motion-reduce:transition-none ${shapeClassName} ${shadowClassName} ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
     />
   );
 }

@@ -82,8 +82,8 @@ export default function MapZoomControls({ viewPadding }: MapZoomControlsProps) {
       className="flex flex-col items-center overflow-hidden rounded-control-inner bg-paper shadow-sm"
     >
       <MapControlButton
-        variant="floatingCell"
-        size="cell"
+        size="icon"
+        isGrouped
         label="拡大"
         icon={<PlusIcon className="size-4.5" />}
         isDisabled={!isZoomInEnabled}
@@ -91,8 +91,8 @@ export default function MapZoomControls({ viewPadding }: MapZoomControlsProps) {
       />
       <div aria-hidden="true" className="h-px w-5 bg-rule" />
       <MapControlButton
-        variant="floatingCell"
-        size="cell"
+        size="icon"
+        isGrouped
         label="縮小"
         icon={<MinusIcon className="size-4.5" />}
         isDisabled={!isZoomOutEnabled}
