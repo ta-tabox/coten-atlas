@@ -33,7 +33,7 @@ const project = vi.fn(
 
 /**
  * `react-map-gl/maplibre` の既定の export と差し替えるモック関数。
- * 受け取った props を記録し、`MapCanvas` とそのフックが呼ぶ操作だけを持つ、レイヤも source も無い偽の地図を `ref` に入れる。
+ * 受け取った props を記録し、`MapCanvas` と、`MapCanvas` が `mapRef` を渡すフックが呼ぶ操作だけを持つ、レイヤも source も無い偽の地図を `ref` に入れる。
  */
 export const mapMock = vi.fn<(props: MockMapProps) => null>((props) => {
   if (typeof props.ref === "object" && props.ref !== null) {
