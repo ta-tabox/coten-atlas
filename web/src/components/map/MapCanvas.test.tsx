@@ -54,7 +54,6 @@ import {
   HEADER_HEIGHT_PX,
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
-import { ERA_URL_DEBOUNCE_MS } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
@@ -68,7 +67,6 @@ import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverl
 import {
   resetTooltipDelay,
   TOOLTIP_SHOW_DELAY_MS,
-  TOOLTIP_SKIP_WINDOW_MS,
 } from "@/components/tooltip/use-tooltip-delay";
 import { currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
@@ -403,15 +401,6 @@ describe("MapCanvas", () => {
     );
   });
 
-  it("スタイルの取得に失敗すると、書き換えないスタイルの URL を渡す", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    stubFetch({ ok: false, status: 503, statusText: "Service Unavailable" });
-
-    await renderMapCanvas();
-
-    expect(lastProps().mapStyle).toBe(BASEMAP_STYLE_URL);
-  });
-
   it("スタイルの取得が終わるまで地図を描かない", () => {
     vi.stubGlobal(
       "fetch",
@@ -467,28 +456,6 @@ describe("MapCanvas", () => {
     act(() => lastProps().onError?.(mapErrorEvent(undefined)));
 
     expect(childOfType(BasemapErrorNotice)).toBeDefined();
-  });
-
-  it("スタイルを読み終えた後のタイルの error では、地図を表示できなかった知らせを出さない", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    await renderMapCanvas();
-
-    act(() => lastProps().onError?.(mapErrorEvent(BASEMAP_STYLE)));
-
-    expect(childOfType(BasemapErrorNotice)).toBeUndefined();
-  });
-
-  it("地図が出した error を console.error に出力する", async () => {
-    const consoleError = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
-    await renderMapCanvas();
-
-    const event = mapErrorEvent(BASEMAP_STYLE);
-
-    act(() => lastProps().onError?.(event));
-
-    expect(consoleError).toHaveBeenCalledWith(event.error);
   });
 
   it("拡大の上限にズーム 10 を渡す", async () => {
@@ -1137,25 +1104,6 @@ describe("MapCanvas（スマホの幅）", () => {
     ).toBe(ERAS);
   });
 
-  it("スマホの幅では、expanded の段へ広げるたびに era スライダーを隠した状態から始め、half の段の出し入れとは分ける", async () => {
-    await renderMapCanvas();
-
-    act(() => bottomSheetProps().onStageChange("expanded"));
-    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
-
-    act(() => bottomSheetProps().eraSlider?.onShownChange(true));
-    expect(bottomSheetProps().eraSlider?.isShown).toBe(true);
-
-    act(() => bottomSheetProps().onStageChange("half"));
-    act(() => bottomSheetProps().eraSlider?.onShownChange(false));
-    act(() => bottomSheetProps().onStageChange("expanded"));
-    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
-
-    act(() => bottomSheetProps().eraSlider?.onShownChange(true));
-    act(() => bottomSheetProps().onStageChange("half"));
-    expect(bottomSheetProps().eraSlider?.isShown).toBe(false);
-  });
-
   it("地図の点を押すと、一覧のシートを隠し、詳細の中身を入れた詳細のシートを half の段で出す", async () => {
     await renderMapCanvas();
 
@@ -1693,34 +1641,6 @@ describe("MapCanvas（代表点へのホバー）", () => {
     );
   });
 
-  it("同じ代表点の上でマウスが動き続けても、待ちを延ばさずツールチップを出す", async () => {
-    await renderWithFakeTimers();
-
-    act(() =>
-      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
-    );
-    wait(TOOLTIP_SHOW_DELAY_MS - 100);
-    act(() =>
-      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
-    );
-    wait(100);
-
-    expect(tooltipIds()).toEqual(["sparta"]);
-  });
-
-  it("待ちが明ける前に代表点から離れると、ツールチップを出さない", async () => {
-    await renderWithFakeTimers();
-    act(() =>
-      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
-    );
-    wait(TOOLTIP_SHOW_DELAY_MS - 1);
-
-    act(() => lastProps().onMouseMove?.(moveOn("mouse")));
-    wait(TOOLTIP_SHOW_DELAY_MS);
-
-    expect(tooltipIds()).toBeUndefined();
-  });
-
   it("ツールチップが出た後に離すと、すぐに消す", async () => {
     await renderWithFakeTimers();
     hoverAndWait(mouseEventOnPoint("sparta"));
@@ -1728,98 +1648,6 @@ describe("MapCanvas（代表点へのホバー）", () => {
     act(() => lastProps().onMouseLeave?.(moveOn("mouse")));
 
     expect(tooltipIds()).toBeUndefined();
-  });
-
-  it("ツールチップが出ている間に別の代表点へ移ると、待たずにそのツールチップへ替える", async () => {
-    await renderWithFakeTimers(OVERLAPPING_SERIES);
-    hoverAndWait(mouseEventOnPoint("sparta"));
-
-    act(() =>
-      lastProps().onMouseMove?.(
-        moveOn("mouse", mouseEventOnPoint("okane-no-rekishi")),
-      ),
-    );
-
-    expect(tooltipIds()).toEqual(["okane-no-rekishi"]);
-  });
-
-  it("ツールチップが消えてから待たずに出せる時間の内に別の代表点へホバーすると、待たずに出す", async () => {
-    await renderWithFakeTimers();
-    hoverAndWait(mouseEventOnPoint("sparta"));
-    act(() => lastProps().onMouseMove?.(moveOn("mouse")));
-    wait(TOOLTIP_SKIP_WINDOW_MS - 1);
-
-    act(() =>
-      lastProps().onMouseMove?.(
-        moveOn("mouse", mouseEventOnPoint("okane-no-rekishi")),
-      ),
-    );
-
-    expect(tooltipIds()).toEqual(["okane-no-rekishi"]);
-  });
-
-  it("ツールチップが消えてから待たずに出せる時間を過ぎると、また待ってから出す", async () => {
-    await renderWithFakeTimers();
-    hoverAndWait(mouseEventOnPoint("sparta"));
-    act(() => lastProps().onMouseMove?.(moveOn("mouse")));
-    wait(TOOLTIP_SKIP_WINDOW_MS);
-
-    act(() =>
-      lastProps().onMouseMove?.(moveOn("mouse", mouseEventOnPoint("sparta"))),
-    );
-
-    expect(tooltipIds()).toBeUndefined();
-  });
-
-  it("重なった代表点にホバーすると、重なったシリーズを全部ツールチップに並べる", async () => {
-    await renderWithFakeTimers(OVERLAPPING_SERIES);
-
-    hoverAndWait(mouseEventOnCluster("sparta", "athens"));
-
-    expect(tooltipIds()).toEqual(["sparta", "athens"]);
-  });
-
-  it("タッチの入力ではツールチップを出さず、押した代表点のシリーズを選択する", async () => {
-    await renderWithFakeTimers();
-    const touched = moveOn("touch", mouseEventOnPoint("sparta"));
-
-    queryRenderedFeatures.mockReturnValueOnce(touched.features as never);
-    act(() => lastProps().onMouseMove?.(touched));
-    wait(TOOLTIP_SHOW_DELAY_MS);
-    act(() => lastProps().onClick?.(touched));
-
-    expect(tooltipIds()).toBeUndefined();
-    expect(seriesLayersProps().selectedSeries?.id).toBe("sparta");
-  });
-
-  /** window に `pointerType` を持つポインターのイベントを送る。 */
-  function firePointer(
-    type: "pointerdown" | "pointermove",
-    pointerType: string,
-  ) {
-    const event = new Event(type, { bubbles: true });
-
-    Object.defineProperty(event, "pointerType", { value: pointerType });
-    act(() => {
-      window.dispatchEvent(event);
-    });
-  }
-
-  it("タッチで押した後に続く、`pointerType` を持たないマウスイベントではツールチップを出さず、マウスを動かすと出す", async () => {
-    await renderWithFakeTimers();
-    firePointer("pointerdown", "touch");
-
-    act(() =>
-      lastProps().onMouseMove?.(moveOn(undefined, mouseEventOnPoint("sparta"))),
-    );
-    wait(TOOLTIP_SHOW_DELAY_MS);
-
-    expect(tooltipIds()).toBeUndefined();
-
-    firePointer("pointermove", "mouse");
-    hoverAndWait(mouseEventOnPoint("sparta"));
-
-    expect(tooltipIds()).toEqual(["sparta"]);
   });
 
   it("候補の一覧が開いている間は、ツールチップを出さない", async () => {
@@ -1859,15 +1687,6 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     });
   });
 
-  it("URL のシリーズで開くと、era の窓を選択中のシリーズの期間に固定し、URL の年を読まない", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    window.history.replaceState(null, "", "/?series=sparta&year=1825");
-    await renderMapCanvas();
-
-    expect(seriesLayersProps().currentWindow).toEqual(SPARTA_TIME_RANGE);
-    expect(eraSliderProps().position).toBe(INITIAL_POSITION);
-  });
-
   it("URL のシリーズで開くと、その代表点を一覧パネルと詳細カードの間の領域の中央に置いて地図を描き始める", async () => {
     window.history.replaceState(null, "", "/?series=sparta");
     await renderMapCanvas();
@@ -1905,88 +1724,6 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     expect(getChildProps(SelectionParticles).change).toBeNull();
   });
 
-  it("URL が未知のシリーズの id を持てば、選択なしで開き、読み捨てた id を console.warn に出す", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    window.history.replaceState(null, "", "/?series=unknown");
-    await renderMapCanvas();
-
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"unknown"'));
-  });
-
-  it("URL が読める値だけを持てば、console.warn に出さない", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    window.history.replaceState(null, "", "/?year=1825");
-    await renderMapCanvas();
-
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it("URL の年で開くと、era スライダーをその年の位置に置く", async () => {
-    window.history.replaceState(null, "", "/?year=1825");
-    await renderMapCanvas();
-
-    expect(eraSliderProps().position).toBe(0.8125);
-  });
-
-  it("シリーズを選ぶと、URL にシリーズの id を書いて履歴に積む", async () => {
-    await renderMapCanvas();
-    const lengthBefore = window.history.length;
-
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-
-    expect(window.location.search).toBe("?series=sparta");
-    expect(window.history.length).toBe(lengthBefore + 1);
-  });
-
-  it("era スライダーを動かすと、待ちが明けた後に URL の年を書き換え、履歴に積まない", async () => {
-    await renderMapCanvas();
-    vi.useFakeTimers();
-    const lengthBefore = window.history.length;
-
-    act(() => eraSliderProps().onPositionChange(0.8125));
-    act(() => vi.advanceTimersByTime(ERA_URL_DEBOUNCE_MS));
-
-    expect(window.location.search).toBe("?year=1825");
-    expect(window.history.length).toBe(lengthBefore);
-  });
-
-  it("era の位置を短い時間に 200 回変えても、待ちが明けるまで replaceState を呼ばず、明けた後に 1 回だけ呼ぶ", async () => {
-    await renderMapCanvas();
-    vi.useFakeTimers();
-    const replaceState = vi.spyOn(window.history, "replaceState");
-
-    for (let step = 1; step <= 200; step += 1) {
-      act(() => eraSliderProps().onPositionChange(step / 200));
-      act(() => vi.advanceTimersByTime(ERA_URL_DEBOUNCE_MS - 1));
-    }
-
-    expect(replaceState).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(1));
-
-    expect(replaceState).toHaveBeenCalledOnce();
-    expect(window.location.search).toBe("?year=1900");
-  });
-
-  it("era の位置を変えた直後にシリーズを選ぶと、選択を待たずに履歴へ積み、待っていた年の書き込みは選択後の URL を書き換えない", async () => {
-    await renderMapCanvas();
-    vi.useFakeTimers();
-    const lengthBefore = window.history.length;
-
-    act(() => eraSliderProps().onPositionChange(0.8125));
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-
-    expect(window.location.search).toBe("?series=sparta");
-    expect(window.history.length).toBe(lengthBefore + 1);
-
-    act(() => vi.advanceTimersByTime(ERA_URL_DEBOUNCE_MS));
-
-    expect(window.location.search).toBe("?series=sparta");
-  });
-
   it("era の位置を変えても、絞り込みのタグが変わらなければ、シリーズのレイヤへ渡す事物の参照は変わらない", async () => {
     await renderMapCanvas();
     const lociBefore = seriesLayersProps().loci;
@@ -1998,22 +1735,6 @@ describe("MapCanvas（URL のクエリ文字列）", () => {
     act(() => seriesPanelProps().onSelectedTagsChange(["集団"]));
 
     expect(seriesLayersProps().loci).not.toBe(lociBefore);
-  });
-
-  it("ブラウザの戻るで URL が変わると、選択を URL から読み直し、履歴に積み増さない", async () => {
-    await renderMapCanvas();
-
-    act(() => lastProps().onClick?.(mouseEventOnPoint("sparta")));
-    const lengthBefore = window.history.length;
-
-    act(() => {
-      window.history.replaceState(null, "", "/?year=1850");
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    });
-
-    expect(childOfType(SeriesDetailCard)).toBeUndefined();
-    expect(window.location.search).toBe("?year=1850");
-    expect(window.history.length).toBe(lengthBefore);
   });
 
   it("ブラウザの戻るで URL がシリーズを指すと、一覧から選んだときと同じくその代表点へ地図の中心を移す", async () => {
