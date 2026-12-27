@@ -75,7 +75,6 @@
 | [`@historian` 3 回目（2026-09-11）](https://github.com/ta-tabox/coten-atlas/pull/168#issuecomment-5628417235) | 後半 6 件の `timeRange`・`region`・代表点・事物の `id` の裏どり      |
 | [#168 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/168)                                           | 代表点を選んだ判断と候補                                             |
 | [#166 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/166#issuecomment-5629548286)       | 同じ地名を二つのシリーズが要求したときに、どちらが移るかを決めた判断 |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                             |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                                       |
 
 **座標の典拠は 2026-12-27 の調査が正である。**

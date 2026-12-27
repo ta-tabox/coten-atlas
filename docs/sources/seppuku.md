@@ -97,5 +97,4 @@ ADR-20260907-series-vocabulary はこの表の 1 行目の例に「ショート 
 | [#215（見直し）](https://github.com/ta-tabox/coten-atlas/issues/215)                                          | 採用した仮決定を人間が見直す論点と案                            |
 | [#451 の候補のコメント](https://github.com/ta-tabox/coten-atlas/issues/451#issuecomment-7673219621)           | 種別と代表点の候補と根拠                                        |
 | [`@historian` 2 回目（2026-12-15）](https://github.com/ta-tabox/coten-atlas/pull/453#issuecomment-7724755127) | 江戸の座標・名誉刑と殉死の禁止・公式のサイトのタブの裏どり      |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                        |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-10 取得）の各回の説明                        | 各回が扱う主題                                                  |

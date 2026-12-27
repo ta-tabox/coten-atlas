@@ -73,5 +73,4 @@ GeoNames では確かめられていない。
 | [自動レビュー（2026-09-11）](https://github.com/ta-tabox/coten-atlas/pull/167#issuecomment-5628144799)        | `id`・事物の `id`・`region`・`tags`・`timeRange` と ADR-20260907-series-vocabulary（手で書く欄の語彙）の規則の突き合わせ |
 | [#167 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/167)                                           | 代表点を選んだ判断と候補                                                                                                 |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171)                               | 拠点や舞台が複数あるときに、番組が扱う主な事績が起きた地を中心の場所とする規則                                           |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                                                                 |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う年代と舞台                                                                                                     |

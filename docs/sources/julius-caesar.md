@@ -50,7 +50,6 @@
 | [`@historian` 2 回目（2026-09-10）](https://github.com/ta-tabox/coten-atlas/pull/143#issuecomment-5610686216) | 座標の典拠の取り直し                                  |
 | [#143 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/143)                                           | 代表点を選んだ判断と候補                              |
 | [#154 のレビュー（2026-09-10）](https://github.com/ta-tabox/coten-atlas/pull/154)                             | 仮決定                                                |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し              |
 
 1 回目は座標の典拠に `latitude.to` を使っていたので、2 回目が Pleiades 502866838 へ差し替えた。
 **座標の典拠は 2 回目が正である。**

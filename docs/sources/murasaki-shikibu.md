@@ -105,7 +105,6 @@ ADR-20260911-series-vocabulary-tiebreaks の決定（#166）の同じ地名の�
 | [#166 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/166)                               | 同じ地名を二つのシリーズが要求したときに、どちらが具体的な地点名へ移るかの規則                                           |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171)                               | 拠点や舞台が複数あるときに、番組が扱う主な事績が起きた地を中心の場所とする規則                                           |
 | [#174（見直し）](https://github.com/ta-tabox/coten-atlas/issues/174)                                          | 採用した仮決定を人間が見直す論点と案                                                                                     |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                                                                 |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                                                                                           |
 
 **座標の典拠は 2026-12-27 の調査が正である。**

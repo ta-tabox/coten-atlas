@@ -96,7 +96,6 @@ Pleiades には王城・成周・洛陽のどの地点も無い。
 | [#164 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/164#issuecomment-5629548462)       | `kind` と代表点を表の 4 行目で決めた判断                  |
 | [#161 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/161#issuecomment-5630096130)       | `kind` を廃止し、代表点を他のシリーズと同じ濃さで描く判断 |
 | [#219（見直し）](https://github.com/ta-tabox/coten-atlas/issues/219)                                          | 人間が決着させた値を見直す論点と案                        |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                  |
 
 1 回目は座標の典拠に Wikipedia の Laozi の記事を使っていたので、2 回目が Wikidata Q1198911 へ差し替えた。
 **座標の典拠は 2 回目が正である。**

@@ -56,7 +56,6 @@
 | [`@historian` 2 回目（2026-11-08）](https://github.com/ta-tabox/coten-atlas/pull/293#issuecomment-6719244127)   | 1 回目の後に書き足した事実の裏どり                            |
 | [#293 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/293)                                             | 代表点を選んだ判断と候補                                      |
 | [#316（見直し）](https://github.com/ta-tabox/coten-atlas/issues/316)                                            | 採用した仮決定を人間が見直す論点と案                          |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                       | 直した典拠・並立する説・座標の確かめ直し                      |
 
 ペラが都であったことと生地であったことの典拠は、2026-12-27 の調査がコトバンクの「ペラ」の項へ差し替えた。
 

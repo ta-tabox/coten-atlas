@@ -88,7 +88,6 @@ main へ入った #171 の決定で、拠点の期間でなく事績の中心で
 | [#167 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/167)                                           | 代表点を選んだ判断と候補                                                                                                 |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171)                               | 拠点や舞台が複数あるときに、番組が扱う主な事績が起きた地を中心の場所とする規則                                           |
 | [#176（見直し）](https://github.com/ta-tabox/coten-atlas/issues/176)                                          | 採用した仮決定を人間が見直す論点と案                                                                                     |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                                                                 |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う年代と舞台                                                                                                     |
 
 **座標の典拠は 2 回目が正である。**

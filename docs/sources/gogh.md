@@ -76,7 +76,6 @@
 | [#165 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/165)                                           | 代表点を選んだ判断と候補                                   |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171#issuecomment-5629453137)       | 拠点が複数あるときに、事績の中心を代表点にする判断         |
 | [#187（見直し）](https://github.com/ta-tabox/coten-atlas/issues/187)                                          | 採用した仮決定を人間が見直す論点と案                       |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                   |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                             |
 
 1 回目は典拠を事典の名と Wikidata の番号だけで返したので、2 回目が URL と値を返した。

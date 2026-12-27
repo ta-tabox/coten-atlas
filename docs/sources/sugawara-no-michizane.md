@@ -73,5 +73,4 @@ ADR-20260911-series-vocabulary-tiebreaks の決定（#166）により、同じ�
 | [自動レビュー（2026-09-11）](https://github.com/ta-tabox/coten-atlas/pull/167#issuecomment-5628144799)        | `id`・事物の `id`・`region`・`tags`・`timeRange` と ADR-20260907-series-vocabulary（手で書く欄の語彙）の規則の突き合わせ |
 | [#167 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/167)                                           | 代表点を選んだ判断と候補、平安京を紫式部と取り合った判断                                                                 |
 | [#166 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/166)                               | 同じ地名を二つのシリーズが要求したときに、どちらが具体的な地点名へ移るかの規則                                           |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                                                                 |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う年代と舞台                                                                                                     |

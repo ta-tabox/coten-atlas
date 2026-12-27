@@ -82,7 +82,6 @@
 | [#168 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/168)                                           | 代表点を選んだ判断と候補                                                         |
 | [#170 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/170#issuecomment-5629510408)       | 地点が複数の名を持つときに、現在の英語の文献の慣用で事物の `id` を決めた判断     |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171#issuecomment-5629453137)       | 拠点が複数あるときに、事績の中心を代表点にする判断                               |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                         |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                                                   |
 
 2 回目と 4 回目はこのシリーズを対象にしていない。

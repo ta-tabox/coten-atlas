@@ -53,7 +53,6 @@
 | [`@historian` 2 回目（2026-11-08）](https://github.com/ta-tabox/coten-atlas/pull/293#issuecomment-6719244127)   | 1 回目の後に書き足した事実の裏どり            |
 | [#293 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/293)                                             | `timeRange` を存続期間にした判断              |
 | [#317（見直し）](https://github.com/ta-tabox/coten-atlas/issues/317)                                            | 採用した仮決定を人間が見直す論点と案          |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                       | 直した典拠・並立する説・座標の確かめ直し      |
 
 1 回目は -27 の典拠を [コトバンク: ローマ帝国](https://kotobank.jp/word/ろーま帝国-3176636) としたが、2 回目はその項が -27 の称号の授与を書くことを確かめられず、アウグストゥスの項へ差し替えた。
 どちらの回も、ID の無い URL か誤った ID の URL を挙げて開けなかったので、同じ項の ID の付いた URL へ差し替えた。

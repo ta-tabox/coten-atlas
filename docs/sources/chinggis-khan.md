@@ -86,5 +86,4 @@ Avraga と Avarga の二つの綴りのうち、発掘責任者の出版物の�
 | [#167 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/167)                                               | 代表点を選んだ判断と候補                                                                                                 |
 | [#170 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/170)                                   | 地点が複数の名を持つときに、現在の英語の文献の名を使う規則                                                               |
 | [PR #173 の `@historian`（2026-09-11）](https://github.com/ta-tabox/coten-atlas/pull/173#issuecomment-5630160476) | 現在の英語の文献が大オルドの遺跡を指す名                                                                                 |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                         | 直した典拠・並立する説・座標の確かめ直し                                                                                 |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                            | 各回が扱う年代と舞台                                                                                                     |

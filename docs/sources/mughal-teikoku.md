@@ -75,5 +75,4 @@ Britannica は、1857 年の最後の皇帝の廃位を王朝の実質的な終�
 | [#169 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/169)                                           | 代表点を選んだ判断と候補                                                       |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171)                               | 拠点や舞台が複数あるときに、番組が扱う主な事績が起きた地を中心の場所とする規則 |
 | [#180（見直し）](https://github.com/ta-tabox/coten-atlas/issues/180)                                          | 採用した仮決定を人間が見直す論点と案                                           |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                       |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う年代と舞台                                                           |

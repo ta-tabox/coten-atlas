@@ -55,6 +55,5 @@
 | [`@historian` 1 回目（2026-10-09）](https://github.com/ta-tabox/coten-atlas/issues/252#issuecomment-6075143238) | `timeRange`・座標・`region`・`title` の裏どり |
 | [`@historian` 2 回目（2026-11-08）](https://github.com/ta-tabox/coten-atlas/pull/293#issuecomment-6719244127)   | 1 回目の後に書き足した事実の裏どり            |
 | [#293 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/293)                                             | 代表点を選んだ判断と候補                      |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                       | 直した典拠・並立する説・座標の確かめ直し      |
 
 コトバンクの URL は、裏どりが挙げた ID の無い URL が開けなかったので、同じ項の ID の付いた URL へ差し替えた。

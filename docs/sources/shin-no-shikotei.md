@@ -46,7 +46,6 @@
 | [`@historian` 1 回目（2026-09-09）](https://github.com/ta-tabox/coten-atlas/pull/143#issuecomment-5610048902) | `timeRange`・座標・`region`・`kind`・`title` の裏どり |
 | [`@historian` 2 回目（2026-09-10）](https://github.com/ta-tabox/coten-atlas/pull/143#issuecomment-5610686216) | 座標の典拠の取り直し                                  |
 | [#143 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/143)                                           | 代表点を選んだ判断と候補                              |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し              |
 
 1 回目は座標の典拠に Wikipedia の Xianyang の記事を使っていたので、2 回目が Wikidata Q497341 へ差し替えた。
 2 回目が挙げた Q497341 は現代の市の項目なので、2026-12-27 に Claude のサブエージェント 2 体が別々に確かめ、遺跡の項目の Q2360265 へ差し替えた。

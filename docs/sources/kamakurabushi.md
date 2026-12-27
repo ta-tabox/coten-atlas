@@ -77,5 +77,4 @@ ADR-20260911-series-vocabulary-tiebreaks の決定（#172）により、二つ�
 | [#167 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/167)                                           | 代表点を選んだ判断と候補、`id` の辞書の見出し                                 |
 | [#172 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/172)                               | 二つの辞書のどちらか一方に一語の見出しがあれば割らない規則                    |
 | [#178（見直し）](https://github.com/ta-tabox/coten-atlas/issues/178)                                          | 採用した仮決定を人間が見直す論点と案                                          |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                      |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う年代と舞台                                                          |

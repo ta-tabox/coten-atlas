@@ -91,7 +91,6 @@
 | [#166 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/166#issuecomment-5629548286)       | 同じ地名を二つのシリーズが要求したときに、どちらが移るかを決めた判断         |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171#issuecomment-5629453137)       | 拠点が複数あるときに、事績の中心を代表点にする判断                           |
 | [#184（見直し）](https://github.com/ta-tabox/coten-atlas/issues/184)                                          | 採用した仮決定を人間が見直す論点と案                                         |
-| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                                     |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                                               |
 
 **コレージュ・ド・フランスの座標の典拠は 5 回目、職と著作の事実の典拠は 2026-12-27 の調査が正である。**
