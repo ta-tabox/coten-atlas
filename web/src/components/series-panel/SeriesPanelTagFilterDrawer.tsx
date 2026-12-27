@@ -27,7 +27,7 @@ export default function SeriesPanelTagFilterDrawer({
     <div data-tag-filter-drawer data-open={isOpen} inert={!isOpen}>
       <div className="min-h-0 overflow-hidden">
         {/* 下の一覧との間を、上の開閉するボタンとの間より広く空け、列がボタンの続きだと分かるようにする。 */}
-        <div className="px-panel-inset pt-1 pb-3">
+        <div className="px-frame-inset pt-1 pb-3">
           <SeriesPanelTagFilter {...filter} />
         </div>
       </div>

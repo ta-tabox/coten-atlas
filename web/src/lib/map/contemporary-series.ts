@@ -61,20 +61,48 @@ export function getContemporarySeries(
 }
 
 /**
- * シリーズを選んでいる間に地図と一覧パネルへ出すシリーズを、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で続けて返す。
- * `selectedSeries` が時期を持たなければ空配列を返す。
+ * 選択中のシリーズと、そのシリーズと年が重なるシリーズの組。
+ * `getSeriesSelection` が同じシリーズから両方を求めて作り、選択が無いときは組の代わりに null を渡す。
+ */
+export type SeriesSelection = {
+  series: Series;
+  /** `getContemporarySeries` が重なりの割合の大きい順に返したシリーズ。 */
+  contemporarySeries: TimedSeries[];
+};
+
+/**
+ * 選択中のシリーズ（`selectedSeries`）と、シリーズの全件（`seriesList`）のうちそのシリーズと年が重なるシリーズの組を返す。
+ * `selectedSeries` が null なら null を返す。
+ */
+export function getSeriesSelection(
+  seriesList: SeriesList,
+  selectedSeries: Series | null,
+): SeriesSelection | null {
+  if (selectedSeries === null) {
+    return null;
+  }
+
+  return {
+    series: selectedSeries,
+    contemporarySeries: getContemporarySeries(seriesList, selectedSeries),
+  };
+}
+
+/**
+ * シリーズを選んでいる間に地図と一覧パネルへ出すシリーズを、選択中のシリーズを先頭に、年が重なるシリーズを渡された順で続けて返す。
+ * 選択中のシリーズが時期を持たなければ空配列を返す。
  *
  * 地図の点と一覧パネルの地図の区画が同じシリーズを出すよう、どちらもこの関数で出すシリーズを決める。
  */
-export function getShownSeries(
-  selectedSeries: Series,
-  contemporarySeries: readonly Series[],
-): Series[] {
-  if (!isTimedSeries(selectedSeries)) {
+export function getShownSeries({
+  series,
+  contemporarySeries,
+}: SeriesSelection): Series[] {
+  if (!isTimedSeries(series)) {
     return [];
   }
 
-  return [selectedSeries, ...contemporarySeries];
+  return [series, ...contemporarySeries];
 }
 
 /** 選択中のシリーズの前後で最も近いシリーズで、該当が無い側は null。 */

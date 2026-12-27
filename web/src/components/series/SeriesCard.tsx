@@ -5,9 +5,8 @@
  * 下の行に何を出すかと、押した後の処理は持たず、呼び出し側が渡す。
  */
 
-import type { MouseEvent, ReactNode } from "react";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
+import type { ReactNode } from "react";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 import RowChevron from "@/components/series/RowChevron";
 
 type SeriesCardProps = {
@@ -31,19 +30,17 @@ export default function SeriesCard({
   isSelected = false,
   onPress,
 }: SeriesCardProps) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
-
-  function press(event: MouseEvent<HTMLButtonElement>): void {
+  function press(): boolean {
     onPress();
-    startRipple(event);
+
+    return true;
   }
 
   return (
-    <button
-      type="button"
-      onClick={press}
+    <PressRippleButton
+      onPress={press}
       aria-current={isSelected ? "true" : undefined}
-      className={`group relative w-full cursor-pointer overflow-hidden rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-selected bg-selected-fill pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-point"}`}
+      className={`group w-full cursor-pointer rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-selected bg-selected-fill pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-point"}`}
     >
       {/* 選択中のカードに付ける赤い点は、名前と下の行の頭を点の右へずらして置く。 */}
       {isSelected && (
@@ -61,8 +58,7 @@ export default function SeriesCard({
           {detail}
         </span>
       )}
-      {!isSelected && <RowChevron isPressed={ripple !== null} />}
-      <PressRipple origin={ripple} onEnd={clearRipple} />
-    </button>
+      {!isSelected && <RowChevron />}
+    </PressRippleButton>
   );
 }

@@ -152,8 +152,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );
@@ -175,8 +174,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );
@@ -193,8 +191,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_ACROSS_END,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );
@@ -219,8 +216,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: SPARTA,
-          contemporarySeries: [],
+          selection: { series: SPARTA, contemporarySeries: [] },
         })}
       />,
     );
@@ -245,8 +241,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: SPARTA,
-          contemporarySeries: [],
+          selection: { series: SPARTA, contemporarySeries: [] },
         })}
       />,
     );
@@ -254,8 +249,7 @@ describe("SeriesLayers", () => {
     const locusColors = getLocusColors({
       currentWindow: WINDOW_INSIDE,
       loci: LOCI,
-      selectedSeries: SPARTA,
-      contemporarySeries: [],
+      selection: { series: SPARTA, contemporarySeries: [] },
     });
 
     expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
@@ -285,8 +279,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );

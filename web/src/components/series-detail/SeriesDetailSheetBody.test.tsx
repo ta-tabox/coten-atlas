@@ -99,11 +99,11 @@ const DETAIL_PROPS = {
   onDeselect: () => true,
 } satisfies Partial<ComponentProps<typeof SeriesDetailSheetBody>>;
 
-/** `list` の段のシートの枠に入れた詳細を、段を state に持つ親と一緒に描く。 */
+/** `half` の段のシートの枠に入れた詳細を、段を state に持つ親と一緒に描く。 */
 function SheetFixture(
   props: Partial<ComponentProps<typeof SeriesDetailSheetBody>>,
 ) {
-  const [stage, setStage] = useState<SheetStage>("list");
+  const [stage, setStage] = useState<SheetStage>("half");
 
   return (
     <div data-bottom-sheet data-testid="sheet" data-stage={stage}>
@@ -119,7 +119,7 @@ function SheetFixture(
 
 /** 本物の `BottomSheet` に入れた詳細を、段と、シートが動いた後に取る高さを state に持つ親と一緒に描く。 */
 function BottomSheetFixture() {
-  const [stage, setStage] = useState<SheetStage>("list");
+  const [stage, setStage] = useState<SheetStage>("half");
   const [targetHeight, setTargetHeight] = useState(0);
 
   return (
@@ -210,19 +210,25 @@ describe("SeriesDetailSheetBody", () => {
     expect(screen.getByRole("button", { name: "エピソード" })).toBeVisible();
   });
 
-  it("list の段でタブを押すと、選んでいるタブでもシートを full の段へ広げる", () => {
+  it("half の段でタブを押すと、選んでいるタブでもシートを expanded の段へ広げる", () => {
     render(<SheetFixture />);
     fireEvent.click(screen.getByRole("button", { name: "エピソード" }));
 
-    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(screen.getByTestId("sheet")).toHaveAttribute(
+      "data-stage",
+      "expanded",
+    );
   });
 
-  it("list の段でエピソードの行を押すと、シートを full の段へ広げ、広がり終わってから配信のリンクを開く", async () => {
+  it("half の段でエピソードの行を押すと、シートを expanded の段へ広げ、広がり終わってから配信のリンクを開く", async () => {
     const { finish } = renderWithSheetMotion();
 
     fireEvent.click(episodeRow());
 
-    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(screen.getByTestId("sheet")).toHaveAttribute(
+      "data-stage",
+      "expanded",
+    );
     expect(togglePopover).not.toHaveBeenCalled();
 
     await act(async () => finish());
@@ -268,8 +274,8 @@ describe("SeriesDetailSheetBody", () => {
     await waitFor(() => expect(episodeRow()).not.toHaveAttribute("data-open"));
   });
 
-  it("full の段でエピソードの行を押すと、待たずに配信のリンクを開き、スクロールしない", async () => {
-    render(<SheetFixture stage="full" />);
+  it("expanded の段でエピソードの行を押すと、待たずに配信のリンクを開き、スクロールしない", async () => {
+    render(<SheetFixture stage="expanded" />);
     Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
 
     await act(async () => fireEvent.click(episodeRow()));
@@ -450,8 +456,8 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
   /** 年代と地名と札が占める、区画の上端までの高さ（px）。 */
   const HEADER_HEIGHT_PX = 60;
 
-  /** 画面の高さ 800px とルートの文字の大きさ 16px で、`full` の段が取れる最も高い高さ（px）。 */
-  const MAX_FULL_HEIGHT_PX = 712;
+  /** 画面の高さ 800px とルートの文字の大きさ 16px で、`expanded` の段が取れる最も高い高さ（px）。 */
+  const MAX_EXPANDED_HEIGHT_PX = 712;
 
   /**
    * 詳細をシートに入れて描き、中身をすべて見せる高さ（px）が、選んだ区画の名前ごとに `contentHeights` の値になるようにする。
@@ -510,24 +516,27 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
     renderInBottomSheet({ エピソード: 500 });
     pressTab(/エピソード/);
 
-    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(screen.getByTestId("sheet")).toHaveAttribute(
+      "data-stage",
+      "expanded",
+    );
     expect(getSheetHeight()).toBe(500);
     expect(getLastScrollTop()).toBe(0);
   });
 
   it("中身が大の段に収まらないタブを押すと、シートは最も高い高さまで広がり、年代と札を隠す位置までスクロールする", () => {
-    renderInBottomSheet({ エピソード: MAX_FULL_HEIGHT_PX + 1 });
+    renderInBottomSheet({ エピソード: MAX_EXPANDED_HEIGHT_PX + 1 });
     pressTab(/エピソード/);
 
-    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getSheetHeight()).toBe(MAX_EXPANDED_HEIGHT_PX);
     expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
   });
 
   it("中身の高さが大の段とちょうど同じなら、年代と札を隠すスクロールをしない", () => {
-    renderInBottomSheet({ エピソード: MAX_FULL_HEIGHT_PX });
+    renderInBottomSheet({ エピソード: MAX_EXPANDED_HEIGHT_PX });
     pressTab(/エピソード/);
 
-    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getSheetHeight()).toBe(MAX_EXPANDED_HEIGHT_PX);
     expect(getLastScrollTop()).toBe(0);
   });
 
@@ -541,7 +550,7 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
 
     pressTab(/同じ時代/);
 
-    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getSheetHeight()).toBe(MAX_EXPANDED_HEIGHT_PX);
     expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
   });
 

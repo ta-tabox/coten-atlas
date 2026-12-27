@@ -42,6 +42,7 @@ import { useUrlState } from "@/components/screen/use-url-state";
 import SeriesCandidateOverlay from "@/components/series-candidates/SeriesCandidateOverlay";
 import SeriesTooltipOverlay from "@/components/series-tooltip/SeriesTooltipOverlay";
 import SiteHeader from "@/components/site-header/SiteHeader";
+import type { EraScale } from "@/lib/era/scale";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import {
@@ -49,7 +50,7 @@ import {
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
-import { getContemporarySeries } from "@/lib/map/contemporary-series";
+import { getSeriesSelection } from "@/lib/map/contemporary-series";
 import {
   getInitialCenter,
   getInitialEraPosition,
@@ -65,29 +66,22 @@ import {
   lociForSeries,
   type MapLocusCollection,
 } from "@/lib/map/loci";
-import {
-  listCrossThemeSeries,
-  listSelectionPanelSeries,
-} from "@/lib/map/series-panel";
+import { listCrossThemeSeries, listSeriesOnMap } from "@/lib/map/series-panel";
 import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { getPanelTags, getTaggedSeries } from "@/lib/map/tag-filter";
-import type { EraList } from "@/lib/schema/era";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   type SeriesList,
 } from "@/lib/schema/series";
 
-type MapCanvasProps = {
+type MapCanvasProps = EraScale & {
   loci: MapLocusCollection;
   /**
    * シリーズの全件。
    * 地図のクリックが返すのは `Locus` なので、`seriesId` に一致する `Series` をこの配列から検索する。
    */
   seriesList: SeriesList;
-  eras: EraList;
-  /** `end` が `ERA_END_PRESENT` の era の右端に置く年。 */
-  presentEnd: number;
 };
 
 /** ベースマップの上に、上端のヘッダー・`loci` の代表点・`seriesList` の一覧・`eras` の era スライダー・選択したシリーズの詳細カードを重ねて描く。 */
@@ -130,11 +124,11 @@ export default function MapCanvas({
   // シリーズを選ぶたびに開き直す。
   const [isDetailCardOpen, setIsDetailCardOpen] = useState(true);
 
-  // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅の一覧のシートを `full` の段にする。
+  // 横断テーマのモードの間は地図に見せるものが無いので、スマホの幅の一覧のシートを `expanded` の段にする。
   // 一覧のシートの段は詳細のシートを出している間も保ち、詳細を閉じたときに同じ段で戻す。
   const listSheet = useListSheet(isCrossThemeOpen);
   const [detailSheetStage, setDetailSheetStage] = useState<SheetStage>(
-    SHEET_STAGE.list,
+    SHEET_STAGE.half,
   );
 
   const [sheetTargetHeightPx, setSheetTargetHeightPx] = useState(0);
@@ -179,7 +173,7 @@ export default function MapCanvas({
     presentEnd,
     selectedSeries,
   });
-  const contemporarySeries = getContemporarySeries(seriesList, selectedSeries);
+  const selection = getSeriesSelection(seriesList, selectedSeries);
 
   // era の位置が変わるたびに、`<Source>` が事物の GeoJSON 全件を深く比べずに済むよう、絞り込んだ事物はタグが変わるまで同じ参照を保つ。
   const taggedSeries = useMemo(
@@ -201,20 +195,18 @@ export default function MapCanvas({
   );
 
   // 横断テーマのモードの間の選択は地図に出ないシリーズなので、地図のタブに添える件数は選択が無いときの一覧から数える。
-  const seriesOnMap = listSelectionPanelSeries({
+  const seriesOnMap = listSeriesOnMap({
     seriesList: taggedSeries,
     loci: taggedLoci,
     currentWindow: eraWindow,
-    selectedSeries: isCrossThemeOpen ? null : selectedSeries,
-    contemporarySeries,
+    selection: isCrossThemeOpen ? null : selection,
   });
 
   // 芯と淡い円のレイヤと、描く事物が入れ替わるときの点が現れる・消える動きは、同じ事物と色を受け取る。
   const locusColors = getLocusColors({
     currentWindow: eraWindow,
     loci: lociOnMap,
-    selectedSeries,
-    contemporarySeries,
+    selection,
   });
 
   const { clusters, singleLocusColors, updateZoom } = useClusters({
@@ -232,10 +224,10 @@ export default function MapCanvas({
 
   /**
    * `seriesId` のシリーズを選択し、代表点を持つならその代表点を、ヘッダー・一覧パネル・詳細カード・シートに隠れない領域の中央へ移す。
-   * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅では詳細のシートを `list` の段で開き、ヘッダーと `list` の段のシートの間の中央へ移す。
+   * デスクトップの幅では閉じていた詳細カードも開き直して一覧パネルと詳細カードの間の中央へ移し、スマホの幅では詳細のシートを `half` の段で開き、ヘッダーと `half` の段のシートの間の中央へ移す。
    *
    * 位置なしのシリーズを選ぶと横断テーマのモードに入り、代表点を持つシリーズを選ぶとモードから出る。
-   * モードに入ったときは、スマホの幅の一覧のシートを `full` の段にして、詳細を閉じたときの戻り先にする。
+   * モードに入ったときは、スマホの幅の一覧のシートを `expanded` の段にして、詳細を閉じたときの戻り先にする。
    *
    * 地図のクリック・候補の一覧・シリーズの一覧・関連するシリーズ・ブラウザの戻るのどこから選んでも、この関数だけを呼ぶ。
    */
@@ -249,7 +241,7 @@ export default function MapCanvas({
     setIsCrossThemeOpen(isUnlocated);
 
     if (!isDesktop) {
-      setDetailSheetStage(SHEET_STAGE.list);
+      setDetailSheetStage(SHEET_STAGE.half);
     }
 
     if (isUnlocated && !isCrossThemeOpen) {
@@ -330,7 +322,7 @@ export default function MapCanvas({
 
   /**
    * 選択を外し、`isOpen` が true なら横断テーマのモードに入り、false ならモードから出る。
-   * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `full` の段にして横断テーマの一覧を見せる。
+   * モードに入るときは、地図に重ねた候補の一覧とツールチップを閉じ、スマホの幅ではシートを `expanded` の段にして横断テーマの一覧を見せる。
    * モードから出ると、スマホの幅のシートは、モードに入る前の段に戻る。
    */
   function changeCrossThemeOpen(isOpen: boolean): void {
@@ -383,8 +375,7 @@ export default function MapCanvas({
     loci,
     seriesList,
     episodes,
-    selectedSeries,
-    contemporarySeries,
+    selection,
   });
 
   // era スライダーはデスクトップの幅とスマホの幅で置く場所と見出しが違うので、どちらの幅でも同じ props だけをまとめる。
@@ -413,12 +404,15 @@ export default function MapCanvas({
       }}
       maxZoom={PUBLIC_MAP_MAX_ZOOM}
       dragPan={isMapInteractive}
-      dragRotate={isMapInteractive}
+      // デスクトップの幅では、`DesktopMapOverlays` の `MapNorthLock` がタッチとキーボードで回す操作も止める。
+      dragRotate={isMapInteractive && !isDesktop}
       scrollZoom={isMapInteractive}
       boxZoom={isMapInteractive}
       doubleClickZoom={isMapInteractive}
       touchZoomRotate={isMapInteractive}
-      touchPitch={isMapInteractive}
+      // 傾きを戻すボタンを置かないので、どの操作でも傾けさせない。
+      touchPitch={false}
+      maxPitch={0}
       keyboard={isMapInteractive}
       workerUrl={MAP_WORKER_URL}
       // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
@@ -486,6 +480,7 @@ export default function MapCanvas({
           onPanelOpenChange={setIsPanelOpen}
           onCrossThemeOpenChange={changeCrossThemeOpen}
           eraSliderValues={eraSliderValues}
+          viewPadding={viewPadding}
           detail={detail}
           isDetailCardOpen={isDetailCardOpen}
           onDetailCardOpenChange={setIsDetailCardOpen}
@@ -521,9 +516,11 @@ export default function MapCanvas({
         <SeriesTooltipOverlay
           series={hover.view.series}
           anchor={hover.view.anchor}
-          topClearance={HEADER_HEIGHT_PX}
-          leftClearance={viewPadding.left}
-          rightClearance={viewPadding.right}
+          clearance={{
+            top: HEADER_HEIGHT_PX,
+            left: viewPadding.left,
+            right: viewPadding.right,
+          }}
         />
       )}
 
@@ -533,10 +530,12 @@ export default function MapCanvas({
           key={overlap.view.id}
           candidates={overlap.view.candidates}
           anchor={overlap.view.anchor}
-          topClearance={HEADER_HEIGHT_PX}
-          bottomClearance={viewPadding.bottom}
-          leftClearance={viewPadding.left}
-          rightClearance={viewPadding.right}
+          clearance={{
+            top: HEADER_HEIGHT_PX,
+            right: viewPadding.right,
+            bottom: viewPadding.bottom,
+            left: viewPadding.left,
+          }}
           onSelect={selectFromCandidates}
           onClose={overlap.close}
         />

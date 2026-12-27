@@ -6,7 +6,10 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
-import { getShownSeries } from "@/lib/map/contemporary-series";
+import {
+  getShownSeries,
+  type SeriesSelection,
+} from "@/lib/map/contemporary-series";
 import { seriesIdsOnMapIn } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
 import {
@@ -65,32 +68,29 @@ export function listCrossThemeSeries(seriesList: SeriesList): Series[] {
 
 /**
  * 地図に出ているシリーズを、選択に応じて絞り、並べて返す。
- * 選択中は、選択中のシリーズ（`selectedSeries`）を先頭に、年が重なるシリーズ（`contemporarySeries`）を渡された順で続け、`currentWindow` の地図に `loci` の事物が出ないシリーズは除く。
- * `selectedSeries` が時期を持たなければ空配列を返し、null なら `listPanelSeries` の結果をそのまま返す。
+ * 選択（`selection`）があれば、選択中のシリーズを先頭に、年が重なるシリーズを渡された順で続け、`currentWindow` の地図に `loci` の事物が出ないシリーズは除く。
+ * 選択中のシリーズが時期を持たなければ空配列を返し、`selection` が null なら `listPanelSeries` の結果をそのまま返す。
  *
  * 選択中の地図は選択中のシリーズと年が重なるシリーズの点だけを描くので、一覧も同じシリーズに絞り、選択中のシリーズを探さずに読めるよう先頭へ置く。
- * `contemporarySeries` は `@/lib/map/contemporary-series` の `getContemporarySeries` が重なりの割合の大きい順に返した値を渡す。
  */
-export function listSelectionPanelSeries({
+export function listSeriesOnMap({
   seriesList,
   loci,
   currentWindow,
-  selectedSeries,
-  contemporarySeries,
+  selection,
 }: {
   seriesList: SeriesList;
   loci: MapLocusCollection;
   currentWindow: CurrentWindow;
-  selectedSeries: Series | null;
-  contemporarySeries: readonly Series[];
+  selection: SeriesSelection | null;
 }): Series[] {
   const seriesOnMap = listPanelSeries({ seriesList, loci, currentWindow });
 
-  if (selectedSeries === null) {
+  if (selection === null) {
     return seriesOnMap;
   }
 
-  const shownSeries = getShownSeries(selectedSeries, contemporarySeries);
+  const shownSeries = getShownSeries(selection);
   const idsOnMap = new Set(seriesOnMap.map(({ id }) => id));
 
   return shownSeries.filter(({ id }) => idsOnMap.has(id));

@@ -7,27 +7,14 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { getOnMapSeriesCards } from "@scripts/e2e";
+import { getOnMapSeriesCards, hasRunningMotion } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
 const TOP_TOLERANCE_PX = 16;
 
-/** 最も高く広げた全面の段のシートの上端の位置（px）。 */
-const FULL_SHEET_TOP_PX = 5.5 * 16;
-
-/** 画面のどこかで、終わりのある CSS の動きが進んでいれば true を返す。 */
-function hasRunningMotion(page: Page): Promise<boolean> {
-  return page.evaluate(() =>
-    document
-      .getAnimations()
-      .some(
-        (animation) =>
-          animation.playState === "running" &&
-          animation.effect?.getComputedTiming().endTime !== Infinity,
-      ),
-  );
-}
+/** 最も高く広げた `expanded` の段のシートの上端の位置（px）。 */
+const EXPANDED_SHEET_TOP_PX = 5.5 * 16;
 
 /**
  * `locator` の矩形を、動きが止まるまで待ってから返す。
@@ -99,7 +86,7 @@ async function withSheetPage(
 
 /**
  * 取っ手の行の中央を押して離す。
- * `era` と `list` の段では `full` の段へ広げ、`full` の段では `list` の段へ戻す。
+ * `peek` と `half` の段では `expanded` の段へ広げ、`expanded` の段では `half` の段へ戻す。
  */
 async function tapHandle(page: Page) {
   await listHandle(page).click();
@@ -160,7 +147,7 @@ test("初期表示で、シートに era スライダーとタグのボタンが
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
     await expect(listHandle(page)).toBeVisible();
-    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await expect(sheet).toHaveAttribute("data-stage", "peek");
     await expect(page.getByTestId("era-slider")).toBeVisible();
     await expect(tagButton(page)).toBeInViewport();
     await expect(tagRowToggle(page)).not.toBeInViewport();
@@ -169,7 +156,7 @@ test("初期表示で、シートに era スライダーとタグのボタンが
   });
 });
 
-test("era の段で、era スライダーはシートの中にある", async ({ page }) => {
+test("peek の段で、era スライダーはシートの中にある", async ({ page }) => {
   await withSheetPage(page, async ({ sheet }) => {
     const sheetRect = await getRect(sheet);
     const slider = await getRect(page.getByTestId("era-slider"));
@@ -182,7 +169,7 @@ test("era の段で、era スライダーはシートの中にある", async ({ 
 });
 
 /**
- * `era` と `closed` の段の間を移すときに、取っ手を縦に動かす距離（px）。
+ * `peek` と `collapsed` の段の間を移すときに、取っ手を縦に動かす距離（px）。
  * 2 つの段の高さの差の半分より長くし、遅い環境で動かす速さが下限に届かなくても、離した高さに最も近い段が移る先の段になるようにする。
  */
 const CLOSED_SWIPE_PX = 120;
@@ -192,14 +179,14 @@ function modeToggle(page: Page): Locator {
   return page.getByTestId("bottom-sheet").locator("[data-mode-switch]");
 }
 
-/** 一覧のシートの、`era` の段に出す漏斗のボタンを返す。 */
+/** 一覧のシートの、`peek` の段に出す漏斗のボタンを返す。 */
 function tagButton(page: Page): Locator {
   return page
     .getByTestId("bottom-sheet")
     .locator('[data-tag-filter-toggle="compact"]');
 }
 
-/** 一覧のシートの、`list` と `full` の段に出す「タグで絞り込む」のボタンを返す。 */
+/** 一覧のシートの、`half` と `expanded` の段に出す「タグで絞り込む」のボタンを返す。 */
 function tagRowToggle(page: Page): Locator {
   return page
     .getByTestId("bottom-sheet")
@@ -213,12 +200,12 @@ function tagList(page: Page): Locator {
     .getByRole("list", { name: "タグで絞り込む" });
 }
 
-test("era の段で漏斗のボタンを押すと、シートが list の段へ広がり、漏斗のボタンが消えて、トグル・era スライダー・「タグで絞り込む」・タグの列・一覧が上から並び、折り返したタグがどれも画面の中に収まる", async ({
+test("peek の段で漏斗のボタンを押すと、シートが half の段へ広がり、漏斗のボタンが消えて、トグル・era スライダー・「タグで絞り込む」・タグの列・一覧が上から並び、折り返したタグがどれも画面の中に収まる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ size, sheet, listItem }) => {
     await tagButton(page).click();
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect(tagButton(page)).toHaveCount(0);
 
     const handle = await getRect(listHandle(page));
@@ -248,7 +235,7 @@ for (const { reducedMotion, isAnimated } of [
   { reducedMotion: "no-preference", isAnimated: true },
   { reducedMotion: "reduce", isAnimated: false },
 ] as const) {
-  test(`era の段で漏斗のボタンを押したとき、シートの高さとタグの列が${isAnimated ? "同時に動き始める" : "動かずに切り替わる"}（prefers-reduced-motion: ${reducedMotion}）`, async ({
+  test(`peek の段で漏斗のボタンを押したとき、シートの高さとタグの列が${isAnimated ? "同時に動き始める" : "動かずに切り替わる"}（prefers-reduced-motion: ${reducedMotion}）`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion });
@@ -274,7 +261,7 @@ for (const { reducedMotion, isAnimated } of [
       });
 
       expect(moving).toEqual({
-        stage: "list",
+        stage: "half",
         sheet: isAnimated,
         drawer: isAnimated,
       });
@@ -282,14 +269,14 @@ for (const { reducedMotion, isAnimated } of [
   });
 }
 
-test("era スライダーを閉じたまま era の段から漏斗のボタンを押すと、シートの高さ・era スライダー・タグの列が、同じ時間と同じイージングで動く", async ({
+test("era スライダーを閉じたまま peek の段から漏斗のボタンを押すと、シートの高さ・era スライダー・タグの列が、同じ時間と同じイージングで動く", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
     await swipeHandle(page, -70);
     await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
     await swipeHandle(page, CLOSED_SWIPE_PX);
-    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await expect(sheet).toHaveAttribute("data-stage", "peek");
     await getRect(sheet);
 
     const timings = await sheet.evaluate(async (element) => {
@@ -350,12 +337,12 @@ test("地図の件数が 1 桁・2 桁・3 桁のどれでも、トグルの幅�
   });
 });
 
-test("closed の段では、トグル・era スライダー・タグのボタンが画面に出ず、シートは取っ手の高さだけになる", async ({
+test("collapsed の段では、トグル・era スライダー・タグのボタンが画面に出ず、シートは取っ手の高さだけになる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
     await swipeHandle(page, CLOSED_SWIPE_PX);
-    await expect(sheet).toHaveAttribute("data-stage", "closed");
+    await expect(sheet).toHaveAttribute("data-stage", "collapsed");
 
     await expect(modeToggle(page)).not.toBeInViewport();
     await expect(page.getByTestId("era-slider")).not.toBeInViewport();
@@ -371,7 +358,7 @@ test("closed の段では、トグル・era スライダー・タグのボタン
   });
 });
 
-test("era の段から取っ手を上へ動かすと、離す前から一覧の項目が見える", async ({
+test("peek の段から取っ手を上へ動かすと、離す前から一覧の項目が見える", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
@@ -384,7 +371,7 @@ test("era の段から取っ手を上へ動かすと、離す前から一覧の�
     await page.mouse.move(x, y - DRAG_START_PX);
     await page.mouse.move(x, y - 150);
 
-    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await expect(sheet).toHaveAttribute("data-stage", "peek");
     await expect(listItem).toBeVisible();
     await expect(listItem).toBeInViewport();
 
@@ -392,7 +379,7 @@ test("era の段から取っ手を上へ動かすと、離す前から一覧の�
   });
 });
 
-test("era から list の段へ移すと、閉じるボタンの幅が途中の値を通って広がる", async ({
+test("peek から half の段へ移すと、閉じるボタンの幅が途中の値を通って広がる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -413,7 +400,7 @@ test("era から list の段へ移すと、閉じるボタンの幅が途中の�
     });
 
     await swipeHandle(page, -70);
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect
       .poll(() => widths.evaluate((recorded) => recorded.at(-1)))
       .toBe(30);
@@ -425,7 +412,7 @@ test("era から list の段へ移すと、閉じるボタンの幅が途中の�
   });
 });
 
-test("絞り込んだままシートを closed の段へ下げると、出典表記のすぐ上に解除のボタンが出て、押すと絞り込みが外れて消える", async ({
+test("絞り込んだままシートを collapsed の段へ下げると、出典表記のすぐ上に解除のボタンが出て、押すと絞り込みが外れて消える", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -433,16 +420,16 @@ test("絞り込んだままシートを closed の段へ下げると、出典表
 
     await tagButton(page).click();
     await tagList(page).getByRole("button").first().click();
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect(clearButton).toBeHidden();
 
-    // スワイプで移る段は動かす速さで変わるので、取っ手のキーボードの操作で `list` から `full`、`closed` の段へ移す。
+    // スワイプで移る段は動かす速さで変わるので、取っ手のキーボードの操作で `half` から `expanded`、`collapsed` の段へ移す。
     const handleButton = listHandle(page).getByRole("button");
 
     await handleButton.press("Enter");
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
     await handleButton.press("Enter");
-    await expect(sheet).toHaveAttribute("data-stage", "closed");
+    await expect(sheet).toHaveAttribute("data-stage", "collapsed");
 
     await expect(clearButton).toBeInViewport();
 
@@ -457,21 +444,21 @@ test("絞り込んだままシートを closed の段へ下げると、出典表
 
     await expect(clearButton).toBeHidden();
     await expect(tagList(page).locator('[aria-pressed="true"]')).toHaveCount(0);
-    await expect(sheet).toHaveAttribute("data-stage", "closed");
+    await expect(sheet).toHaveAttribute("data-stage", "collapsed");
   });
 });
 
-test("era の段で漏斗のボタンを押すとシートが list の段へ広がってタグの列が開き、タグを押すと絞り込む", async ({
+test("peek の段で漏斗のボタンを押すとシートが half の段へ広がってタグの列が開き、タグを押すと絞り込む", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
     await tagButton(page).click();
     await expect(tagList(page)).toBeInViewport();
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
 
     await tagList(page).getByRole("button").first().click();
 
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect(listItem).toBeVisible();
     await expect(
       tagList(page).getByRole("button", { pressed: true }),
@@ -484,7 +471,7 @@ test("取っ手を上へ動かすと一覧の項目が出て、シートの上�
 }) => {
   await withSheetPage(page, async ({ size, sheet, listItem }) => {
     await swipeHandle(page, -70);
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect(listItem).toBeVisible();
 
     const listSheet = await getRect(sheet);
@@ -530,12 +517,12 @@ async function expectAttributionOnSheet(
   );
 }
 
-test("どの段でも、出典表記はシートの上端のすぐ上の左端にあり、全面の段でもヘッダーに隠れない", async ({
+test("どの段でも、出典表記はシートの上端のすぐ上の左端にあり、expanded の段でもヘッダーに隠れない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
-    // 取っ手のタップは era から full へ、full から list へ移す。
-    for (const stage of ["era", "full", "list"]) {
+    // 取っ手のタップは peek から expanded へ、expanded から half へ移す。
+    for (const stage of ["peek", "expanded", "half"]) {
       await expect(sheet).toHaveAttribute("data-stage", stage);
       await expectAttributionOnSheet(page, sheet, stage);
       await tapHandle(page);
@@ -549,9 +536,9 @@ test("詳細のシートを出している間は、出典表記は詳細のシ�
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
     await tapHandle(page);
     await listItem.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
-    await expectAttributionOnSheet(page, detailSheet, "詳細の list");
+    await expectAttributionOnSheet(page, detailSheet, "詳細の half");
   });
 });
 
@@ -582,12 +569,12 @@ test("ドラッグの途中も、出典表記はシートの上端に付いて�
   });
 });
 
-test("list の段で era スライダーを閉じても、トグルの位置は変わらない", async ({
+test("half の段で era スライダーを閉じても、トグルの位置は変わらない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
     await swipeHandle(page, -70);
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
 
     const before = await getRect(modeToggle(page));
 
@@ -658,7 +645,7 @@ test("幅 320px の端末では、「時代を変える」ボタンを次の行�
   });
 });
 
-test("list の段で、閉じるボタンが era スライダーを隠し、「時代を変える」ボタンが戻す", async ({
+test("half の段で、閉じるボタンが era スライダーを隠し、「時代を変える」ボタンが戻す", async ({
   page,
 }) => {
   await withSheetPage(page, async () => {
@@ -673,7 +660,7 @@ test("list の段で、閉じるボタンが era スライダーを隠し、「�
   });
 });
 
-test("full の段でも era スライダーを出して閉じられ、広げ直すと隠れた状態から始まる", async ({
+test("expanded の段でも era スライダーを出して閉じられ、広げ直すと隠れた状態から始まる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -681,12 +668,12 @@ test("full の段でも era スライダーを出して閉じられ、広げ直�
     const restoreButton = page.getByRole("button", { name: "時代を変える" });
 
     await tapHandle(page);
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
     await expect(slider).toBeHidden();
 
     await restoreButton.click();
     await expect(slider).toBeVisible();
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
 
     await page.getByRole("button", { name: "時代スライダーを閉じる" }).click();
     await expect(slider).toBeHidden();
@@ -695,28 +682,28 @@ test("full の段でも era スライダーを出して閉じられ、広げ直�
     await expect(slider).toBeVisible();
 
     await tapHandle(page);
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect(slider).toBeVisible();
 
     await tapHandle(page);
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
     await expect(slider).toBeHidden();
     await expect(restoreButton).toBeVisible();
   });
 });
 
-test("era の段で取っ手を押すと全面の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
+test("peek の段で取っ手を押すと expanded の段になり、シートの上端がヘッダーと出典表記の下に来て、era スライダーは隠れる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
     await tapHandle(page);
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
 
-    const fullSheet = await getRect(sheet);
+    const expandedSheet = await getRect(sheet);
 
     expect(
-      Math.abs(fullSheet.y - FULL_SHEET_TOP_PX),
-      `シートの上端 ${fullSheet.y}`,
+      Math.abs(expandedSheet.y - EXPANDED_SHEET_TOP_PX),
+      `シートの上端 ${expandedSheet.y}`,
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
     await expect(page.getByTestId("era-slider")).toBeHidden();
   });
@@ -727,23 +714,23 @@ test("取っ手を短く下へスワイプすると隣の段へ移り、上へ�
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
     await swipeHandle(page, CLOSED_SWIPE_PX);
-    await expect(sheet).toHaveAttribute("data-stage", "closed");
+    await expect(sheet).toHaveAttribute("data-stage", "collapsed");
     await expect(page.getByTestId("era-slider")).not.toBeInViewport();
 
     await swipeHandle(page, -CLOSED_SWIPE_PX);
-    await expect(sheet).toHaveAttribute("data-stage", "era");
+    await expect(sheet).toHaveAttribute("data-stage", "peek");
     await expect(page.getByTestId("era-slider")).toBeInViewport();
   });
 });
 
-test("一覧から 1 件選ぶと、一覧のシートが隠れ、詳細のシートが list の段で開く", async ({
+test("一覧から 1 件選ぶと、一覧のシートが隠れ、詳細のシートが half の段で開く", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
     await swipeHandle(page, -70);
     await listItem.click();
 
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
     await expect(
       detailSheet.getByRole("button", { name: "選択を解除" }),
     ).toBeVisible();
@@ -765,7 +752,7 @@ test("一覧から 1 件選んだ間は、一覧のシートのタグのボタ�
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
     await swipeHandle(page, -70);
     await listItem.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
     const isInert = await tagRowToggle(page).evaluate(
       (button) => button.closest("[inert]") !== null,
@@ -775,20 +762,20 @@ test("一覧から 1 件選んだ間は、一覧のシートのタグのボタ�
   });
 });
 
-test("全面の段で一覧から選んで詳細を閉じると、一覧のシートが全面の段で戻る", async ({
+test("expanded の段で一覧から選んで詳細を閉じると、一覧のシートが expanded の段で戻る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
     await tapHandle(page);
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
     await listItem.click();
 
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
     await detailSheet.getByRole("button", { name: "選択を解除" }).click();
 
     await expect(sheet).toBeVisible();
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
     await expect(detailSheet).toBeHidden();
   });
 });
@@ -799,7 +786,7 @@ test("詳細を閉じた後は、詳細のシートの文字が一覧のシー�
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
     await swipeHandle(page, -70);
     await listItem.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
     await detailSheet.getByRole("button", { name: "選択を解除" }).click();
     await expect(sheet).toBeVisible();
@@ -834,12 +821,12 @@ test("詳細を閉じた後は、詳細のシートの文字が一覧のシー�
   });
 });
 
-test("全面の段の一覧から選ぶと、詳細のシートは一覧のシートの上端から動き始める", async ({
+test("expanded の段の一覧から選ぶと、詳細のシートは一覧のシートの上端から動き始める", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
     await tapHandle(page);
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
 
     const listRect = await getRect(sheet);
 
@@ -861,7 +848,7 @@ test("全面の段の一覧から選ぶと、詳細のシートは一覧のシ�
     );
 
     await listItem.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
     expect(
       Math.abs((await startTop) - listRect.y),
@@ -870,16 +857,16 @@ test("全面の段の一覧から選ぶと、詳細のシートは一覧のシ�
   });
 });
 
-test("全面の段で閉じた詳細のシートをもう一度開くと、詳細のシートも出典表記も、止まる位置より上へ大きく越えない", async ({
+test("expanded の段で閉じた詳細のシートをもう一度開くと、詳細のシートも出典表記も、止まる位置より上へ大きく越えない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, detailSheet, listItem }) => {
     await swipeHandle(page, -70);
     await listItem.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
     await detailSheet.getByTestId("bottom-sheet-handle").click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
     await getRect(detailSheet);
 
     await detailSheet.getByRole("button", { name: "選択を解除" }).click();
@@ -930,7 +917,7 @@ test("全面の段で閉じた詳細のシートをもう一度開くと、詳�
     );
 
     await listItem.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
     const settledTop = (await getRect(detailSheet)).y;
     const { sheetTop, attributionBottom } = await highest;
@@ -946,19 +933,19 @@ test("全面の段で閉じた詳細のシートをもう一度開くと、詳�
   });
 });
 
-test("詳細のシートを中身の上から下げきっても、era の段で止まり、詳細を閉じない", async ({
+test("詳細のシートを中身の上から下げきっても、peek の段で止まり、詳細を閉じない", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
     await swipeHandle(page, -70);
     await listItem.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
 
     await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 400);
-    await expect(detailSheet).toHaveAttribute("data-stage", "era");
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
 
     await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 200);
-    await expect(detailSheet).toHaveAttribute("data-stage", "era");
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
     await expect(detailSheet.getByRole("heading", { level: 2 })).toBeVisible();
   });
 });
@@ -1016,22 +1003,22 @@ test("詳細の見出しの × を押すと、選択が外れて一覧の項目�
   });
 });
 
-test("シートの中身の上から上へ動かすと全面の段へ、全面の段で下へ動かすと list の段へ移る", async ({
+test("シートの中身の上から上へ動かすと expanded の段へ、expanded の段で下へ動かすと half の段へ移る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet, listItem }) => {
     await swipeHandle(page, -70);
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
 
     await swipeFrom(page, listItem, -70);
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
 
     await swipeFrom(page, listItem, 70);
-    await expect(sheet).toHaveAttribute("data-stage", "list");
+    await expect(sheet).toHaveAttribute("data-stage", "half");
   });
 });
 
-test("era の段で、押せる要素でない中身を押すと全面の段へ広がる", async ({
+test("peek の段で、押せる要素でない中身を押すと expanded の段へ広がる", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ sheet }) => {
@@ -1041,11 +1028,11 @@ test("era の段で、押せる要素でない中身を押すと全面の段へ�
     // 取っ手の行のすぐ下の左端は、モードのタブの行の左の余白で、押せる要素が無い。
     await page.mouse.click(sheetRect.x + 4, handle.y + handle.height + 4);
 
-    await expect(sheet).toHaveAttribute("data-stage", "full");
+    await expect(sheet).toHaveAttribute("data-stage", "expanded");
   });
 });
 
-/** 一覧の先頭のシリーズを選び、詳細のシートが `list` の段で止まるまで待つ。 */
+/** 一覧の先頭のシリーズを選び、詳細のシートが `half` の段で止まるまで待つ。 */
 async function openDetail(
   page: Page,
   detailSheet: Locator,
@@ -1053,18 +1040,18 @@ async function openDetail(
 ): Promise<void> {
   await swipeHandle(page, -70);
   await listItem.click();
-  await expect(detailSheet).toHaveAttribute("data-stage", "list");
+  await expect(detailSheet).toHaveAttribute("data-stage", "half");
   await getRect(detailSheet);
 }
 
-/** エピソードの一覧が、全面の段のシートに収まらないシリーズの id。 */
+/** エピソードの一覧が、`expanded` の段のシートに収まらないシリーズの id。 */
 const LONG_SERIES_ID = "mughal-teikoku";
 
-/** エピソードと近い主題が全面の段のシートに収まり、同じ時代は収まらないシリーズの id。 */
+/** エピソードと近い主題が `expanded` の段のシートに収まり、同じ時代は収まらないシリーズの id。 */
 const SHORT_SERIES_ID = "wrightkyodai";
 
 /**
- * スマホの幅の画面を、シリーズ `seriesId` を選んだ状態で開き、`run` へ `list` の段の詳細のシートを渡して、終わったら配信を止める。
+ * スマホの幅の画面を、シリーズ `seriesId` を選んだ状態で開き、`run` へ `half` の段の詳細のシートを渡して、終わったら配信を止める。
  * スマホの幅でなければ、テストを飛ばす。
  */
 async function withSeriesDetail(
@@ -1082,7 +1069,7 @@ async function withSeriesDetail(
     const detailSheet = page.getByTestId("detail-sheet");
 
     await expect(detailSheet.locator("ol > li").first()).toBeVisible();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
     await getRect(detailSheet);
     await run(detailSheet);
   } finally {
@@ -1104,7 +1091,7 @@ async function isInsideSheet(
   );
 }
 
-test("詳細のシートの list の段に、エピソードの 1 件目の全体と 2 件目の頭が見える", async ({
+test("詳細のシートの half の段に、エピソードの 1 件目の全体と 2 件目の頭が見える", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ size, detailSheet, listItem }) => {
@@ -1117,14 +1104,14 @@ test("詳細のシートの list の段に、エピソードの 1 件目の全�
   });
 });
 
-test("list の段でエピソードのタブを押すと全面の段へ広がり、題とタブの行だけが上に残り、最後のエピソードまで辿り着ける", async ({
+test("half の段でエピソードのタブを押すと expanded の段へ広がり、題とタブの行だけが上に残り、最後のエピソードまで辿り着ける", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet
       .getByRole("button", { name: "エピソード", exact: true })
       .click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
 
     const title = await getRect(detailSheet.getByRole("heading", { level: 2 }));
     const tabs = detailSheet.locator("[data-detail-tabs]");
@@ -1152,13 +1139,13 @@ test("list の段でエピソードのタブを押すと全面の段へ広がり
 /** スクロールが止まった後に、位置を直す動きが起きるなら終わっている時間（ms）。 */
 const SETTLE_WAIT_MS = 1000;
 
-test("全面の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
+test("expanded の段で札の途中までスクロールしても、札が題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
   page,
 }) => {
-  // 区画の途中で止まれるのは、一覧が全面の段の枠より長いシリーズだけである。
+  // 区画の途中で止まれるのは、一覧が `expanded` の段の枠より長いシリーズだけである。
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet.getByTestId("bottom-sheet-handle").click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
     await getRect(detailSheet);
 
     const scroll = detailSheet.locator("[data-sheet-scroll]");
@@ -1194,7 +1181,7 @@ test("全面の段で札の途中までスクロールしても、札が題の�
   });
 });
 
-test("年代と札を隠した詳細のシートを取っ手で list の段へ戻すと、年代と札から見え、era の段の高さも変わらない", async ({
+test("年代と札を隠した詳細のシートを取っ手で half の段へ戻すと、年代と札から見え、peek の段の高さも変わらない", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
@@ -1205,17 +1192,17 @@ test("年代と札を隠した詳細のシートを取っ手で list の段へ�
         .evaluate((element) => element.scrollTop);
 
     await swipeFrom(page, heading, 300);
-    await expect(detailSheet).toHaveAttribute("data-stage", "era");
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
 
-    const eraHeight = (await getRect(detailSheet)).height;
+    const peekHeight = (await getRect(detailSheet)).height;
     const handle = detailSheet.getByTestId("bottom-sheet-handle");
 
     await detailTab(detailSheet, "エピソード").click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
     await getRect(detailSheet);
     await expect.poll(getScrollTop).toBeGreaterThan(0);
     await handle.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
     expect(
       await isInsideSheet(
         detailSheet.getByRole("list", { name: "地域とタグ" }),
@@ -1225,19 +1212,19 @@ test("年代と札を隠した詳細のシートを取っ手で list の段へ�
     await expect.poll(getScrollTop).toBe(0);
 
     await swipeFrom(page, heading, 300);
-    await expect(detailSheet).toHaveAttribute("data-stage", "era");
-    expect((await getRect(detailSheet)).height).toBeCloseTo(eraHeight, 0);
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+    expect((await getRect(detailSheet)).height).toBeCloseTo(peekHeight, 0);
   });
 });
 
-test("list の段でエピソードの行を押すと、全面の段へ広がって題とタブの行だけが上に残り、その行の角に配信サービスのリンクが出る", async ({
+test("half の段でエピソードの行を押すと、expanded の段へ広がって題とタブの行だけが上に残り、その行の角に配信サービスのリンクが出る", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     const row = detailSheet.locator("ol > li").first().getByRole("button");
 
     await row.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
 
     const popover = detailSheet.locator("[data-listen-popover]:popover-open");
 
@@ -1271,13 +1258,13 @@ test("list の段でエピソードの行を押すと、全面の段へ広がっ
   });
 });
 
-test("全面の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信サービスのリンクが出る", async ({
+test("expanded の段で年代と札が見えているときにエピソードの行を押すと、スクロールせずに配信サービスのリンクが出る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
     await openDetail(page, detailSheet, listItem);
     await detailSheet.getByTestId("bottom-sheet-handle").click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
     await getRect(detailSheet);
 
     await detailSheet.locator("ol > li").first().getByRole("button").click();
@@ -1292,7 +1279,7 @@ test("全面の段で年代と札が見えているときにエピソードの�
   });
 });
 
-test("全面の段でエピソードの行を続けて押すと、配信サービスのリンクが押すたびに開閉する", async ({
+test("expanded の段でエピソードの行を続けて押すと、配信サービスのリンクが押すたびに開閉する", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1303,7 +1290,7 @@ test("全面の段でエピソードの行を続けて押すと、配信サー�
 
     await row.click();
     await expect(popover).toHaveCount(1);
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
 
     await row.click();
     await expect(popover).toHaveCount(0);
@@ -1320,36 +1307,36 @@ for (const { from, swipeTarget } of [
   { from: "押した行", swipeTarget: "ol > li:first-child button" },
   { from: "リンクの並び", swipeTarget: "[data-listen-popover]:popover-open" },
 ]) {
-  test(`全面の段で配信サービスのリンクを出したまま${from}の上から下へ動かすと、リンクが消えて list の段へ移る`, async ({
+  test(`expanded の段で配信サービスのリンクを出したまま${from}の上から下へ動かすと、リンクが消えて half の段へ移る`, async ({
     page,
   }) => {
     await withSheetPage(page, async ({ detailSheet, listItem }) => {
       await openDetail(page, detailSheet, listItem);
 
-      const listHeight = (await getRect(detailSheet)).height;
+      const halfHeight = (await getRect(detailSheet)).height;
 
       await detailSheet.getByTestId("bottom-sheet-handle").click();
-      await expect(detailSheet).toHaveAttribute("data-stage", "full");
+      await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
 
-      const fullHeight = (await getRect(detailSheet)).height;
+      const expandedHeight = (await getRect(detailSheet)).height;
       const popover = detailSheet.locator("[data-listen-popover]:popover-open");
 
       await detailSheet.locator("ol > li").first().getByRole("button").click();
       await expect(popover).toHaveCount(1);
 
-      // 速さによらず list の段へ移るよう、list の段の高さの少し上で離す。
+      // 速さによらず half の段へ移るよう、half の段の高さの少し上で離す。
       await swipeFrom(
         page,
         detailSheet.locator(swipeTarget),
-        (fullHeight - listHeight) * 0.8,
+        (expandedHeight - halfHeight) * 0.8,
       );
-      await expect(detailSheet).toHaveAttribute("data-stage", "list");
+      await expect(detailSheet).toHaveAttribute("data-stage", "half");
       await expect(popover).toHaveCount(0);
     });
   });
 }
 
-test("配信サービスのリンクを出したまま取っ手をキーボードで押して list の段へ戻すと、リンクが消える", async ({
+test("配信サービスのリンクを出したまま取っ手をキーボードで押して half の段へ戻すと、リンクが消える", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1363,7 +1350,7 @@ test("配信サービスのリンクを出したまま取っ手をキーボー�
       .getByTestId("bottom-sheet-handle")
       .getByRole("button")
       .press("Enter");
-    await expect(detailSheet).not.toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).not.toHaveAttribute("data-stage", "expanded");
     await expect(popover).toHaveCount(0);
   });
 });
@@ -1383,7 +1370,7 @@ test("同じ時代のタブを押すと、タブが一行に収まったまま�
     const contemporaryTab = tabs.getByRole("button", { name: /同じ時代/ });
 
     await contemporaryTab.click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
 
     const tabsRect = await getRect(tabs);
     const lastTab = await getRect(contemporaryTab);
@@ -1418,7 +1405,7 @@ test("同じ時代のタブを押すと、タブが一行に収まったまま�
     await expect(detailSheet.getByRole("heading", { level: 2 })).toHaveText(
       title ?? "",
     );
-    await expect(detailSheet).toHaveAttribute("data-stage", "list");
+    await expect(detailSheet).toHaveAttribute("data-stage", "half");
   } finally {
     server.close();
   }
@@ -1432,7 +1419,7 @@ function detailTab(detailSheet: Locator, name: string): Locator {
 /** 中身がシートに収まるとき、最後の行の下端とシートの下端の間に空白が無いと見なす高さの上限（px）。 */
 const BLANK_TOLERANCE_PX = 24;
 
-test("中身が全面の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えると全面の段まで広がって隠れる", async ({
+test("中身が expanded の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代と札も見えたままになり、収まらないタブへ替えると expanded の段まで広がって隠れる", async ({
   page,
 }) => {
   await withSeriesDetail(page, SHORT_SERIES_ID, async (detailSheet) => {
@@ -1440,7 +1427,7 @@ test("中身が全面の段に収まるタブを押すと、シートが中身�
     const labels = detailSheet.getByRole("list", { name: "地域とタグ" });
     const expectFitted = async (name: string) => {
       await detailTab(detailSheet, name).tap();
-      await expect(detailSheet).toHaveAttribute("data-stage", "full");
+      await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
 
       const sheet = await getRect(detailSheet);
       const lastRow = await getRect(
@@ -1448,7 +1435,7 @@ test("中身が全面の段に収まるタブを押すと、シートが中身�
       );
 
       expect(sheet.y, `${name} のシートの上端`).toBeGreaterThan(
-        FULL_SHEET_TOP_PX + TOP_TOLERANCE_PX,
+        EXPANDED_SHEET_TOP_PX + TOP_TOLERANCE_PX,
       );
       expect(
         sheet.y + sheet.height - (lastRow.y + lastRow.height),
@@ -1469,7 +1456,7 @@ test("中身が全面の段に収まるタブを押すと、シートが中身�
     const sheet = await getRect(detailSheet);
 
     expect(
-      Math.abs(sheet.y - FULL_SHEET_TOP_PX),
+      Math.abs(sheet.y - EXPANDED_SHEET_TOP_PX),
       `同じ時代のシートの上端 ${sheet.y}`,
     ).toBeLessThanOrEqual(1);
     await expect
@@ -1506,7 +1493,7 @@ test("タップの後にブラウザがマウスの動きも送って年表の�
 }) => {
   await withSeriesDetail(page, "lincoln", async (detailSheet) => {
     await detailTab(detailSheet, "同じ時代").tap();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
     await detailSheet.locator("[data-timeline-row]").nth(1).hover();
 
     const band = detailSheet.getByTestId("timeline-hover-band");
@@ -1539,7 +1526,7 @@ test("同じ時代の年表を 2 行目の途中まで読み進めると、era �
     const tabs = detailSheet.locator("[data-detail-tabs]");
 
     await tabs.getByRole("button", { name: /同じ時代/ }).click();
-    await expect(detailSheet).toHaveAttribute("data-stage", "full");
+    await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
 
     const years = detailSheet.getByTestId("zoomed-era-years");
     const bar = detailSheet.locator("[data-selected-bar]");

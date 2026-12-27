@@ -11,7 +11,7 @@ import type { MapLocusCollection, MapLocusFeature } from "@/lib/map/loci";
 import {
   listCrossThemeSeries,
   listPanelSeries,
-  listSelectionPanelSeries,
+  listSeriesOnMap,
 } from "@/lib/map/series-panel";
 import {
   ANCHOR_UNLOCATED,
@@ -23,7 +23,9 @@ import {
 type SeriesFixture = Pick<Series, "id" | "anchor" | "season" | "timeRange">;
 
 /** 残りの欄を埋めて、スキーマの通るシリーズにする。 */
-function toSeries(fixture: SeriesFixture): Series {
+function toSeries<Fixture extends SeriesFixture>(
+  fixture: Fixture,
+): Series & Pick<Fixture, "timeRange"> {
   return {
     title: fixture.id,
     region: "ヨーロッパ",
@@ -131,38 +133,35 @@ describe("listPanelSeries", () => {
   });
 });
 
-describe("listSelectionPanelSeries", () => {
+describe("listSeriesOnMap", () => {
   it("選択中のシリーズを先頭に置き、年が重なるシリーズを渡された順で続ける", () => {
-    const seriesOnMap = listSelectionPanelSeries({
+    const seriesOnMap = listSeriesOnMap({
       seriesList: [SPARTA, ROUSHI, TEISEI_ROMA],
       loci: lociOf(SPARTA, ROUSHI, TEISEI_ROMA),
       currentWindow: { start: -571, end: -471 },
-      selectedSeries: ROUSHI,
-      contemporarySeries: [SPARTA],
+      selection: { series: ROUSHI, contemporarySeries: [SPARTA] },
     });
 
     expect(seriesOnMap).toEqual([ROUSHI, SPARTA]);
   });
 
   it("年が重なるシリーズでも、地図に事物が出ていなければ並べない", () => {
-    const seriesOnMap = listSelectionPanelSeries({
+    const seriesOnMap = listSeriesOnMap({
       seriesList: [ROUSHI],
       loci: lociOf(ROUSHI),
       currentWindow: { start: -571, end: -471 },
-      selectedSeries: ROUSHI,
-      contemporarySeries: [SPARTA],
+      selection: { series: ROUSHI, contemporarySeries: [SPARTA] },
     });
 
     expect(seriesOnMap).toEqual([ROUSHI]);
   });
 
   it("選択中のシリーズが時期を持たなければ、空配列を返す", () => {
-    const seriesOnMap = listSelectionPanelSeries({
+    const seriesOnMap = listSeriesOnMap({
       seriesList: [SPARTA, OKANE],
       loci: lociOf(SPARTA),
       currentWindow: WINDOW,
-      selectedSeries: OKANE,
-      contemporarySeries: [],
+      selection: { series: OKANE, contemporarySeries: [] },
     });
 
     expect(seriesOnMap).toEqual([]);
@@ -176,10 +175,9 @@ describe("listSelectionPanelSeries", () => {
     };
 
     expect(
-      listSelectionPanelSeries({
+      listSeriesOnMap({
         ...input,
-        selectedSeries: null,
-        contemporarySeries: [],
+        selection: null,
       }),
     ).toEqual(listPanelSeries(input));
   });

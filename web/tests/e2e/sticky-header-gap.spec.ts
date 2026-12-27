@@ -26,7 +26,7 @@ test("詳細のシートをスクロールしても、留まったタブの行�
       await sheet
         .locator("[data-detail-tabs] button", { hasText: tab })
         .click();
-      await expect(sheet).toHaveAttribute("data-stage", "full");
+      await expect(sheet).toHaveAttribute("data-stage", "expanded");
 
       const rows = sheet.getByRole("listitem");
 

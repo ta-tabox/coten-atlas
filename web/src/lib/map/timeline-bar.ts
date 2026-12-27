@@ -2,6 +2,7 @@
  * シリーズを年の軸に並べる年表の、表示位置を求める純関数を置く。
  */
 
+import type { YearRange } from "@/lib/era/year-range";
 import type { SeriesTimeRange } from "@/lib/schema/series";
 import { clampUnit } from "@/lib/unit-interval";
 
@@ -78,7 +79,7 @@ export function listYearTicks(frame: SeriesTimeRange): YearTick[] {
  * 枠（`frame`）のうち目盛りを置いてよい年の範囲を、両端の年の文字と重なる `TICK_EDGE_CLEARANCE` の分だけ狭めて返す。
  * 短い枠では置ける年が無く、`start` が `end` より大きくなる。
  */
-function getTickRange(frame: SeriesTimeRange): SeriesTimeRange {
+function getTickRange(frame: SeriesTimeRange): YearRange {
   const clearanceYears = (frame.end - frame.start + 1) * TICK_EDGE_CLEARANCE;
 
   return {
@@ -89,7 +90,7 @@ function getTickRange(frame: SeriesTimeRange): SeriesTimeRange {
 }
 
 /** 切りのよい刻み（1・2・5・10・20・50…年）のうち、`range` に入る目盛りが `MAX_TICK_COUNT` 本以下に収まる最も細かいものを返す。 */
-function getFinestStep(range: SeriesTimeRange): number {
+function getFinestStep(range: YearRange): number {
   for (let scale = 1; ; scale *= 10) {
     const step = TICK_STEP_BASES.map((base) => base * scale).find(
       (candidate) => listMultiples(candidate, range).length <= MAX_TICK_COUNT,
@@ -102,7 +103,7 @@ function getFinestStep(range: SeriesTimeRange): number {
 }
 
 /** `range` に入る `step` の倍数の年を、古い順に返す。 */
-function listMultiples(step: number, range: SeriesTimeRange): number[] {
+function listMultiples(step: number, range: YearRange): number[] {
   const years: number[] = [];
   const first = Math.ceil(range.start / step) * step;
 

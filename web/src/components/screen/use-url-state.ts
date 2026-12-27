@@ -12,17 +12,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDebouncedEffect } from "@/components/screen/use-debounced-effect";
+import type { EraScale } from "@/lib/era/scale";
 import { getUrlState, type MapUrlRead, toUrlSearch } from "@/lib/map/url-state";
-import type { EraList } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
 
 /** era の位置の変化を URL へ書くまで、最後の変化から待つ時間（ミリ秒）。 */
 export const ERA_URL_DEBOUNCE_MS = 300;
 
-type UseUrlStateArgs = {
+type UseUrlStateArgs = EraScale & {
   seriesList: SeriesList;
-  eras: EraList;
-  presentEnd: number;
   /** URL が era の位置を持たないか、読めない値を持つときに使う era の位置。 */
   fallbackEraPosition: number;
   /**

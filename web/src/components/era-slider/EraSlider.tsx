@@ -27,7 +27,13 @@ import ChevronsRightIcon from "@/components/icons/ChevronsRightIcon";
 import ZoomInIcon from "@/components/icons/ZoomInIcon";
 import ZoomOutIcon from "@/components/icons/ZoomOutIcon";
 import type { EraSliderValues } from "@/components/screen/layout-values";
-import { eraIndexAt, positionToYear, STEPS_PER_ERA } from "@/lib/era/scale";
+import {
+  type EraScale,
+  type EraSpacePosition,
+  eraIndexAt,
+  positionToYear,
+  STEPS_PER_ERA,
+} from "@/lib/era/scale";
 import {
   FULL_VIEW,
   getPanStep,
@@ -128,12 +134,7 @@ function getDrawnWindow({
   eras,
   presentEnd,
   lockedWindow,
-}: {
-  position: number;
-  eras: EraList;
-  presentEnd: number;
-  lockedWindow: CurrentWindow | null;
-}): DrawnWindow {
+}: EraSpacePosition & { lockedWindow: CurrentWindow | null }): DrawnWindow {
   if (lockedWindow === null) {
     return {
       positions: currentWindowPositions({ position, eras }),
@@ -154,9 +155,8 @@ function getStartYear(eras: EraList, index: number): number {
 
 /** 全体を映しているとき、強調した era の始まりと終わりの年を、そのセルの両端の縦線を中心に置く境目の年として返す。 */
 function getEmphasizedEraLabels(
-  eras: EraList,
+  { eras, presentEnd }: EraScale,
   emphasizedIndex: number,
-  presentEnd: number,
 ): BoundaryLabel[] {
   return [
     {
@@ -177,8 +177,7 @@ function getEmphasizedEraLabels(
 /** 拡大しているとき、表示範囲の左端と右端の年を、トラックの両端の縦線を中心に置く境目の年として返す。 */
 function getViewEdgeLabels(
   view: ViewRange,
-  eras: EraList,
-  presentEnd: number,
+  { eras, presentEnd }: EraScale,
 ): BoundaryLabel[] {
   const yearAt = (position: number) =>
     positionToYear({ position, eras, presentEnd });
@@ -269,8 +268,8 @@ export default function EraSlider({
   // 固定している間は、トラックとつまみにポインタの操作を渡さない。
   const pointerHandlers = isLocked ? {} : trackHandlers;
   const unlockedLabels = isZoomed
-    ? getViewEdgeLabels(view, eras, presentEnd)
-    : getEmphasizedEraLabels(eras, emphasizedIndex, presentEnd);
+    ? getViewEdgeLabels(view, { eras, presentEnd })
+    : getEmphasizedEraLabels({ eras, presentEnd }, emphasizedIndex);
   const boundaryLabels =
     lockedWindow === null
       ? unlockedLabels

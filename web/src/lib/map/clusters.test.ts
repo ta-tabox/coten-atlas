@@ -115,8 +115,7 @@ describe("getClusterLoci", () => {
       getLocusColors({
         currentWindow: { start: 1909, end: 1931 },
         loci,
-        selectedSeries: null,
-        contemporarySeries: [],
+        selection: null,
       }).map(({ id }) => id),
     );
 

@@ -7,6 +7,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import SeriesCandidateCard from "@/components/series-candidates/SeriesCandidateCard";
+import type { EdgeClearance } from "@/lib/anchor/edge-clearance";
 import {
   CANDIDATE_CARD_WIDTH_PX,
   CANDIDATE_LIST_MAX_HEIGHT_PX,
@@ -27,14 +28,7 @@ type SeriesCandidateOverlayProps = {
   candidates: Series[];
   /** 吹き出しが指す代表点の、地図の左上からの位置。 */
   anchor: ScreenPoint;
-  /** 画面の上端から、ヘッダーに隠れて使えない高さ（px）。 */
-  topClearance: number;
-  /** 画面の左端から、一覧パネルに隠れて使えない幅（px）。 */
-  leftClearance: number;
-  /** 画面の右端から、詳細カードに隠れて使えない幅（px）。 */
-  rightClearance: number;
-  /** 画面の下端から、シートに隠れて使えない高さ（px）。 */
-  bottomClearance: number;
+  clearance: EdgeClearance;
   onSelect: (seriesId: string) => void;
   onClose: () => void;
 };
@@ -46,25 +40,21 @@ type SeriesCandidateOverlayProps = {
 export default function SeriesCandidateOverlay({
   candidates,
   anchor,
-  topClearance,
-  bottomClearance,
-  leftClearance,
-  rightClearance,
+  clearance,
   onSelect,
   onClose,
 }: SeriesCandidateOverlayProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [cardHeight, setCardHeight] = useState(0);
   const left = getCandidateCardLeft(anchor.x, {
-    start: leftClearance,
-    end: window.innerWidth - rightClearance,
+    start: clearance.left,
+    end: window.innerWidth - clearance.right,
   });
   const { side, top, maxHeightPx } = getCandidateCardPlacement({
     pointY: anchor.y,
     cardHeight,
     gap: CANDIDATE_ARROW_GAP_PX,
-    topClearance,
-    bottomClearance,
+    clearance,
     viewportHeight: window.innerHeight,
   });
 

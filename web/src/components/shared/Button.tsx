@@ -2,7 +2,7 @@
  * 画面の操作に使うボタンの、地・角・文字の色と大きさ・高さ・ホバーと押下の見た目を決める部品を置く。
  * どの操作にどの種類を使うかは `.claude/rules/design.md`「プロジェクト固有」が持つ。
  *
- * 押した位置から出る波は持たず、使う側が `PressRipple` を `children` に入れる。
+ * 押した位置から出る波は持たず、使う側が `PressRippleButton` の `as` にこの部品を渡して付ける。
  */
 
 import type { ComponentProps } from "react";
@@ -16,7 +16,7 @@ const COLOR_CLASS_NAMES = {
   secondaryActive:
     "bg-point/10 text-point hover:bg-point/15 active:bg-point/20",
   floating:
-    "bg-paper text-ink shadow-sm hover:bg-paper-hover active:bg-paper-active",
+    "bg-paper text-ink hover:bg-paper-hover active:bg-paper-active disabled:cursor-default disabled:bg-paper disabled:text-ink/35",
   // 短く押しても地が見えるよう、押した瞬間だけは移り変わりを付けずに地を出す。
   tertiary: "text-link hover:bg-fill active:bg-ink/10 active:duration-0",
 } as const;
@@ -26,42 +26,56 @@ const SIZE_CLASS_NAMES = {
   small: "h-7.5 px-2.5 text-[0.75rem]",
   medium: "h-9 px-4 text-[0.875rem]",
   icon: "size-7.5",
+  iconLarge: "size-10",
 } as const;
 
 type ButtonProps = Omit<ComponentProps<"button">, "type"> & {
   /** 省くと `secondary`（副）になる。 */
   variant?: Exclude<keyof typeof COLOR_CLASS_NAMES, "secondaryActive">;
-  /** `icon` は、文字を出さずにアイコンだけを入れる、`small` と同じ高さの円。 */
+  /** `icon` と `iconLarge` は、文字を出さずにアイコンだけを入れる円で、`icon` は `small` と同じ高さ、`iconLarge` は `medium` より高い。 */
   size: keyof typeof SIZE_CLASS_NAMES;
   /**
    * 副のボタンが開閉や入り切りを切り替えるとき、開いている・入っている間だけ true にし、地と文字を青にする。
    * 読み上げには伝わらないので、`aria-expanded` か `aria-pressed` も渡す。
    */
   isActive?: boolean;
-  /** 置く位置と、現れるときの動きと、`PressRipple` を入れるための指定だけを渡す。 */
+  /**
+   * 1 枚の枠の中にほかのボタンと並べるとき true にし、角の丸みと影を付けない。
+   * 角と影は、使う側が枠に付ける。
+   */
+  isGrouped?: boolean;
+  /** 置く位置と、現れるときの動きと、中の要素が状態を読むための `group` だけを渡す。 */
   className?: string;
 };
 
 /**
- * 角の丸いボタンを描く。
+ * ボタンを描く。
  * 副と三つ目と選択解除のボタンの地は半透明なので、地図の上には `floating` を置くか、使う側が地の要素で包む。
  */
 export default function Button({
   variant = "secondary",
   size,
   isActive = false,
+  isGrouped = false,
   className = "",
   ...buttonProps
 }: ButtonProps) {
   const color =
     variant === "secondary" && isActive ? "secondaryActive" : variant;
-  const textColorClassName = size === "icon" ? "text-ink-muted" : "text-ink";
+  const shadowClassName =
+    variant === "floating" && !isGrouped ? "shadow-sm" : "";
+  // 枠が外側を切り取るので、並べるときのフォーカスの線は内側に描く。
+  const shapeClassName = isGrouped
+    ? "focus-visible:-outline-offset-2"
+    : "rounded-full focus-visible:outline-offset-2";
+  const isIconOnly = size === "icon" || size === "iconLarge";
+  const textColorClassName = isIconOnly ? "text-ink-muted" : "text-ink";
 
   return (
     <button
       type="button"
       {...buttonProps}
-      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 rounded-full font-body font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point motion-reduce:transition-none ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
+      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 font-body font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-point motion-reduce:transition-none ${shapeClassName} ${shadowClassName} ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
     />
   );
 }

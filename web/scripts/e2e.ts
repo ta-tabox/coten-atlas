@@ -85,6 +85,35 @@ export function getOnMapSeriesCards(list: Page | Locator): Locator {
     .getByRole("button");
 }
 
+/** 画面のどこかで、終わりのある CSS の動きが進んでいれば true を返す。 */
+export function hasRunningMotion(page: Page): Promise<boolean> {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .some(
+        (animation) =>
+          animation.playState === "running" &&
+          animation.effect?.getComputedTiming().endTime !== Infinity,
+      ),
+  );
+}
+
+/**
+ * 終わりのある CSS の動きがすべて止まるまで待ち、5 秒たっても止まらなければ throw する。
+ * シートは目標の高さを越えた所で一度止まってから戻るので、Playwright の `click` が待つだけでは、押す途中で要素がずれて click が届かないことがある。
+ */
+export async function waitForMotionEnd(page: Page): Promise<void> {
+  const deadline = Date.now() + 5_000;
+
+  while (await hasRunningMotion(page)) {
+    if (Date.now() > deadline) {
+      throw new Error("CSS の動きが 5 秒たっても止まらない");
+    }
+
+    await page.waitForTimeout(50);
+  }
+}
+
 /** 経度・緯度（度）の点を、`view` の視野で描いた画面上の座標（CSS ピクセル、左上が原点）。 */
 export type ScreenPoint = { x: number; y: number };
 
@@ -236,6 +265,12 @@ export async function findCirclePoint(
 export type MapInstance = {
   getStyle: () => { layers: { id: string }[] };
   removeLayer: (id: string) => void;
+  getZoom: () => number;
+  getBearing: () => number;
+  getPitch: () => number;
+  jumpTo: (camera: { zoom?: number; bearing?: number; pitch?: number }) => void;
+  /** 地図の左上からの位置（px）にある地点の、経度と緯度を返す。 */
+  unproject: (point: [number, number]) => { lng: number; lat: number };
 };
 
 /**

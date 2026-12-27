@@ -16,6 +16,7 @@ import {
   positionToYear,
   yearToPosition,
 } from "@/lib/era/scale";
+import type { YearRange } from "@/lib/era/year-range";
 import {
   type Series,
   type SeriesTimeRange,
@@ -34,10 +35,7 @@ export const WINDOW_WIDTH_IN_ERAS = 0.5;
  *
  * 選択が無いときは era スライダーの位置の周りに `WINDOW_WIDTH_IN_ERAS` 区間ぶん取り、シリーズを選んでいる間は選択中のシリーズの期間になる（`getEraWindow` が正）。
  */
-export type CurrentWindow = {
-  start: number;
-  end: number;
-};
+export type CurrentWindow = YearRange;
 
 /**
  * 地図と一覧パネルが使うカレントウィンドウを返す。
@@ -144,7 +142,7 @@ export function currentWindow({
  *
  * どちらも両端を含む閉区間として数えるので、端の年だけを共有する範囲は 1 を返す。
  */
-export function getOverlapYears(a: CurrentWindow, b: CurrentWindow): number {
+export function getOverlapYears(a: YearRange, b: YearRange): number {
   const overlapYears = Math.min(a.end, b.end) - Math.max(a.start, b.start) + 1;
 
   return Math.max(overlapYears, 0);

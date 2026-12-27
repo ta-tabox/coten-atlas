@@ -6,6 +6,7 @@ import {
   type AnchorSide,
   getAnchorSide,
   type HorizontalRange,
+  type VerticalAnchorArgs,
 } from "@/lib/anchor/anchor-side";
 
 /** 候補の一覧の吹き出しの幅（px）。 */
@@ -63,21 +64,12 @@ export function getCandidateArrowLeft(
   );
 }
 
-type CandidateCardPlacementArgs = {
-  /** 代表点の垂直位置（px）。 */
-  pointY: number;
+type CandidateCardPlacementArgs = VerticalAnchorArgs & {
   /**
    * 吹き出しの内容の高さ（px）。
    * `CANDIDATE_LIST_MAX_HEIGHT_PX` を超える値は渡さない。
    */
   cardHeight: number;
-  /** 代表点と吹き出しの間隔（px）。 */
-  gap: number;
-  /** 画面の上端から、ヘッダーに隠れて使えない高さ（px）。 */
-  topClearance: number;
-  /** 画面の下端から、シートに隠れて使えない高さ（px）。 */
-  bottomClearance: number;
-  viewportHeight: number;
 };
 
 type CandidateCardPlacement = {
@@ -96,16 +88,14 @@ export function getCandidateCardPlacement({
   pointY,
   cardHeight,
   gap,
-  topClearance,
-  bottomClearance,
+  clearance,
   viewportHeight,
 }: CandidateCardPlacementArgs): CandidateCardPlacement {
   const { side, space } = getAnchorSide({
     pointY,
     height: cardHeight,
     gap,
-    topClearance,
-    bottomClearance,
+    clearance,
     viewportHeight,
   });
 
