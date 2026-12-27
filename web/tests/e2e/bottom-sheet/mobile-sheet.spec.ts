@@ -385,16 +385,33 @@ test("peek から half の段へ移すと、閉じるボタンの幅が途中の
   await withSheetPage(page, async ({ sheet }) => {
     const closeButton = page.getByTestId("era-slider-close");
 
-    // 途中の幅は一瞬しか取らないので、フレームごとの幅をブラウザの中で記録する。
+    // フレームごとに幅を測ると、CPU が詰まって動きの間に 1 フレームも描けないときに途中の値を取り逃す。
+    // 幅が動き始めた時点で動きを止め、半分の時間まで進めた幅を測ってから、続きを動かす。
     const widths = await closeButton.evaluateHandle((element) => {
-      const recorded: number[] = [];
+      const recorded: number[] = [element.getBoundingClientRect().width];
 
-      const record = () => {
+      const observer = new MutationObserver(() => {
+        const transition = element
+          .getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === "width",
+          );
+
+        if (transition === undefined) {
+          return;
+        }
+
+        observer.disconnect();
+        transition.pause();
+        transition.currentTime =
+          Number(transition.effect?.getComputedTiming().duration) / 2;
         recorded.push(element.getBoundingClientRect().width);
-        requestAnimationFrame(record);
-      };
+        transition.play();
+      });
 
-      record();
+      observer.observe(element, { attributes: true });
 
       return recorded;
     });
@@ -402,13 +419,14 @@ test("peek から half の段へ移すと、閉じるボタンの幅が途中の
     await swipeHandle(page, -70);
     await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect
-      .poll(() => widths.evaluate((recorded) => recorded.at(-1)))
+      .poll(async () => (await closeButton.boundingBox())?.width)
       .toBe(30);
 
-    const recorded = await widths.jsonValue();
+    const [closedWidth, midwayWidth] = await widths.jsonValue();
 
-    expect(recorded[0]).toBe(0);
-    expect(recorded.some((width) => width > 0 && width < 30)).toBe(true);
+    expect(closedWidth).toBe(0);
+    expect(midwayWidth).toBeGreaterThan(0);
+    expect(midwayWidth).toBeLessThan(30);
   });
 });
 
