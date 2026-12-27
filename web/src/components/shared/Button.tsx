@@ -44,9 +44,9 @@ type ButtonBaseProps = Omit<ComponentProps<"button">, "type"> & {
 /**
  * ボタンの種類（`variant`）と、開いている・入っている状態（`isActive`）の組み合わせ。
  *
- * 画面読み上げソフトには色が伝わらないので、`isActive` で青くするボタンは、状態を属性でも伝える。
+ * `isActive` で変わる見た目は画面読み上げソフトに伝わらないので、同じ状態を属性でも伝える。
  * 開閉するボタンは `aria-expanded`、入り切りするボタンは `aria-pressed` を渡す。
- * 青の見た目は副（`secondary`）のボタンにしか無いので、`isActive` を渡せるのは副のボタンだけである。
+ * 開いている・入っている状態の見た目は副（`secondary`）のボタンにしか無いので、ほかの種類は `isActive` を受け付けない。
  */
 type ButtonStateProps =
   | {
@@ -56,7 +56,7 @@ type ButtonStateProps =
     }
   | ({
       variant?: "secondary";
-      /** 開いている・入っている間だけ true にし、地と文字を青にする。 */
+      /** 開いている・入っている間だけ true にし、見た目をその状態のものにする。 */
       isActive: boolean | undefined;
     } & (
       | { "aria-expanded": ComponentProps<"button">["aria-expanded"] }
