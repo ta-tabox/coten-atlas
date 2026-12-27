@@ -118,7 +118,11 @@ catalog/
     "anchor": "ku",
     "anchorNote": "伝承地", // 任意。詳細の地名に括弧で添える。位置なしのシリーズには置けない
     "timeRange": { "start": -571, "end": -286 },
-    "timeRangeNote": "老子の生年は伝承の一つで、…", // 任意。詳細の「諸説あり」を押すと開く文
+    // 任意。詳細の年代の直後のボタンを押すと開く文
+    "timeRangeNote": {
+      "kind": "uncertain", // 年が不確か = "uncertain"（「諸説あり」と ⓘ を出す）、年の採り方の説明 = "basis"（ⓘ だけを出す）
+      "text": "老子は実在に定説がなく、…"
+    },
     "region": "中国",
     "season": 55,
     "links": {},
@@ -215,7 +219,7 @@ catalog/
   `"untimed"` を置けるのは、種別が `概念史` だけで位置なしのシリーズに限る
   そのうち主題が終わっていて両端を史実の年で言えるシリーズは、`"untimed"` でなく年を書く
   位置なしのシリーズは事物を持たないので、事物の `"series"` が `"untimed"` へ解決されることは無い
-- 年代と代表点の不確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（典拠を公開せず注釈だけを出す理由は [ADR-20261226-sources-with-public-notes（諸説の注釈の公開）](adr/20261226-sources-with-public-notes.md)）
+- 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（典拠を公開せず注釈だけを出す理由は [ADR-20261226-sources-with-public-notes（年代の注釈の公開）](adr/20261226-sources-with-public-notes.md)）
   読むのは詳細カードと詳細のシートだけで、地図・一覧・年表・ツールチップは `timeRange` の年をそのまま出す
   `"untimed"` のシリーズは `timeRangeNote` と `approximateYears` を、位置なしのシリーズは `anchorNote` を持てない（`web/src/lib/schema/series.ts` が検査する）
   どのシリーズに付けるかは skill `series-vocabulary` の手順 5（代表点）と手順 7（`timeRange` を年で書くか時期なしにするか）が持つ

@@ -1,5 +1,5 @@
 /**
- * 詳細の「諸説あり」を押すと開く注釈の吹き出しの、開閉の操作と、位置と、年代の行を動かさないことを、デスクトップとスマホの幅で見る。
+ * 詳細の年代の「諸説あり」か ⓘ を押すと開く注釈の吹き出しの、開閉の操作と、位置と、年代の行を動かさないことを、デスクトップとスマホの幅で見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  * シートの段との組み合わせは `mobile-sheet.spec.ts` が見る。
  */
@@ -29,9 +29,9 @@ async function openSeries(page: Page, seriesId: string): Promise<void> {
   await waitForMotionEnd(page);
 }
 
-/** 「諸説あり」のボタンを返す。 */
+/** 年代の注釈を開くボタンを、文字のあるものもアイコンだけのものも返す。 */
 function noteButton(page: Page): Locator {
-  return page.getByRole("button", { name: "諸説あり" });
+  return page.getByRole("button", { name: /^(諸説あり|年代の説明)$/ });
 }
 
 /** 注釈の吹き出しを返す。 */
@@ -95,6 +95,33 @@ test("「諸説あり」を押すと注釈が開き、もう一度押す・外�
   await expect(button).toBeVisible();
 });
 
+test("切腹の詳細は「諸説あり」を出さず、「年代の説明」と名乗る ⓘ を押すと注釈の文が見える", async ({
+  page,
+}) => {
+  await openSeries(page, "seppuku");
+
+  const button = page.getByRole("button", { name: "年代の説明" });
+
+  await expect(button).toBeVisible();
+  await expect(page.getByText("諸説あり")).toHaveCount(0);
+  await expect(noteBubble(page)).toBeHidden();
+
+  await button.click();
+  await expect(noteBubble(page)).toBeVisible();
+  await expect(noteBubble(page)).toContainText("988年は番組が最古の切腹");
+});
+
+test("アイコンだけのボタンは、アイコンの外側の、地名に重なる所を押しても注釈が開く", async ({
+  page,
+}) => {
+  await openSeries(page, "seppuku");
+
+  const icon = await getRestingRect(noteButton(page).locator("svg"));
+
+  await page.mouse.click(icon.x + icon.width + 8, icon.y + icon.height / 2);
+  await expect(noteBubble(page)).toBeVisible();
+});
+
 test("「諸説あり」は、キーボードで注釈を開閉でき、別の操作へ移ると閉じる", async ({
   page,
 }) => {
@@ -115,7 +142,12 @@ test("「諸説あり」は、キーボードで注釈を開閉でき、別の�
   await expect(note).toBeHidden();
 });
 
-for (const seriesId of ["roshi-soshi", "murasaki-shikibu", "gilgamesh"]) {
+for (const seriesId of [
+  "roshi-soshi",
+  "murasaki-shikibu",
+  "gilgamesh",
+  "seppuku",
+]) {
   test(`${seriesId} の注釈は、矢印がアイコンの真下に来て、画面の左右からはみ出さず、下の要素を動かさない`, async ({
     page,
   }) => {
@@ -168,7 +200,7 @@ test("画面の右端の近くで開いた吹き出しは、本体だけが内�
   ).toBeLessThanOrEqual(TOLERANCE_PX);
 });
 
-test("年代の行の高さは「諸説あり」の有無で変わらず、地名の長いオスマン帝国でも 1 行に収まる", async ({
+test("年代の行の高さは、「諸説あり」でも ⓘ だけでも注釈の無いシリーズと変わらず、地名の長いオスマン帝国でも 1 行に収まる", async ({
   page,
 }) => {
   await openSeries(page, "chinggis-khan");
@@ -187,6 +219,7 @@ test("年代の行の高さは「諸説あり」の有無で変わらず、地�
       period: "1299年〜1922年",
       place: "コンスタンティノープル",
     },
+    { seriesId: "seppuku", period: "988年〜1868年", place: "江戸" },
   ]) {
     await openSeries(page, seriesId);
 

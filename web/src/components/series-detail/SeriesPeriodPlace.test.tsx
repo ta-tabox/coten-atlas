@@ -17,7 +17,7 @@ const ROSHI_SOSHI: Series = {
   anchor: "ku",
   anchorNote: "伝承地",
   timeRange: { start: -571, end: -286 },
-  timeRangeNote: NOTE,
+  timeRangeNote: { kind: "uncertain", text: NOTE },
   region: "中国",
   season: 55,
   links: {},
@@ -70,11 +70,31 @@ describe("SeriesPeriodPlace", () => {
     expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("注釈を持たないシリーズには「諸説あり」を出さない", () => {
+  it("年が不確かな注釈のボタンは、文字とアイコンの両方を出す", () => {
+    renderPeriodPlace();
+
+    const button = screen.getByRole("button", { name: "諸説あり" });
+
+    expect(button).toHaveTextContent("諸説あり");
+    expect(button.querySelector("svg")).not.toBeNull();
+  });
+
+  it("年の採り方の注釈のボタンは、アイコンだけを出し、「年代の説明」と名乗る", () => {
+    renderPeriodPlace({ timeRangeNote: { kind: "basis", text: NOTE } });
+
+    const button = screen.getByRole("button", { name: "年代の説明" });
+
+    expect(button.textContent).toBe("");
+    expect(button.querySelector("svg")).not.toBeNull();
+    expect(button).toHaveAttribute("popovertarget", screen.getByText(NOTE).id);
+    expect(screen.queryByText("諸説あり")).toBeNull();
+  });
+
+  it("注釈を持たないシリーズにはボタンを出さない", () => {
     renderPeriodPlace({ timeRangeNote: undefined });
 
     expect(screen.getByText("前571年〜前286年")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "諸説あり" })).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("補足を持つシリーズの地名は、補足を括弧で添える", () => {

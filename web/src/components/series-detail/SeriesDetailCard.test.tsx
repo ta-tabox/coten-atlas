@@ -811,7 +811,10 @@ describe("SeriesDetailCard", () => {
   it("年代の注釈を開いたまま別のシリーズに替えると、注釈が閉じた状態に戻る", () => {
     const renderCard = (series: Series) => (
       <SeriesDetailCard
-        series={{ ...series, timeRangeNote: `${series.title}の注釈` }}
+        series={{
+          ...series,
+          timeRangeNote: { kind: "uncertain", text: `${series.title}の注釈` },
+        }}
         placeName="スパルタ"
         episodes={{ kind: "loaded", episodes: EPISODES }}
         relatedSeries={[]}

@@ -120,6 +120,23 @@ export const SERIES_BROAD_TOPIC_TAGS = [
 ] as const satisfies readonly (typeof SERIES_TOPIC_TAGS)[number][];
 
 /**
+ * 年代の注釈の種類。
+ * 詳細は `uncertain` のシリーズにだけ「諸説あり」の文字を出し、`basis` のシリーズにはアイコンだけを出す。
+ *
+ * - `uncertain`: 年が定まっていない
+ * - `basis`: 年は確かで、どの出来事を始まりと終わりに採ったかの説明が要る
+ */
+export const TIME_RANGE_NOTE_KINDS = ["uncertain", "basis"] as const;
+
+/** 詳細の年代に付ける注釈の、種類（`kind`）と、ボタンを押すと開く文（`text`）。 */
+const timeRangeNoteSchema = z.strictObject({
+  kind: z.enum(TIME_RANGE_NOTE_KINDS),
+  text: trimmedNonEmptyStringSchema,
+});
+
+export type TimeRangeNoteValue = z.infer<typeof timeRangeNoteSchema>;
+
+/**
  * タグ（`tag`）が種別の一覧（`SERIES_CATEGORY_TAGS`）の語なら true を返す。
  *
  * `as const` の並びの `includes` は引数に並びの語の型を要求するので、`string` の値は `some` で照らす。
@@ -229,11 +246,11 @@ export const seriesSchema = z
     approximateYears: z.array(approximateYearSchema).min(1).optional(),
 
     /**
-     * 年代が諸説の一つであることを利用者に伝える文で、詳細の「諸説あり」を押すと開く。
+     * 年代の確かさか、年の採り方を利用者に伝える注釈。
      * 時期を持たないシリーズには置けない。
-     * 置くシリーズの条件は skill `series-vocabulary` の手順 7（`timeRange` を年で書くか時期なしにするか）が持つ。
+     * 置くシリーズと種類の条件は skill `series-vocabulary` の手順 7（`timeRange` を年で書くか時期なしにするか）が持つ。
      */
-    timeRangeNote: trimmedNonEmptyStringSchema.optional(),
+    timeRangeNote: timeRangeNoteSchema.optional(),
 
     /**
      * そのシリーズが扱う地理の広がりを表す区画。

@@ -195,7 +195,10 @@ describe("時期を持たないことを表す timeRange", () => {
 describe("年代と代表点の不確かさを表す欄", () => {
   it("年代の注釈・「頃」を付ける端・地名の補足を持つシリーズを受ける", () => {
     const notes = {
-      timeRangeNote: "始まりの年は諸説の一つです。",
+      timeRangeNote: {
+        kind: "uncertain",
+        text: "始まりの年は諸説の一つです。",
+      },
       approximateYears: ["start"],
       anchorNote: "伝承地",
     };
@@ -204,7 +207,7 @@ describe("年代と代表点の不確かさを表す欄", () => {
   });
 
   it.each([
-    ["timeRangeNote", "始まりの年は諸説の一つです。"],
+    ["timeRangeNote", { kind: "basis", text: "最古の事例の年です。" }],
     ["approximateYears", ["start"]],
   ])("時期を持たないシリーズに %s があれば拒否する", (key, value) => {
     expect(() =>
@@ -223,6 +226,16 @@ describe("年代と代表点の不確かさを表す欄", () => {
     expect(() =>
       parseSeries([seriesWith({ anchor: "unlocated", anchorNote: "伝承地" })]),
     ).toThrow(/anchorNote がある/);
+  });
+
+  it.each([
+    ["種類の無い", { text: "始まりの年は諸説の一つです。" }],
+    ["一覧に無い種類の", { kind: "other", text: "始まりの年です。" }],
+    ["文の無い", { kind: "uncertain" }],
+  ])("%s注釈を拒否する", (_label, timeRangeNote) => {
+    expect(() => parseSeries([seriesWith({ timeRangeNote })])).toThrow(
+      /timeRangeNote/,
+    );
   });
 
   it("approximateYears に端の名前でない語があれば拒否する", () => {

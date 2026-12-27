@@ -14,7 +14,10 @@
     "title": "スパルタ",
     "anchor": "sparta-city",
     "timeRange": { "start": -800, "end": -192 },
-    "timeRangeNote": "都市国家の形成から独立を失うまでの年代です。始まりを前10世紀、終わりを前146年とする数え方もあります。",
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "都市国家の形成から独立を失うまでの年代です。始まりを前10世紀、終わりを前146年とする数え方もあります。"
+    },
     "region": "ヨーロッパ",
     "season": 2,
     "links": {},
@@ -177,7 +180,10 @@
     "title": "オスマン帝国",
     "anchor": "constantinople",
     "timeRange": { "start": 1299, "end": 1922 },
-    "timeRangeNote": "1299年は後世の年代記が伝える建国の年で、確定した年ではありません。",
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "1299年は後世の年代記が伝える建国の年で、確定した年ではありません。"
+    },
     "region": "西アジア",
     "season": 18,
     "links": {},
@@ -311,7 +317,10 @@
     "title": "切腹",
     "anchor": "edo",
     "timeRange": { "start": 988, "end": 1868 },
-    "timeRangeNote": "988年は番組が最古の切腹として扱う事例の年、1868年は番組が扱う最も新しい事例の年です。",
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "988年は番組が最古の切腹として扱う事例の年、1868年は番組が扱う最も新しい事例の年です。"
+    },
     "region": "日本",
     "season": 31,
     "links": {},
@@ -402,7 +411,10 @@
     "title": "サラディンと十字軍",
     "anchor": "jerusalem",
     "timeRange": { "start": 1096, "end": 1291 },
-    "timeRangeNote": "十字軍の年代です。始まりを、提唱された1095年とする数え方もあります。サラディンの生没年は1137年頃〜1193年です。",
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "十字軍の年代です。始まりを、提唱された1095年とする数え方もあります。サラディンの生没年は1137年頃〜1193年です。"
+    },
     "region": "西アジア",
     "season": 40,
     "links": {},
@@ -494,7 +506,10 @@
     "title": "紫式部",
     "anchor": "ichijo-in",
     "timeRange": { "start": 973, "end": 1014 },
-    "timeRangeNote": "生没年は不詳です。973年と1014年は、どちらも諸説の一つです。",
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "生没年は不詳です。973年と1014年は、どちらも諸説の一つです。"
+    },
     "region": "日本",
     "season": 49,
     "links": {},
@@ -558,7 +573,10 @@
     "anchor": "ku",
     "anchorNote": "伝承地",
     "timeRange": { "start": -571, "end": -286 },
-    "timeRangeNote": "老子の生年は伝承の一つで、実在にも定説がありません。",
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "老子の生年は伝承の一つで、実在にも定説がありません。"
+    },
     "region": "中国",
     "season": 55,
     "links": {},
@@ -639,7 +657,10 @@
     "title": "ギルガメシュ",
     "anchor": "uruk",
     "timeRange": { "start": -2800, "end": -2500 },
-    "timeRangeNote": "推定される治世の年代です。終わりを前2600年頃とする説もあります。",
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "推定される治世の年代です。終わりを前2600年頃とする説もあります。"
+    },
     "region": "西アジア",
     "season": 63,
     "links": {},
@@ -670,7 +691,10 @@
     "title": "帝政ローマ",
     "anchor": "rome",
     "timeRange": { "start": -27, "end": 476 },
-    "timeRangeNote": "終わりは西ローマ皇帝が廃位された年です。東ローマ帝国が滅びた1453年までとする数え方もあります。",
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "終わりは西ローマ皇帝が廃位された年です。東ローマ帝国が滅びた1453年までとする数え方もあります。"
+    },
     "region": "ヨーロッパ",
     "season": 66,
     "links": {},
