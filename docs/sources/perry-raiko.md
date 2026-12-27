@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 59                  |
 | `series.json` の `timeRange` | 1853..1854          |
 | `series.json` の `region`    | `日本`              |
-| `loci.geojson` の `anchor`   | `uraga`             |
+| `series.json` の `anchor`    | `uraga`             |
 | `loci.geojson` の座標        | `[139.714, 35.248]` |
 
 ## `timeRange`

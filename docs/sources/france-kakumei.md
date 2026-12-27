@@ -44,7 +44,7 @@ ADR-20260911-series-vocabulary-tiebreaks の決定（#166）の同じ地名の�
 
 ## `region`・`title`
 
-`region: ヨーロッパ` は、舞台のフランスと戦った相手の国々がヨーロッパに収まるので、ADR-20260911-series-vocabulary-tiebreaks の `region` の選び方の表の 1 行目で決めた。
+`region: ヨーロッパ` は、番組が扱う革命の舞台のフランスがヨーロッパに在るので、ADR-20260911-series-vocabulary-tiebreaks の `region` の選び方の表の 1 行目で決めた。
 `@historian` は、舞台がパリに集中しており区画も代表点も妥当だと確認した。
 `title: フランス革命` はシリーズ名のままで、指摘は出なかった。
 `id` の `france-kakumei` は、カタカナの外来固有名を France、漢字を読みにして、部分ごとに規則を当てた（現物の `america-kaitakushi`・`teisei-roma`）。

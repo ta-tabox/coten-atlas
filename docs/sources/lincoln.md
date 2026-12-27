@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 62                  |
 | `series.json` の `timeRange` | 1809..1865          |
 | `series.json` の `region`    | `北アメリカ`        |
-| `loci.geojson` の `anchor`   | `washington`        |
+| `series.json` の `anchor`    | `washington`        |
 | `loci.geojson` の座標        | `[-77.037, 38.895]` |
 
 ## `timeRange`

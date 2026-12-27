@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 32                  |
 | `series.json` の `timeRange` | 1904..1905          |
 | `series.json` の `region`    | `中国`              |
-| `loci.geojson` の `anchor`   | `port-arthur`       |
+| `series.json` の `anchor`    | `port-arthur`       |
 | `loci.geojson` の座標        | `[121.261, 38.812]` |
 
 ## `timeRange`

@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `cleopatra`     |
 | `series.json` の `season`    | 33              |
 | `series.json` の `timeRange` | -69..-30        |
-| `loci.geojson` の `anchor`   | `alexandria`    |
+| `series.json` の `anchor`    | `alexandria`    |
 | `loci.geojson` の座標        | `[29.92, 31.2]` |
 
 ## `timeRange`
@@ -30,7 +30,7 @@
 ## `region`・`title`
 
 `region: アフリカ` は、アレクサンドリアが継ぎ目の表の「北アフリカ（エジプトを含む）」に当たることと合う。
-種別が `人物` なので本拠は生地だが、生地がアレクサンドリアであることは確かめられなかった。
+種別が `人物` なので本拠は生地で、生地はアレクサンドリアである（[Encyclopedia.com: Cleopatra VII](https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/cleopatra-vii)、三次）。
 活動の中心で決めても同じアレクサンドリアなので、`region` の値は変わらない。
 `title: クレオパトラ` に指摘は出なかった。
 
@@ -49,6 +49,6 @@
 | [`@historian`（2026-10-09）](https://github.com/ta-tabox/coten-atlas/issues/252#issuecomment-6075143238) | `timeRange`・座標・`region`・`title` の裏どり |
 | [#293 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/293)                                      | 代表点を選んだ判断                            |
 
-生地をアレクサンドリアとする典拠は、脚注の無い Wikipedia の記述しか取れなかった。
+生地の典拠は、2026-12-27 の調査が足した。
 
 コトバンクの URL は、裏どりが挙げた ID の無い URL が開けなかったので、同じ項の ID の付いた URL へ差し替えた。

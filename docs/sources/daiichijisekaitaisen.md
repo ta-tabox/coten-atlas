@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 22                     |
 | `series.json` の `timeRange` | 1914..1918             |
 | `series.json` の `region`    | `ヨーロッパ`           |
-| `loci.geojson` の `anchor`   | `verdun`               |
+| `series.json` の `anchor`    | `verdun`               |
 | `loci.geojson` の座標        | `[5.383, 49.16]`       |
 
 ## `timeRange`
