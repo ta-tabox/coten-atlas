@@ -18,11 +18,9 @@
 
 裏どりで確かめた年は、`catalog/` の値には使わず、年代の見せ方を決めるときの材料として次の表に残す。
 
-| 端     | 年   | 何の年か                                                  | 典拠                                                                                                | 並立する説 |
-| ------ | ---- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------- |
-| 始まり | 1776 | アダム・スミス『国富論』の刊行（第 2 回の経済学史の起点） | [Wikipedia: The Wealth of Nations](https://en.wikipedia.org/wiki/The_Wealth_of_Nations)（参考程度） | 無し       |
-
-始まりの典拠は英語版 Wikipedia 止まりで、`@historian` は脚注の先の文献までは辿れなかった。
+| 端     | 年   | 何の年か                                                  | 典拠                                                                                                                                                                                                         | 並立する説 |
+| ------ | ---- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| 始まり | 1776 | アダム・スミス『国富論』の刊行（第 2 回の経済学史の起点） | [University of Glasgow: Adam Smith 300](https://www.gla.ac.uk/explore/adamsmith300/lifeworkandlegacy/keyworks/wealthofnations/)・[コトバンク: 国富論](https://kotobank.jp/word/国富論-64189)（どちらも三次） | 無し       |
 
 ## 代表点
 
@@ -34,7 +32,8 @@
 
 `region: ヨーロッパ` は、ADR-20260907-series-vocabulary の `region` の選び方の表の 2 行目で決めた。
 第 1 回が資本主義を封建制のヨーロッパから生まれ、西洋の価値観として世界へ広がったものとして扱うので、`概念史` の本拠（一つの区画で生まれて他へ広がったなら、生まれた区画）がヨーロッパに決まる。
-`@historian` は、『国富論』の著者アダム・スミスがスコットランドのグラスゴー大学の経済学者であることを [University of Glasgow: Adam Smith 300](https://www.gla.ac.uk/explore/adamsmith300/lifeworkandlegacy/keyworks/wealthofnations/)（三次）で確認し、現在の選択と矛盾しないと報告した。
+`@historian` は、『国富論』の著者アダム・スミスがスコットランドのグラスゴー大学に属したことを確認し、現在の選択と矛盾しないと報告した。
+スミスは同大学の道徳哲学の教授を 1764 年まで務め、大学を離れた後の 1776 年に『国富論』を刊行した（[University of Glasgow: World Changing](https://worldchanging.glasgow.ac.uk/notable-people/?id=126)、三次）。
 `title: 資本主義` に指摘は出なかった。
 
 `id` の `shihonshugi` は「資本主義」を割らずに書いた。
@@ -57,4 +56,5 @@
 | [自動レビュー（2026-09-10）](https://github.com/ta-tabox/coten-atlas/pull/157#issuecomment-5618724200)        | `id` の表記と ADR-20260907-series-vocabulary の規則の突き合わせ |
 | [#157 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/157)                                           | 各回の内容から決めた年と、`region` と `id` の判断               |
 | [#160（ADR-20260910-untimed-concept-series）](https://github.com/ta-tabox/coten-atlas/pull/160)               | `timeRange` を `"untimed"` にした線                             |
+| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                        |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-10 取得）の各回の説明                        | 各回が扱う主題                                                  |
