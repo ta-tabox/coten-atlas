@@ -82,7 +82,7 @@ test("「諸説あり」を押すと注釈が開き、もう一度押す・外�
     await button.click();
     await expect(note).toBeVisible();
     await expect(note).toHaveText(
-      "老子の生年は伝承の一つで、実在にも定説がありません。",
+      "老子は実在に定説がなく、前571年は生年の説の一つです。荘子も生没年は不詳で、前286年は没年の説の一つです。",
     );
     await expect(button).toHaveAttribute("aria-expanded", "true");
 
@@ -108,7 +108,7 @@ test("切腹の詳細は「諸説あり」を出さず、「年代の説明」�
 
   await button.click();
   await expect(noteBubble(page)).toBeVisible();
-  await expect(noteBubble(page)).toContainText("988年は番組が最古の切腹");
+  await expect(noteBubble(page)).toContainText("藤原保輔の事例の年");
 });
 
 test("アイコンだけのボタンは、アイコンの外側の、地名に重なる所を押しても注釈が開く", async ({
@@ -147,6 +147,7 @@ for (const seriesId of [
   "murasaki-shikibu",
   "gilgamesh",
   "seppuku",
+  "shukyokaikaku",
 ]) {
   test(`${seriesId} の注釈は、矢印がアイコンの真下に来て、画面の左右からはみ出さず、下の要素を動かさない`, async ({
     page,
