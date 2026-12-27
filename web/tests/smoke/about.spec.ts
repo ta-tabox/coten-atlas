@@ -7,7 +7,7 @@
  * 書き出されていなければ、その 404 が `failedRequests` に出る。
  *
  * canvas は見ないので `getViolations` は通さない。
- * 地図を持たないページなので、寸法の判定が「立たなかった」を返す。
+ * 地図を持たないページなので、寸法の判定が「作られなかった」を返す。
  */
 
 import { expect, test } from "@playwright/test";

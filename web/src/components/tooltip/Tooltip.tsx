@@ -46,7 +46,7 @@ function placeTooltip(tooltip: HTMLElement, anchor: Element): void {
     pointY: rect.top + rect.height / 2,
     tooltipHeight: tooltip.offsetHeight,
     gap: rect.height / 2 + GAP_PX,
-    topClearance: 0,
+    clearance: { top: 0 },
     viewportHeight: window.innerHeight,
   })}px`;
 }

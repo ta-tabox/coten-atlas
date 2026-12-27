@@ -57,8 +57,7 @@ describe("getCandidateCardPlacement", () => {
   const base = {
     cardHeight: 150,
     gap: 22,
-    topClearance: 56,
-    bottomClearance: 0,
+    clearance: { top: 56, bottom: 0 },
     viewportHeight: 800,
   };
 
@@ -92,7 +91,7 @@ describe("getCandidateCardPlacement", () => {
         ...base,
         pointY: 120,
         cardHeight: 192,
-        bottomClearance: 100,
+        clearance: { top: 56, bottom: 100 },
         viewportHeight: 300,
       }),
     ).toEqual({ side: "below", top: 142, maxHeightPx: 58 });
@@ -104,7 +103,7 @@ describe("getCandidateCardPlacement", () => {
         ...base,
         pointY: 200,
         cardHeight: 192,
-        bottomClearance: 100,
+        clearance: { top: 56, bottom: 100 },
         viewportHeight: 300,
       }),
     ).toEqual({ side: "above", top: 178, maxHeightPx: 122 });
@@ -115,7 +114,7 @@ describe("getCandidateCardPlacement", () => {
       getCandidateCardPlacement({
         ...base,
         pointY: 60,
-        bottomClearance: 800,
+        clearance: { top: 56, bottom: 800 },
       }).maxHeightPx,
     ).toBe(0);
   });
@@ -126,7 +125,7 @@ describe("getCandidateCardPlacement", () => {
       getCandidateCardPlacement({
         ...base,
         pointY: 90,
-        bottomClearance: 300,
+        clearance: { top: 56, bottom: 300 },
         viewportHeight: 600,
       }),
     ).toMatchObject({ side: "below", maxHeightPx: 188 });

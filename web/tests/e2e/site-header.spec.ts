@@ -98,8 +98,8 @@ for (const viewport of VIEWPORTS) {
       if (viewport.width < 768) {
         const sheet = page.getByTestId("bottom-sheet");
 
-        // 取っ手のタップは era から full へ、full から list へ移す。
-        for (const stage of ["era", "full", "list"]) {
+        // 取っ手のタップは peek から expanded へ、expanded から half へ移す。
+        for (const stage of ["peek", "expanded", "half"]) {
           await expect(sheet).toHaveAttribute("data-stage", stage);
           await page.waitForTimeout(SHEET_SETTLE_MS);
 

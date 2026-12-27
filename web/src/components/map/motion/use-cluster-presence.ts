@@ -11,7 +11,10 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { usePresenceFrames } from "@/components/map/motion/use-presence-frames";
+import {
+  type PresenceMotionBase,
+  usePresenceFrames,
+} from "@/components/map/motion/use-presence-frames";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import type { LocusCluster } from "@/lib/map/clusters";
 import { CLUSTER_SOURCE_ID } from "@/lib/map/layers/cluster";
@@ -24,12 +27,6 @@ import {
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 type MapInstance = ReturnType<MapRef["getMap"]>;
-
-/** 動いているクラスター 1 つの、動きの種類と始めた時刻（`performance.now()` のミリ秒）。 */
-type ClusterMotion = {
-  kind: "appear" | "disappear";
-  startedAt: number;
-};
 
 type UseClusterPresenceArgs = {
   mapRef: RefObject<MapRef | null>;
@@ -125,7 +122,7 @@ function setScale(map: MapInstance, id: string, scale: number): void {
 /** クラスターの id と動き（`[id, motion]`）の倍率を、経過時間（`elapsedMs`）の値で feature-state へ設定し、動き終えていれば true を返す。 */
 function paintMotion(
   map: MapInstance,
-  [id, { kind }]: [string, ClusterMotion],
+  [id, { kind }]: [string, PresenceMotionBase],
   elapsedMs: number,
 ): boolean {
   setScale(

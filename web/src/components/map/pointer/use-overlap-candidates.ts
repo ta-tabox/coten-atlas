@@ -17,19 +17,17 @@ import type {
   ViewStateChangeEvent,
 } from "react-map-gl/maplibre";
 import { findTargetUnder } from "@/components/map/pointer/targets-under";
-import { withProjectedAnchor } from "@/components/map/project-anchor";
+import {
+  type OverlayPoint,
+  withProjectedAnchor,
+} from "@/components/map/project-anchor";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
-/**
- * 候補の一覧が指す重なった代表点。
- * `anchor` は代表点の画面上の位置で、地図が動くたびに更新する。
- */
-type OverlapState = {
+/** 候補の一覧が指す重なった代表点で、`anchor` は地図が動くたびに更新する。 */
+type OverlapState = OverlayPoint & {
   id: number;
   seriesIds: string[];
-  coordinates: [number, number];
-  anchor: ScreenPoint;
 };
 
 /** 候補の一覧を描くのに要る値。 */

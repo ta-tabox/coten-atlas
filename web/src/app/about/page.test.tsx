@@ -12,7 +12,7 @@ import AboutPage from "@/app/about/page";
 
 /**
  * 描画した /about の全文。
- * 一つの文が複数の要素へ分かれても拾えるように textContent を見る。
+ * 一つの文が複数の要素へ分かれても検出できるように textContent を見る。
  */
 function renderedText(): string {
   const { container } = render(<AboutPage />);

@@ -5,12 +5,12 @@
  * 枠と開閉の動きは `CollapsiblePanel`、中身は `SeriesDetailBody` が描く。
  */
 
+import CollapseButton from "@/components/button/CollapseButton";
+import CollapsiblePanel from "@/components/panel/CollapsiblePanel";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import SeriesDetailBody, {
   SERIES_DETAIL_TITLE_ID,
 } from "@/components/series-detail/SeriesDetailBody";
-import CollapseButton from "@/components/shared/CollapseButton";
-import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
 
 type SeriesDetailCardProps = SeriesDetailValues & {
   onSelect: (seriesId: string) => void;

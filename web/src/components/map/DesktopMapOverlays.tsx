@@ -9,8 +9,8 @@ import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
 import MapNorthLock from "@/components/map/controls/MapNorthLock";
 import MapZoomControls from "@/components/map/controls/MapZoomControls";
 import type { ViewPadding } from "@/components/map/use-map-viewport";
-import HeightMotionBox from "@/components/motion/HeightMotionBox";
-import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
+import HeightMotionBox from "@/components/motion/height/HeightMotionBox";
+import PresenceMotionBox from "@/components/motion/presence/PresenceMotionBox";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -19,8 +19,8 @@ import type {
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import { isTimedSeries } from "@/lib/schema/series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
 
 type DesktopMapOverlaysProps = {
   list: SeriesListValues;
@@ -59,7 +59,7 @@ export default function DesktopMapOverlays({
   onTagsClear,
 }: DesktopMapOverlaysProps) {
   // 一覧パネルを閉じるとタグの列も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
-  // 選択中は絞り込みが効かないので出さない。
+  // 選択中は絞り込みを適用しないので出さない。
   const isClearButtonShown =
     !isPanelOpen &&
     detail === null &&

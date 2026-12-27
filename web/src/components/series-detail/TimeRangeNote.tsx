@@ -5,6 +5,7 @@
  *
  * 開閉はブラウザが持ち、`popovertarget` で吹き出しの id を指すボタンが開閉し、外を押すか Esc で閉じる。
  * 吹き出しは画面に固定した位置に出るので、行の高さも、囲むシートの高さも変えない。
+ * 吹き出しが開閉する動きの CSS は、同じ動きをする `ListenLinksPopover` の隣の `ListenLinksPopover.css` が持つ。
  */
 
 import { type ToggleEvent, useId, useRef, useState } from "react";
@@ -102,9 +103,9 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
             popoverRef.current?.hidePopover();
           }
         }}
-        className={`group relative -my-3 cursor-pointer py-3 font-bold whitespace-nowrap text-link outline-none ${isUncertain ? "pl-1" : "-mr-3 -ml-2 px-3"}`}
+        className={`group relative -my-3 cursor-pointer py-3 font-bold whitespace-nowrap text-action outline-none ${isUncertain ? "pl-1" : "-mr-3 -ml-2 px-3"}`}
       >
-        <span className="flex items-center gap-0.5 rounded-sm underline-offset-2 group-hover:underline group-focus-visible:outline-2 group-focus-visible:outline-point">
+        <span className="flex items-center gap-0.5 rounded-sm underline-offset-2 group-hover:underline group-focus-visible:outline-2 group-focus-visible:outline-focus">
           {isUncertain && "諸説あり"}
           <span ref={iconRef}>
             <InfoIcon className="size-3.5" />

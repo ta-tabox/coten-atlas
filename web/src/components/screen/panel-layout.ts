@@ -9,7 +9,7 @@
  * スマホの幅で、MapLibre の `padding.top` に渡し、選んだ代表点をヘッダーとシートの間の中央へ寄せる。
  *
  * `globals.css` のトークン `--spacing-header`（3.5rem）の、ルートの文字の大きさが 16px のときの値になる。
- * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
+ * 一致は `tests/e2e/series-panel/panel-clearance.spec.ts` が見る。
  */
 export const HEADER_HEIGHT_PX = 56;
 
@@ -19,7 +19,7 @@ export const HEADER_HEIGHT_PX = 56;
  *
  * `DesktopMapOverlays` が一覧パネルを置く位置（`left-4`）と `SeriesPanel` の幅（枠線を含めて 26rem）の和で、ルートの文字の大きさが 16px のときの値になる。
  * 一覧パネルを縮める狭い画面でも、差は点の位置がわずかにずれるだけなので、同じ値を使う。
- * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
+ * 一致は `tests/e2e/series-panel/panel-clearance.spec.ts` が見る。
  */
 export const PANEL_RIGHT_EDGE_PX = 432;
 
@@ -29,7 +29,7 @@ export const PANEL_RIGHT_EDGE_PX = 432;
  *
  * `DesktopMapOverlays` が詳細カードを置く位置（`right-4`）と `SeriesDetailCard` の幅（枠線を含めて 26rem）の和で、ルートの文字の大きさが 16px のときの値になる。
  * 詳細カードを縮める狭い画面でも、差は点の位置がわずかにずれるだけなので、同じ値を使う。
- * 一致は `tests/e2e/panel-clearance.spec.ts` が見る。
+ * 一致は `tests/e2e/series-panel/panel-clearance.spec.ts` が見る。
  */
 export const DETAIL_CARD_LEFT_EDGE_FROM_RIGHT_PX = 432;
 

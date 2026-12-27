@@ -3,8 +3,8 @@
  * 押せる行にするかと年代の文字は持たず、使う側が持つ。
  */
 
-import { getBarSpan } from "@/lib/map/timeline-bar";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
+import { getBarSpan } from "@/lib/series/timeline-bar";
 
 type TimelineBarProps = {
   series: TimedSeries;

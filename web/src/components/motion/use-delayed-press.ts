@@ -2,7 +2,7 @@
 
 /**
  * 押した後に、押したときの動きが見える間だけ、押した結果の反映を待たせるフックを置く。
- * 動きそのものは持たず、波は `@/components/press-ripple/use-press-ripple` と `PressRipple` が、チップの縮みはチップの部品が持つ。
+ * 動きそのものは持たず、波は `@/components/press-ripple/PressRippleButton` が、チップの縮みはチップの部品が持つ。
  */
 
 import { useEffect, useRef, useState } from "react";

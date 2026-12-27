@@ -2,7 +2,7 @@
  * 自前の関数の戻り値の型に `undefined` を書いたら止める Biome のプラグイン（`biome-plugins/no-undefined-return.grit`）のテストを置く。
  *
  * 本物の `biome.json` とプラグインを一時ディレクトリへ写し、`web/` と同じ相対パスに試料を置いて走らせる。
- * 試料を `web/src` に直に書くと、並行して走る lint と `git ls-files` を見るテストが試料を拾う。
+ * 試料を `web/src` に直に書くと、並行して走る lint と `git ls-files` を見るテストが試料を検査の対象にする。
  */
 
 import { spawnSync } from "node:child_process";

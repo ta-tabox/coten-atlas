@@ -1,15 +1,15 @@
 /**
  * 描いたシートの要素と、画面の大きさを、DOM から読む関数を置く。
- * 読んだ値から段ごとの高さを求める計算は `@/lib/map/sheet-height` が持つ。
+ * 読んだ値から段ごとの高さを求める計算は `@/lib/sheet/sheet-height` が持つ。
  */
 
 import type {
   MeasuredSheetHeights,
   SheetViewport,
-} from "@/lib/map/sheet-height";
+} from "@/lib/sheet/sheet-height";
 
-/** `era` の段の高さを中身の `data-sheet-era-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
-const ERA_END_GAP_PX = 12;
+/** `peek` の段の高さを中身の `data-sheet-peek-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
+const PEEK_END_GAP_PX = 12;
 
 /** いまの画面の高さと、ルート要素の文字の大きさを読んで返す。 */
 export function readSheetViewport(): SheetViewport {
@@ -49,30 +49,30 @@ function getHeightToBottom(sheet: Element, element: Element): number {
 
 /**
  * 描いたシート（`sheet`）を測り、中身で決まる段の高さを返す。
- * `closed` の段は、取っ手の行（`handleRow`）とシートの枠線の高さにする。
- * `era` の段は、中身に `data-sheet-era-end` の要素があれば、その要素の下端に余白を足した高さにし、無ければ `closed` の段に `eraStageRows` の行を足した高さにする。
+ * `collapsed` の段は、取っ手の行（`handleRow`）とシートの枠線の高さにする。
+ * `peek` の段は、中身に `data-sheet-peek-end` の要素があれば、その要素の下端に余白を足した高さにし、無ければ `collapsed` の段に `peekStageRows` の行を足した高さにする。
  */
 export function measureSheetHeights({
   sheet,
   handleRow,
-  eraStageRows,
+  peekStageRows,
 }: {
   sheet: HTMLElement;
   handleRow: HTMLElement;
-  /** `era` の段で取っ手の下に見せる行で、描いていない行は null。 */
-  eraStageRows: readonly (HTMLElement | null)[];
+  /** `peek` の段で取っ手の下に見せる行で、描いていない行は null。 */
+  peekStageRows: readonly (HTMLElement | null)[];
 }): MeasuredSheetHeights {
   const borderPx = sheet.offsetHeight - sheet.clientHeight;
-  const closed = handleRow.offsetHeight + borderPx;
+  const collapsed = handleRow.offsetHeight + borderPx;
 
-  const eraEnd = sheet.querySelector("[data-sheet-era-end]");
-  const era =
-    eraEnd === null
-      ? eraStageRows.reduce(
+  const peekEnd = sheet.querySelector("[data-sheet-peek-end]");
+  const peek =
+    peekEnd === null
+      ? peekStageRows.reduce(
           (height, row) => height + (row?.offsetHeight ?? 0),
-          closed,
+          collapsed,
         )
-      : getHeightToBottom(sheet, eraEnd) + ERA_END_GAP_PX;
+      : getHeightToBottom(sheet, peekEnd) + PEEK_END_GAP_PX;
 
   const contentEnd = sheet.querySelector("[data-sheet-content-end]");
 
@@ -84,5 +84,5 @@ export function measureSheetHeights({
           getHeightToBottom(sheet, contentEnd) + getGapBelowScroll(contentEnd),
         );
 
-  return { closed, era, content };
+  return { collapsed, peek, content };
 }

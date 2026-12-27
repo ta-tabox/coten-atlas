@@ -1,5 +1,5 @@
 /**
- * 見るのは `scripts/e2e.ts` のうちブラウザを立てずに済む、地図の点の画面座標を求める `toScreenPoint` で、Vitest で回す。
+ * 見るのは `scripts/e2e.ts` のうちブラウザを起動せずに済む、地図の点の画面座標を求める `toScreenPoint` で、Vitest で回す。
  * ブラウザが要る側は `tests/e2e/` の spec が持つ。
  */
 

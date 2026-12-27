@@ -11,13 +11,13 @@
 
 import type { ReactNode } from "react";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import ScrollFrame from "@/components/scroll/ScrollFrame";
+import StickyHeader from "@/components/scroll/StickyHeader";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
 import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
-import ScrollFrame from "@/components/shared/ScrollFrame";
-import StickyHeader from "@/components/shared/StickyHeader";
 
 /**
  * 枠（`CollapsiblePanel`）の `aria-labelledby` が参照する、`h2` の id。
@@ -42,7 +42,7 @@ export default function SeriesDetailBody({
 }: SeriesDetailBodyProps) {
   return (
     <>
-      <header className="px-panel-inset pb-2">
+      <header className="px-frame-inset pb-2">
         <div className="flex items-start gap-3">
           <h2
             id={SERIES_DETAIL_TITLE_ID}

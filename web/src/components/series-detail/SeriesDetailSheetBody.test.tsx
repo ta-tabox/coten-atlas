@@ -2,7 +2,7 @@
  * スマホの幅のシートに置いた詳細の中身（`SeriesDetailSheetBody`）の単体テストを置く。
  * 関心は、受け取ったシリーズに応じた表示と、利用者の操作に対する応答と、囲むシートとの連携である。
  *
- * jsdom は配置を計算しないので、実際の配置で決まる見え方は `tests/e2e/mobile-sheet.spec.ts` が検証する。
+ * jsdom は配置を計算しないので、実際の配置で決まる見え方は `tests/e2e/bottom-sheet/mobile-sheet.spec.ts` が検証する。
  */
 
 import {
@@ -17,10 +17,10 @@ import { type ComponentProps, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
-import { DETAIL_SHEET_STAGES, type SheetStage } from "@/lib/map/sheet";
 import type { Episode } from "@/lib/schema/episode";
 import { ERA_END_PRESENT, type EraList } from "@/lib/schema/era";
 import { TIME_RANGE_UNTIMED, type TimedSeries } from "@/lib/schema/series";
+import { DETAIL_SHEET_STAGES, type SheetStage } from "@/lib/sheet/sheet";
 
 const SPARTA: TimedSeries = {
   id: "sparta",
@@ -99,11 +99,11 @@ const DETAIL_PROPS = {
   onDeselect: () => true,
 } satisfies Partial<ComponentProps<typeof SeriesDetailSheetBody>>;
 
-/** `list` の段のシートの枠に入れた詳細を、段を state に持つ親と一緒に描く。 */
+/** `half` の段のシートの枠に入れた詳細を、段を state に持つ親と一緒に描く。 */
 function SheetFixture(
   props: Partial<ComponentProps<typeof SeriesDetailSheetBody>>,
 ) {
-  const [stage, setStage] = useState<SheetStage>("list");
+  const [stage, setStage] = useState<SheetStage>("half");
 
   return (
     <div data-bottom-sheet data-testid="sheet" data-stage={stage}>
@@ -119,7 +119,7 @@ function SheetFixture(
 
 /** 本物の `BottomSheet` に入れた詳細を、段と、シートが動いた後に取る高さを state に持つ親と一緒に描く。 */
 function BottomSheetFixture() {
-  const [stage, setStage] = useState<SheetStage>("list");
+  const [stage, setStage] = useState<SheetStage>("half");
   const [targetHeight, setTargetHeight] = useState(0);
 
   return (
@@ -223,19 +223,25 @@ describe("SeriesDetailSheetBody", () => {
     expect(screen.getByRole("button", { name: "エピソード" })).toBeVisible();
   });
 
-  it("list の段でタブを押すと、選んでいるタブでもシートを full の段へ広げる", () => {
+  it("half の段でタブを押すと、選んでいるタブでもシートを expanded の段へ広げる", () => {
     render(<SheetFixture />);
     fireEvent.click(screen.getByRole("button", { name: "エピソード" }));
 
-    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(screen.getByTestId("sheet")).toHaveAttribute(
+      "data-stage",
+      "expanded",
+    );
   });
 
-  it("list の段でエピソードの行を押すと、シートを full の段へ広げ、広がり終わってから配信のリンクを開く", async () => {
+  it("half の段でエピソードの行を押すと、シートを expanded の段へ広げ、広がり終わってから配信のリンクを開く", async () => {
     const { finish } = renderWithSheetMotion();
 
     fireEvent.click(episodeRow());
 
-    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(screen.getByTestId("sheet")).toHaveAttribute(
+      "data-stage",
+      "expanded",
+    );
     expect(togglePopover).not.toHaveBeenCalled();
 
     await act(async () => finish());
@@ -281,8 +287,8 @@ describe("SeriesDetailSheetBody", () => {
     await waitFor(() => expect(episodeRow()).not.toHaveAttribute("data-open"));
   });
 
-  it("full の段でエピソードの行を押すと、待たずに配信のリンクを開き、スクロールしない", async () => {
-    render(<SheetFixture stage="full" />);
+  it("expanded の段でエピソードの行を押すと、待たずに配信のリンクを開き、スクロールしない", async () => {
+    render(<SheetFixture stage="expanded" />);
     Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
 
     await act(async () => fireEvent.click(episodeRow()));
@@ -299,7 +305,7 @@ describe("SeriesDetailSheetBody", () => {
     const popover = container.querySelector("[data-listen-popover]");
 
     if (popover === null) {
-      throw new Error("配信のリンクの並びが描かれていない");
+      throw new Error("配信のリンクを出す中身が描かれていない");
     }
 
     // jsdom は ToggleEvent を持たない。
@@ -460,11 +466,11 @@ describe("SeriesDetailSheetBody", () => {
 });
 
 describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => {
-  /** 年代と地名と札が占める、区画の上端までの高さ（px）。 */
+  /** 年代と地名とラベルが占める、区画の上端までの高さ（px）。 */
   const HEADER_HEIGHT_PX = 60;
 
-  /** 画面の高さ 800px とルートの文字の大きさ 16px で、`full` の段が取れる最も高い高さ（px）。 */
-  const MAX_FULL_HEIGHT_PX = 712;
+  /** 画面の高さ 800px とルートの文字の大きさ 16px で、`expanded` の段が取れる最も高い高さ（px）。 */
+  const MAX_EXPANDED_HEIGHT_PX = 712;
 
   /**
    * 詳細をシートに入れて描き、中身をすべて見せる高さ（px）が、選んだ区画の名前ごとに `contentHeights` の値になるようにする。
@@ -519,28 +525,31 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
     document.documentElement.style.fontSize = "";
   });
 
-  it("中身が大の段に収まるタブを押すと、シートは中身の高さまで広がり、年代と札を隠すスクロールをしない", () => {
+  it("中身が大の段に収まるタブを押すと、シートは中身の高さまで広がり、年代とラベルを隠すスクロールをしない", () => {
     renderInBottomSheet({ エピソード: 500 });
     pressTab(/エピソード/);
 
-    expect(screen.getByTestId("sheet")).toHaveAttribute("data-stage", "full");
+    expect(screen.getByTestId("sheet")).toHaveAttribute(
+      "data-stage",
+      "expanded",
+    );
     expect(getSheetHeight()).toBe(500);
     expect(getLastScrollTop()).toBe(0);
   });
 
-  it("中身が大の段に収まらないタブを押すと、シートは最も高い高さまで広がり、年代と札を隠す位置までスクロールする", () => {
-    renderInBottomSheet({ エピソード: MAX_FULL_HEIGHT_PX + 1 });
+  it("中身が大の段に収まらないタブを押すと、シートは最も高い高さまで広がり、年代とラベルを隠す位置までスクロールする", () => {
+    renderInBottomSheet({ エピソード: MAX_EXPANDED_HEIGHT_PX + 1 });
     pressTab(/エピソード/);
 
-    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getSheetHeight()).toBe(MAX_EXPANDED_HEIGHT_PX);
     expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
   });
 
-  it("中身の高さが大の段とちょうど同じなら、年代と札を隠すスクロールをしない", () => {
-    renderInBottomSheet({ エピソード: MAX_FULL_HEIGHT_PX });
+  it("中身の高さが大の段とちょうど同じなら、年代とラベルを隠すスクロールをしない", () => {
+    renderInBottomSheet({ エピソード: MAX_EXPANDED_HEIGHT_PX });
     pressTab(/エピソード/);
 
-    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getSheetHeight()).toBe(MAX_EXPANDED_HEIGHT_PX);
     expect(getLastScrollTop()).toBe(0);
   });
 
@@ -554,11 +563,11 @@ describe("SeriesDetailSheetBody の中身の高さとシートの高さ", () => 
 
     pressTab(/同じ時代/);
 
-    expect(getSheetHeight()).toBe(MAX_FULL_HEIGHT_PX);
+    expect(getSheetHeight()).toBe(MAX_EXPANDED_HEIGHT_PX);
     expect(getLastScrollTop()).toBe(HEADER_HEIGHT_PX);
   });
 
-  it("中身が収まるシリーズでエピソードの行を押しても、年代と札を隠すスクロールをしない", async () => {
+  it("中身が収まるシリーズでエピソードの行を押しても、年代とラベルを隠すスクロールをしない", async () => {
     renderInBottomSheet({ エピソード: 500 });
     Object.assign(screen.getByTestId("sheet"), { getAnimations: () => [] });
 

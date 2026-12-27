@@ -1,9 +1,9 @@
 /**
- * 見るのは `scripts/smoke.ts` のうちブラウザを立てずに済む関数で、ここ（L2）で回す。
+ * 見るのは `scripts/smoke.ts` のうちブラウザを起動せずに済む関数で、ここ（L2）で回す。
  * 観測から違反を出す `getViolations`、配信してよいパスを決める `resolveWithinRoot`、管理画面の混入を探す `listAdminPaths` である。
  *
  * ブラウザが要る側は `tests/smoke/` の spec が持つ。
- * 観測層が事故を拾えるかは `observation.spec.ts` の陽性対照が見る。
+ * 観測層が事故を検出できるかは `observation.spec.ts` の陽性対照が見る。
  */
 
 import fs from "node:fs";
@@ -51,9 +51,9 @@ describe("getViolations", () => {
     ]);
   });
 
-  it("canvas が立たなければ違反にする", () => {
+  it("canvas が作られなければ違反にする", () => {
     expect(getViolations({ ...HEALTHY, canvasSize: null }, VIEWPORT)).toEqual([
-      "地図の canvas が立たなかった",
+      "地図の canvas が作られなかった",
     ]);
   });
 
@@ -72,7 +72,7 @@ describe("getViolations", () => {
     expect(getViolations(retina, VIEWPORT)).toEqual([]);
   });
 
-  it("canvas が立たなかったときは寸法の違反を重ねない", () => {
+  it("canvas が作られなかったときは寸法の違反を重ねない", () => {
     const observation = { ...HEALTHY, canvasSize: null };
 
     expect(getViolations(observation, VIEWPORT)).toHaveLength(1);

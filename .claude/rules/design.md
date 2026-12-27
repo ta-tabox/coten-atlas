@@ -14,15 +14,21 @@ UI に当てる規則だけを置き、なぜこの見た目かの決定と経�
   生の値はトークンの定義にだけ現れる
 - トークンの置き場は `web/src/app/globals.css` の `@theme` で、部品は Tailwind のユーティリティの名前（`bg-paper`・`text-ink-muted`・`font-heading`・`rounded-box`）で参照する
 - 足すときは、同じ役割の既存のトークンで表せないことを確かめてから、`@theme` に名前空間（`--color-*`・`--font-*`・`--radius-*`）を付けて 1 行足す
-  色の名前は色相でなく役割（地・罫線・文字・見出し・点・選択）で付ける
+  色の名前は色相でなく役割（地・罫線・文字・見出し・点・選択・操作・フォーカス）で付ける
+- 一つの用途の色だけを変えてもほかの用途の色が変わらないよう、用途が違えば、値が同じ色でも別のトークンにする
+- 二つ以上の用途が同じ値を使う色は、値を `web/src/app/globals.css` の `:root` に `--palette-<色相>` で一度だけ置き、用途のトークンがその変数を参照する
+  `--palette-*` を `@theme` に入れるとユーティリティができて部品が色相の名前で参照できてしまうので、`@theme` の外に置く
+  色相で名前を付けるのは `--palette-*` だけで、`@theme` のトークンは役割で付ける
+- 地図の上で選んでいるシリーズは `--color-selected`（赤）で、画面の操作で選んでいる・開いている状態（タブ・トグル・タグ・`isActive` のボタン）は `--color-active`（青）で示し、互いに代用しない
+  エピソードの行は、配信のリンクを開いている間もホバーと同じ見た目にするので、`--color-active` でなく `--color-action`・`--color-action-fill` を使う
 - 地図の円と輪の色のトークン（`--color-dot`・`--color-dot-mid`・`--color-dot-faint`・`--color-selected`）を変えるときは、`web/src/lib/map/layers/shared.ts` の `MAP_COLORS` も同じ値に直す
   一致は `web/tests/map-colors.test.ts` が見る
 
 ## レイアウト
 
 - 余白の単位は `--spacing`（0.25rem）で、`p-3`・`gap-1.5` のように単位の倍数で書く
-- 一覧パネル・詳細カード・一覧と詳細のシートに置く中身は、左右の端を枠の端から `--spacing-panel-inset` の位置に揃え、余白を `px-panel-inset` で付ける
-  縦にスクロールする中身は、余白で空けると、スクロールバーが場所を取る端末で右の端がスクロールバーの幅だけ内側へずれるので、`px-panel-inset` を付けずに `ScrollFrame` に入れて `scroll-frame-inset` を付ける
+- 一覧パネル・詳細カード・一覧と詳細のシートに置く中身は、左右の端を枠の端から `--spacing-frame-inset` の位置に揃え、余白を `px-frame-inset` で付ける
+  縦にスクロールする中身は、余白で空けると、スクロールバーが場所を取る端末で右の端がスクロールバーの幅だけ内側へずれるので、`px-frame-inset` を付けずに `ScrollFrame` に入れて `scroll-frame-inset` を付ける
 - `scroll-frame-inset` を付けた枠は、スクロールバーが場所を取る端末で、中身の右の端のすぐ外を切り取る
   カードと行の外側に描いた線は欠けるので、フォーカスの線は内側に描き（`focus-visible:-outline-offset-2`）、ホバーは枠か地の色の変化で示す
 - ブレークポイントは Tailwind の既定（`sm` 40rem・`md` 48rem・`lg` 64rem）を使い、独自の値を足さない
@@ -41,6 +47,18 @@ UI に当てる規則だけを置き、なぜこの見た目かの決定と経�
 - className の並びを定数に持たない
   同じ並びを名指したくなったら、それはその要素を部品として切り出す合図
 - ユーティリティクラスの並びが一行で読めない長さになったら、CSS へ移す
+- CSS の置き場は、使う部品の数と、規則が指す要素で次の表から選ぶ
+  部品の隣の CSS は、部品と同じ名前（`BottomSheet.css`）にし、`globals.css` から `@import` する
+  二つの部品がそれぞれ状態を決める `data-*` の規則は、どちらか一方の隣に置き、もう一方の部品の冒頭コメントで置き場を指す
+  部品の `.tsx` から `import` すると、`@utility` も `@apply` も解決されない別の CSS になる
+
+  | 書くもの | 置き場 |
+  |---|---|
+  | トークン | `web/src/app/globals.css` |
+  | 二つ以上の部品が className で使う `@utility` | `web/src/app/globals.css` |
+  | MapLibre が描く要素の規則 | `web/src/app/globals.css` |
+  | 一つの部品だけが使う `@utility`・`@custom-variant`・`data-*` の規則 | その部品の隣の CSS |
+  | 二つの部品が使う `data-*` の規則 | 動きや状態を決める部品の隣の CSS |
 - 公開画面の部品は `web/src/components/<画面の要素>/` に置き、管理画面の部品は `web/src/components/admin/` に置く
   ファイル名は部品の名前の PascalCase（`SeriesPanelItem.tsx`）にし、テストは隣に `<名前>.test.tsx` で置く
 
@@ -78,7 +96,7 @@ UI に当てる規則だけを置き、なぜこの見た目かの決定と経�
   | 地図の覆い | 地図の全体を覆う層 | `--z-map-cover` |
   | 部品 | 地図の上に重ねる操作と知らせ | `--z-panel` |
   | ヘッダー | 画面の上端のヘッダー | `--z-header` |
-- 押すと画面の中の何かが変わるボタンは、文字の付いたものもアイコンだけのものも `web/src/components/shared/Button.tsx` で描き、`className` に地・枠・角・高さ・文字の大きさを書かない
+- 押すと画面の中の何かが変わるボタンは、文字の付いたものもアイコンだけのものも `web/src/components/button/Button.tsx` で描き、`className` に地・枠・角・高さ・文字の大きさを書かない
   種類と大きさは次の表から選ぶ
 
   | 種類（`variant`） | 見た目 | 使う操作 |

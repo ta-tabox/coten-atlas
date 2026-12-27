@@ -2,11 +2,11 @@
 
 /**
  * 関連するシリーズを、押せるボタンの並びで描く部品を置く。
- * どのシリーズを並べるかは決めず、`@/lib/map/related-series` の `getRelatedSeries` が選んだ結果を受け取る。
+ * どのシリーズを並べるかは決めず、`@/lib/series/related-series` の `getRelatedSeries` が選んだ結果を受け取る。
  */
 
 import RelatedSeriesItem from "@/components/series-detail/RelatedSeriesItem";
-import type { RelatedSeries } from "@/lib/map/related-series";
+import type { RelatedSeries } from "@/lib/series/related-series";
 
 type RelatedSeriesListProps = {
   /** 近い順に並べた関連するシリーズ。 */

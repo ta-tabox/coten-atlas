@@ -1,7 +1,7 @@
 /**
  * 年代と地名の行（`SeriesPeriodPlace`）が、シリーズの注釈と補足の欄から何を出すかの単体テストを置く。
  * シリーズを替えたときに注釈が閉じることは、`key` を渡す側のテストが見る。
- * jsdom は `popover` を開閉しないので、押して開くことと閉じることと位置は `tests/e2e/time-range-note.spec.ts` が見る。
+ * jsdom は `popover` を開閉しないので、押して開くことと閉じることと位置は `tests/e2e/series-detail/time-range-note.spec.ts` が見る。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";

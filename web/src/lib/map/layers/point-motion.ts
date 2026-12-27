@@ -6,12 +6,12 @@
  * 時間とイージングの値は持たず、`@/lib/motion/tokens` の `MOTION_TOKENS` が持つ。
  */
 
-import { getCubicBezier } from "@/lib/map/cubic-bezier";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import {
   SERIES_CIRCLE_LAYER,
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
+import { getCubicBezier } from "@/lib/motion/cubic-bezier";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import { clampUnit } from "@/lib/unit-interval";
 

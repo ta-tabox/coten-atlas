@@ -57,7 +57,7 @@ describe("locusCollectionSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("位置なしの印を id に名乗る事物を落とす", () => {
+  it("位置なしの印を id に持つ事物を拒否する", () => {
     const result = locusCollectionSchema.safeParse(
       collectionOf(locusWith({ id: ANCHOR_UNLOCATED })),
     );

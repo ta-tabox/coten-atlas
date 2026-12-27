@@ -24,7 +24,7 @@ import {
 /**
  * シードの現物。
  * `catalog/` はリポジトリのルート直下で `web/` の外にあり、`tsconfig.json` の別名は `web/` の中しか解決しないので、辿る手は相対パスしか無い。
- * 段数を数え間違えても型では赤くならないため、隣の `catalog.test.ts` と同じ深さに置いて同じパスの形にしてある。
+ * 段数を数え間違えても型検査は失敗しないため、隣の `catalog.test.ts` と同じ深さに置いて同じパスの形にしてある。
  */
 const SERIES_FILE = fileURLToPath(
   new URL("../../catalog/series.json", import.meta.url),

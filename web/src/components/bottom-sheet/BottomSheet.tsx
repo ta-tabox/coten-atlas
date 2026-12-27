@@ -8,13 +8,13 @@
  * ┌───────────────────────────────┐
  * │              ───              │  取っ手
  * ├───────────────────────────────┤
- * │ modeSwitch     lowStageAction │  見出し（右端は `era` の段まで。era スライダーを隠した `list`・`full` の段では、出し直すボタン）
+ * │ modeSwitch     lowStageAction │  見出し（右端は `peek` の段まで。era スライダーを隠した `half`・`expanded` の段では、出し直すボタン）
  * ├───────────────────────────────┤
- * │ eraSlider                     │  `era` の段から
+ * │ eraSlider                     │  `peek` の段から
  * ├───────────────────────────────┤
- * │ tagFilter                     │  `list` の段から
+ * │ tagFilter                     │  `half` の段から
  * ├───────────────────────────────┤
- * │ children                      │  `list` の段から（`eraSlider` が null なら `era` の段から）
+ * │ children                      │  `half` の段から（`eraSlider` が null なら `peek` の段から）
  * └───────────────────────────────┘
  * ```
  *
@@ -36,27 +36,31 @@ import {
   useSheetSwapHeight,
 } from "@/components/bottom-sheet/SheetSwap";
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
+import Button from "@/components/button/Button";
 import HistoryIcon from "@/components/icons/HistoryIcon";
-import Button from "@/components/shared/Button";
 import {
   MeasureSheetContext,
   useSheetHeight,
 } from "@/components/sheet-height/use-sheet-height";
-import { nextSheetStage, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import {
+  nextSheetStage,
+  SHEET_STAGE,
+  type SheetStage,
+} from "@/lib/sheet/sheet";
 
-/** シートの見出しの行の下へ出す era スライダーと、`list` と `full` の段でスライダーを隠す・出し直す設定。 */
+/** シートの見出しの行の下へ出す era スライダーと、`half` と `expanded` の段でスライダーを隠す・出し直す設定。 */
 export type BottomSheetEraSlider = {
   slider: ReactNode;
-  /** `list` と `full` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
+  /** `half` と `expanded` の段で era スライダーを隠しているとき、出し直すボタンに表示する、カレントウィンドウの年の範囲の文字。 */
   windowLabel: string;
   /**
-   * `list` と `full` の段で era スライダーを出すか。
-   * `era` の段では常に出し、`closed` の段では出さない。
+   * `half` と `expanded` の段で era スライダーを出すか。
+   * `peek` の段では常に出し、`collapsed` の段では出さない。
    */
   isShown: boolean;
   onShownChange: (isShown: boolean) => void;
   /**
-   * `list` と `full` の段で era スライダーを隠しているときに、見出しの行の右端へスライダーを出し直すボタンを出すか。
+   * `half` と `expanded` の段で era スライダーを隠しているときに、見出しの行の右端へスライダーを出し直すボタンを出すか。
    * 中身の側が出し直すボタンを持つときは false にする。
    */
   hasRestoreButton: boolean;
@@ -72,23 +76,23 @@ type BottomSheetProps = {
   /** シートの `data-testid` で、一覧と詳細のシートをテストが見分ける。 */
   testId: string;
   /**
-   * 取っ手の行の下の見出しの行の左端に、`closed` 以外の段で出す、一覧の区画を切り替える部品。
+   * 取っ手の行の下の見出しの行の左端に、`collapsed` 以外の段で出す、一覧の区画を切り替える部品。
    * null なら置かない。
    */
   modeSwitch: ReactNode;
   /**
-   * `era` 以下の段で、見出しの行の右端に `modeSwitch` と並べて出すボタン。
+   * `peek` 以下の段で、見出しの行の右端に `modeSwitch` と並べて出すボタン。
    * 省けば置かない。
    */
   lowStageAction?: ReactNode;
   /**
-   * `era` の段と、`list` と `full` の段で出す設定のときに、取っ手の下へ出す era スライダー。
-   * null なら `era` の段の高さを、`children` の中の `data-sheet-era-end` の要素の下端までにする。
+   * `peek` の段と、`half` と `expanded` の段で出す設定のときに、取っ手の下へ出す era スライダー。
+   * null なら `peek` の段の高さを、`children` の中の `data-sheet-peek-end` の要素の下端までにする。
    */
   eraSlider: BottomSheetEraSlider | null;
   /**
-   * `list` と `full` の段で、era スライダーと `children` の間に出す、タグの絞り込みの行。
-   * `era` の段の高さには含めない。
+   * `half` と `expanded` の段で、era スライダーと `children` の間に出す、タグの絞り込みの区画。
+   * `peek` の段の高さには含めない。
    * 省けば置かない。
    */
   tagFilter?: ReactNode;
@@ -97,7 +101,7 @@ type BottomSheetProps = {
    * 高さの動きの途中の値ではなく、動き終わった後の値を渡す。
    */
   onTargetHeightChange: (height: number) => void;
-  /** 末尾に `data-sheet-content-end` の要素を置くと、中身が短いときに、`full` の段の高さを中身に合わせて低くする。 */
+  /** 末尾に `data-sheet-content-end` の要素を置くと、中身が短いときに、`expanded` の段の高さを中身に合わせて低くする。 */
   children: ReactNode;
 };
 
@@ -141,13 +145,15 @@ export default function BottomSheet({
   // 動かすと、最初の描画で高さ 0 から伸びる。
   const [isAnimated, setIsAnimated] = useState(false);
 
-  const isListStage = stage === SHEET_STAGE.list || stage === SHEET_STAGE.full;
+  const isHalfOrExpandedStage =
+    stage === SHEET_STAGE.half || stage === SHEET_STAGE.expanded;
 
-  // era スライダーを置かないシートは、`era` の段でも中身の頭を見せる。
+  // era スライダーを置かないシートは、`peek` の段でも中身の頭を見せる。
   const isListShown =
-    isListStage || (eraSlider === null && stage === SHEET_STAGE.era);
-  const isEraSliderHidden = isListStage && !(eraSlider?.isShown ?? false);
-  const isEraShown = stage !== SHEET_STAGE.closed && !isEraSliderHidden;
+    isHalfOrExpandedStage || (eraSlider === null && stage === SHEET_STAGE.peek);
+  const isEraSliderHidden =
+    isHalfOrExpandedStage && !(eraSlider?.isShown ?? false);
+  const isEraShown = stage !== SHEET_STAGE.collapsed && !isEraSliderHidden;
 
   useEffect(() => setIsAnimated(true), []);
 
@@ -193,7 +199,7 @@ export default function BottomSheet({
     onStageChange,
   });
 
-  /** `list` と `full` の段で era スライダーを隠している間だけ、見出しの行の右端に出る、スライダーを出し直すボタン。 */
+  /** `half` と `expanded` の段で era スライダーを隠している間だけ、見出しの行の右端に出る、スライダーを出し直すボタン。 */
   const restoreEraSliderButton = isEraSliderHidden &&
     eraSlider?.hasRestoreButton && (
       <Button
@@ -231,14 +237,14 @@ export default function BottomSheet({
         <button
           ref={handleButtonRef}
           type="button"
-          aria-expanded={stage !== SHEET_STAGE.closed}
+          aria-expanded={stage !== SHEET_STAGE.collapsed}
           aria-controls={bodyId}
           onClick={(event) => {
             if (event.detail === 0) {
               onStageChange(nextSheetStage(stage, stages));
             }
           }}
-          className="flex h-5 w-full items-start justify-center px-4 pt-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+          className="flex h-5 w-full items-start justify-center px-4 pt-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         >
           <span aria-hidden="true" className="h-1 w-10 rounded-full bg-rule" />
           <span className="sr-only">{label}</span>
@@ -251,11 +257,11 @@ export default function BottomSheet({
       {(modeSwitch !== null || restoreEraSliderButton) && (
         <div
           ref={headingRowRef}
-          inert={stage === SHEET_STAGE.closed}
-          className="flex min-h-9.5 flex-none items-center justify-between gap-1.5 px-panel-inset pb-2"
+          inert={stage === SHEET_STAGE.collapsed}
+          className="flex min-h-9.5 flex-none items-center justify-between gap-1.5 px-frame-inset pb-2"
         >
           {modeSwitch}
-          {!isListStage && lowStageAction && (
+          {!isHalfOrExpandedStage && lowStageAction && (
             <div className="animate-panel-in motion-reduce:animate-none">
               {lowStageAction}
             </div>
@@ -264,8 +270,8 @@ export default function BottomSheet({
         </div>
       )}
 
-      {/* `list` と `full` の段で隠す設定のときは、領域の高さを 0 にする。
-          `closed` の段は 0 にせず、シートの高さが隠す。 */}
+      {/* `half` と `expanded` の段で隠す設定のときは、領域の高さを 0 にする。
+          `collapsed` の段は 0 にせず、シートの高さが隠す。 */}
       {eraSlider !== null && (
         <div
           data-sheet-era
@@ -276,7 +282,7 @@ export default function BottomSheet({
             <div
               ref={eraContentRef}
               data-sheet-horizontal
-              className="px-panel-inset pb-3"
+              className="px-frame-inset pb-3"
             >
               {eraSlider.slider}
             </div>
@@ -284,7 +290,7 @@ export default function BottomSheet({
         </div>
       )}
 
-      {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定で、タグの行と中身の領域の両方に付ける。 */}
+      {/* touch-pan-y は、シートの上のピンチでページが拡大されないよう、縦のスクロール以外のタッチの動作を外す指定で、タグの絞り込みの区画と中身の領域の両方に付ける。 */}
       {tagFilter !== undefined && (
         <div
           data-sheet-tag-filter
