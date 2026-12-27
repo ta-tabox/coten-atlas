@@ -5,11 +5,12 @@
  *
  * 選んだタグを保持しない。
  * 選んだタグは props で受け取り、押したタグを足し引きした選択は `onSelectedTagsChange` で返す。
- * 並べるタグを数えるのは `@/lib/map/tag-filter` である。
+ * 並べるタグを数えるのは `@/lib/series/tag-filter` である。
  */
 
-import { useReorderMotion } from "@/components/motion/use-reorder-motion";
-import { getToggledTags, type PanelTag } from "@/lib/map/tag-filter";
+import ReorderList from "@/components/motion/reorder/ReorderList";
+import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
+import { getToggledTags, type PanelTag } from "@/lib/series/tag-filter";
 
 type SeriesPanelTagFilterProps = {
   /**
@@ -35,8 +36,6 @@ export default function SeriesPanelTagFilter({
   selectedTags,
   onSelectedTagsChange,
 }: SeriesPanelTagFilterProps) {
-  const listRef = useReorderMotion<HTMLUListElement>();
-
   if (tags.length === 0) {
     return (
       <p className="text-[0.85rem] text-ink-muted">並べるタグはありません。</p>
@@ -44,8 +43,7 @@ export default function SeriesPanelTagFilter({
   }
 
   return (
-    <ul
-      ref={listRef}
+    <ReorderList
       aria-label="タグで絞り込む"
       className="flex flex-wrap gap-1.5 whitespace-nowrap"
     >
@@ -53,7 +51,7 @@ export default function SeriesPanelTagFilter({
         const isSelected = selectedTags.includes(tag);
 
         return (
-          <li key={tag} data-reorder-key={tag} className="flex-none">
+          <ReorderListItem key={tag} itemKey={tag} className="flex-none">
             {/* 選択中のタグを、色だけでなく色以外の見た目でも示す。 */}
             <button
               type="button"
@@ -61,13 +59,13 @@ export default function SeriesPanelTagFilter({
                 onSelectedTagsChange(getToggledTags(selectedTags, tag))
               }
               aria-pressed={isSelected}
-              className={`rounded-full border px-2.5 py-0.5 text-[0.8rem] transition-transform duration-200 ease-tap active:scale-92 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isSelected ? "border-point bg-point font-bold text-paper" : "border-rule bg-paper"}`}
+              className={`rounded-full border px-2.5 py-0.5 text-[0.8rem] transition-transform duration-200 ease-tap active:scale-92 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${isSelected ? "border-active bg-active font-bold text-paper" : "border-rule bg-paper"}`}
             >
               {tag}
             </button>
-          </li>
+          </ReorderListItem>
         );
       })}
-    </ul>
+    </ReorderList>
   );
 }

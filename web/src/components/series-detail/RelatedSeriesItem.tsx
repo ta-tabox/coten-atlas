@@ -9,8 +9,8 @@ import { Fragment } from "react";
 import SeriesCard from "@/components/series/SeriesCard";
 import SeriesTag from "@/components/series/SeriesTag";
 import { formatTimeRange } from "@/lib/format";
-import type { RelatedSeries } from "@/lib/map/related-series";
 import { TIME_RANGE_UNTIMED } from "@/lib/schema/series";
+import type { RelatedSeries } from "@/lib/series/related-series";
 
 type RelatedSeriesItemProps = {
   related: RelatedSeries;

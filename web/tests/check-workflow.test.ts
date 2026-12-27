@@ -1,7 +1,7 @@
 /**
  * CI の Check（`.github/workflows/check.yml`）が、Playwright の project を漏れなく回すことのテストを置く。
  *
- * CI は project を名指しして分けるので、`playwright.config.ts` に端末を足して `check.yml` へ足し忘れると、足した端末の検査が走らないまま緑になる。
+ * CI は project を名指しして分けるので、`playwright.config.ts` に端末を足して `check.yml` へ足し忘れると、足した端末の検査が走らないまま成功する。
  */
 
 import { readFileSync } from "node:fs";

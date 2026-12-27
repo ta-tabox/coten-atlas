@@ -54,7 +54,10 @@ function getLocus(
 }
 
 /** `id` のシリーズを、`timeRange` の年で 1 件作る。 */
-function getSeries(id: string, timeRange: Series["timeRange"]): Series {
+function getSeries<TimeRange extends Series["timeRange"]>(
+  id: string,
+  timeRange: TimeRange,
+): Series & { timeRange: TimeRange } {
   return {
     id,
     title: id,
@@ -190,8 +193,7 @@ describe("selectionCircleLayerIn", () => {
         getLocus("contemporary", 150, 250),
         getLocus("apart", 150, 200),
       ),
-      selectedSeries: SELECTED,
-      contemporarySeries: [CONTEMPORARY],
+      selection: { series: SELECTED, contemporarySeries: [CONTEMPORARY] },
     });
 
     expect(layer.filter).toEqual([
@@ -205,8 +207,10 @@ describe("selectionCircleLayerIn", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(getLocus("okane", 120, 140), getLocus("other", 120, 140)),
-      selectedSeries: getSeries("okane", TIME_RANGE_UNTIMED),
-      contemporarySeries: [getSeries("other", { start: 120, end: 140 })],
+      selection: {
+        series: getSeries("okane", TIME_RANGE_UNTIMED),
+        contemporarySeries: [getSeries("other", { start: 120, end: 140 })],
+      },
     });
 
     expect(layer.filter).toEqual(["in", ["get", "id"], ["literal", []]]);
@@ -219,8 +223,7 @@ describe("selectionCircleLayerIn", () => {
         getLocus("selected", 120, 140),
         getLocus("contemporary", 190, 300),
       ),
-      selectedSeries: SELECTED,
-      contemporarySeries: [CONTEMPORARY],
+      selection: { series: SELECTED, contemporarySeries: [CONTEMPORARY] },
     });
 
     expect(layer.paint?.["circle-color"]).toEqual([
@@ -238,8 +241,7 @@ describe("selectionCircleLayerIn", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(),
-      selectedSeries: SELECTED,
-      contemporarySeries: [CONTEMPORARY],
+      selection: { series: SELECTED, contemporarySeries: [CONTEMPORARY] },
     });
     const width = layer.paint?.["circle-stroke-width"];
 
@@ -261,8 +263,7 @@ describe("selectionCircleLayerIn", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci,
-      selectedSeries: null,
-      contemporarySeries: [],
+      selection: null,
     });
 
     expect(layer).toEqual(seriesCircleLayerIn(WINDOW, loci));
@@ -272,8 +273,7 @@ describe("selectionCircleLayerIn", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(),
-      selectedSeries: SELECTED,
-      contemporarySeries: [],
+      selection: { series: SELECTED, contemporarySeries: [] },
     });
 
     expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
@@ -283,8 +283,7 @@ describe("selectionCircleLayerIn", () => {
     const layer = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(getLocus("selected", 120, 140)),
-      selectedSeries: SELECTED,
-      contemporarySeries: [CONTEMPORARY],
+      selection: { series: SELECTED, contemporarySeries: [CONTEMPORARY] },
     });
 
     expect(layer.paint?.["circle-radius"]).toEqual(
@@ -309,8 +308,7 @@ describe("selectionCircleLayerIn の描く順", () => {
         getLocus("selected", 120, 140),
         getLocus("contemporary", 150, 250),
       ),
-      selectedSeries: SELECTED,
-      contemporarySeries: [CONTEMPORARY],
+      selection: { series: SELECTED, contemporarySeries: [CONTEMPORARY] },
     });
 
     expect(core.layout?.["circle-sort-key"]).toEqual([
@@ -327,8 +325,7 @@ describe("selectionCircleLayerIn の描く順", () => {
     const core = selectionCircleLayerIn({
       currentWindow: WINDOW,
       loci: lociOf(getLocus("selected", 120, 140)),
-      selectedSeries: null,
-      contemporarySeries: [],
+      selection: null,
     });
 
     expect(core.layout).toBeUndefined();
@@ -381,8 +378,7 @@ describe("getUnderlayLayer", () => {
         getLocus("contemporary", 150, 250),
         getLocus("apart", 150, 200),
       ),
-      selectedSeries: SELECTED,
-      contemporarySeries: [CONTEMPORARY],
+      selection: { series: SELECTED, contemporarySeries: [CONTEMPORARY] },
     });
 
     const underlay = getUnderlayLayer(core);

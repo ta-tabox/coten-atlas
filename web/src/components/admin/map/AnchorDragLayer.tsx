@@ -213,7 +213,7 @@ export default function AnchorDragLayer({
             MAP_COLORS.dot,
           ],
           "circle-stroke-width": 1.5,
-          "circle-stroke-color": "#ffffff",
+          "circle-stroke-color": MAP_COLORS.paper,
         }}
       />
     </Source>

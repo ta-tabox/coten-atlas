@@ -6,18 +6,22 @@
 import { type EpisodesState, getSeriesEpisodesState } from "@/lib/episodes";
 import type { EraScale } from "@/lib/era/scale";
 import type { CurrentWindow } from "@/lib/era/window";
+import { getPlaceName, type MapLocusCollection } from "@/lib/map/loci";
+import type { Series, SeriesList } from "@/lib/schema/series";
 import {
   type ContemporarySeriesValues,
   getAdjacentSeries,
-} from "@/lib/map/contemporary-series";
-import { getPlaceName, type MapLocusCollection } from "@/lib/map/loci";
-import { getRelatedSeries, type RelatedSeries } from "@/lib/map/related-series";
-import type { PanelTag } from "@/lib/map/tag-filter";
-import type { Series, SeriesList, TimedSeries } from "@/lib/schema/series";
+  type SeriesSelection,
+} from "@/lib/series/contemporary-series";
+import {
+  getRelatedSeries,
+  type RelatedSeries,
+} from "@/lib/series/related-series";
+import type { PanelTag } from "@/lib/series/tag-filter";
 
 /** 一覧パネルとシートの一覧に並べる、シリーズの区画とタグの絞り込み。 */
 export type SeriesListValues = {
-  /** `listSelectionPanelSeries` が並べた、地図に出ているシリーズ。 */
+  /** `listSeriesOnMap` が並べた、地図に出ているシリーズ。 */
   seriesOnMap: Series[];
   /** `listCrossThemeSeries` が返した、位置なしのシリーズで、選択が無ければ `selectedTags` で絞ったもの。 */
   crossThemeSeries: Series[];
@@ -69,25 +73,25 @@ export type EraSliderValues = EraScale & {
 };
 
 /**
- * 選択中のシリーズ（`selectedSeries`）の地名・エピソード・関連するシリーズ・前後で最も近いシリーズを、事物（`loci`）・シリーズの全件（`seriesList`）・エピソードの取得の状態（`episodes`）から求め、年が重なるシリーズ（`contemporarySeries`）を添えて返す。
- * 選択が無ければ null を返す。
+ * 選択中のシリーズ（`selection.series`）の地名・エピソード・関連するシリーズ・前後で最も近いシリーズを、事物（`loci`）・シリーズの全件（`seriesList`）・エピソードの取得の状態（`episodes`）から求め、年が重なるシリーズ（`selection.contemporarySeries`）を添えて返す。
+ * `selection` が null なら null を返す。
  */
 export function getSeriesDetailValues({
   loci,
   seriesList,
   episodes,
-  selectedSeries,
-  contemporarySeries,
+  selection,
 }: {
   loci: MapLocusCollection;
   seriesList: SeriesList;
   episodes: EpisodesState;
-  selectedSeries: Series | null;
-  contemporarySeries: TimedSeries[];
+  selection: SeriesSelection | null;
 }): (SeriesDetailValues & ContemporarySeriesValues) | null {
-  if (selectedSeries === null) {
+  if (selection === null) {
     return null;
   }
+
+  const { series: selectedSeries, contemporarySeries } = selection;
 
   return {
     series: selectedSeries,

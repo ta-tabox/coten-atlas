@@ -4,9 +4,9 @@
  */
 
 import TimelineHoverBand from "@/components/contemporary-series/TimelineHoverBand";
-import CrossFade from "@/components/motion/CrossFade";
-import { listYearTicks } from "@/lib/map/timeline-bar";
+import CrossFade from "@/components/motion/presence/CrossFade";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
+import { listYearTicks } from "@/lib/series/timeline-bar";
 
 type TimelineGridProps = {
   /** 期間を左端から右端までに当てるシリーズ。 */

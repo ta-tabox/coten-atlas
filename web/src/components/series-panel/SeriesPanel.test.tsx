@@ -1,6 +1,6 @@
 /**
  * 検証するのは、props のシリーズとタグがパネルのどこに並ぶかと、パネル全体の開閉である。
- * 区画 1 つの表示は `SeriesPanelSection.test.tsx`、タグの絞り込みの表示は `SeriesPanelTagFilter.test.tsx`、シリーズ 1 件の表示は `SeriesPanelItem.test.tsx`、props に何を渡すかを決める配線は `MapCanvas.test.tsx` が検証する。
+ * 区画 1 つの表示は `SeriesPanelSection.test.tsx`、タグの絞り込みの表示は `SeriesPanelTagFilter.test.tsx`、シリーズ 1 件の表示は `SeriesPanelItem.test.tsx`、props に何を渡すかを決める配線は `DesktopMapOverlays.test.tsx` と `MapCanvas.test.tsx` が検証する。
  */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -8,13 +8,13 @@ import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PRESS_WAIT_MS } from "@/components/motion/use-delayed-press";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
-import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 import {
   ANCHOR_UNLOCATED,
   type Series,
   TIME_RANGE_UNTIMED,
   type TimedSeries,
 } from "@/lib/schema/series";
+import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 const SPARTA: TimedSeries = {
   id: "sparta",

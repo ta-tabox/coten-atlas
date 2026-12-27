@@ -2,16 +2,16 @@
  * 静的成果物が自足しているかを見る検査（L4）。
  *
  * `next build` が吐いた `out/` を BASE_PATH 込みで配信し、ヘッドレスの Chromium で開いて、同一オリジンへの 4xx / 5xx・実行時エラー・地図の canvas の寸法の三点だけを見る。
- * ブラウザを立てる前に、`next dev` でだけ立つ管理画面が `out/` に混ざっていないかも見る。
+ * ブラウザを起動する前に、`next dev` でだけ配信される管理画面が `out/` に混ざっていないかも見る。
  * L2 は jsdom に WebGL が無いので地図を描けず、L3 はビルドの成否しか見ないので、「ビルドは通るがアセットへ到達できない」形はここでしか捕まらない。
  *
  * **地図の絵が正しいかは見ない**。
  * それは人間の目視が持つ。
  * 外部（タイル・グリフ・スプライト）へは出さず、スタイルだけを合成のもので返す。
- * 実タイルを取得すると、テストが外部の可用性で赤くなる（docs/HARNESS.md「6. 意図的にやらないこと」）。
+ * 実タイルを取得すると、テストが外部の可用性で失敗する（docs/HARNESS.md「6. 意図的にやらないこと」）。
  *
- * 判定に canvas の寸法を入れているのは、CSS で高さが 0 になる失敗に効かせるため。
- * worker が 404 になる形は寸法では捕まらない（壊れていても viewport 大で立つ）ので、そちらは 4xx が見る。
+ * 判定に canvas の寸法を入れているのは、CSS で高さが 0 になる失敗を検出するため。
+ * worker が 404 になる形は寸法では検出できない（壊れていても canvas は viewport 大で作られる）ので、そちらは 4xx が見る。
  *
  * ここが持つのは機構だけで、判定を回すのは `tests/smoke/` の spec である。
  * 配信物を開く `openExport` と `getViewport` は、操作と配置を見る E2E（`scripts/e2e.ts` と `tests/e2e/`）も使う。
@@ -108,7 +108,7 @@ const TILE_SERVER_PATTERN = "**://tiles.openfreemap.org/**";
  * page が実際に使っている viewport を出す。
  * 設定されていなければ投げる。
  *
- * 判定は canvas がこの寸法で立ったかを見るので、既定値で埋めると寸法の検査が黙って無効になる。
+ * 判定は canvas がこの寸法で作られたかを見るので、既定値で埋めると寸法の検査がエラーを出さずに無効になる。
  */
 export function getViewport(page: Page): Viewport {
   const viewport = page.viewportSize();
@@ -122,7 +122,7 @@ export function getViewport(page: Page): Viewport {
 
 /**
  * 観測から違反の一覧を出す。
- * 空なら緑。
+ * 空なら成功。
  */
 export function getViolations(
   observation: PageObservation,
@@ -141,7 +141,7 @@ export function getViolations(
   }
 
   if (observation.canvasSize === null) {
-    violations.push("地図の canvas が立たなかった");
+    violations.push("地図の canvas が作られなかった");
 
     return violations;
   }
@@ -162,7 +162,7 @@ export function getViolations(
  * 復号できない文字列は投げずに null を返す。
  *
  * `decodeURIComponent` は `%` 単体のような壊れた percent encoding で URIError を投げる。
- * リクエストハンドラの中で投げるとスモークが応答を返さないままプロセスごと落ち、`pnpm check` が緑でも赤でもない形で終わる。
+ * リクエストハンドラの中で投げるとスモークが応答を返さないままプロセスごと落ち、`pnpm check` が成功でも失敗でもない形で終わる。
  */
 function decodePathname(pathname: string): string | null {
   try {
@@ -196,7 +196,7 @@ export function resolveWithinRoot(root: string, url: string): string | null {
   const relative = decoded.slice(BASE_PATH.length) || "/";
 
   // 先頭へ `.` を足して相対パスへ変換する。
-  // `/etc/passwd` のような絶対パスをそのまま渡すと、path.resolve は rootDir を捨ててそちらを返す。
+  // `/etc/passwd` のような絶対パスをそのまま渡すと、path.resolve は rootDir を無視してそちらを返す。
   const resolved = path.resolve(rootDir, `.${relative}`);
 
   // 区切り文字まで含めて前方一致を見る。
@@ -210,7 +210,7 @@ export function resolveWithinRoot(root: string, url: string): string | null {
 }
 
 /**
- * `root`（`out/` の実体）を BASE_PATH の下へ配信するサーバを立て、待ち受けが始まった時点でそのサーバを返す。
+ * `root`（`out/` の実体）を BASE_PATH の下へ配信するサーバを起動し、待ち受けが始まった時点でそのサーバを返す。
  * ポートは OS が選んだ空きポートで、番号は `getPort` で取得する。
  * サーバは呼び手が閉じるまで動き続け、ページが要求する HTML・JS・CSS・worker を何度でも返す。
  *
@@ -352,7 +352,7 @@ export async function observe(
  * 静的成果物の置き場（`root`）の下で、名前に `admin` を含むファイルとディレクトリを、`root` からの相対パスの昇順で返す。
  * 無ければ空配列を返す。
  *
- * 管理画面は `next dev` でだけ立つ（拡張子の扱いは `next.config.ts` が正）ので、ここに何か返れば開発サーバ用のページか API が公開の成果物に入っている。
+ * 管理画面は `next dev` でだけ配信される（拡張子の扱いは `next.config.ts` が正）ので、ここに何か返れば開発サーバ用のページか API が公開の成果物に入っている。
  */
 export function listAdminPaths(root: string): string[] {
   return fs

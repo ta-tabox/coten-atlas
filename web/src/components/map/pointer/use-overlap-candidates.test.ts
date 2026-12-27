@@ -197,7 +197,7 @@ describe("useOverlapCandidates", () => {
     expect(result.current.view).toBeNull();
   });
 
-  it("タッチの入力では、押した位置の周り 44px 四方を調べ、点の中心から 20px 離れた点も拾う", () => {
+  it("タッチの入力では、押した位置の周り 44px 四方を調べ、点の中心から 20px 離れた点も検出する", () => {
     queryRenderedFeatures.mockReturnValue([featureAt("sparta", 20, 0)]);
     const { result } = renderOverlapHook();
     let seriesIds: string[] = [];

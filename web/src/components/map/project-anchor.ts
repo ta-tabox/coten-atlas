@@ -8,11 +8,8 @@
 import type { MapRef } from "react-map-gl/maplibre";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 
-/**
- * 地図に重ねる要素（候補の一覧・ツールチップ・選択の粒）が指す代表点。
- * `use-overlap-candidates.ts` の `OverlapState` と `use-hover-tooltip.ts` の `HoverState` が、この形を含む。
- */
-type OverlayPoint = {
+/** 地図に重ねる要素（候補の一覧・ツールチップ・選択の粒）が指す代表点。 */
+export type OverlayPoint = {
   /**
    * 代表点の経度と緯度。
    * 同じ地点が画面に何か所も現れるので、経度は指している場所に合わせて 360 度の整数倍だけ変わり、-180〜180 の外にもなる。

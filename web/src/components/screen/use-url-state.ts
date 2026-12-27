@@ -7,22 +7,20 @@
  * 選択の変化は `history.pushState` で履歴に積み、ブラウザの戻る・進むで選択を移せるようにする。
  * era の位置の変化は履歴に積まず `history.replaceState` で書き換え、スライダーを動かすたびに戻る先が増えないようにする。
  * 戻る・進むで発火する `popstate` では URL から状態を読み直し、読み直した状態を履歴へ書き戻さない。
- * URL の値を読み捨てたときは、リンクの書き手が気付けるように、読み捨てた理由を `console.warn` へ出す。
+ * URL の値を無視したときは、リンクの書き手が気付けるように、無視した理由を `console.warn` へ出す。
  */
 
 import { useEffect, useRef, useState } from "react";
 import { useDebouncedEffect } from "@/components/screen/use-debounced-effect";
+import type { EraScale } from "@/lib/era/scale";
 import { getUrlState, type MapUrlRead, toUrlSearch } from "@/lib/map/url-state";
-import type { EraList } from "@/lib/schema/era";
 import type { SeriesList } from "@/lib/schema/series";
 
 /** era の位置の変化を URL へ書くまで、最後の変化から待つ時間（ミリ秒）。 */
 export const ERA_URL_DEBOUNCE_MS = 300;
 
-type UseUrlStateArgs = {
+type UseUrlStateArgs = EraScale & {
   seriesList: SeriesList;
-  eras: EraList;
-  presentEnd: number;
   /** URL が era の位置を持たないか、読めない値を持つときに使う era の位置。 */
   fallbackEraPosition: number;
   /**
@@ -41,7 +39,7 @@ type UrlStateHandle = {
 };
 
 /**
- * いまの URL のクエリ文字列から地図の画面の状態を読み、読み捨てた値の理由と一緒に返す。
+ * いまの URL のクエリ文字列から地図の画面の状態を読み、無視した値の理由と一緒に返す。
  * プリレンダ中は URL が無いので、選択なしと `fallbackEraPosition` を返す。
  */
 function readLocation({
@@ -60,7 +58,7 @@ function readLocation({
   });
 }
 
-/** URL の値を読み捨てた理由の文（`warnings`）を、一文ずつ `console.warn` へ出す。 */
+/** URL の値を無視した理由の文（`warnings`）を、一文ずつ `console.warn` へ出す。 */
 function warnAll(warnings: string[]): void {
   warnings.forEach((warning) => {
     console.warn(warning);

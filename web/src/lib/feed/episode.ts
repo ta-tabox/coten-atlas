@@ -3,7 +3,7 @@
  *
  * 割当の規則は持たず、`src/lib/feed/assign.ts` が持つ。
  * `links` だけはフィードから作らず、前回の `episodes.json` の同じ guid の回から引き継ぐ。
- * 回ごとの配信 URL はフィードに無く、各基盤から取得して `links` へ書いた値なので、組み直すたびに捨てると取得し直すまで消える。
+ * 回ごとの配信 URL はフィードに無く、各基盤から取得して `links` へ書いた値なので、組み直すたびに取り除くと取得し直すまで消える。
  */
 
 import type { SeasonKey } from "@/lib/feed/assign";
