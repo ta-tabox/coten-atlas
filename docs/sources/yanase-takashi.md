@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 48                 |
 | `series.json` の `timeRange` | 1919..2013         |
 | `series.json` の `region`    | `日本`             |
-| `loci.geojson` の `anchor`   | `shinjuku`         |
+| `series.json` の `anchor`    | `shinjuku`         |
 | `loci.geojson` の座標        | `[139.721, 35.69]` |
 
 ## `timeRange`

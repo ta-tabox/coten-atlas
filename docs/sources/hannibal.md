@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `hannibal`         |
 | `series.json` の `season`    | 42                 |
 | `series.json` の `timeRange` | -247..-183         |
-| `loci.geojson` の `anchor`   | `carthage`         |
+| `series.json` の `anchor`    | `carthage`         |
 | `loci.geojson` の座標        | `[10.323, 36.853]` |
 
 ## `timeRange`

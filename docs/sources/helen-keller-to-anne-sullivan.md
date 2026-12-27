@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 16                              |
 | `series.json` の `timeRange` | 1866..1968                      |
 | `series.json` の `region`    | `北アメリカ`                    |
-| `loci.geojson` の `anchor`   | `tuscumbia`                     |
+| `series.json` の `anchor`    | `tuscumbia`                     |
 | `loci.geojson` の座標        | `[-87.703, 34.731]`             |
 
 ## `timeRange`

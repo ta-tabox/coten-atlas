@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `gilgamesh`        |
 | `series.json` の `season`    | 63                 |
 | `series.json` の `timeRange` | -2800..-2500       |
-| `loci.geojson` の `anchor`   | `uruk`             |
+| `series.json` の `anchor`    | `uruk`             |
 | `loci.geojson` の座標        | `[45.637, 31.324]` |
 
 ## `timeRange`

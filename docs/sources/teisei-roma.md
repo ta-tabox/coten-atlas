@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `teisei-roma`      |
 | `series.json` の `season`    | 66                 |
 | `series.json` の `timeRange` | -27..476           |
-| `loci.geojson` の `anchor`   | `rome`             |
+| `series.json` の `anchor`    | `rome`             |
 | `loci.geojson` の座標        | `[12.496, 41.903]` |
 
 ## `timeRange`

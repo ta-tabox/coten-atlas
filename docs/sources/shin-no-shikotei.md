@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `shin-no-shikotei`  |
 | `series.json` の `season`    | 5                   |
 | `series.json` の `timeRange` | -259..-210          |
-| `loci.geojson` の `anchor`   | `xianyang`          |
+| `series.json` の `anchor`    | `xianyang`          |
 | `loci.geojson` の座標        | `[108.709, 34.333]` |
 
 ## `timeRange`

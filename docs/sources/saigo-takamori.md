@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 64                  |
 | `series.json` の `timeRange` | 1828..1877          |
 | `series.json` の `region`    | `日本`              |
-| `loci.geojson` の `anchor`   | `kagoshima`         |
+| `series.json` の `anchor`    | `kagoshima`         |
 | `loci.geojson` の座標        | `[130.555, 31.598]` |
 
 ## `timeRange`

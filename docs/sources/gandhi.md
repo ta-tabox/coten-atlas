@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 10                 |
 | `series.json` の `timeRange` | 1869..1948         |
 | `series.json` の `region`    | `南アジア`         |
-| `loci.geojson` の `anchor`   | `ahmedabad`        |
+| `series.json` の `anchor`    | `ahmedabad`        |
 | `loci.geojson` の座標        | `[72.581, 23.061]` |
 
 ## `timeRange`

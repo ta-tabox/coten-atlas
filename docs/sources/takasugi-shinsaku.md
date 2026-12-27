@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 14                  |
 | `series.json` の `timeRange` | 1839..1867          |
 | `series.json` の `region`    | `日本`              |
-| `loci.geojson` の `anchor`   | `shimonoseki`       |
+| `series.json` の `anchor`    | `shimonoseki`       |
 | `loci.geojson` の座標        | `[130.941, 33.957]` |
 
 ## `timeRange`

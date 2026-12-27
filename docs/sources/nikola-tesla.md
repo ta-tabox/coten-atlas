@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 61                  |
 | `series.json` の `timeRange` | 1856..1943          |
 | `series.json` の `region`    | `ヨーロッパ`        |
-| `loci.geojson` の `anchor`   | `new-york`          |
+| `series.json` の `anchor`    | `new-york`          |
 | `loci.geojson` の座標        | `[-74.006, 40.713]` |
 
 ## `timeRange`

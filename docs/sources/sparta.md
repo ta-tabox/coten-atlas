@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `sparta`         |
 | `series.json` の `season`    | 2                |
 | `series.json` の `timeRange` | -800..-192       |
-| `loci.geojson` の `anchor`   | `sparta-city`    |
+| `series.json` の `anchor`    | `sparta-city`    |
 | `loci.geojson` の座標        | `[22.43, 37.07]` |
 
 ## `timeRange`

@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 53                |
 | `series.json` の `timeRange` | 1853..1890        |
 | `series.json` の `region`    | `ヨーロッパ`      |
-| `loci.geojson` の `anchor`   | `arles`           |
+| `series.json` の `anchor`    | `arles`           |
 | `loci.geojson` の座標        | `[4.628, 43.677]` |
 
 ## `timeRange`

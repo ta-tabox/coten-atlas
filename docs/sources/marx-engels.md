@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 29                 |
 | `series.json` の `timeRange` | 1818..1895         |
 | `series.json` の `region`    | `ヨーロッパ`       |
-| `loci.geojson` の `anchor`   | `london`           |
+| `series.json` の `anchor`    | `london`           |
 | `loci.geojson` の座標        | `[-0.128, 51.507]` |
 
 ## `timeRange`

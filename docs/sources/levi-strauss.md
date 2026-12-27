@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 35                  |
 | `series.json` の `timeRange` | 1908..2009          |
 | `series.json` の `region`    | `ヨーロッパ`        |
-| `loci.geojson` の `anchor`   | `college-de-france` |
+| `series.json` の `anchor`    | `college-de-france` |
 | `loci.geojson` の座標        | `[2.346, 48.849]`   |
 
 ## `timeRange`

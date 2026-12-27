@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `cleopatra`     |
 | `series.json` の `season`    | 33              |
 | `series.json` の `timeRange` | -69..-30        |
-| `loci.geojson` の `anchor`   | `alexandria`    |
+| `series.json` の `anchor`    | `alexandria`    |
 | `loci.geojson` の座標        | `[29.92, 31.2]` |
 
 ## `timeRange`

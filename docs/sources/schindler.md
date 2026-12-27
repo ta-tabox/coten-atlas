@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 44                 |
 | `series.json` の `timeRange` | 1908..1974         |
 | `series.json` の `region`    | `ヨーロッパ`       |
-| `loci.geojson` の `anchor`   | `krakow`           |
+| `series.json` の `anchor`    | `krakow`           |
 | `loci.geojson` の座標        | `[19.937, 50.061]` |
 
 ## `timeRange`

@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 39                 |
 | `series.json` の `timeRange` | 1897..1945         |
 | `series.json` の `region`    | `ヨーロッパ`       |
-| `loci.geojson` の `anchor`   | `wilhelmplatz`     |
+| `series.json` の `anchor`    | `wilhelmplatz`     |
 | `loci.geojson` の座標        | `[13.383, 52.512]` |
 
 ## `timeRange`

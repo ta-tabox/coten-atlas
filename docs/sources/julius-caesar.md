@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `julius-caesar`    |
 | `series.json` の `season`    | 20                 |
 | `series.json` の `timeRange` | -100..-44          |
-| `loci.geojson` の `anchor`   | `forum-romanum`    |
+| `series.json` の `anchor`    | `forum-romanum`    |
 | `loci.geojson` の座標        | `[12.485, 41.893]` |
 
 ## `timeRange`

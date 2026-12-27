@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 65                    |
 | `series.json` の `timeRange` | 1821..1910            |
 | `series.json` の `region`    | `ヨーロッパ`          |
-| `loci.geojson` の `anchor`   | `geneva`              |
+| `series.json` の `anchor`    | `geneva`              |
 | `loci.geojson` の座標        | `[-76.993, 42.879]`   |
 
 ## `timeRange`

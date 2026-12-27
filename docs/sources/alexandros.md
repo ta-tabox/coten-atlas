@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `alexandros`      |
 | `series.json` の `season`    | 11                |
 | `series.json` の `timeRange` | -356..-323        |
-| `loci.geojson` の `anchor`   | `pella`           |
+| `series.json` の `anchor`    | `pella`           |
 | `loci.geojson` の座標        | `[22.525, 40.76]` |
 
 ## `timeRange`

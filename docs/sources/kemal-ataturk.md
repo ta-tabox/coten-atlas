@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 47                 |
 | `series.json` の `timeRange` | 1881..1938         |
 | `series.json` の `region`    | `ヨーロッパ`       |
-| `loci.geojson` の `anchor`   | `ankara`           |
+| `series.json` の `anchor`    | `ankara`           |
 | `loci.geojson` の座標        | `[32.854, 39.925]` |
 
 ## `timeRange`

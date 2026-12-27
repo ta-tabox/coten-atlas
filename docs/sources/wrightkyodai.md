@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 41                  |
 | `series.json` の `timeRange` | 1867..1948          |
 | `series.json` の `region`    | `北アメリカ`        |
-| `loci.geojson` の `anchor`   | `dayton`            |
+| `series.json` の `anchor`    | `dayton`            |
 | `loci.geojson` の座標        | `[-84.192, 39.759]` |
 
 ## `timeRange`

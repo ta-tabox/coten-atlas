@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `roshi-soshi`       |
 | `series.json` の `season`    | 55                  |
 | `series.json` の `timeRange` | -571..-286          |
-| `loci.geojson` の `anchor`   | `ku`                |
+| `series.json` の `anchor`    | `ku`                |
 | `loci.geojson` の座標        | `[115.486, 33.861]` |
 
 ## `timeRange`

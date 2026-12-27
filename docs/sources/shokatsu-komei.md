@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `shokatsu-komei`  |
 | `series.json` の `season`    | 6                 |
 | `series.json` の `timeRange` | 181..234          |
-| `loci.geojson` の `anchor`   | `chengdu`         |
+| `series.json` の `anchor`    | `chengdu`         |
 | `loci.geojson` の座標        | `[104.07, 30.66]` |
 
 ## `timeRange`
