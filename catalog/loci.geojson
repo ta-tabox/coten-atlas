@@ -23,7 +23,7 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [108.709, 34.333] },
+      "geometry": { "type": "Point", "coordinates": [108.858, 34.414] },
       "properties": {
         "id": "xianyang",
         "seriesId": "shin-no-shikotei",
