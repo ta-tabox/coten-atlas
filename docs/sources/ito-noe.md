@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 57                  |
 | `series.json` の `timeRange` | 1895..1923          |
 | `series.json` の `region`    | `日本`              |
-| `loci.geojson` の `anchor`   | `tokyo`             |
+| `series.json` の `anchor`    | `tokyo`             |
 | `loci.geojson` の座標        | `[139.767, 35.681]` |
 
 ## `timeRange`

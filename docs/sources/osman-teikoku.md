@@ -11,12 +11,13 @@
 
 ## `timeRange`
 
-| 欄      | 値   | 何の年か                       | 典拠                                                                                                                                                                                              | 並立する説           |
-| ------- | ---- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `start` | 1299 | 建国の伝承年                   | Cemal Kafadar, _Between Two Worlds_（1995。二次。`@historian` の報告による）・[Wikipedia: History of the Ottoman Empire](https://en.wikipedia.org/wiki/History_of_the_Ottoman_Empire)（参考程度） | 無し（伝承上の起点） |
-| `end`   | 1922 | スルタン制の廃止（11 月 1 日） | [Wikipedia: Abolition of the Ottoman sultanate](https://en.wikipedia.org/wiki/Abolition_of_the_Ottoman_sultanate)（参考程度）                                                                     | 無し                 |
+| 欄      | 値   | 何の年か                       | 典拠                                                                                                                                                                                              | 並立する説               |
+| ------- | ---- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `start` | 1299 | 建国の伝承年                   | Cemal Kafadar, _Between Two Worlds_（1995。二次。`@historian` の報告による）・[Wikipedia: History of the Ottoman Empire](https://en.wikipedia.org/wiki/History_of_the_Ottoman_Empire)（参考程度） | 1302（バフェウスの戦い） |
+| `end`   | 1922 | スルタン制の廃止（11 月 1 日） | [Wikipedia: Abolition of the Ottoman sultanate](https://en.wikipedia.org/wiki/Abolition_of_the_Ottoman_sultanate)（参考程度）                                                                     | 無し                     |
 
 1299 年は学術的に確定した建国年でなく、15 世紀に成立したオスマン家の年代記が伝える伝承上の起点である。
+Halil İnalcık は、1302 年 7 月 27 日のバフェウスの戦いを王朝と国家の成立の日とする（[Osmanlı Beyliği'nin Kurucusu Osman Beg](https://belleten.gov.tr/tam-metin/2716/tur)、2007。二次）。
 `@historian` は、PR 本文が「建国の伝承年」と書いているので、この扱いに問題は無いと返した。
 
 種別は `集団` なので、現物の `sparta`・`teisei-roma` と同じく、集団が存続した期間で引いた。
@@ -25,11 +26,11 @@
 
 ## 代表点
 
-| 欄           | 値                                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------------- |
-| 典拠が示す値 | 28.9654, 41.0072（Pleiades の代表点。Wikidata Q16869 の 28.976018, 41.012240 とも数百 m 以内） |
-| 典拠         | [Pleiades 520998](https://pleiades.stoa.org/places/520998)                                     |
-| 典拠の格     | 三次                                                                                           |
+| 欄           | 値                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| 典拠が示す値 | 28.9654, 41.0072（Pleiades の代表点。現在値との差は約 0.9 km。Wikidata Q16869 の 28.976018, 41.012240 と現在値の差は約 0.5 km） |
+| 典拠         | [Pleiades 520998](https://pleiades.stoa.org/places/520998)                                                                      |
+| 典拠の格     | 二次                                                                                                                            |
 
 種別は `集団` だけなので、[ADR-20260911-series-vocabulary-tiebreaks（候補が割れたときの語彙の選び方）](../adr/20260911-series-vocabulary-tiebreaks.md) の「代表点と `kind` の選び方」の表の 3 行目で、本拠の都市に代表点を置いた。
 帝国の都は時期によって移ったので、ADR-20260911-series-vocabulary-tiebreaks の決定（#171）により、番組が扱う主な事績が起きた地を本拠の都市とした。
