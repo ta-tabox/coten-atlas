@@ -36,13 +36,17 @@ import {
   useSheetSwapHeight,
 } from "@/components/bottom-sheet/SheetSwap";
 import { useSheetDrag } from "@/components/bottom-sheet/use-sheet-drag";
+import Button from "@/components/button/Button";
 import HistoryIcon from "@/components/icons/HistoryIcon";
-import Button from "@/components/shared/Button";
 import {
   MeasureSheetContext,
   useSheetHeight,
 } from "@/components/sheet-height/use-sheet-height";
-import { nextSheetStage, SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
+import {
+  nextSheetStage,
+  SHEET_STAGE,
+  type SheetStage,
+} from "@/lib/sheet/sheet";
 
 /** シートの見出しの行の下へ出す era スライダーと、`half` と `expanded` の段でスライダーを隠す・出し直す設定。 */
 export type BottomSheetEraSlider = {
@@ -240,7 +244,7 @@ export default function BottomSheet({
               onStageChange(nextSheetStage(stage, stages));
             }
           }}
-          className="flex h-5 w-full items-start justify-center px-4 pt-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point"
+          className="flex h-5 w-full items-start justify-center px-4 pt-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         >
           <span aria-hidden="true" className="h-1 w-10 rounded-full bg-rule" />
           <span className="sr-only">{label}</span>

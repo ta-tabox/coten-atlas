@@ -3,7 +3,7 @@
 /**
  * スマホの幅で、シリーズを探す一覧と、選んだシリーズの詳細を、画面の下から引き出すシートで出し、タグの絞り込みを解除するボタンと地図の向きを示すコンパスを地図の上に重ねる部品である。
  * 一覧と詳細は別のシートに入れ、選んでいる間は詳細のシートを一覧のシートの上に出す。
- * シートの段と era スライダーを出すかの状態は持たず、`MapCanvas` が持つ。
+ * シートの段と era スライダーを出すかの状態は持たず、`useMapSelection` が持つ。
  */
 
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
@@ -21,13 +21,13 @@ import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterSection from "@/components/series-panel/SeriesPanelTagFilterSection";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
 import {
   DETAIL_SHEET_STAGES,
   SHEET_STAGE,
   SHEET_STAGES,
   type SheetStage,
-} from "@/lib/map/sheet";
+} from "@/lib/sheet/sheet";
 
 type MobileMapSheetProps = {
   /** 一覧のシートの段で、詳細を出している間も、詳細を閉じたときに戻す段として保つ。 */
@@ -77,7 +77,7 @@ export default function MobileMapSheet({
   const isDetailShown = detail !== null;
 
   // `collapsed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
-  // 選択中は絞り込みが効かないので出さない。
+  // 選択中は絞り込みを適用しないので出さない。
   const isClearButtonShown =
     listStage === SHEET_STAGE.collapsed &&
     !isDetailShown &&

@@ -7,7 +7,7 @@ const URL_LINKED = "https://podcasts.apple.com/jp/podcast/x/id1450522865?i=9";
 
 /**
  * 検索の対象にする回。
- * 検索に効くのは `guid` と `title` だけである。
+ * 検索に影響するのは `guid` と `title` だけである。
  */
 const TARGET: Episode = {
   guid: "guid-target",

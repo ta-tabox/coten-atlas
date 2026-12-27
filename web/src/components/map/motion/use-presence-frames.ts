@@ -34,7 +34,7 @@ type UsePresenceFramesArgs<M extends PresenceMotionBase> = {
 type PresenceFrameCallbacks = {
   /** 縮み終えた事物があったフレームで、その id を渡して呼ぶ。 */
   onDisappeared: (ids: readonly string[]) => void;
-  /** source が無くなって動いている事物を捨てたときに呼ぶ。 */
+  /** source が無くなって動いている事物を取り除いたときに呼ぶ。 */
   onSourceLost?: () => void;
 };
 
@@ -67,7 +67,7 @@ export function usePresenceFrames<M extends PresenceMotionBase>({
       }
 
       frame.current = requestAnimationFrame(function tick(now) {
-        // スタイルを読み直すと source ごと feature-state が消え、`setFeatureState` は throw するので、動いている事物を捨てて止まる。
+        // スタイルを読み直すと source ごと feature-state が消え、`setFeatureState` は throw するので、動いている事物を取り除いて止まる。
         if (map.getSource(sourceId) === undefined) {
           motions.clear();
           frame.current = null;

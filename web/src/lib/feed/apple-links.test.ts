@@ -11,7 +11,7 @@ const NEW_URL = "https://podcasts.apple.com/jp/podcast/new/id1450522865?i=2";
 
 /**
  * 回の 1 件。
- * links と割当以外は結ぶ処理に効かない。
+ * links と割当以外は結ぶ処理に影響しない。
  */
 function episode(overrides: Partial<Episode>): Episode {
   return {

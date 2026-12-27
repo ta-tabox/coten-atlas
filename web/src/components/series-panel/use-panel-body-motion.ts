@@ -17,7 +17,7 @@ import { readReducedMotion } from "@/components/motion/reduced-motion";
 import {
   findReorderItem,
   REORDER_MS,
-} from "@/components/motion/use-reorder-motion";
+} from "@/components/motion/reorder/use-reorder-motion";
 import { EASE_TAP } from "@/lib/motion/tokens";
 
 /** 滑り終えたカードの中に、× が現れる時間（ミリ秒）。 */

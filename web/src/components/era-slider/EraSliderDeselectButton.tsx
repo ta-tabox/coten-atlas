@@ -5,9 +5,9 @@
  * 押した後の処理は持たず、`onDeselect` を受ける側が決める。
  */
 
+import Button from "@/components/button/Button";
 import CloseIcon from "@/components/icons/CloseIcon";
 import PressRippleButton from "@/components/press-ripple/PressRippleButton";
-import Button from "@/components/shared/Button";
 
 type EraSliderDeselectButtonProps = {
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */

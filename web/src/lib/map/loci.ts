@@ -52,7 +52,7 @@ export type MapLocusCollection = {
  * 事物の `timeRange` が `TIME_RANGE_OF_SERIES` なら、`seriesId` が指すシリーズの年を写す。
  *
  * 指す先が無いか、指す先のシリーズの `timeRange` が `TIME_RANGE_UNTIMED` で年を解決できなければ throw する。
- * 参照の壊れは `references.ts` の検査が `pnpm test` を失敗させるので、ビルドまで残っていれば検査そのものが効いていない。
+ * 参照の壊れは `references.ts` の検査が `pnpm test` を失敗させるので、ビルドまで残っていれば検査そのものが働いていない。
  */
 function toMapLocus(
   locus: Locus,

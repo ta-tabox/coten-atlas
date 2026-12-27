@@ -5,10 +5,10 @@
  * 開いているかは保持せず、`isOpen` で受け取り、押した後の開閉を `onOpenChange` で返す。
  */
 
+import Button from "@/components/button/Button";
 import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import FilterIcon from "@/components/icons/FilterIcon";
 import PressRippleButton from "@/components/press-ripple/PressRippleButton";
-import Button from "@/components/shared/Button";
 
 type SeriesPanelTagFilterToggleProps = {
   isOpen: boolean;
@@ -57,7 +57,7 @@ export default function SeriesPanelTagFilterToggle({
           aria-hidden="true"
           data-tag-filter-dot
           data-shown={isFiltering && !isOpen}
-          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-point ring-[1.5px] ring-paper transition-[opacity,scale] duration-200 ease-tap data-[shown=false]:scale-0 data-[shown=false]:opacity-0 motion-reduce:transition-none"
+          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-active ring-[1.5px] ring-paper transition-[opacity,scale] duration-200 ease-tap data-[shown=false]:scale-0 data-[shown=false]:opacity-0 motion-reduce:transition-none"
         />
       </span>
       <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>

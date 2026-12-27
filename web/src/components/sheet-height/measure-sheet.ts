@@ -1,12 +1,12 @@
 /**
  * 描いたシートの要素と、画面の大きさを、DOM から読む関数を置く。
- * 読んだ値から段ごとの高さを求める計算は `@/lib/map/sheet-height` が持つ。
+ * 読んだ値から段ごとの高さを求める計算は `@/lib/sheet/sheet-height` が持つ。
  */
 
 import type {
   MeasuredSheetHeights,
   SheetViewport,
-} from "@/lib/map/sheet-height";
+} from "@/lib/sheet/sheet-height";
 
 /** `peek` の段の高さを中身の `data-sheet-peek-end` の要素で決めるときに、その要素の下端の下に足す余白（px）。 */
 const PEEK_END_GAP_PX = 12;

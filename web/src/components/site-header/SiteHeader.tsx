@@ -9,7 +9,7 @@
  */
 
 import Link from "next/link";
-import ExternalTextLink from "@/components/shared/ExternalTextLink";
+import ExternalTextLink from "@/components/link/ExternalTextLink";
 import { OFFICIAL_SITE_URL } from "@/lib/links/official-url";
 import { SITE_TITLE } from "@/lib/site/title";
 

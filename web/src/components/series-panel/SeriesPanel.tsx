@@ -5,19 +5,19 @@
  *
  * 選択も絞り込みも保持しない。
  * 選択中のシリーズと絞り込みに使うタグは props で受け取り、押されたシリーズの id は `onSelect`、選び直したタグは `onSelectedTagsChange`、押されたタブのモードは `onCrossThemeOpenChange` で返す。
- * どのシリーズを区画に入れるかは `@/lib/map/series-panel` が決める。
+ * どのシリーズを区画に入れるかは `@/lib/series/series-panel` が決める。
  */
 
 import { useId } from "react";
+import CollapseButton from "@/components/button/CollapseButton";
+import CollapsiblePanel from "@/components/panel/CollapsiblePanel";
 import type { SeriesListValues } from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
 import SeriesPanelTagFilterSwitch from "@/components/series-panel/SeriesPanelTagFilterSwitch";
 import { usePanelBodyMotion } from "@/components/series-panel/use-panel-body-motion";
-import CollapseButton from "@/components/shared/CollapseButton";
-import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
-import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
+import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 type SeriesPanelProps = SeriesListValues & {
   /** 一覧の代わりに出す同じ時代のシリーズの年表の値で、一覧を出すなら null。 */

@@ -5,12 +5,12 @@
  *
  * 選んだタグを保持しない。
  * 選んだタグは props で受け取り、押したタグを足し引きした選択は `onSelectedTagsChange` で返す。
- * 並べるタグを数えるのは `@/lib/map/tag-filter` である。
+ * 並べるタグを数えるのは `@/lib/series/tag-filter` である。
  */
 
-import ReorderList from "@/components/motion/ReorderList";
-import ReorderListItem from "@/components/motion/ReorderListItem";
-import { getToggledTags, type PanelTag } from "@/lib/map/tag-filter";
+import ReorderList from "@/components/motion/reorder/ReorderList";
+import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
+import { getToggledTags, type PanelTag } from "@/lib/series/tag-filter";
 
 type SeriesPanelTagFilterProps = {
   /**
@@ -59,7 +59,7 @@ export default function SeriesPanelTagFilter({
                 onSelectedTagsChange(getToggledTags(selectedTags, tag))
               }
               aria-pressed={isSelected}
-              className={`rounded-full border px-2.5 py-0.5 text-[0.8rem] transition-transform duration-200 ease-tap active:scale-92 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-point ${isSelected ? "border-point bg-point font-bold text-paper" : "border-rule bg-paper"}`}
+              className={`rounded-full border px-2.5 py-0.5 text-[0.8rem] transition-transform duration-200 ease-tap active:scale-92 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${isSelected ? "border-active bg-active font-bold text-paper" : "border-rule bg-paper"}`}
             >
               {tag}
             </button>

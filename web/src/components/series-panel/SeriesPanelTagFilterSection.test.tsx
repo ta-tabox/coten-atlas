@@ -1,6 +1,6 @@
 /**
  * 検証するのは、タグの列の開閉と、絞り込み中を示す点と、タグと解除の押下を待ってから返すことである。
- * 開いた列の中の表示は `SeriesPanelTagFilter.test.tsx`、画面の幅ごとの配線は `MapCanvas.test.tsx` が検証する。
+ * 開いた列の中の表示は `SeriesPanelTagFilter.test.tsx`、画面の幅ごとの配線は `DesktopMapOverlays.test.tsx` と `MobileMapSheet.test.tsx` が検証する。
  */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";

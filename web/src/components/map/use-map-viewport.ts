@@ -2,7 +2,7 @@
 
 /**
  * 選んだシリーズの代表点を、一覧パネル・詳細カード・ヘッダー・シートに隠れない領域の中央へ移すフックと、その領域を決める視野の余白を置く。
- * どのシリーズを選ぶか・パネルとカードとシートをどう開くかは持たず、`MapCanvas` が持つ。
+ * どのシリーズを選ぶか・カードとシートをどう開くかは持たず `useMapSelection` が、一覧パネルの開閉は `MapCanvas` が持つ。
  *
  * 地図を動かすのは代表点へ移すときと地図を読み込んだときだけにするので、パネル・カード・シートを開閉しても余白を地図へ渡さない。
  */
@@ -15,9 +15,9 @@ import {
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
 import { getDelayedEasing } from "@/lib/map/camera-easing";
-import { halfHeightPx } from "@/lib/map/sheet-height";
 import { toNearestWorldCopy } from "@/lib/map/world-copy";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
+import { halfHeightPx } from "@/lib/sheet/sheet-height";
 
 /** 選んだシリーズの代表点へ、地図の中心を移すのにかける時間（ミリ秒）。 */
 const PAN_DURATION_MS = 1200;

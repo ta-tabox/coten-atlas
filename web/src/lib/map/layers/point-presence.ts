@@ -31,7 +31,7 @@ export const PRESENCE_STATE = {
 
 /**
  * 消え終えた点とクラスターの倍率 0 を、描画する対象から外れるまで待ってから外すまでの時間（ミリ秒）。
- * feature-state はすぐ描画に効くが、filter や source のデータの変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えたものが本来の大きさで一瞬描かれる。
+ * feature-state はすぐ描画に反映されるが、filter や source のデータの変更は worker が処理して数フレーム遅れるので、先に倍率を外すと消えたものが本来の大きさで一瞬描かれる。
  */
 export const HIDDEN_STATE_CLEAR_MS = 1000;
 

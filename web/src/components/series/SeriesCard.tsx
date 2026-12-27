@@ -40,7 +40,7 @@ export default function SeriesCard({
     <PressRippleButton
       onPress={press}
       aria-current={isSelected ? "true" : undefined}
-      className={`group w-full cursor-pointer rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-point ${isSelected ? "border-selected bg-selected-fill pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-point"}`}
+      className={`group w-full cursor-pointer rounded-control border py-2.5 pr-9 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${isSelected ? "border-selected bg-selected-fill pl-6 font-bold text-selected" : "border-rule bg-paper pl-3.5 hover:border-action"}`}
     >
       {/* 選択中のカードに付ける赤い点は、名前と下の行の頭を点の右へずらして置く。 */}
       {isSelected && (

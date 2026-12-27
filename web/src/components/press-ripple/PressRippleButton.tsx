@@ -6,10 +6,10 @@
  */
 
 import type { ComponentProps, ElementType, MouseEvent } from "react";
+import type Button from "@/components/button/Button";
 import PressRipple from "@/components/press-ripple/PressRipple";
 import { getRippleOrigin } from "@/components/press-ripple/ripple-origin";
 import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
-import type Button from "@/components/shared/Button";
 
 type PressRippleButtonProps<T extends "button" | typeof Button> =
   ComponentProps<T> & {

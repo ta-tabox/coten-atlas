@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef } from "react";
-import { useClosingMotion } from "@/components/motion/use-closing-motion";
+import { useClosingMotion } from "@/components/motion/presence/use-closing-motion";
 import {
   PRESS_WAIT_MS,
   useDelayedPress,

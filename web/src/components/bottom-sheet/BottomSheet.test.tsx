@@ -10,7 +10,7 @@ import {
   DETAIL_SHEET_STAGES,
   SHEET_STAGES,
   type SheetStage,
-} from "@/lib/map/sheet";
+} from "@/lib/sheet/sheet";
 
 /** シートを押す指の、縦の位置 `clientY` と横の位置 `clientX`。 */
 function pointerAt(clientY: number, clientX = 100) {

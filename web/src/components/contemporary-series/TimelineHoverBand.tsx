@@ -4,8 +4,8 @@
  */
 
 import { useState } from "react";
-import { getBarSpan } from "@/lib/map/timeline-bar";
 import type { SeriesTimeRange } from "@/lib/schema/series";
+import { getBarSpan } from "@/lib/series/timeline-bar";
 
 /** 帯が細くて見失いやすいので色を濃くする、枠に対する幅（0..1）の上限。 */
 const NARROW_WIDTH = 0.06;
