@@ -5,12 +5,10 @@
  * 開いているかは保持せず、`isOpen` で受け取り、押した後の開閉を `onOpenChange` で返す。
  */
 
-import type { MouseEvent } from "react";
+import Button from "@/components/button/Button";
 import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import FilterIcon from "@/components/icons/FilterIcon";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
-import Button from "@/components/shared/Button";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 
 type SeriesPanelTagFilterToggleProps = {
   isOpen: boolean;
@@ -35,24 +33,21 @@ export default function SeriesPanelTagFilterToggle({
   isFiltering,
   isCompact = false,
 }: SeriesPanelTagFilterToggleProps) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
-
-  function press(event: MouseEvent<HTMLButtonElement>): void {
+  function press(): boolean {
     onOpenChange(!isOpen);
 
-    if (!isCompact) {
-      startRipple(event);
-    }
+    return !isCompact;
   }
 
   return (
-    <Button
+    <PressRippleButton
+      as={Button}
       size={isCompact ? "icon" : "small"}
       isActive={isOpen}
       data-tag-filter-toggle={isCompact ? "compact" : "text"}
       aria-expanded={isOpen}
-      onClick={press}
-      className="group relative overflow-hidden"
+      onPress={press}
+      className="group"
     >
       {/* 点の有無でボタンの幅と山形の位置が変わらないよう、点は幅を取らずにアイコンの角へ重ねる。 */}
       <span className="relative flex-none">
@@ -62,7 +57,7 @@ export default function SeriesPanelTagFilterToggle({
           aria-hidden="true"
           data-tag-filter-dot
           data-shown={isFiltering && !isOpen}
-          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-point ring-[1.5px] ring-paper transition-[opacity,scale] duration-200 ease-tap data-[shown=false]:scale-0 data-[shown=false]:opacity-0 motion-reduce:transition-none"
+          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-active ring-[1.5px] ring-paper transition-[opacity,scale] duration-200 ease-tap data-[shown=false]:scale-0 data-[shown=false]:opacity-0 motion-reduce:transition-none"
         />
       </span>
       <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
@@ -70,7 +65,6 @@ export default function SeriesPanelTagFilterToggle({
       {!isCompact && (
         <ChevronDownIcon className="size-4 transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       )}
-      <PressRipple origin={ripple} onEnd={clearRipple} />
-    </Button>
+    </PressRippleButton>
   );
 }

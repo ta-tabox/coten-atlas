@@ -74,8 +74,7 @@ describe("getSeriesDetailValues", () => {
       loci: LOCI,
       seriesList: SERIES,
       episodes: EPISODES,
-      selectedSeries: SPARTA,
-      contemporarySeries: [ATHENS],
+      selection: { series: SPARTA, contemporarySeries: [ATHENS] },
     });
 
     expect(detail).toEqual({
@@ -96,8 +95,7 @@ describe("getSeriesDetailValues", () => {
       loci: LOCI,
       seriesList: SERIES,
       episodes: EPISODES,
-      selectedSeries: null,
-      contemporarySeries: [],
+      selection: null,
     });
 
     expect(detail).toBeNull();

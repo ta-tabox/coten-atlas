@@ -6,7 +6,7 @@
  */
 
 import YouTubeIcon from "@/components/icons/YouTubeIcon";
-import ExternalTextLink from "@/components/shared/ExternalTextLink";
+import ExternalTextLink from "@/components/link/ExternalTextLink";
 
 const CHANNEL_URL = "https://www.youtube.com/@cotenradio";
 

@@ -5,8 +5,7 @@ describe("getAnchorSide", () => {
   const base = {
     height: 150,
     gap: 22,
-    topClearance: 56,
-    bottomClearance: 0,
+    clearance: { top: 56, bottom: 0 },
     viewportHeight: 800,
   };
 
@@ -37,7 +36,7 @@ describe("getAnchorSide", () => {
         ...base,
         pointY: 200,
         height: 192,
-        bottomClearance: 100,
+        clearance: { top: 56, bottom: 100 },
         viewportHeight: 300,
       }),
     ).toEqual({ side: "above", space: 122 });
@@ -45,7 +44,11 @@ describe("getAnchorSide", () => {
 
   it("上の空きが負になる位置では、空きを 0 として返す", () => {
     expect(
-      getAnchorSide({ ...base, pointY: 60, bottomClearance: 800 }),
+      getAnchorSide({
+        ...base,
+        pointY: 60,
+        clearance: { top: 56, bottom: 800 },
+      }),
     ).toEqual({ side: "above", space: 0 });
   });
 });

@@ -28,7 +28,7 @@ export const TIME_RANGE_OF_SERIES = "series";
 
 /**
  * 事物の `id` に置ける、`ANCHOR_UNLOCATED` と一致しない文字列。
- * 位置なしを表す値と同じ名前を名乗ると、シリーズの `anchor` がその事物を指しているのか位置なしを宣言しているのかを読み分けられない。
+ * 位置なしを表す値と同じ値を `id` に持つと、シリーズの `anchor` がその事物を指しているのか位置なしを宣言しているのかを読み分けられない。
  */
 const locusIdSchema = trimmedNonEmptyStringSchema.refine(
   (id) => id !== ANCHOR_UNLOCATED,

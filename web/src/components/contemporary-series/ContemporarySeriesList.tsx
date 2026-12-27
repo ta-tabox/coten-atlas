@@ -2,12 +2,13 @@
 
 /**
  * 同じ時代のシリーズの全件を、期間の横棒の付いた行で並べる部品を置く。
- * どのシリーズを並べるかは決めず、`@/lib/map/contemporary-series` の `getContemporarySeries` が選んだ結果を受け取る。
+ * どのシリーズを並べるかは決めず、`@/lib/series/contemporary-series` の `getContemporarySeries` が選んだ結果を受け取る。
  * 並べる順を選ぶ操作は持たず、`SeriesOrderToggle` が持つ。
  */
 
 import ContemporarySeriesItem from "@/components/contemporary-series/ContemporarySeriesItem";
-import { useReorderMotion } from "@/components/motion/use-reorder-motion";
+import ReorderList from "@/components/motion/reorder/ReorderList";
+import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ContemporarySeriesListProps = {
@@ -32,8 +33,6 @@ export default function ContemporarySeriesList({
   onSelect,
   onHoverChange,
 }: ContemporarySeriesListProps) {
-  const listRef = useReorderMotion<HTMLUListElement>();
-
   const orderedSeries = isByStartYear
     ? contemporarySeries.toSorted(
         (a, b) => a.timeRange.start - b.timeRange.start,
@@ -41,8 +40,7 @@ export default function ContemporarySeriesList({
     : contemporarySeries;
 
   return (
-    <ul
-      ref={listRef}
+    <ReorderList
       data-appear-on-select
       aria-label="同じ時代のシリーズ"
       // 行の間のすき間を通るたびに外れないよう、離れたことは行でなく並びで受ける。
@@ -50,9 +48,9 @@ export default function ContemporarySeriesList({
       className="group/rows flex flex-col gap-1.5"
     >
       {orderedSeries.map((series) => (
-        <li
+        <ReorderListItem
           key={series.id}
-          data-reorder-key={series.id}
+          itemKey={series.id}
           data-timeline-row
           // タッチでは指を離した後も載ったままになるので、マウスだけを受ける。
           onPointerEnter={(event) => {
@@ -68,8 +66,8 @@ export default function ContemporarySeriesList({
             frame={frame}
             onSelect={onSelect}
           />
-        </li>
+        </ReorderListItem>
       ))}
-    </ul>
+    </ReorderList>
   );
 }

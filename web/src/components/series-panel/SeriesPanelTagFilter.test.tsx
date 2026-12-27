@@ -1,6 +1,6 @@
 /**
  * 検証するのは、props のタグと絞り込みに使っているタグから何が表示され、タグの押下が何を返すかである。
- * どのタグをどの順に並べるかは `@/lib/map/tag-filter.test.ts` が検証する。
+ * どのタグをどの順に並べるかは `@/lib/series/tag-filter.test.ts` が検証する。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";

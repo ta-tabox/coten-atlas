@@ -5,11 +5,9 @@
  * いつ出すかと、押下を解除へ反映するまでの待ちは持たず、使う側が決める。
  */
 
-import type { MouseEvent } from "react";
+import Button from "@/components/button/Button";
 import CloseIcon from "@/components/icons/CloseIcon";
-import PressRipple from "@/components/press-ripple/PressRipple";
-import { usePressRipple } from "@/components/press-ripple/use-press-ripple";
-import Button from "@/components/shared/Button";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 
 type TagFilterClearButtonProps = {
   /** false の間は、透明にして押せなくする。 */
@@ -32,30 +30,21 @@ export default function TagFilterClearButton({
   onClear,
   hasBackdrop = false,
 }: TagFilterClearButtonProps) {
-  const { ripple, startRipple, clearRipple } = usePressRipple();
-
-  function press(event: MouseEvent<HTMLButtonElement>): void {
-    if (onClear()) {
-      startRipple(event);
-    }
-  }
-
   return (
     <div
       data-tag-filter-clear={hasBackdrop ? "backdrop" : "plain"}
       data-open={isShown}
       className={`flex flex-none rounded-full transition-[opacity,visibility,background-color] duration-200 data-[open=false]:invisible data-[open=false]:opacity-0 motion-reduce:transition-none ${hasBackdrop ? "bg-paper/80 hover:bg-paper" : ""}`}
     >
-      <Button
+      <PressRippleButton
+        as={Button}
         variant="tertiary"
         size="small"
-        onClick={press}
-        className="relative overflow-hidden"
+        onPress={onClear}
       >
         <CloseIcon className="size-3.5" />
         絞り込みを解除
-        <PressRipple origin={ripple} onEnd={clearRipple} />
-      </Button>
+      </PressRippleButton>
     </div>
   );
 }

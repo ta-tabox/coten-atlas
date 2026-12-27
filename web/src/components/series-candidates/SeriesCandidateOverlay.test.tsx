@@ -42,10 +42,7 @@ function renderOverlay({
     <SeriesCandidateOverlay
       candidates={[ROMA]}
       anchor={anchor}
-      topClearance={56}
-      bottomClearance={bottomClearance}
-      leftClearance={0}
-      rightClearance={0}
+      clearance={{ top: 56, right: 0, bottom: bottomClearance, left: 0 }}
       onSelect={() => {}}
       onClose={() => {}}
     />,

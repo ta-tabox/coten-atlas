@@ -1,7 +1,7 @@
 /**
  * MapLibre 本体は jsdom で描画できないので、`react-map-gl/maplibre` の `Source` と `Layer` をモックに差し替える。
  * 検証するのはカレントウィンドウと選択から組んだレイヤの定義と source の id を `Layer` へ渡すことであって、地図の描画ではない。
- * モックの `Source` は子へ `source` を入れないので、`source` の欠けは本物と同じくこのテストでも赤になる。
+ * モックの `Source` は子へ `source` を入れないので、`source` の欠けは本物と同じくこのテストも失敗する。
  *
  * カレントウィンドウと選択からレイヤを組む規則そのものは `@/lib/map/layers/` のレイヤごとのテストが検証する。
  */
@@ -152,8 +152,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );
@@ -175,8 +174,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );
@@ -193,8 +191,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_ACROSS_END,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );
@@ -219,8 +216,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: SPARTA,
-          contemporarySeries: [],
+          selection: { series: SPARTA, contemporarySeries: [] },
         })}
       />,
     );
@@ -245,8 +241,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: SPARTA,
-          contemporarySeries: [],
+          selection: { series: SPARTA, contemporarySeries: [] },
         })}
       />,
     );
@@ -254,8 +249,7 @@ describe("SeriesLayers", () => {
     const locusColors = getLocusColors({
       currentWindow: WINDOW_INSIDE,
       loci: LOCI,
-      selectedSeries: SPARTA,
-      contemporarySeries: [],
+      selection: { series: SPARTA, contemporarySeries: [] },
     });
 
     expect(getLastLayerProps(SERIES_CIRCLE_LAYER.id)).toEqual({
@@ -285,8 +279,7 @@ describe("SeriesLayers", () => {
         locusColors={getLocusColors({
           currentWindow: WINDOW_INSIDE,
           loci: LOCI,
-          selectedSeries: null,
-          contemporarySeries: [],
+          selection: null,
         })}
       />,
     );

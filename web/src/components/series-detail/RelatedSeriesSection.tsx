@@ -5,9 +5,9 @@
  * ボタンの並びは持たず、`RelatedSeriesList` が持つ。
  */
 
+import StickyHeader from "@/components/scroll/StickyHeader";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
-import StickyHeader from "@/components/shared/StickyHeader";
-import type { RelatedSeries } from "@/lib/map/related-series";
+import type { RelatedSeries } from "@/lib/series/related-series";
 
 /**
  * 行の `section` の `aria-labelledby` が参照する、`h3` の id。

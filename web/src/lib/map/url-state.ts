@@ -43,7 +43,7 @@ export function toUrlSearch(state: MapUrlState, scale: EraScale): string {
 }
 
 /**
- * URL のクエリ文字列から読んだ地図の画面の状態と、読み捨てた値ごとの理由の文。
+ * URL のクエリ文字列から読んだ地図の画面の状態と、無視した値ごとの理由の文。
  * `getUrlState` が作り、`src/components/screen/use-url-state.ts` が `warnings` を `console.warn` へ出す。
  *
  * キーが無いのは正常な URL なので、`warnings` に入れるのは、値があったのに使わなかったときだけにする。
@@ -54,7 +54,7 @@ export type MapUrlRead = {
 };
 
 /**
- * クエリ文字列 `search` から地図の画面の状態を読み、読み捨てた値の理由と一緒に返す。
+ * クエリ文字列 `search` から地図の画面の状態を読み、無視した値の理由と一緒に返す。
  * シリーズの id が `seriesList` に無ければ、選択なし（null）として年を読む。
  * 年が整数でない・`scale.eras` の範囲の外のときと、シリーズの id を読めたときは、era の位置を `fallbackEraPosition` にする。
  */
@@ -101,7 +101,7 @@ export function getUrlState({
 }
 
 /**
- * クエリの年の値（`yearParam`）を era の位置にして、読み捨てたときの理由と一緒に返す。
+ * クエリの年の値（`yearParam`）を era の位置にして、無視したときの理由と一緒に返す。
  * 年が無い・整数でない・`scale.eras` の範囲の外のときは、era の位置を `fallbackEraPosition` にする。
  */
 function getEraPosition({

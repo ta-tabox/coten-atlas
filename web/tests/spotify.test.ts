@@ -14,7 +14,7 @@ const NEXT = "https://api.spotify.com/v1/shows/x/episodes?offset=50";
 
 /**
  * 応答の抜粋の 1 回。
- * 取得の検査に効くのは `name`・`release_date`・`external_urls` だけである。
+ * 取得の検査に影響するのは `name`・`release_date`・`external_urls` だけである。
  */
 function item(id: string, name: string, releaseDate = "2026-11-25") {
   return {
@@ -45,7 +45,7 @@ function threePageFetch() {
 
 /**
  * Spotify の URL を持たない回。
- * 取得を止める公開日にだけ効く。
+ * 取得を止める公開日にだけ影響する。
  */
 function unlinkedEpisode(pubDate: string): Episode {
   return {

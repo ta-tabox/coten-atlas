@@ -12,7 +12,7 @@ const APPLE_URL = "https://podcasts.apple.com/jp/podcast/x/id1450522865?i=1";
 
 /**
  * 回の 1 件。
- * 結ぶ処理に効くのは `title`・`pubDate`・`links` だけである。
+ * 結ぶ処理に影響するのは `title`・`pubDate`・`links` だけである。
  */
 function episode(overrides: Partial<Episode>): Episode {
   return {
