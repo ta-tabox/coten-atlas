@@ -343,7 +343,7 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [139.721, 35.69] },
+      "geometry": { "type": "Point", "coordinates": [139.725, 35.692] },
       "properties": {
         "id": "shinjuku",
         "seriesId": "yanase-takashi",
