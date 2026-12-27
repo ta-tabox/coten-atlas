@@ -43,14 +43,16 @@
 ロンドンは、#169（S7: 近世の 8 シリーズを series.json へ載せる）の `elizabeth-1`（エリザベス1世）も要求している。
 同じ地名を二つのシリーズが要求したときの決め方（#166、ADR-20260911-series-vocabulary-tiebreaks）で、二つとも種別が `人物` なので順 1 に当たらない。
 順 2 は、一方だけが中心の場所を都市の中の一か所に絞れるときに、絞れる側が移る。
-3 回目の裏どりが返したマルクスのロンドンでの住まいは次のとおりで、住まいは四度移り、ソーホーとケンティッシュ・タウンの二つの区に分かれる。
+3 回目の裏どりが返したマルクスのロンドンでの住まいは次のとおりで、チェルシー・レスター・スクエアの付近・ソーホー・ケンティッシュ・タウンに分かれる。
+1849〜1850 年の住まいと 1864 年の移転の典拠は、2026-12-27 の調査が足した。
 
-| 住まい                                                        | 期間                                                    | 典拠                                                                                                                                                                                                                                                           | 典拠の格       |
-| ------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| ディーン・ストリート 64 番地と 28 番地（ソーホー）            | 1850〜1856 年（64 番地は数か月）                        | [English Heritage: Karl Marx's London connections](https://www.english-heritage.org.uk/visit/inspire-me/blog/blog-posts/karl-marx-london-connections/)                                                                                                         | 三次           |
-| グラフトン・テラス 46 番地（ケンティッシュ・タウン）          | 1856〜1864 年                                           | 同上                                                                                                                                                                                                                                                           | 三次           |
-| メイトランド・パーク・ロードの 2 軒（ケンティッシュ・タウン） | 1864 年ごろ〜1883 年 3 月 14 日（最後の 41 番地が没地） | 同上、[Britannica: How did Karl Marx die?](https://www.britannica.com/question/How-did-Karl-Marx-die)                                                                                                                                                          | 三次           |
-| 大英博物館の閲覧室（ブルームズベリー）での調査                | 1850 年代から住まいの移転を通じて続いた                 | [Taylor & Francis Online](https://www.tandfonline.com/doi/abs/10.1080/17583489.2017.1298892)、[The View from Chelsea: Remembering the Round Reading Room](https://theviewfromchelsea.com/2018/03/11/remembering-the-round-reading-room-at-the-british-museum/) | 二次・参考程度 |
+| 住まい                                                                                        | 期間                                                     | 典拠                                                                                                                                                                                   | 典拠の格   |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| アンダーソン・ストリート 4 番地（チェルシー）とジャーマン・ホテル（レスター・スクエアの付近） | 1849〜1850 年（二か所の順序は典拠で割れる）              | [Migration Museum: Karl Marx's London](https://www.migrationmuseum.org/?p=7746)                                                                                                        | 三次       |
+| ディーン・ストリート 64 番地と 28 番地（ソーホー）                                            | 1850〜1856 年（64 番地は数か月）                         | [English Heritage: Karl Marx's London connections](https://www.english-heritage.org.uk/visit/inspire-me/blog/blog-posts/karl-marx-london-connections/)                                 | 三次       |
+| グラフトン・テラス 46 番地（ケンティッシュ・タウン）                                          | 1856〜1864 年                                            | 同上、[Migration Museum: Karl Marx's London](https://www.migrationmuseum.org/?p=7746)                                                                                                  | 三次       |
+| メイトランド・パーク・ロードの 2 軒（ケンティッシュ・タウン）                                 | 1864 年 3 月〜1883 年 3 月 14 日（最後の 41 番地が没地） | [Migration Museum: Karl Marx's London](https://www.migrationmuseum.org/?p=7746)、[エンゲルスの弔辞（1883）](https://www.marxists.org/archive/marx/works/1883/death/burial.htm)（没日） | 三次・一次 |
+| 大英博物館の閲覧室（ブルームズベリー）での調査                                                | 1850 年 6 月に閲覧証を得て、住まいの移転を通じて続いた   | [Taylor & Francis Online](https://www.tandfonline.com/doi/abs/10.1080/17583489.2017.1298892)、[Migration Museum: Karl Marx's London](https://www.migrationmuseum.org/?p=7746)          | 二次・三次 |
 
 マルクスの住まいはロンドンの中の一か所に絞れず、`elizabeth-1` の中心の場所はホワイトホール宮殿に絞れるので、順 2 で `marx-engels` が `london` を使い、`elizabeth-1` が `whitehall` へ移る。
 
@@ -85,6 +87,7 @@
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171#issuecomment-5629453137)       | 拠点が複数あるときに、事績の中心を代表点にする判断                   |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                                       |
 | [#204（見直し）](https://github.com/ta-tabox/coten-atlas/issues/204)                                          | 採用した仮決定を人間が見直す論点と案                                 |
+| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                             |
 
 1 回目は典拠を事典の名と Wikidata の番号だけで返したので、2 回目が URL と値を返した。
 **`timeRange` と座標の典拠の URL は 2 回目、住まいの事実の典拠は 3 回目が正である。**

@@ -22,11 +22,11 @@
 
 ## 代表点
 
-| 欄           | 値                                                                                           |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| 典拠が示す値 | -76.993056, 42.878889（ニューヨーク州ジュネーブ市）                                          |
-| 典拠         | [Wikidata Q1378284](https://www.wikidata.org/wiki/Q1378284)（GeoNames 5118398 を出典に持つ） |
-| 典拠の格     | 三次                                                                                         |
+| 欄           | 値                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| 典拠が示す値 | -76.993056, 42.878889（ニューヨーク州ジュネーブ市）                                               |
+| 典拠         | [Wikidata Q1378284](https://www.wikidata.org/wiki/Q1378284)（座標の参照元は英語版ウィキペディア） |
+| 典拠の格     | 三次                                                                                              |
 
 代表点は二度動いた。
 
@@ -38,7 +38,7 @@
 
 配信フィードの各回の説明によれば、第 2・3 回が近代医学の成立と女性が医者になれなかった理由、第 4〜6 回が医者を志すまで、第 7・8 回が医学校への入学と学生としての日々、第 9 回が医者としての修業、第 10 回が女性のための病院の設立、第 11 回が海を越えて続く女性医師の系譜を扱う。
 全 11 回のうち第 2〜8 回が、女性が医者になれなかった理由から医学校で学ぶまでを追い、その到達点が医学の学位である。
-代表点をジュネーブに置いたのは、この主な事績の到達点の、女性として初めて医学の学位を得たジュネーブ医学校（Geneva Medical College）の地だからである。
+代表点をジュネーブに置いたのは、この主な事績の到達点の、米国で女性として初めて医学の学位を得たジュネーブ医学校（Geneva Medical College）の地だからである。
 ニューヨーク市での病院の設立は、第 10 回の 1 回で扱われる。
 
 3 回目の裏どりが返した事実は次のとおりである。
@@ -48,7 +48,8 @@
 | 1847 年 10 月下旬に合格の通知を受け、同年 11 月 6 日にジュネーブに着いた                 | [Hobart and William Smith Colleges: Elizabeth Blackwell](https://www.hws.edu/about/history/elizabeth-blackwell/woman-attends-medical-school.aspx)                                                            | 三次（医学校の後継校の公式の沿革） |
 | 1849 年 1 月に首席で卒業して医学の学位を得た。米国で女性が医学の学位を得た最初の例である | 同上、[HISTORY: Elizabeth Blackwell becomes first woman to receive medical degree](https://www.history.com/this-day-in-history/january-23/elizabeth-blackwell-becomes-first-woman-to-receive-medical-degree) | 三次・参考程度                     |
 
-学位を得た日は、後継校の沿革が 1849 年 1 月 29 日、HISTORY が同年 1 月 23 日と書き、割れている。
+学位を得た日は、1849 年 1 月 23 日と 1 月 29 日に割れている。
+後継校のサイトの中でも、[伝記のページ](https://hws.edu/about/history/elizabeth-blackwell/biography.aspx)は 23 日、[入学の経緯のページ](https://www.hws.edu/about/history/elizabeth-blackwell/woman-attends-medical-school.aspx)は 29 日と書き（どちらも三次）、HISTORY は 23 日と書く。
 年はどちらも 1849 年なので、`catalog/` の値には影響しない。
 ジュネーブ医学校の所在地そのものの座標は、3 回目の裏どりで確かめていない。
 
@@ -89,6 +90,7 @@
 | [#166 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/166#issuecomment-5629548286)       | 同じ地名を二つのシリーズが要求したときに、どちらが移るかを決めた判断 |
 | [#171 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/171#issuecomment-5629453137)       | 拠点が複数あるときに、事績の中心を代表点にする判断                   |
 | [#191（見直し）](https://github.com/ta-tabox/coten-atlas/issues/191)                                          | 採用した仮決定を人間が見直す論点と案                                 |
+| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                             |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                                       |
 
 **ジュネーブの座標と学位の事実の典拠は 3 回目が正である。**

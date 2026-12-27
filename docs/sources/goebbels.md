@@ -11,10 +11,10 @@
 
 ## `timeRange`
 
-| 欄      | 値   | 何の年か                                | 典拠                                                                                                                         | 並立する説 |
-| ------- | ---- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `start` | 1897 | ゲッベルスの生年（10 月 29 日。ライト） | [Deutsche Biographie](https://www.deutsche-biographie.de/gnd118540041.html)（三次）                                          | 無し       |
-| `end`   | 1945 | ゲッベルスの没年（5 月 1 日。ベルリン） | [USHMM Holocaust Encyclopedia: Joseph Goebbels](https://encyclopedia.ushmm.org/content/en/article/joseph-goebbels-1)（三次） | 無し       |
+| 欄      | 値   | 何の年か                                | 典拠                                                                                                                                                                                                                                      | 並立する説 |
+| ------- | ---- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `start` | 1897 | ゲッベルスの生年（10 月 29 日。ライト） | [Deutsche Biographie](https://www.deutsche-biographie.de/gnd118540041.html)（三次）                                                                                                                                                       | 無し       |
+| `end`   | 1945 | ゲッベルスの没年（5 月 1 日。ベルリン） | [USHMM Holocaust Encyclopedia: Joseph Goebbels](https://encyclopedia.ushmm.org/content/en/article/joseph-goebbels-1)・[Deutsche Biographie: Goebbels, Joseph](https://www.deutsche-biographie.de/gnd118540041.html)（没地。どちらも三次） | 無し       |
 
 配信フィードの各回の説明によれば、第 1 回が宣伝大臣としての生涯、第 2 回が権力によるメディアの利用とプロパガンダの歴史、第 3 回がナチスの勃興、第 4 回がナチスの破滅と最期を扱う。
 
@@ -29,7 +29,7 @@
 ヴィルヘルム広場は Pleiades と GeoNames のどちらにも項目が無く、地名辞典の値に当たれなかった。
 現在の値は Wikidata の値とほぼ一致する。
 
-代表点をヴィルヘルム広場に置いたのは、ゲッベルスが率いた国民啓蒙宣伝省が、1933 年からヴィルヘルム広場 8-9 番地のプリンツ・カール宮殿を使っていたためである（[ベルリン州文化財データベース](https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09080285)、二次）。
+代表点をヴィルヘルム広場に置いたのは、ゲッベルスが率いた国民啓蒙宣伝省が、1933 年からヴィルヘルム広場 8-9 番地のプリンツ・カール宮殿を使っていたためである（[ベルリン州文化財データベース](https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09080285)、二次。番地は[ベルリン市の銘板: Wilhelmplatz 8/9](https://www.berlin.de/kunst-und-kultur-mitte/geschichte/erinnerungskultur/gedenktafel-datenbank/id-1151_wilhelmplatz-8-9.pdf)、三次）。
 
 活動の拠点の都市はベルリンだが、`berlin` を `hitler` も要求している。
 同じ地名を二つのシリーズが要求したときの決め方（#166、[ADR-20260911-series-vocabulary-tiebreaks（候補が割れたときの語彙の選び方）](../adr/20260911-series-vocabulary-tiebreaks.md)）を上の順から当てると、次のとおりになる。
@@ -48,8 +48,9 @@
 
 事物の `id` の `wilhelmplatz` は、宣伝省が面していた時代の広場の名である。
 戦後の改称の年は典拠が割れている。
-ドイツ語版ウィキペディア（Demps の文献を脚注に持つ）と Wikidata は、1949 年 8 月に東ベルリンの参事会が改称を決め、同年 11 月 30 日に Thälmannplatz への改称を宣言したとする。
-英語版ウィキペディアと Deutsche Digitale Bibliothek は、1950 年 8 月 18 日に改称したとする。
+ベルリン市の銘板（[Wilhelmplatz](https://www.berlin.de/kunst-und-kultur-mitte/geschichte/erinnerungskultur/gedenktafel-datenbank/id-1156_wilhelmplatz.pdf)、三次）は、1949 年に Thälmannplatz へ改称したとする。
+ドイツ語版ウィキペディア（Demps の文献を脚注に持つ）は、1949 年 8 月に東ベルリンの参事会が改称を決め、同年 11 月 30 日に改称を宣言したとし、Wikidata も 1949 年 8 月を名の区切りにする。
+英語版ウィキペディアは、1950 年 8 月 18 日に改称したとする。
 `@historian` は、推測としながら、1950 年 8 月 18 日が同じ名の地下鉄駅が Thälmannplatz として再開業した日と一致するので、駅の改名と広場の改称が混同された可能性を挙げた。
 事物の `id` は改称の時期でなく、現在の英語の文献がその時代のその地点を指すときの名で決める（#170、ADR-20260911-series-vocabulary-tiebreaks）ので、どちらの年でも `wilhelmplatz` は変わらない。
 
@@ -78,4 +79,5 @@
 | [`@historian` 2 回目（2026-09-11）](https://github.com/ta-tabox/coten-atlas/pull/168#issuecomment-5628319996) | `timeRange`・`region`・代表点・事物の `id` の裏どりと、改称の年の割れ |
 | [#168 の PR 本文](https://github.com/ta-tabox/coten-atlas/pull/168)                                           | 代表点を選んだ判断と候補                                              |
 | [#166 の決定（2026-09-11）](https://github.com/ta-tabox/coten-atlas/issues/166#issuecomment-5629548286)       | 同じ地名を二つのシリーズが要求したときに、どちらが移るかを決めた判断  |
+| Claude のサブエージェントが典拠を開いた調査（2026-12-27）                                                     | 直した典拠・並立する説・座標の確かめ直し                              |
 | 配信フィード（`https://anchor.fm/s/8c2088c/podcast/rss`、2026-09-11 取得）の各回の説明                        | 各回が扱う主題                                                        |
