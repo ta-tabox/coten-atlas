@@ -4,9 +4,9 @@
 | ---------------------------- | ----------------- |
 | `series.json` の `id`        | `hitler`          |
 | `series.json` の `season`    | 8                 |
-| `series.json` の `anchor`    | `berlin`          |
 | `series.json` の `timeRange` | 1889..1945        |
 | `series.json` の `region`    | `ヨーロッパ`      |
+| `series.json` の `anchor`    | `berlin`          |
 | `loci.geojson` の座標        | `[13.405, 52.52]` |
 
 ## `timeRange`

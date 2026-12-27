@@ -4,9 +4,9 @@
 | ---------------------------- | -------------------- |
 | `series.json` の `id`        | `america-kaitakushi` |
 | `series.json` の `season`    | 15                   |
-| `series.json` の `anchor`    | `st-louis`           |
 | `series.json` の `timeRange` | 1607..1890           |
 | `series.json` の `region`    | `北アメリカ`         |
+| `series.json` の `anchor`    | `st-louis`           |
 | `loci.geojson` の座標        | `[-90.2, 38.63]`     |
 
 ## `timeRange`

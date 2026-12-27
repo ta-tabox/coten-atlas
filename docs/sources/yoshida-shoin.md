@@ -4,9 +4,9 @@
 | ---------------------------- | ------------------- |
 | `series.json` の `id`        | `yoshida-shoin`     |
 | `series.json` の `season`    | 1                   |
-| `series.json` の `anchor`    | `hagi`              |
 | `series.json` の `timeRange` | 1830..1859          |
 | `series.json` の `region`    | `日本`              |
+| `series.json` の `anchor`    | `hagi`              |
 | `loci.geojson` の座標        | `[131.399, 34.408]` |
 
 ## `timeRange`
