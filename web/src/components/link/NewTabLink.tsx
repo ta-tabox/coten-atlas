@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * サイトの外のページを別タブで開き、押すと地の色で応えるリンクの部品を置く。
+ * サイトの外のページを別タブで開き、押すと地の色を付けるリンクの部品を置く。
  * 文字やマークの並びと余白は持たず、使う側が `children` と `className` で渡す。
  */
 
@@ -27,7 +27,8 @@ export default function NewTabLink({
   return (
     <a
       href={href}
-      className={className}
+      // 動きを減らす設定では薄れさせず、同じ時間だけ同じ色を出して、一度に消す。
+      className={`data-press-flash:animate-press-flash data-press-flash:motion-reduce:[animation-timing-function:steps(1,end)] ${className ?? ""}`}
       target="_blank"
       rel="noopener noreferrer"
       data-press-flash={isFlashing || undefined}
