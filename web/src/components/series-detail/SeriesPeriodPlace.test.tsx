@@ -101,6 +101,18 @@ describe("SeriesPeriodPlace", () => {
     expect(screen.queryByText("諸説あり")).toBeNull();
   });
 
+  it.each([
+    ["uncertain", "諸説あり"],
+    ["basis", "年代の説明"],
+  ] as const)("%s の注釈のボタンを押すと、波を出す", (kind, name) => {
+    renderPeriodPlace({ timeRangeNote: { kind, text: NOTE } });
+    const button = screen.getByRole("button", { name });
+
+    fireEvent.click(button);
+
+    expect(button.querySelector("[data-press-ripple]")).not.toBeNull();
+  });
+
   it("注釈を持たないシリーズにはボタンを出さない", () => {
     renderPeriodPlace({ timeRangeNote: undefined });
 

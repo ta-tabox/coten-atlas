@@ -18,6 +18,7 @@ import {
 import Button from "@/components/button/Button";
 import CloseIcon from "@/components/icons/CloseIcon";
 import InfoIcon from "@/components/icons/InfoIcon";
+import PressRippleButton from "@/components/press-ripple/PressRippleButton";
 import { useClosePopoverOnMove } from "@/components/series-detail/use-close-popover-on-move";
 import { getTooltipLeft } from "@/lib/anchor/tooltip-position";
 import type { TimeRangeNoteValue } from "@/lib/schema/series";
@@ -108,19 +109,21 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
 
   return (
     <>
-      <Button
+      <PressRippleButton
+        as={Button}
         variant="tertiary"
         size={isUncertain ? "small" : "icon"}
         popoverTarget={noteId}
         aria-expanded={isOpen}
         aria-label={isUncertain ? undefined : "年代の説明"}
+        onPress={() => true}
         onBlur={closeOnFocusLeave}
       >
         {isUncertain && "諸説あり"}
         <span ref={iconRef}>
           <InfoIcon className="size-3.5" />
         </span>
-      </Button>
+      </PressRippleButton>
       <span
         ref={popoverRef}
         id={noteId}
