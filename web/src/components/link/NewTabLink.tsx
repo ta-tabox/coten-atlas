@@ -13,7 +13,7 @@ type NewTabLinkProps = Pick<
 >;
 
 /**
- * `href` を別タブで開くリンクを描き、押すと `data-press-flash` を付けて、`NewTabLink.css` の動きが終わると外す。
+ * `href` を別タブで開くリンクを描き、押すと地の色を一時的に付ける。
  *
  * noopener は開いたページに window.opener を渡さず、noreferrer は開いた先へ Referer ヘッダを送らない。
  */
