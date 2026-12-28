@@ -1,6 +1,6 @@
 /**
  * サイトの外のページを別タブで開く文字のリンクを置く。
- * 文字の右肩に矢印を添え、下線はホバーとキーボードのフォーカスで伸びる。
+ * 文字の右肩に矢印を添え、下線はホバーとキーボードのフォーカスと押下で伸びる。
  * 別タブで開くことと押した反応は持たず、`NewTabLink` が持つ。
  */
 
@@ -27,7 +27,7 @@ export default function ExternalTextLink({
   children,
 }: ExternalTextLinkProps) {
   return (
-    // 押して付く地の色が文字の端に詰まらないよう左右に余白を取り、同じ幅の負の余白で周りの配置を保つ。
+    // 波の地が文字の端に詰まらないよう左右に余白を取り、同じ幅の負の余白で周りの配置を保つ。
     <NewTabLink
       href={href}
       className={`group -mx-1 flex rounded-control px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}

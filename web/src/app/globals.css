@@ -153,9 +153,6 @@
   --z-header: 500;
 
   --animate-ripple: ripple 550ms ease-out forwards;
-  /* 別タブで開くリンクを押した反応で、地の色を付けて薄れさせる。
-     タッチ端末で指を離した後も見えるよう、`:active` でなく、押した後に付く属性で当てる。 */
-  --animate-press-flash: press-flash 600ms ease-in;
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
   --animate-panel-in: panel-in 200ms var(--ease-tap) both;
   --animate-panel-out: panel-out 160ms ease-in forwards;
@@ -180,16 +177,6 @@
     to {
       transform: translate(-50%, -50%) scale(1);
       opacity: 0;
-    }
-  }
-
-  @keyframes press-flash {
-    from {
-      background-color: color-mix(
-        in oklab,
-        var(--color-action-fill) 22%,
-        transparent
-      );
     }
   }
 
@@ -323,7 +310,7 @@
 }
 
 /* `muted-link` は、ページや外部サイトへ移る文字のリンクの見た目を当てる。
-   下線は普段は幅 0 で、ホバーとキーボードのフォーカスで左から右へ伸びる。
+   下線は普段は幅 0 で、ホバーとキーボードのフォーカスと押下（`data-pressed`）で左から右へ伸びる。
    リンクの要素か、その直下の要素に当てる。
    角丸を持つリンクは下線の両端が角で欠けるので、直下の要素に当てる。
    ホバーはポインタ操作の端末に限る。タッチ端末では、押した後に下線と色が次のタップまで残る。
@@ -340,7 +327,8 @@
     background-size 0.4s ease;
 
   &:focus-visible,
-  a:focus-visible > & {
+  a:focus-visible > &,
+  a[data-pressed] > & {
     color: var(--color-link);
     background-size: 100% 1px;
   }
