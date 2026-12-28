@@ -136,7 +136,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
             {note.text}
           </span>
           {/*
-            押せる範囲を `after` で吹き出しの全体へ広げ、どこを押しても閉じ、どこにマウスを載せても × の地を濃くする。
+            押せる範囲を `after` で吹き出しの全体へ広げ、どこを押しても閉じ、どこにマウスを載せても閉じるボタンをホバーの状態にする。
             吹き出しは DOM ではシートの中にあるので、押下を止めないと、後ろのシートがタップかドラッグとして受けて動く。
           */}
           <Button
