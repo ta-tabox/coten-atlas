@@ -269,3 +269,18 @@ test("年代の行の高さは、「諸説あり」でも ⓘ だけでも注釈
     ).toBeLessThanOrEqual(TOLERANCE_PX);
   }
 });
+
+test("幅 375px のスマホでも、地名の長いオスマン帝国の年代の行が 1 行に収まる", async ({
+  page,
+}) => {
+  test.skip(getViewport(page).width >= 768, "スマホの幅だけで見る");
+
+  await page.setViewportSize({ width: 375, height: 740 });
+  await openSeries(page, "osman-teikoku");
+
+  const row = periodRow(page, "1299年〜1922年");
+  const period = await getRestingRect(row.getByText("1299年〜1922年"));
+  const place = await getRestingRect(row.getByText("コンスタンティノープル"));
+
+  expect(place.y).toBeLessThan(period.y + period.height);
+});

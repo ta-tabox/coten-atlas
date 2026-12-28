@@ -32,9 +32,10 @@ export default function SeriesPeriodPlace({
   }
 
   // 年代と地名の間の縦線は、後ろの要素の ::before が持つ。
-  // 幅に収まらなければ、縦線を地名の先頭に付けたまま折り返す。
+  // 全角の縦線は左右の空きが広いので、負の余白で詰め、スマホの幅でも地名の長いシリーズを 1 行に収める。
+  // それでも幅に収まらなければ、縦線を地名の先頭に付けたまま折り返す。
   return (
-    <p className="mt-1 flex flex-wrap text-[0.85rem] text-ink-muted [&>*+*]:before:content-['｜']">
+    <p className="mt-1 flex flex-wrap text-[0.85rem] text-ink-muted [&>*+*]:before:-mr-1 [&>*+*]:before:-ml-0.5 [&>*+*]:before:content-['｜']">
       {series.timeRange !== TIME_RANGE_UNTIMED && (
         <span className="flex">
           <SeriesPeriod

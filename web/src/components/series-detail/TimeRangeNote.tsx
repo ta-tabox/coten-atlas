@@ -117,12 +117,12 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
         aria-expanded={isOpen}
         aria-label={isUncertain ? undefined : "年代の説明"}
         onBlur={closeOnFocusLeave}
-        className={`group relative -my-3 cursor-pointer py-3 font-bold whitespace-nowrap text-action outline-none ${isUncertain ? "pl-1" : "-mr-3 -ml-2 px-3"}`}
+        className={`group relative -my-3 cursor-pointer py-3 whitespace-nowrap text-action outline-none ${isUncertain ? "pl-0.5" : "-mr-3 -ml-2 px-3"}`}
       >
         <span className="flex items-center gap-0.5 rounded-sm underline-offset-2 group-hover:underline group-focus-visible:outline-2 group-focus-visible:outline-focus">
-          {isUncertain && "諸説あり"}
+          {isUncertain && <span className="text-[0.6875rem]">諸説あり</span>}
           <span ref={iconRef}>
-            <InfoIcon className="size-3.5" />
+            <InfoIcon className="size-3" />
           </span>
         </span>
       </button>
