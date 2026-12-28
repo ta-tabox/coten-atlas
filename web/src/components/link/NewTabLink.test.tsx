@@ -33,3 +33,17 @@ it("動きが取り消されても、反応の属性を外す", () => {
 
   expect(link).not.toHaveAttribute("data-press-flash");
 });
+
+it("中の要素の動きが終わっても、反応の属性を外さない", () => {
+  render(
+    <NewTabLink href="https://example.com/">
+      <span>外部</span>
+    </NewTabLink>,
+  );
+  const link = screen.getByRole("link");
+
+  fireEvent.click(link);
+  fireEvent.animationEnd(screen.getByText("外部"));
+
+  expect(link).toHaveAttribute("data-press-flash");
+});
