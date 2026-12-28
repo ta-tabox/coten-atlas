@@ -2,7 +2,7 @@
 
 - **状態**: 採用
 - **決定日**: 2026-12-26（#573）
-- **関係する ADR**: 20261112-quote-titles-only-without-summary（20261226-public-series-facts-and-notes と二つで supersede する）、20261226-public-series-facts-and-notes（番組によらずに公開する情報）、20260827-license（番組由来の要素をライセンスの範囲外にする）
+- **関係する ADR**: 20261112-quote-titles-only-without-summary（20261226-publish-own-curation と二つで supersede する）、20261226-publish-own-curation（独自に決めた情報の公開）、20260827-license（番組由来の要素をライセンスの範囲外にする）
 
 ## 文脈
 

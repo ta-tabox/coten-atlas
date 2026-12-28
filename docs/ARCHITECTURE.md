@@ -220,7 +220,7 @@ catalog/
   `"untimed"` を置けるのは、種別が `概念史` だけで位置なしのシリーズに限る
   そのうち主題が終わっていて両端を史実の年で言えるシリーズは、`"untimed"` でなく年を書く
   位置なしのシリーズは事物を持たないので、事物の `"series"` が `"untimed"` へ解決されることは無い
-- 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（注釈を公開する理由は [ADR-20261226-public-series-facts-and-notes（独自に公開する情報の範囲）](adr/20261226-public-series-facts-and-notes.md)）
+- 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（注釈を公開する理由は [ADR-20261226-publish-own-curation（独自に決めた情報の公開）](adr/20261226-publish-own-curation.md)）
   読むのは詳細カードと詳細のシートだけで、地図・一覧・年表・ツールチップは `timeRange` の年をそのまま出す
   `"untimed"` のシリーズは `timeRangeNote` と `approximateYears` を、位置なしのシリーズは `anchorNote` を持てない（`web/src/lib/schema/series.ts` が検査する）
   どのシリーズに付けるかは skill `series-vocabulary` の手順 5（代表点）と手順 7（`timeRange` を年で書くか時期なしにするか）が持つ
