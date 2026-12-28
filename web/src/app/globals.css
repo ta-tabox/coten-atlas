@@ -153,6 +153,9 @@
   --z-header: 500;
 
   --animate-ripple: ripple 550ms ease-out forwards;
+  /* 別タブで開くリンクを押した反応で、地の色を付けて薄れさせる。
+     タッチ端末で指を離した後も見えるよう、`:active` でなく、押した後に付く属性で当てる。 */
+  --animate-press-flash: press-flash 600ms ease-in;
   --animate-particle: particle 1200ms var(--ease-tap) forwards;
   --animate-panel-in: panel-in 200ms var(--ease-tap) both;
   --animate-panel-out: panel-out 160ms ease-in forwards;
@@ -177,6 +180,16 @@
     to {
       transform: translate(-50%, -50%) scale(1);
       opacity: 0;
+    }
+  }
+
+  @keyframes press-flash {
+    from {
+      background-color: color-mix(
+        in oklab,
+        var(--color-action-fill) 22%,
+        transparent
+      );
     }
   }
 

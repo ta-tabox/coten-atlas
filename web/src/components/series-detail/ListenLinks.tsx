@@ -11,6 +11,7 @@ import type { ComponentType } from "react";
 import ApplePodcastsIcon from "@/components/icons/ApplePodcastsIcon";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import SpotifyIcon from "@/components/icons/SpotifyIcon";
+import NewTabLink from "@/components/link/NewTabLink";
 import Tooltip from "@/components/tooltip/Tooltip";
 import type { Episode } from "@/lib/schema/episode";
 import { PLATFORMS, type Platform } from "@/lib/schema/link";
@@ -47,15 +48,12 @@ export default function ListenLinks({
 
         const Icon = PLATFORM_ICONS[platform];
 
+        // 地図の選択状態を残すため、配信基盤のページは別タブで開く。
         return (
           <li key={platform}>
             <Tooltip text={`${PLATFORM_NAMES[platform]} で開く`}>
-              <a
+              <NewTabLink
                 href={url}
-                // 地図の選択状態を残すため、配信基盤のページは別タブで開く。
-                // noopener は開いたページに window.opener を渡さず、noreferrer は配信基盤へ Referer ヘッダを送らない。
-                target="_blank"
-                rel="noopener noreferrer"
                 className="group relative flex size-10 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 <Icon className="size-8" />
@@ -65,7 +63,7 @@ export default function ListenLinks({
                 <span className="sr-only">
                   {PLATFORM_NAMES[platform]}（新しいタブで開く）
                 </span>
-              </a>
+              </NewTabLink>
             </Tooltip>
           </li>
         );
