@@ -1,5 +1,5 @@
 /**
- * 詳細の年代の「諸説あり」か ⓘ を押すと開く注釈の吹き出しの、開閉の操作と、位置と、年代と地名が別の行に収まることを、デスクトップとスマホの幅で見る。
+ * 詳細の年代の「諸説あり」か ⓘ を押すと開く注釈の吹き出しの、開閉の操作と、位置と、年代と場所が別の行に収まることを、デスクトップとスマホの幅で見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  * シートの段との組み合わせは `tests/e2e/bottom-sheet/mobile-sheet.spec.ts` が見る。
  */
@@ -250,7 +250,7 @@ for (const { seriesId, period, place } of [
   },
   { seriesId: "seppuku", period: "988年〜1868年", place: "江戸" },
 ]) {
-  test(`${seriesId} の地名は、年代の下の行に、年代と左端を揃えて出る`, async ({
+  test(`${seriesId} の場所の行は、年代の下に、年代と左端を揃えて出る`, async ({
     page,
   }) => {
     await openSeries(page, seriesId);
@@ -259,7 +259,7 @@ for (const { seriesId, period, place } of [
       periodRow(page, period).getByText(period, { exact: true }),
     );
     const placeRect = await getRestingRect(
-      page.locator("p").getByText(place, { exact: true }),
+      page.locator("p").filter({ hasText: place }),
     );
 
     expect(placeRect.y).toBeGreaterThanOrEqual(

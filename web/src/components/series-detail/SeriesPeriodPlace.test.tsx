@@ -1,5 +1,5 @@
 /**
- * 年代と地名の行（`SeriesPeriodPlace`）が、シリーズの注釈と補足の欄から何を出すかの単体テストを置く。
+ * 年代と場所の行（`SeriesPeriodPlace`）が、シリーズの注釈と補足の欄から何を出すかの単体テストを置く。
  * シリーズを替えたときに注釈が閉じることは、`key` を渡す側のテストが見る。
  * jsdom は `popover` を開閉しないので、押して開くことと閉じることと位置は `tests/e2e/series-detail/time-range-note.spec.ts` が見る。
  */
@@ -106,6 +106,20 @@ describe("SeriesPeriodPlace", () => {
 
     expect(screen.getByText("前571年〜前286年")).toBeVisible();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("場所の行は、地域・地名の順に並べる", () => {
+    renderPeriodPlace({ anchorNote: undefined });
+
+    expect(screen.getByText("苦県").closest("p")).toHaveTextContent(
+      /^中国·苦県$/,
+    );
+  });
+
+  it("地域なしのシリーズの場所の行は、地名だけを出す", () => {
+    renderPeriodPlace({ region: "地域なし", anchorNote: undefined });
+
+    expect(screen.getByText("苦県").closest("p")).toHaveTextContent(/^苦県$/);
   });
 
   it("補足を持つシリーズの地名は、補足を括弧で添える", () => {

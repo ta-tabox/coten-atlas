@@ -15,8 +15,8 @@ import ScrollFrame from "@/components/scroll/ScrollFrame";
 import StickyHeader from "@/components/scroll/StickyHeader";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
-import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
+import SeriesTagList from "@/components/series-detail/SeriesTagList";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 
 /**
@@ -59,7 +59,7 @@ export default function SeriesDetailBody({
           series={series}
           placeName={placeName}
         />
-        <SeriesLabels series={series} />
+        <SeriesTagList tags={series.tags} />
       </header>
 
       {/*

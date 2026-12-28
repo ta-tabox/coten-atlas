@@ -202,7 +202,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText("スパルタ", { selector: "p span" })).toBeNull();
   });
 
-  it("時期も位置も持たないシリーズは、年代と地名の行を出さない", () => {
+  it("時期も位置も持たないシリーズは、年代の行を出さず、場所の行に地域だけを出す", () => {
     render(
       <SeriesDetailCard
         series={{
@@ -221,9 +221,12 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(screen.queryByText(/年/)).toBeNull();
+    expect(screen.getByText("ヨーロッパ").closest("p")).toHaveTextContent(
+      /^ヨーロッパ$/,
+    );
   });
 
-  it("region のラベルを先頭に置き、tags のラベルを series の順に並べる", () => {
+  it("タグの行は、地域を入れず、tags を series の順に並べる", () => {
     render(
       <SeriesDetailCard
         series={{ ...SPARTA, tags: ["集団", "戦争"] }}
@@ -237,14 +240,14 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    const labels = within(screen.getByRole("list", { name: "地域とタグ" }));
+    const labels = within(screen.getByRole("list", { name: "タグ" }));
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
-    ).toEqual(["ヨーロッパ", "#集団", "#戦争"]);
+    ).toEqual(["#集団", "#戦争"]);
   });
 
-  it("region が地域なしのシリーズは、region のラベルを出さず tags のラベルだけを出す", () => {
+  it("region が地域なしで地名も無いシリーズは、場所の行を出さず、タグの行だけを出す", () => {
     render(
       <SeriesDetailCard
         series={{ ...SPARTA, region: "地域なし", tags: ["経済", "概念史"] }}
@@ -258,7 +261,7 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    const labels = within(screen.getByRole("list", { name: "地域とタグ" }));
+    const labels = within(screen.getByRole("list", { name: "タグ" }));
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
@@ -266,7 +269,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText("地域なし")).toBeNull();
   });
 
-  it("region と tags のラベルは押せる要素でない", () => {
+  it("タグは押せる要素でない", () => {
     render(
       <SeriesDetailCard
         series={SPARTA}
@@ -280,7 +283,7 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    const labels = within(screen.getByRole("list", { name: "地域とタグ" }));
+    const labels = within(screen.getByRole("list", { name: "タグ" }));
 
     expect(labels.queryAllByRole("button")).toEqual([]);
     expect(labels.queryAllByRole("link")).toEqual([]);
