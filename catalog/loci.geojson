@@ -3,12 +3,12 @@
   "features": [
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [131.399, 34.408] },
+      "geometry": { "type": "Point", "coordinates": [131.418, 34.412] },
       "properties": {
-        "id": "hagi",
+        "id": "shokasonjuku",
         "seriesId": "yoshida-shoin",
         "timeRange": "series",
-        "name": "萩"
+        "name": "松下村塾"
       }
     },
     {
