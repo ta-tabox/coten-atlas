@@ -1,0 +1,23 @@
+/* 押したリンクの地に色を付け、薄れて消す。
+   地の色だけを変えるので、配信基盤のマークの形と色は変わらず、マークに何も重ならない。
+   タッチ端末で指を離した後も見えるよう、`:active` でなく、押した後に付く属性で動かす。 */
+[data-press-flash] {
+  animation: press-flash 600ms ease-in;
+}
+
+/* 動きを減らす設定では薄れさせず、同じ時間だけ同じ色を出して、一度に消す。 */
+@media (prefers-reduced-motion: reduce) {
+  [data-press-flash] {
+    animation-timing-function: steps(1, end);
+  }
+}
+
+@keyframes press-flash {
+  from {
+    background-color: color-mix(
+      in oklab,
+      var(--color-action-fill) 22%,
+      transparent
+    );
+  }
+}

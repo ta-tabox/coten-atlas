@@ -12,6 +12,7 @@
 @import "../components/bottom-sheet/SheetSwap.css";
 @import "../components/contemporary-series/TimelineHoverBand.css";
 @import "../components/era-slider/EraSlider.css";
+@import "../components/link/NewTabLink.css";
 @import "../components/series-detail/EpisodeRow.css";
 @import "../components/series-detail/ListenLinksPopover.css";
 @import "../components/series-panel/SeriesPanelTagFilterDrawer.css";
