@@ -23,3 +23,13 @@ it("押すと反応の属性を付け、動きが終わると外し、リンク�
 
   expect(link).not.toHaveAttribute("data-press-flash");
 });
+
+it("動きが取り消されても、反応の属性を外す", () => {
+  render(<NewTabLink href="https://example.com/">外部</NewTabLink>);
+  const link = screen.getByRole("link");
+
+  fireEvent.click(link);
+  fireEvent(link, new Event("animationcancel"));
+
+  expect(link).not.toHaveAttribute("data-press-flash");
+});

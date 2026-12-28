@@ -88,3 +88,21 @@ test("動きを減らす設定では、押すと付く地の色が薄れない",
     expect(middle).toBe(start);
   });
 });
+
+test("押した直後にリンクが画面から消えても、出し直したリンクに地の色は付かない", async ({
+  page,
+}) => {
+  await withLinks(page, async (link) => {
+    await link.click();
+    // 閉じた `popover` と同じく、`display: none` にして動きを取り消す。
+    await link.evaluate(async (element) => {
+      element.style.display = "none";
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      element.style.display = "";
+    });
+
+    await expect(link).not.toHaveAttribute("data-press-flash", /.*/, {
+      timeout: 100,
+    });
+  });
+});

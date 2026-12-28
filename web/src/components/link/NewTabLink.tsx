@@ -5,7 +5,7 @@
  * 文字やマークの並びと余白は持たず、使う側が `children` と `className` で渡す。
  */
 
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 type NewTabLinkProps = Pick<
   ComponentProps<"a">,
@@ -23,9 +23,22 @@ export default function NewTabLink({
   children,
 }: NewTabLinkProps) {
   const [isFlashing, setIsFlashing] = useState(false);
+  const linkRef = useRef<HTMLAnchorElement>(null);
+
+  // 動きの途中でリンクが画面から消えると `animationend` が来ず、出し直したときに色が付くので、取り消しでも外す。
+  // React は `animationcancel` の props を持たないので、要素に直に登録する。
+  useEffect(() => {
+    const link = linkRef.current;
+    const stopFlash = () => setIsFlashing(false);
+
+    link?.addEventListener("animationcancel", stopFlash);
+
+    return () => link?.removeEventListener("animationcancel", stopFlash);
+  }, []);
 
   return (
     <a
+      ref={linkRef}
       href={href}
       // 動きを減らす設定では薄れさせず、同じ時間だけ同じ色を出して、一度に消す。
       className={`data-press-flash:animate-press-flash data-press-flash:motion-reduce:[animation-timing-function:steps(1,end)] ${className ?? ""}`}
