@@ -6,7 +6,7 @@
  *
  * 中身は `popover="auto"` で最前面に出すので、一覧のスクロールの枠に切られず、後ろの行もずらさない。
  * 開閉はブラウザが持ち、`popovertarget` で中身の `id` を指すボタンが開き、外を押すか Esc で閉じる。
- * 位置は開く直前に `anchorRef` の要素の画面上の位置から決めるので、開いたまま画面のどこかがスクロールしたら、要素から離れる前に閉じる。
+ * 位置は開く直前に `anchorRef` の要素の画面上の位置から決めるので、開いたまま囲む枠がスクロールしたら、要素から離れる前に閉じる。
  * 要素の下に置くと画面の下端からはみ出すときは、要素の上に置く。
  */
 
@@ -14,10 +14,9 @@ import {
   type ReactNode,
   type RefObject,
   type ToggleEvent,
-  useEffect,
   useRef,
 } from "react";
-import { getPointerAxis } from "@/lib/gesture/axis";
+import { useClosePopoverOnMove } from "@/components/series-detail/use-close-popover-on-move";
 
 /**
  * 中身の上端を、`anchorRef` の要素の下端より上へずらす量（px）。
@@ -33,7 +32,7 @@ type ListenLinksPopoverProps = {
   anchorRef: RefObject<HTMLElement | null>;
   /**
    * 開閉はブラウザが決め、この部品が `onOpenChange` で知らせた値を、親が持って渡す。
-   * true の間は、画面のどこかがスクロールするか、押したまま縦に動かすか、画面の大きさが変わると中身を閉じる。
+   * true の間は、中身を囲む枠がスクロールするか、押したまま縦に動かすか、画面の大きさが変わると中身を閉じる。
    */
   isOpen: boolean;
   /** 中身が開くと true、閉じると false で呼ぶ。 */
@@ -50,52 +49,7 @@ export default function ListenLinksPopover({
 }: ListenLinksPopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    let pressed: { x: number; y: number } | null = null;
-
-    const close = () => popoverRef.current?.hidePopover();
-
-    /** 押した位置を覚える。 */
-    function startPress(event: PointerEvent): void {
-      pressed = { x: event.clientX, y: event.clientY };
-    }
-
-    /**
-     * 押したまま縦に動かしたら閉じる。
-     * シートを動かすドラッグではスクロールが起きず、中身だけが元の位置に残る。
-     */
-    function closeOnVerticalMove(event: PointerEvent): void {
-      if (pressed === null || event.buttons === 0) {
-        return;
-      }
-
-      const axis = getPointerAxis({
-        dx: event.clientX - pressed.x,
-        dy: event.clientY - pressed.y,
-      });
-
-      if (axis === "vertical") {
-        close();
-      }
-    }
-
-    // 一覧のスクロールは window まで泡立たないので、capture で受ける。
-    window.addEventListener("scroll", close, { capture: true, passive: true });
-    window.addEventListener("resize", close);
-    window.addEventListener("pointerdown", startPress);
-    window.addEventListener("pointermove", closeOnVerticalMove);
-
-    return () => {
-      window.removeEventListener("scroll", close, { capture: true });
-      window.removeEventListener("resize", close);
-      window.removeEventListener("pointerdown", startPress);
-      window.removeEventListener("pointermove", closeOnVerticalMove);
-    };
-  }, [isOpen]);
+  useClosePopoverOnMove(popoverRef, isOpen);
 
   /** 開く直前に、中身を `anchorRef` の要素の右下の角へ置く。 */
   function placeBeforeOpen(event: ToggleEvent<HTMLDivElement>): void {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatApproximateTimeRange,
   formatCoordinates,
   formatTagCondition,
   formatTimeRange,
@@ -42,6 +43,32 @@ describe("formatTimeRange", () => {
 
   it("1 年の出来事はその年だけを書く", () => {
     expect(formatTimeRange({ start: -660, end: -660 })).toBe("前660年");
+  });
+});
+
+describe("formatApproximateTimeRange", () => {
+  it("始まりだけを指せば、始まりの年にだけ「頃」を付ける", () => {
+    expect(
+      formatApproximateTimeRange({ start: 1162, end: 1227 }, ["start"]),
+    ).toBe("1162年頃〜1227年");
+  });
+
+  it("終わりだけを指せば、終わりの年にだけ「頃」を付ける", () => {
+    expect(
+      formatApproximateTimeRange({ start: -247, end: -183 }, ["end"]),
+    ).toBe("前247年〜前183年頃");
+  });
+
+  it("端を指さなければ「頃」を付けない", () => {
+    expect(formatApproximateTimeRange({ start: 1162, end: 1227 }, [])).toBe(
+      "1162年〜1227年",
+    );
+  });
+
+  it("1 年の出来事は、どちらの端を指しても、その年 1 つに「頃」を付ける", () => {
+    expect(
+      formatApproximateTimeRange({ start: -660, end: -660 }, ["end"]),
+    ).toBe("前660年頃");
   });
 });
 

@@ -4,7 +4,7 @@
  * スマホの幅のシートに置く、シリーズ 1 件の詳細の中身を描く部品を置く。
  * デスクトップの幅の詳細カードの中身は持たず、`SeriesDetailBody` が持つ。
  *
- * 題はスクロールの外に置き、年代と地名・ラベル・タブの行・選んだタブの中身を一つのスクロールに並べる。
+ * 題はスクロールの外に置き、年代と場所・タグ・タブの行・選んだタブの中身を一つのスクロールに並べる。
  * タブの行はスクロールの上端に留まるので、中身を読み進めても題とタブが残る。
  * シートの段は持たず、`stage` で受け取り、広げる操作を `onStageChange` で返す。
  */
@@ -30,8 +30,8 @@ import SeriesDetailTabs, {
   type SeriesDetailTab,
   type SeriesDetailTabId,
 } from "@/components/series-detail/SeriesDetailTabs";
-import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
+import SeriesTagList from "@/components/series-detail/SeriesTagList";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 import {
   isSheetContentOverflowing,
@@ -60,7 +60,7 @@ type SeriesDetailSheetBodyProps = SeriesDetailValues &
   };
 
 /**
- * `series` の題・年代と地名・ラベルと、エピソード・近い主題・同じ時代を切り替えるタブを描く。
+ * `series` の題・年代と場所・タグと、エピソード・近い主題・同じ時代を切り替えるタブを描く。
  * タブを押すとシートを `expanded` の段へ広げ、中身が収まらなければ、題とタブの行だけが上に残る位置までスクロールする。
  * `expanded` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
  */
@@ -206,7 +206,7 @@ export default function SeriesDetailSheetBody({
   }
 
   /**
-   * スクロールがラベルの途中で止まったら、先頭か区画の上端のうち近い方へ動かし、題の下に切れたラベルを残さない。
+   * スクロールがタグの途中で止まったら、先頭か区画の上端のうち近い方へ動かし、題の下に切れたタグを残さない。
    * CSS の scroll snap は、一覧の末尾を行き過ぎて跳ね返るブラウザで、区画の上端まで戻してしまうので使わない。
    */
   function settleHeader(): void {
@@ -246,17 +246,22 @@ export default function SeriesDetailSheetBody({
         onScrollEnd={settleHeader}
         className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar scroll-frame-inset"
       >
-        {/* 年代も地名も無いシリーズでは高さが 0 になり、`peek` の段は題の下端までになる。 */}
+        {/* 年代も場所も無いシリーズでは高さが 0 になり、`peek` の段は題の下端までになる。 */}
         <div data-sheet-peek-end>
-          <SeriesPeriodPlace series={series} placeName={placeName} />
+          {/* 年代の注釈は画面の最前面に出るので、シートが閉じるときも作り直し、開いた注釈を画面に残さない。 */}
+          <SeriesPeriodPlace
+            key={`${series.id}-${isSheetShown}`}
+            series={series}
+            placeName={placeName}
+          />
         </div>
-        {/* スクロールの位置は整数へ丸められて区画の上端に 1px 届かないことがあるので、下に余白を置き、隠したラベルの下端を見せない。 */}
+        {/* スクロールの位置は整数へ丸められて区画の上端に 1px 届かないことがあるので、下に余白を置き、隠したタグの下端を見せない。 */}
         <div className="pb-1">
-          <SeriesLabels series={series} />
+          <SeriesTagList tags={series.tags} />
         </div>
 
         {/* シートにわずかに収まらない中身でも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。
-            収まる中身に下限を置くと、年代とラベルの高さの分だけ余計にスクロールできてしまう。
+            収まる中身に下限を置くと、年代とタグの高さの分だけ余計にスクロールできてしまう。
             `--sticky-top` はタブの行の高さで、中身の要素を上端に留めるときに、タブの行の下へ置く位置になる。 */}
         <section
           ref={sectionRef}
@@ -281,7 +286,7 @@ export default function SeriesDetailSheetBody({
 
 /**
  * `expanded` の段で中身を読む位置へ、スクロールの枠（`scroll`）を動かす。
- * 中身がシートに収まらなければ、読む場所を広げるよう年代と地名とラベルを隠し、収まれば、すべてが見える先頭へ動かす。
+ * 中身がシートに収まらなければ、読む場所を広げるよう年代と場所とタグを隠し、収まれば、すべてが見える先頭へ動かす。
  */
 function scrollHeaderForReading(
   scroll: HTMLElement | null,
@@ -297,7 +302,7 @@ function scrollHeaderForReading(
 }
 
 /**
- * スクロールの枠（`scroll`）を、年代と地名とラベルが見える先頭（`shown`）か、区画（`section`）が上端に来てそれらが隠れる位置（`hidden`）へ動かす。
+ * スクロールの枠（`scroll`）を、年代と場所とタグが見える先頭（`shown`）か、区画（`section`）が上端に来てそれらが隠れる位置（`hidden`）へ動かす。
  * 区画の途中まで読み進めていれば、まず動きなしで区画の先頭へ戻し、長い一覧を通り過ぎる動きを見せない。
  * 動きを減らす設定の端末では、すべて動きなしで移す。
  */

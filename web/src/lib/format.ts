@@ -3,7 +3,7 @@
  * 受け取るのは値だけで、取得も絞り込みもしない。
  */
 
-import type { SeriesTimeRange } from "@/lib/schema/series";
+import type { ApproximateYear, SeriesTimeRange } from "@/lib/schema/series";
 
 /**
  * `year` を「前800」「550」の形式の、単位「年」を付けない文字列へ整形する。
@@ -38,11 +38,27 @@ export function formatTimeRangeWithoutUnit(range: SeriesTimeRange): string {
  * 「前660年〜前660年」と両端を書くと、幅のある年代と区別が付かない。
  */
 export function formatTimeRange(range: SeriesTimeRange): string {
+  return formatApproximateTimeRange(range, []);
+}
+
+/**
+ * `range` を「1162年頃〜1227年」の形式の、`approximateYears` が指す端の年に「頃」を付けた文字列へ整形する。
+ * `start` と `end` が同じ年なら、どちらの端を指していても、その年 1 つに「頃」を付ける。
+ */
+export function formatApproximateTimeRange(
+  range: SeriesTimeRange,
+  approximateYears: readonly ApproximateYear[],
+): string {
   if (range.start === range.end) {
-    return formatYear(range.start);
+    const suffix = approximateYears.length > 0 ? "頃" : "";
+
+    return `${formatYear(range.start)}${suffix}`;
   }
 
-  return `${formatYear(range.start)}〜${formatYear(range.end)}`;
+  const startSuffix = approximateYears.includes("start") ? "頃" : "";
+  const endSuffix = approximateYears.includes("end") ? "頃" : "";
+
+  return `${formatYear(range.start)}${startSuffix}〜${formatYear(range.end)}${endSuffix}`;
 }
 
 /**
