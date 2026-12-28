@@ -99,12 +99,12 @@ test("配信基盤のリンクを押すと、波が出て矢印が進む", async
   });
 });
 
-test("動きを減らす設定では、波を出さず、矢印と下線を動かさずに変えて、配信基盤のリンクは地の色を出す", async ({
+test("動きを減らす設定では、文字のリンクの矢印と下線は動かない", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 
-  await withLinks(page, async ({ text, listen }) => {
+  await withLinks(page, async ({ text }) => {
     await expect(text.locator("svg").last()).toHaveCSS(
       "transition-property",
       "none",
@@ -113,7 +113,15 @@ test("動きを減らす設定では、波を出さず、矢印と下線を動�
       "transition-property",
       "none",
     );
+  });
+});
 
+test("動きを減らす設定では、配信基盤のリンクを押すと地の色が出て、波は出ない", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  await withLinks(page, async ({ listen }) => {
     await expect(listen).toHaveCSS("background-color", TRANSPARENT);
     await press(page, listen);
 

@@ -328,6 +328,7 @@
 
   &:focus-visible,
   a:focus-visible > &,
+  &[data-pressed],
   a[data-pressed] > & {
     color: var(--color-link);
     background-size: 100% 1px;

@@ -65,7 +65,7 @@ export default function NewTabLink({
       {isPressed && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-control"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
         >
           <PressRipple origin={origin} onEnd={clearRipple} />
         </span>

@@ -27,7 +27,7 @@ export default function ExternalTextLink({
   children,
 }: ExternalTextLinkProps) {
   return (
-    // 波の地が文字の端に詰まらないよう左右に余白を取り、同じ幅の負の余白で周りの配置を保つ。
+    // 押したときの波が文字の端に詰まらないよう左右に余白を取り、同じ幅の負の余白で周りの配置を保つ。
     <NewTabLink
       href={href}
       className={`group -mx-1 flex rounded-control px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`}
