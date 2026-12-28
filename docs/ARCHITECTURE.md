@@ -28,7 +28,7 @@
 | 管理画面        | 手元でだけ動き、`catalog/` のファイルへ書く。公開サイトの成果物に含まれない                                                                                                 | [ADR-20260902-local-only-admin（手元でだけ動く管理画面）](adr/20260902-local-only-admin.md)                                                                                                                                                                                                 |
 | 配信リンク      | 回ごとは Spotify と Apple Podcasts、YouTube は公式チャンネルへのリンク 1 つ（RSS の `<link>` は使わない）                                                                   | [ADR-20261109-episode-links-and-youtube-channel（配信リンクと YouTube のチャンネル）](adr/20261109-episode-links-and-youtube-channel.md)                                                                                                                                                    |
 | デプロイ        | GitHub Pages（`https://ta-tabox.github.io/coten-atlas/`、`basePath` = `/coten-atlas`）                                                                                      | [ADR-20260823-github-pages（GitHub Pages での配信）](adr/20260823-github-pages.md)                                                                                                                                                                                                          |
-| 引用の範囲      | シリーズ名とエピソードタイトルのみ                                                                                                                                          | [ADR-20261226-quote-titles-only-with-date-notes（引用は題号に限る）](adr/20261226-quote-titles-only-with-date-notes.md)                                                                                                                                                                     |
+| 引用の範囲      | シリーズ名とエピソードタイトルのみ                                                                                                                                          | [ADR-20261226-quote-titles-only-from-show（引用は題号に限る）](adr/20261226-quote-titles-only-from-show.md)                                                                                                                                                                                 |
 | 判定の口        | `pnpm check` の一本                                                                                                                                                         | [ADR-20261222-pnpm-check-parallel-ci（判定の口と、段を回す時点）](adr/20261222-pnpm-check-parallel-ci.md)                                                                                                                                                                                   |
 | ツールチェーン  | mise + pnpm + Biome                                                                                                                                                         | ADR を持たない。このリポジトリの外で決めた既定をそのまま踏襲する。`mise.toml` は `[tools]` のみでランタイム版管理に徹する                                                                                                                                                                   |
 | テスト          | Vitest（+ React Testing Library）／ ブラウザを立てる層は Playwright                                                                                                         | 単体側は ADR を持たない。踏襲元の既定が JS のテストランナーを固定していない。Vite 系の事実上の既定で Biome と衝突せず、静的サイトに追加ランタイムを持ち込まない。ブラウザ側を分ける理由は [ADR-20260829-playwright-runner（ブラウザを立てる検証の担当）](adr/20260829-playwright-runner.md) |
@@ -220,7 +220,7 @@ catalog/
   `"untimed"` を置けるのは、種別が `概念史` だけで位置なしのシリーズに限る
   そのうち主題が終わっていて両端を史実の年で言えるシリーズは、`"untimed"` でなく年を書く
   位置なしのシリーズは事物を持たないので、事物の `"series"` が `"untimed"` へ解決されることは無い
-- 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（典拠を公開せず注釈だけを出す理由は [ADR-20261226-sources-with-public-notes（年代の注釈の公開）](adr/20261226-sources-with-public-notes.md)）
+- 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（注釈を公開する理由は [ADR-20261226-public-series-facts-and-notes（独自に公開する情報の範囲）](adr/20261226-public-series-facts-and-notes.md)）
   読むのは詳細カードと詳細のシートだけで、地図・一覧・年表・ツールチップは `timeRange` の年をそのまま出す
   `"untimed"` のシリーズは `timeRangeNote` と `approximateYears` を、位置なしのシリーズは `anchorNote` を持てない（`web/src/lib/schema/series.ts` が検査する）
   どのシリーズに付けるかは skill `series-vocabulary` の手順 5（代表点）と手順 7（`timeRange` を年で書くか時期なしにするか）が持つ
@@ -331,7 +331,7 @@ catalog/
 - 地図の DOM の禁止則（MapLibre が出す DOM の範囲と、地図の上に載せる overlay の書き方）の正は `.claude/rules/layers.md`
 
 地図の画面のほかに、出典表記の置き場を二つ持つ。
-載せる文言の全文は `web/src/app/about/page.tsx` が持ち、何を載せるかを決めた理由は [ADR-20261226-quote-titles-only-with-date-notes](adr/20261226-quote-titles-only-with-date-notes.md) が持つ。
+載せる文言の全文は `web/src/app/about/page.tsx` が持ち、何を載せるかを決めた理由は [ADR-20261226-quote-titles-only-from-show](adr/20261226-quote-titles-only-from-show.md) が持つ。
 
 公開サイトの外に、手元でだけ立つ管理画面を持つ。
 シリーズを選んで地図の代表点をドラッグすると、座標が `loci.geojson` へ書かれる。

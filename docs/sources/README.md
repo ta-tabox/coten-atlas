@@ -4,11 +4,11 @@
 `pnpm check` が見るのはスキーマと参照の整合だけなので、生没年が 50 年ずれていても座標が別の大陸を指していても検査は緑になる。
 どの典拠に当たってその値にしたかを、シリーズごとにこのディレクトリへ残す。
 
-置くと決めた理由は [ADR-20261226-sources-with-public-notes（典拠の置き場）](../adr/20261226-sources-with-public-notes.md) が持つ。
+置くと決めた理由は [ADR-20260910-sources-layer（典拠の置き場）](../adr/20260910-sources-layer.md) が持つ。
 
 ## 「典拠」と「出典」を呼び分ける
 
-このリポジトリの「出典」は、番組の題号と配信リンクを引用したときの帰属を指す（[ADR-20261226-quote-titles-only-with-date-notes（引用は題号に限る）](../adr/20261226-quote-titles-only-with-date-notes.md)。表記の全文は `/about`）。
+このリポジトリの「出典」は、番組の題号と配信リンクを引用したときの帰属を指す（[ADR-20261226-quote-titles-only-from-show（引用は題号に限る）](../adr/20261226-quote-titles-only-from-show.md)。表記の全文は `/about`）。
 史実の裏づけは帰属と別の事柄なので、「典拠」と呼ぶ。
 
 ## 置き方
@@ -18,8 +18,8 @@
 - **値は常に決着している。** 学説が並立していても `catalog/` の値は 1 つに決め、他の説は「仮決定と論点」節が覆りうる根拠として持つ
 - **ファイルが無いシリーズは未調査である。** 載せているシリーズの記録はすべて揃っていて、無いのは、足したばかりで裏どりが済んでいないシリーズに限る
 - **典拠を公開サイトへ出さない。** 読む相手は、このリポジトリを開いて `catalog/` の値を疑う人に限る
-  公開サイトに出るのは、`catalog/series.json` に書く年代の注釈（`timeRangeNote`）・「頃」を付ける端（`approximateYears`）・地名の補足（`anchorNote`）だけである
-  「仮決定と論点」節の説を変えたら、この三つの欄も合わせて直す
+  公開サイトに出るのは `catalog/` に書いた値と注釈で、何を出すかを決めた理由は [ADR-20261226-public-series-facts-and-notes（独自に公開する情報の範囲）](../adr/20261226-public-series-facts-and-notes.md) が持つ
+  「仮決定と論点」節の説を変えたら、`catalog/series.json` の `timeRangeNote`・`approximateYears`・`anchorNote` も合わせて直す
 
 ## ファイルの型
 
