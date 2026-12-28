@@ -283,7 +283,9 @@ test("era スライダーを閉じたまま peek の段から漏斗のボタン�
       element
         .querySelector<HTMLButtonElement>('[data-tag-filter-toggle="compact"]')
         ?.click();
-      await new Promise(requestAnimationFrame);
+      // 次の描画まで待つと、描画が動きの長さより遅れた端末で、読む前に動きが終わる。
+      // React は押下の変更をマイクロタスクで画面に反映する。
+      await Promise.resolve();
 
       return [
         { target: element, property: "height" },
