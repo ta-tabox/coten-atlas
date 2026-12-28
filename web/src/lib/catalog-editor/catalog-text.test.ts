@@ -47,6 +47,31 @@ describe("toSeriesJsonText", () => {
     );
   });
 
+  it("年代の注釈は、種類と文を改行して書く", () => {
+    const text = toSeriesJsonText([
+      {
+        id: "seppuku",
+        title: "切腹",
+        anchor: "edo",
+        timeRange: { start: 988, end: 1868 },
+        timeRangeNote: { kind: "basis", text: "最古の事例の年です。" },
+        region: "日本",
+        season: 27,
+        links: {},
+        tags: ["出来事"],
+      },
+    ]);
+
+    expect(text).toContain(
+      [
+        '    "timeRangeNote": {',
+        '      "kind": "basis",',
+        '      "text": "最古の事例の年です。"',
+        "    },",
+      ].join("\n"),
+    );
+  });
+
   it("シリーズが 1 件も無ければ空の配列を 1 行で書く", () => {
     expect(toSeriesJsonText([])).toBe("[]\n");
   });

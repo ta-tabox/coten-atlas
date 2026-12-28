@@ -15,8 +15,8 @@ import ScrollFrame from "@/components/scroll/ScrollFrame";
 import StickyHeader from "@/components/scroll/StickyHeader";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
-import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
+import SeriesTagList from "@/components/series-detail/SeriesTagList";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
 
 /**
@@ -42,20 +42,24 @@ export default function SeriesDetailBody({
 }: SeriesDetailBodyProps) {
   return (
     <>
-      <header className="flex items-start gap-3 px-frame-inset pb-2">
-        <div className="grow">
+      <header className="px-frame-inset pb-2">
+        <div className="flex items-start gap-3">
           <h2
             id={SERIES_DETAIL_TITLE_ID}
-            className="font-heading text-[1.2rem] font-bold text-heading"
+            className="grow font-heading text-[1.2rem] font-bold text-heading"
           >
             {series.title}
           </h2>
 
-          <SeriesPeriodPlace series={series} placeName={placeName} />
-          <SeriesLabels series={series} />
+          {closeButton}
         </div>
 
-        {closeButton}
+        <SeriesPeriodPlace
+          key={series.id}
+          series={series}
+          placeName={placeName}
+        />
+        <SeriesTagList tags={series.tags} />
       </header>
 
       {/*

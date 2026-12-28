@@ -1,7 +1,8 @@
-/* `ListenLinksPopover` の中身は、開くときに角から広がって現れ、閉じるときに同じ角へ縮んで消える。
+/* 配信のリンクの並び（`ListenLinksPopover`）と年代の注釈の吹き出し（`TimeRangeNote`）は、開くときに `transform-origin` の点から広がって現れ、閉じるときに同じ点へ縮んで消える。
    時間とイージングは、一覧パネルと詳細カードの出入り（`--animate-panel-in`・`--animate-panel-out`）と揃える。
-   `display` と `overlay` を離散的に遷移させ、閉じる動きが終わるまで中身を最前面に残す。 */
-[data-listen-popover] {
+   `display` と `overlay` を離散的に遷移させ、閉じる動きが終わるまで最前面に残す。 */
+[data-listen-popover],
+[data-time-range-note] {
   opacity: 0;
   scale: 0.95;
   transition:
@@ -11,7 +12,8 @@
     overlay 160ms allow-discrete;
 }
 
-[data-listen-popover]:popover-open {
+[data-listen-popover]:popover-open,
+[data-time-range-note]:popover-open {
   opacity: 1;
   scale: 1;
   transition-duration: 200ms;
@@ -19,14 +21,16 @@
 }
 
 @starting-style {
-  [data-listen-popover]:popover-open {
+  [data-listen-popover]:popover-open,
+  [data-time-range-note]:popover-open {
     opacity: 0;
     scale: 0.95;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-listen-popover] {
+  [data-listen-popover],
+  [data-time-range-note] {
     transition: none;
   }
 }

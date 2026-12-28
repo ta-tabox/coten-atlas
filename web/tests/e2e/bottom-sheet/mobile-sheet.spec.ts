@@ -283,7 +283,9 @@ test("era スライダーを閉じたまま peek の段から漏斗のボタン�
       element
         .querySelector<HTMLButtonElement>('[data-tag-filter-toggle="compact"]')
         ?.click();
-      await new Promise(requestAnimationFrame);
+      // 次の描画まで待つと、描画が動きの長さより遅れた端末で、読む前に動きが終わる。
+      // React は押下の変更をマイクロタスクで画面に反映する。
+      await Promise.resolve();
 
       return [
         { target: element, property: "height" },
@@ -385,16 +387,33 @@ test("peek から half の段へ移すと、閉じるボタンの幅が途中の
   await withSheetPage(page, async ({ sheet }) => {
     const closeButton = page.getByTestId("era-slider-close");
 
-    // 途中の幅は一瞬しか取らないので、フレームごとの幅をブラウザの中で記録する。
+    // フレームごとに幅を測ると、CPU が詰まって動きの間に 1 フレームも描けないときに途中の値を取り逃す。
+    // 幅が動き始めた時点で動きを止め、半分の時間まで進めた幅を測ってから、続きを動かす。
     const widths = await closeButton.evaluateHandle((element) => {
-      const recorded: number[] = [];
+      const recorded: number[] = [element.getBoundingClientRect().width];
 
-      const record = () => {
+      const observer = new MutationObserver(() => {
+        const transition = element
+          .getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === "width",
+          );
+
+        if (transition === undefined) {
+          return;
+        }
+
+        observer.disconnect();
+        transition.pause();
+        transition.currentTime =
+          Number(transition.effect?.getComputedTiming().duration) / 2;
         recorded.push(element.getBoundingClientRect().width);
-        requestAnimationFrame(record);
-      };
+        transition.play();
+      });
 
-      record();
+      observer.observe(element, { attributes: true });
 
       return recorded;
     });
@@ -402,13 +421,14 @@ test("peek から half の段へ移すと、閉じるボタンの幅が途中の
     await swipeHandle(page, -70);
     await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect
-      .poll(() => widths.evaluate((recorded) => recorded.at(-1)))
+      .poll(async () => (await closeButton.boundingBox())?.width)
       .toBe(30);
 
-    const recorded = await widths.jsonValue();
+    const [closedWidth, midwayWidth] = await widths.jsonValue();
 
-    expect(recorded[0]).toBe(0);
-    expect(recorded.some((width) => width > 0 && width < 30)).toBe(true);
+    expect(closedWidth).toBe(0);
+    expect(midwayWidth).toBeGreaterThan(0);
+    expect(midwayWidth).toBeLessThan(30);
   });
 });
 
@@ -1047,8 +1067,11 @@ async function openDetail(
 /** エピソードの一覧が、`expanded` の段のシートに収まらないシリーズの id。 */
 const LONG_SERIES_ID = "mughal-teikoku";
 
+/** 年代の注釈を持つシリーズの id。 */
+const NOTED_SERIES_ID = "roshi-soshi";
+
 /** エピソードと近い主題が `expanded` の段のシートに収まり、同じ時代は収まらないシリーズの id。 */
-const SHORT_SERIES_ID = "wrightkyodai";
+const SHORT_SERIES_ID = "yoshida-shoin";
 
 /**
  * スマホの幅の画面を、シリーズ `seriesId` を選んだ状態で開き、`run` へ `half` の段の詳細のシートを渡して、終わったら配信を止める。
@@ -1116,16 +1139,14 @@ test("half の段でエピソードのタブを押すと expanded の段へ広�
     const title = await getRect(detailSheet.getByRole("heading", { level: 2 }));
     const tabs = detailSheet.locator("[data-detail-tabs]");
     const labels = await getRect(
-      detailSheet.getByRole("list", { name: "地域とタグ" }),
+      detailSheet.getByRole("list", { name: "タグ", exact: true }),
     );
     const tabsTop = (await getRect(tabs)).y;
 
     expect(tabsTop - (title.y + title.height)).toBeLessThanOrEqual(
       TOP_TOLERANCE_PX,
     );
-    expect(labels.y + labels.height, "ラベルの下端").toBeLessThanOrEqual(
-      tabsTop,
-    );
+    expect(labels.y + labels.height, "タグの下端").toBeLessThanOrEqual(tabsTop);
 
     const lastRow = detailSheet.locator("ol > li").last();
 
@@ -1141,7 +1162,7 @@ test("half の段でエピソードのタブを押すと expanded の段へ広�
 /** スクロールが止まった後に、位置を直す動きが起きるなら終わっている時間（ms）。 */
 const SETTLE_WAIT_MS = 1000;
 
-test("expanded の段でラベルの途中までスクロールしても、ラベルが題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
+test("expanded の段でタグの途中までスクロールしても、タグが題の下で切れた位置では止まらず、エピソードの途中と末尾では止まる", async ({
   page,
 }) => {
   // 区画の途中で止まれるのは、一覧が `expanded` の段の枠より長いシリーズだけである。
@@ -1183,7 +1204,7 @@ test("expanded の段でラベルの途中までスクロールしても、ラ�
   });
 });
 
-test("年代とラベルを隠した詳細のシートを取っ手で half の段へ戻すと、年代とラベルから見え、peek の段の高さも変わらない", async ({
+test("年代とタグを隠した詳細のシートを取っ手で half の段へ戻すと、年代とタグから見え、peek の段の高さも変わらない", async ({
   page,
 }) => {
   await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
@@ -1207,7 +1228,7 @@ test("年代とラベルを隠した詳細のシートを取っ手で half の�
     await expect(detailSheet).toHaveAttribute("data-stage", "half");
     expect(
       await isInsideSheet(
-        detailSheet.getByRole("list", { name: "地域とタグ" }),
+        detailSheet.getByRole("list", { name: "タグ", exact: true }),
         detailSheet,
       ),
     ).toBe(true);
@@ -1216,6 +1237,103 @@ test("年代とラベルを隠した詳細のシートを取っ手で half の�
     await swipeFrom(page, heading, 300);
     await expect(detailSheet).toHaveAttribute("data-stage", "peek");
     expect((await getRect(detailSheet)).height).toBeCloseTo(peekHeight, 0);
+  });
+});
+
+test("peek の段の高さは、注釈の有無でも地名の長さでも変わらない", async ({
+  page,
+}) => {
+  const heights: number[] = [];
+
+  for (const seriesId of ["seppuku", "osman-teikoku", "chinggis-khan"]) {
+    await withSeriesDetail(page, seriesId, async (detailSheet) => {
+      await swipeFrom(
+        page,
+        detailSheet.getByRole("heading", { level: 2 }),
+        300,
+      );
+      await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+      heights.push((await getRect(detailSheet)).height);
+    });
+  }
+
+  for (const height of heights) {
+    expect(height).toBeCloseTo(heights[0], 0);
+  }
+});
+
+test("peek の段で「諸説あり」を押すと、シートの高さを変えずに注釈が画面の中へ重なって開く", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, NOTED_SERIES_ID, async (detailSheet) => {
+    const note = detailSheet.locator("[data-time-range-note]");
+
+    await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 300);
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+
+    const closedHeight = (await getRect(detailSheet)).height;
+
+    await detailSheet.getByRole("button", { name: "諸説あり" }).click();
+    await expect(note).toBeVisible();
+    await expect(note).toBeInViewport({ ratio: 1 });
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+    expect((await getRect(detailSheet)).height).toBeCloseTo(closedHeight, 0);
+  });
+});
+
+test("peek の段で開いた注釈の上を押すか縦に動かしても、注釈が閉じるだけで、後ろのシートは動かない", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, NOTED_SERIES_ID, async (detailSheet) => {
+    const note = detailSheet.locator("[data-time-range-note]");
+
+    await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 300);
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+
+    const { height } = await getRect(detailSheet);
+
+    for (const distance of [0, -30]) {
+      await detailSheet.getByRole("button", { name: "諸説あり" }).click();
+      await expect(note).toBeVisible();
+
+      const rect = await getRect(note);
+      const x = rect.x + rect.width / 3;
+      const y = rect.y + rect.height / 2;
+
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + distance);
+      await page.mouse.up();
+
+      await expect(note).toBeHidden();
+      await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+      expect((await getRect(detailSheet)).height).toBeCloseTo(height, 0);
+    }
+  });
+});
+
+test("注釈を開いたままブラウザの「進む」でシートが閉じると、注釈も消え、戻って開き直しても閉じている", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, NOTED_SERIES_ID, async (detailSheet) => {
+    const note = detailSheet.locator("[data-time-range-note]");
+
+    await detailSheet.getByRole("button", { name: "選択を解除" }).click();
+    await expect(detailSheet).toBeHidden();
+    await page.goBack();
+    await expect(detailSheet).toBeVisible();
+    await getRect(detailSheet);
+
+    await detailSheet.getByRole("button", { name: "諸説あり" }).click();
+    await expect(note).toBeVisible();
+
+    await page.goForward();
+    await expect(detailSheet).toBeHidden();
+    await expect(note).toBeHidden();
+
+    await page.goBack();
+    await expect(detailSheet).toBeVisible();
+    await expect(note).toBeHidden();
   });
 });
 
@@ -1247,21 +1365,20 @@ test("half の段でエピソードの行を押すと、expanded の段へ広が
       detailSheet.getByRole("button", { name: "エピソード", exact: true }),
     );
     const labelsRect = await getRect(
-      detailSheet.getByRole("list", { name: "地域とタグ" }),
+      detailSheet.getByRole("list", { name: "タグ", exact: true }),
     );
 
     expect(
       tabRect.y - scrollRect.y,
       "スクロールの枠の上端とタブの差",
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
-    expect(
-      labelsRect.y + labelsRect.height,
-      "ラベルの下端",
-    ).toBeLessThanOrEqual(scrollRect.y + 1);
+    expect(labelsRect.y + labelsRect.height, "タグの下端").toBeLessThanOrEqual(
+      scrollRect.y + 1,
+    );
   });
 });
 
-test("expanded の段で年代とラベルが見えているときにエピソードの行を押すと、スクロールせずに配信基盤のリンクが出る", async ({
+test("expanded の段で年代とタグが見えているときにエピソードの行を押すと、スクロールせずに配信基盤のリンクが出る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ detailSheet, listItem }) => {
@@ -1425,12 +1542,12 @@ function detailTab(detailSheet: Locator, name: string): Locator {
 /** 中身がシートに収まるとき、最後の行の下端とシートの下端の間に空白が無いと見なす高さの上限（px）。 */
 const BLANK_TOLERANCE_PX = 24;
 
-test("中身が expanded の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代とラベルも見えたままになり、収まらないタブへ替えると expanded の段まで広がって隠れる", async ({
+test("中身が expanded の段に収まるタブを押すと、シートが中身の高さで止まって下に空白が残らず、年代とタグも見えたままになり、収まらないタブへ替えると expanded の段まで広がって隠れる", async ({
   page,
 }) => {
   await withSeriesDetail(page, SHORT_SERIES_ID, async (detailSheet) => {
     const scroll = detailSheet.locator("[data-sheet-scroll]");
-    const labels = detailSheet.getByRole("list", { name: "地域とタグ" });
+    const labels = detailSheet.getByRole("list", { name: "タグ", exact: true });
     const expectFitted = async (name: string) => {
       await detailTab(detailSheet, name).tap();
       await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
