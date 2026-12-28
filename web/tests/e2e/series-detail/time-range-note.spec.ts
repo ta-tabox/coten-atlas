@@ -95,6 +95,33 @@ test("「諸説あり」を押すと注釈が開き、もう一度押す・外�
   await expect(button).toBeVisible();
 });
 
+test("開いた注釈は、文の上を押しても × を押しても閉じ、押下が後ろへ届かずシートの高さも選択も変わらない", async ({
+  page,
+}) => {
+  await openSeries(page, "roshi-soshi");
+
+  const note = noteBubble(page);
+  const episodeBefore = await getRestingRect(firstEpisode(page));
+
+  const closings = [
+    async () => {
+      const rect = await getRestingRect(note);
+
+      await page.mouse.click(rect.x + 40, rect.y + rect.height / 2);
+    },
+    () => page.getByRole("button", { name: "注釈を閉じる" }).click(),
+  ];
+
+  for (const close of closings) {
+    await noteButton(page).click();
+    await expect(note).toBeVisible();
+    await close();
+
+    await expect(note).toBeHidden();
+    expect(await getRestingRect(firstEpisode(page))).toEqual(episodeBefore);
+  }
+});
+
 test("切腹の詳細は「諸説あり」を出さず、「年代の説明」と名乗る ⓘ を押すと注釈の文が見える", async ({
   page,
 }) => {
@@ -135,6 +162,15 @@ test("「諸説あり」は、キーボードで注釈を開閉でき、別の�
 
   await button.press("Space");
   await expect(note).toBeHidden();
+
+  const closeButton = page.getByRole("button", { name: "注釈を閉じる" });
+
+  await button.press("Enter");
+  await closeButton.focus();
+  await expect(note).toBeVisible();
+  await closeButton.press("Enter");
+  await expect(note).toBeHidden();
+  await expect(button).toBeFocused();
 
   await button.press("Enter");
   await expect(note).toBeVisible();

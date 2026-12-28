@@ -34,6 +34,17 @@ function renderPeriodPlace(overrides: Partial<Series> = {}): void {
   );
 }
 
+/** 注釈の文を持つ吹き出しを返し、無ければ throw する。 */
+function getNotePopover(): HTMLElement {
+  const popover = screen.getByText(NOTE).closest<HTMLElement>("[popover]");
+
+  if (popover === null) {
+    throw new Error("注釈の文が吹き出しの中に無い");
+  }
+
+  return popover;
+}
+
 /** ブラウザが `popover` を開閉した後に出す `toggle` のイベントを、`popover` に送る。 */
 function firePopoverToggle(
   popover: HTMLElement,
@@ -46,7 +57,7 @@ describe("SeriesPeriodPlace", () => {
   it("注釈を持つシリーズでは、「諸説あり」のボタンが、押す前は見えない注釈の文を開閉の相手に指す", () => {
     renderPeriodPlace();
 
-    const note = screen.getByText(NOTE);
+    const note = getNotePopover();
 
     expect(note).not.toBeVisible();
     expect(note).toHaveAttribute("popover", "auto");
@@ -63,10 +74,10 @@ describe("SeriesPeriodPlace", () => {
 
     expect(button).toHaveAttribute("aria-expanded", "false");
 
-    firePopoverToggle(screen.getByText(NOTE), "open");
+    firePopoverToggle(getNotePopover(), "open");
     expect(button).toHaveAttribute("aria-expanded", "true");
 
-    firePopoverToggle(screen.getByText(NOTE), "closed");
+    firePopoverToggle(getNotePopover(), "closed");
     expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -86,7 +97,7 @@ describe("SeriesPeriodPlace", () => {
 
     expect(button.textContent).toBe("");
     expect(button.querySelector("svg")).not.toBeNull();
-    expect(button).toHaveAttribute("popovertarget", screen.getByText(NOTE).id);
+    expect(button).toHaveAttribute("popovertarget", getNotePopover().id);
     expect(screen.queryByText("諸説あり")).toBeNull();
   });
 

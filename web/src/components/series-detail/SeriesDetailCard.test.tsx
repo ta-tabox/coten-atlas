@@ -100,6 +100,17 @@ function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
   return row;
 }
 
+/** 注釈の文（`text`）を持つ吹き出しを返し、無ければ throw する。 */
+function getNotePopover(text: string): HTMLElement {
+  const popover = screen.getByText(text).closest<HTMLElement>("[popover]");
+
+  if (popover === null) {
+    throw new Error("注釈の文が吹き出しの中に無い");
+  }
+
+  return popover;
+}
+
 describe("SeriesDetailCard", () => {
   it("シリーズ名と、整形した年代と地名を出す", () => {
     render(
@@ -827,7 +838,7 @@ describe("SeriesDetailCard", () => {
     const { rerender } = render(renderCard(SPARTA));
 
     fireEvent(
-      screen.getByText("スパルタの注釈"),
+      getNotePopover("スパルタの注釈"),
       Object.assign(new Event("toggle"), { newState: "open" }),
     );
     expect(screen.getByRole("button", { name: "諸説あり" })).toHaveAttribute(

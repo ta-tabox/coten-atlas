@@ -1259,6 +1259,37 @@ test("peek の段で「諸説あり」を押すと、シートの高さを変え
   });
 });
 
+test("peek の段で開いた注釈の上を押すか縦に動かしても、注釈が閉じるだけで、後ろのシートは動かない", async ({
+  page,
+}) => {
+  await withSeriesDetail(page, NOTED_SERIES_ID, async (detailSheet) => {
+    const note = detailSheet.locator("[data-time-range-note]");
+
+    await swipeFrom(page, detailSheet.getByRole("heading", { level: 2 }), 300);
+    await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+
+    const { height } = await getRect(detailSheet);
+
+    for (const distance of [0, -30]) {
+      await detailSheet.getByRole("button", { name: "諸説あり" }).click();
+      await expect(note).toBeVisible();
+
+      const rect = await getRect(note);
+      const x = rect.x + rect.width / 3;
+      const y = rect.y + rect.height / 2;
+
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + distance);
+      await page.mouse.up();
+
+      await expect(note).toBeHidden();
+      await expect(detailSheet).toHaveAttribute("data-stage", "peek");
+      expect((await getRect(detailSheet)).height).toBeCloseTo(height, 0);
+    }
+  });
+});
+
 test("注釈を開いたままブラウザの「進む」でシートが閉じると、注釈も消え、戻って開き直しても閉じている", async ({
   page,
 }) => {

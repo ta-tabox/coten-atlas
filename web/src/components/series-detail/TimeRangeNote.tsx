@@ -3,19 +3,26 @@
 /**
  * 年代に注釈があることを常に示すボタンと、押すと最前面に重ねて開く注釈の吹き出しを描く部品を置く。
  *
- * 開閉はブラウザが持ち、`popovertarget` で吹き出しの id を指すボタンが開閉し、外を押すか Esc で閉じる。
+ * 開閉はブラウザが持ち、`popovertarget` で吹き出しの id を指すボタンが開閉し、吹き出しか外を押すか Esc で閉じる。
  * 吹き出しは画面に固定した位置に出るので、行の高さも、囲むシートの高さも変えない。
  * 吹き出しが開閉する動きの CSS は、同じ動きをする `ListenLinksPopover` の隣の `ListenLinksPopover.css` が持つ。
  */
 
-import { type ToggleEvent, useId, useRef, useState } from "react";
+import {
+  type FocusEvent,
+  type ToggleEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import CloseIcon from "@/components/icons/CloseIcon";
 import InfoIcon from "@/components/icons/InfoIcon";
 import { useClosePopoverOnMove } from "@/components/series-detail/use-close-popover-on-move";
 import { getTooltipLeft } from "@/lib/anchor/tooltip-position";
 import type { TimeRangeNoteValue } from "@/lib/schema/series";
 
 /** 吹き出しの幅（px）。 */
-const NOTE_WIDTH_PX = 288;
+const NOTE_WIDTH_PX = 304;
 
 /**
  * 吹き出しの辺を、アイコンの端から離す距離（px）。
@@ -86,6 +93,18 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
     setIsOpen(nextIsOpen);
   }
 
+  /** フォーカスが吹き出しの外の操作へ移ったら閉じ、その操作でシートが動いたときに吹き出しだけを残さない。 */
+  function closeOnFocusLeave(event: FocusEvent): void {
+    const popover = popoverRef.current;
+
+    if (
+      event.relatedTarget !== null &&
+      popover?.contains(event.relatedTarget) === false
+    ) {
+      popover.hidePopover();
+    }
+  }
+
   return (
     <>
       {/*
@@ -97,12 +116,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
         popoverTarget={noteId}
         aria-expanded={isOpen}
         aria-label={isUncertain ? undefined : "年代の説明"}
-        // Tab で別の操作へ移ったら閉じ、その操作でシートが動いたときに吹き出しだけを残さない。
-        onBlur={(event) => {
-          if (event.relatedTarget !== null) {
-            popoverRef.current?.hidePopover();
-          }
-        }}
+        onBlur={closeOnFocusLeave}
         className={`group relative -my-3 cursor-pointer py-3 font-bold whitespace-nowrap text-action outline-none ${isUncertain ? "pl-1" : "-mr-3 -ml-2 px-3"}`}
       >
         <span className="flex items-center gap-0.5 rounded-sm underline-offset-2 group-hover:underline group-focus-visible:outline-2 group-focus-visible:outline-focus">
@@ -120,9 +134,30 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
         onBeforeToggle={placeBeforeOpen}
         onToggle={syncOpenState}
         style={{ width: NOTE_WIDTH_PX }}
-        className="group/note inset-auto m-0 origin-[var(--arrow-left)_0%] overflow-visible rounded-box border border-rule bg-paper px-3.5 py-2.5 font-body text-[0.8rem] leading-[1.65] text-balance [word-break:auto-phrase] text-ink shadow-md data-[side=above]:origin-[var(--arrow-left)_100%]"
+        className="group/note inset-auto m-0 origin-[var(--arrow-left)_0%] overflow-visible rounded-box border border-rule bg-paper px-3.5 py-2.5 font-body text-[0.8rem] leading-[1.65] text-ink shadow-md data-[side=above]:origin-[var(--arrow-left)_100%]"
       >
-        {note.text}
+        <span className="flex gap-1.5">
+          <span className="grow text-balance [word-break:auto-phrase]">
+            {note.text}
+          </span>
+          {/*
+            押せる範囲を `after` で吹き出しの全体へ広げ、どこを押しても閉じる。
+            吹き出しは DOM ではシートの中にあるので、押下を止めないと、後ろのシートがタップかドラッグとして受けて動く。
+          */}
+          <button
+            type="button"
+            popoverTarget={noteId}
+            popoverTargetAction="hide"
+            aria-label="注釈を閉じる"
+            onPointerDown={(event) => event.stopPropagation()}
+            onBlur={closeOnFocusLeave}
+            className="group -mt-0.5 -mr-1.5 flex-none cursor-pointer self-start outline-none after:absolute after:inset-0 after:rounded-box"
+          >
+            <span className="flex size-6 items-center justify-center rounded-full text-ink-muted transition-colors duration-200 group-hover:bg-fill group-hover:text-ink group-focus-visible:outline-2 group-focus-visible:outline-focus group-active:bg-ink/10 motion-reduce:transition-none">
+              <CloseIcon className="size-3 transition-transform duration-200 ease-tap group-hover:rotate-90 motion-reduce:transition-none" />
+            </span>
+          </button>
+        </span>
         {/* 矢印の大きさを変えるときは、`ARROW_GAP_PX` と、下の `left` の計算に使う矢印の半幅も合わせる。 */}
         <span
           aria-hidden="true"
