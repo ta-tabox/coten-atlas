@@ -54,7 +54,7 @@ export default function ListenLinks({
             <Tooltip text={`${PLATFORM_NAMES[platform]} で開く`}>
               <NewTabLink
                 href={url}
-                // 動きを減らす設定では波が出ないので、押している間は地の色を出す。
+                // 動きを減らす設定では波が出ないので、押してから `PRESSED_MS` の間は地の色を出す。
                 className="group flex size-10 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:data-pressed:bg-action-fill/20"
               >
                 <Icon className="size-8" />

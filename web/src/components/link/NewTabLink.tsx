@@ -34,6 +34,7 @@ export default function NewTabLink({
   className = "",
   children,
 }: NewTabLinkProps) {
+  // 動きを減らす設定では波が出ないので、矢印と下線と地の色が読む状態は、波の有無と別に持つ。
   const [isPressed, setIsPressed] = useState(false);
   const { origin, startRipple, clearRipple } = usePressRipple();
 
