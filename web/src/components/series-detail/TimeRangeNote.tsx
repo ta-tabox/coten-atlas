@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import Button from "@/components/button/Button";
 import CloseIcon from "@/components/icons/CloseIcon";
 import InfoIcon from "@/components/icons/InfoIcon";
 import { useClosePopoverOnMove } from "@/components/series-detail/use-close-popover-on-move";
@@ -141,22 +142,20 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
             {note.text}
           </span>
           {/*
-            押せる範囲を `after` で吹き出しの全体へ広げ、どこを押しても閉じる。
+            押せる範囲を `after` で吹き出しの全体へ広げ、どこを押しても閉じ、どこにマウスを載せても × の地を濃くする。
             吹き出しは DOM ではシートの中にあるので、押下を止めないと、後ろのシートがタップかドラッグとして受けて動く。
           */}
-          <button
-            type="button"
+          <Button
+            size="icon"
             popoverTarget={noteId}
             popoverTargetAction="hide"
             aria-label="注釈を閉じる"
             onPointerDown={(event) => event.stopPropagation()}
             onBlur={closeOnFocusLeave}
-            className="group -mt-0.5 -mr-1.5 flex-none cursor-pointer self-start outline-none after:absolute after:inset-0 after:rounded-box"
+            className="-mt-1 -mr-2 after:absolute after:inset-0 after:rounded-box"
           >
-            <span className="flex size-6 items-center justify-center rounded-full text-ink-muted transition-colors duration-200 group-hover:bg-fill group-hover:text-ink group-focus-visible:outline-2 group-focus-visible:outline-focus group-active:bg-ink/10 motion-reduce:transition-none">
-              <CloseIcon className="size-3 transition-transform duration-200 ease-tap group-hover:rotate-90 motion-reduce:transition-none" />
-            </span>
-          </button>
+            <CloseIcon className="size-3.5" />
+          </Button>
         </span>
         {/* 矢印の大きさを変えるときは、`ARROW_GAP_PX` と、下の `left` の計算に使う矢印の半幅も合わせる。 */}
         <span
