@@ -160,7 +160,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText(/\d+年/)).toBeNull();
   });
 
-  it("代表点の地名を、年代と同じ行に縦線で区切って出す", () => {
+  it("代表点の地名を、年代と別の行に出す", () => {
     render(
       <SeriesDetailCard
         series={SPARTA}
@@ -180,7 +180,8 @@ describe("SeriesDetailCard", () => {
       throw new Error("年代の行が無い");
     }
 
-    expect(within(row).getByText("スパルタ")).toBeVisible();
+    expect(within(row).queryByText("スパルタ")).toBeNull();
+    expect(screen.getByText("スパルタ", { selector: "p span" })).toBeVisible();
   });
 
   it("位置なしのシリーズは地名を出さず、年代だけを出す", () => {
@@ -198,7 +199,7 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(screen.getByText("前900年〜前200年")).toBeVisible();
-    expect(screen.queryByText(/｜/)).toBeNull();
+    expect(screen.queryByText("スパルタ", { selector: "p span" })).toBeNull();
   });
 
   it("時期も位置も持たないシリーズは、年代と地名の行を出さない", () => {
@@ -219,7 +220,7 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    expect(screen.queryByText(/年|｜/)).toBeNull();
+    expect(screen.queryByText(/年/)).toBeNull();
   });
 
   it("region のラベルを先頭に置き、tags のラベルを series の順に並べる", () => {

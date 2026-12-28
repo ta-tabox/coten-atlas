@@ -1069,7 +1069,7 @@ const LONG_SERIES_ID = "mughal-teikoku";
 const NOTED_SERIES_ID = "roshi-soshi";
 
 /** エピソードと近い主題が `expanded` の段のシートに収まり、同じ時代は収まらないシリーズの id。 */
-const SHORT_SERIES_ID = "wrightkyodai";
+const SHORT_SERIES_ID = "yoshida-shoin";
 
 /**
  * スマホの幅の画面を、シリーズ `seriesId` を選んだ状態で開き、`run` へ `half` の段の詳細のシートを渡して、終わったら配信を止める。

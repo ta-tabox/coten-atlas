@@ -1,5 +1,5 @@
 /**
- * 詳細の年代の「諸説あり」か ⓘ を押すと開く注釈の吹き出しの、開閉の操作と、位置と、年代の行を動かさないことを、デスクトップとスマホの幅で見る。
+ * 詳細の年代の「諸説あり」か ⓘ を押すと開く注釈の吹き出しの、開閉の操作と、位置と、年代と地名が別の行に収まることを、デスクトップとスマホの幅で見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  * シートの段との組み合わせは `tests/e2e/bottom-sheet/mobile-sheet.spec.ts` が見る。
  */
@@ -44,7 +44,7 @@ function firstEpisode(page: Page): Locator {
   return page.locator("li:has([data-listen-popover])").first();
 }
 
-/** 年代の文字（`period`）を持つ、年代と地名の行を返す。 */
+/** 年代の文字（`period`）を持つ、年代の行を返す。 */
 function periodRow(page: Page, period: string): Locator {
   return page.locator("p").filter({ hasText: period });
 }
@@ -138,14 +138,14 @@ test("切腹の詳細は「諸説あり」を出さず、「年代の説明」�
   await expect(noteBubble(page)).toContainText("藤原保輔の事例の年");
 });
 
-test("アイコンだけのボタンは、アイコンの外側の、地名に重なる所を押しても注釈が開く", async ({
+test("アイコンだけのボタンは、アイコンの外側を押しても注釈が開く", async ({
   page,
 }) => {
   await openSeries(page, "seppuku");
 
   const icon = await getRestingRect(noteButton(page).locator("svg"));
 
-  await page.mouse.click(icon.x + icon.width + 8, icon.y + icon.height / 2);
+  await page.mouse.click(icon.x + icon.width + 5, icon.y + icon.height / 2);
   await expect(noteBubble(page)).toBeVisible();
 });
 
@@ -237,50 +237,36 @@ test("画面の右端の近くで開いた吹き出しは、本体だけが内�
   ).toBeLessThanOrEqual(TOLERANCE_PX);
 });
 
-test("年代の行の高さは、「諸説あり」でも ⓘ だけでも注釈の無いシリーズと変わらず、地名の長いオスマン帝国でも 1 行に収まる", async ({
-  page,
-}) => {
-  await openSeries(page, "chinggis-khan");
-  await expect(noteButton(page)).toHaveCount(0);
-
-  const plainRow = await getRestingRect(periodRow(page, "1162年頃〜1227年"));
-
-  for (const { seriesId, period, place } of [
-    {
-      seriesId: "roshi-soshi",
-      period: "前571年〜前286年",
-      place: "苦県（伝承地）",
-    },
-    {
-      seriesId: "osman-teikoku",
-      period: "1299年〜1922年",
-      place: "コンスタンティノープル",
-    },
-    { seriesId: "seppuku", period: "988年〜1868年", place: "江戸" },
-  ]) {
+for (const { seriesId, period, place } of [
+  {
+    seriesId: "chinggis-khan",
+    period: "1162年頃〜1227年",
+    place: "アウラガ",
+  },
+  {
+    seriesId: "osman-teikoku",
+    period: "1299年〜1922年",
+    place: "コンスタンティノープル",
+  },
+  { seriesId: "seppuku", period: "988年〜1868年", place: "江戸" },
+]) {
+  test(`${seriesId} の地名は、年代の下の行に、年代と左端を揃えて出る`, async ({
+    page,
+  }) => {
     await openSeries(page, seriesId);
 
-    const notedRow = await getRestingRect(periodRow(page, period));
+    const periodRect = await getRestingRect(
+      periodRow(page, period).getByText(period, { exact: true }),
+    );
+    const placeRect = await getRestingRect(
+      page.locator("p").getByText(place, { exact: true }),
+    );
 
-    await expect(periodRow(page, period).getByText(place)).toBeVisible();
-    expect(
-      Math.abs(notedRow.height - plainRow.height),
-      `${seriesId} の年代の行の高さの差`,
-    ).toBeLessThanOrEqual(TOLERANCE_PX);
-  }
-});
-
-test("幅 375px のスマホでも、地名の長いオスマン帝国の年代の行が 1 行に収まる", async ({
-  page,
-}) => {
-  test.skip(getViewport(page).width >= 768, "スマホの幅だけで見る");
-
-  await page.setViewportSize({ width: 375, height: 740 });
-  await openSeries(page, "osman-teikoku");
-
-  const row = periodRow(page, "1299年〜1922年");
-  const period = await getRestingRect(row.getByText("1299年〜1922年"));
-  const place = await getRestingRect(row.getByText("コンスタンティノープル"));
-
-  expect(place.y).toBeLessThan(period.y + period.height);
-});
+    expect(placeRect.y).toBeGreaterThanOrEqual(
+      periodRect.y + periodRect.height,
+    );
+    expect(Math.abs(placeRect.x - periodRect.x)).toBeLessThanOrEqual(
+      TOLERANCE_PX,
+    );
+  });
+}

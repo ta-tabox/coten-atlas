@@ -54,7 +54,6 @@ export default function SeriesDetailBody({
           {closeButton}
         </div>
 
-        {/* 年代と地名が 1 行に収まるよう、閉じるボタンの下まで使う。 */}
         <SeriesPeriodPlace
           key={series.id}
           series={series}
