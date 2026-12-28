@@ -4,7 +4,7 @@
  * 年代に注釈があることを常に示すボタンと、押すと最前面に重ねて開く注釈の吹き出しを描く部品を置く。
  *
  * 開閉はブラウザが持ち、`popovertarget` で吹き出しの id を指すボタンが開閉し、吹き出しか外を押すか Esc で閉じる。
- * 吹き出しは画面に固定した位置に出るので、行の高さも、囲むシートの高さも変えない。
+ * 吹き出しは画面に固定した位置に出るので、囲むシートの高さを変えない。
  * 吹き出しが開閉する動きの CSS は、同じ動きをする `ListenLinksPopover` の隣の `ListenLinksPopover.css` が持つ。
  */
 
@@ -32,7 +32,7 @@ const NOTE_WIDTH_PX = 304;
 const ARROW_GAP_PX = 11;
 
 /**
- * 年代の注釈（`note`）の文を吹き出しに持つ、地も枠も無いボタンを描く。
+ * 年代の注釈（`note`）の文を吹き出しに持つボタンを描く。
  * 年が不確かな注釈には「諸説あり」の文字とアイコンを、年の採り方の注釈にはアイコンだけを出す。
  */
 export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
@@ -108,25 +108,19 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
 
   return (
     <>
-      {/*
-        押せる範囲だけを上下へ広げ、同じ大きさの負の余白で行の高さを保つ。
-        アイコンだけのボタンは左右にも広げ、`relative` で、隣の地名と重なる分もボタンが受ける。
-      */}
-      <button
-        type="button"
+      <Button
+        variant="tertiary"
+        size={isUncertain ? "small" : "icon"}
         popoverTarget={noteId}
         aria-expanded={isOpen}
         aria-label={isUncertain ? undefined : "年代の説明"}
         onBlur={closeOnFocusLeave}
-        className={`group relative -my-3 cursor-pointer py-3 whitespace-nowrap text-action outline-none ${isUncertain ? "pl-0.5" : "-mr-3 -ml-2 px-3"}`}
       >
-        <span className="flex items-center gap-0.5 rounded-sm underline-offset-2 group-hover:underline group-focus-visible:outline-2 group-focus-visible:outline-focus">
-          {isUncertain && <span className="text-[0.6875rem]">諸説あり</span>}
-          <span ref={iconRef}>
-            <InfoIcon className="size-3" />
-          </span>
+        {isUncertain && "諸説あり"}
+        <span ref={iconRef}>
+          <InfoIcon className="size-3.5" />
         </span>
-      </button>
+      </Button>
       <span
         ref={popoverRef}
         id={noteId}
