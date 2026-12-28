@@ -12,7 +12,7 @@ const SERIES_ID = "wrightkyodai";
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
-/** 文字のリンクと配信基盤のリンクを持つ画面を開き、`run` へ 2 つのリンクを順に渡して、終わったら配信を止める。 */
+/** 文字のリンクと配信基盤のリンクを持つ画面を開き、`run` へ 2 つのリンクを順に渡して、終わったら `server` を閉じる。 */
 async function withLinks(
   page: Page,
   run: (link: Locator) => Promise<void>,
