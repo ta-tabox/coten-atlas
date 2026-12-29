@@ -22,6 +22,7 @@ import ContemporarySeriesSection from "@/components/contemporary-series/Contempo
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import ScrollClipCover from "@/components/scroll/ScrollClipCover";
 import StickyHeader from "@/components/scroll/StickyHeader";
 import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
 import EpisodeList from "@/components/series-detail/EpisodeList";
@@ -239,6 +240,7 @@ export default function SeriesDetailSheetBody({
         <SeriesDeselectButton onDeselect={onDeselect} />
       </div>
 
+      <ScrollClipCover />
       {/* overflow-y-auto だけを指定すると CSS が横の overflow も auto に変えて横スクロールバーが出るので、overflow-x-hidden を明示する。 */}
       <div
         ref={scrollRef}
