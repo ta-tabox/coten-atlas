@@ -101,6 +101,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 - **`Check`（`check.yml`）は PR への push ごとに走る**。`pull_request` にフィルタを置いていないので、md 一枚の変更でも回る
   `main`・`develop`・`hotfix/*` への push でも、すべてのジョブが走る
   `main` と `develop` の必須の検査は、すべてのジョブの結果をまとめるジョブ `check` である
+  どちらの ruleset でも「Require branches to be up to date before merging」は無効にする（理由は [ADR-20261215-develop-main-branches（develop と main の運用）](adr/20261215-develop-main-branches.md)）
   `docs/`・`.claude/`・md だけを変える PR では、ビルドとブラウザを立てる段（L3〜L5）のジョブ `browser` が skipped になる
   ボットが開く PR（配信フィードの同期の `sync/episodes` と、`main` から `develop` へ戻す PR）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
 - **`PR head branch`（`pr-head-branch.yml`）は `main` への PR でだけ走る**

@@ -25,6 +25,7 @@ main への push のたびに検証環境と本番の両方へ出し、本番の
 | 修正を書く場所           | hotfix も develop へ先に入れる                             |
 | main だけにある commit   | develop へ戻す PR を自動で開く                             |
 | ブランチ間の PR のマージ | merge commit                                               |
+| PR の head の遅れ        | base の最新の commit を含まなくてもマージできる            |
 
 ワークフローの現況は `.github/workflows/deploy.yml`・`pr-head-branch.yml`・`back-merge.yml` が持つ。
 
@@ -35,6 +36,7 @@ main への push のたびに検証環境と本番の両方へ出し、本番の
 - **hotfix も develop へ先に入れる** — 修正が develop に無いまま main へ入ると、次の develop から main への PR が修正を消す
 - **同期のボットは main へ直接入れる** — 変えるのは `catalog/episodes.json` だけで見た目を変えず、配信日の夜に新しい回を本番へ出せる
 - **merge commit でマージする** — squash すると元の commit が相手のブランチから辿れなくなり、戻す PR が毎回開く
+- **PR の head に base の最新の commit を求めない** — develop と main は互いに相手に無い commit を持つので、求めると二つの間の PR がどちらの向きもマージできなくなる
 
 ### 採らなかった案
 
