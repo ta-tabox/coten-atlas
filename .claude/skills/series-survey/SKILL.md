@@ -1,6 +1,6 @@
 ---
 name: series-survey
-description: 配信フィードに回が在るのに `catalog/series.json` にシリーズが無い season から、シリーズのエントリを起こして PR にするときに開く。着手のときだけでなく、`@historian` の裏どり・典拠の記録・並行する PR や main との突き合わせの途中から再開するときも対象。「シーズン調査」「未作成の season を載せる」「新しいシリーズのエントリを起こす」「@historian を呼ぶ」「裏どりの結果を典拠に写す」「並行する PR と数え直す」「main を取り込んで当て直す」が合図。値の選び方は skill `series-vocabulary`、仮決定の採用と見直しの issue は skill `history-review` が持つ。
+description: 配信フィードに回が在るのに `catalog/series.json` にシリーズが無い season から、シリーズのエントリを起こして PR にするときに開く。着手のときだけでなく、`@historian` の裏どり・典拠の記録・並行する PR や develop との突き合わせの途中から再開するときも対象。「シーズン調査」「未作成の season を載せる」「新しいシリーズのエントリを起こす」「@historian を呼ぶ」「裏どりの結果を典拠に写す」「並行する PR と数え直す」「develop を取り込んで当て直す」が合図。値の選び方は skill `series-vocabulary`、仮決定の採用と見直しの issue は skill `history-review` が持つ。
 ---
 
 # シーズン調査 — エピソードの season からシリーズのエントリを起こす手順
@@ -20,7 +20,7 @@ description: 配信フィードに回が在るのに `catalog/series.json` に�
 
 | 順 | 手順 | 出すもの |
 |---|---|---|
-| 1 | 束を決めて着手する | 対象の season とシリーズ名の表（並行するなら束の issue）、main から切ったブランチ |
+| 1 | 束を決めて着手する | 対象の season とシリーズ名の表（並行するなら束の issue）、develop から切ったブランチ |
 | 2 | 現物を数える | 主題の語と事物の `id` の一覧（並行する PR のブランチを含む） |
 | 3 | 配信フィードを読む | 各シリーズが扱う年代・地域・拠点のメモ |
 | 4 | 値を決めて書く | `feat(catalog):` のコミット |
@@ -29,7 +29,7 @@ description: 配信フィードに回が在るのに `catalog/series.json` に�
 | 7 | 典拠を写す | `fix(catalog):` と `docs(sources):` のコミット |
 | 8 | 数え直して PR 本文を直す | 重なりを名指した PR 本文 |
 | 9 | 規則の論点を切り出す | ラベル `design` の issue（当たったときだけ） |
-| 10 | main を取り込む | マージコミット（他の PR が main に入るたび） |
+| 10 | develop を取り込む | マージコミット（他の PR が develop に入るたび） |
 | 11 | 仮決定を採用して見直しを切り出す | skill `history-review` の成果物 |
 | 12 | マージする | 人間が指示したときだけ |
 
@@ -39,12 +39,12 @@ description: 配信フィードに回が在るのに `catalog/series.json` に�
 ## 1. 束を決めて着手する
 
 1. `git fetch origin` の後、比べる相手のブランチを並べる
-   main に加えて、`catalog/series.json` を触る開いた PR のブランチも入れる
-   他の PR が足した season・主題の語・事物の `id` は、main へ入るまで main の現物に現れないためである
+   develop に加えて、`catalog/series.json` を触る開いた PR のブランチも入れる
+   他の PR が足した season・主題の語・事物の `id` は、develop へ入るまで develop の現物に現れないためである
 
 ```bash
 git fetch origin
-refs=(origin/main)
+refs=(origin/develop)
 for b in $(gh pr list --state open --json headRefName,files \
   --jq '.[] | select(any(.files[]; .path == "catalog/series.json")) | .headRefName'); do
   refs+=("origin/$b")
@@ -54,6 +54,7 @@ done
 2. シリーズ未作成の season を数える
    `catalog/episodes.json` の `seriesId` は次に `pnpm sync` を回すまで古いので、`seriesId` が空の回を数えず、回の season の集合と `series.json` の season の集合の差を取る
    題が `【番外編＃` で始まる回は、season を持っていても割当から落ちる（`web/src/lib/feed/assign.ts`）ので除く
+   配信フィードの同期のボットは `catalog/episodes.json` を main へ先に入れるので、`catalog/episodes.json` だけは `origin/main` から読む
 
 ```bash
 comm -23 \
@@ -86,7 +87,7 @@ git show origin/main:catalog/episodes.json \
    並行するセッションで進めるなら、時代で束ねると、`timeRange` の重なりと、同じ地名の取り合いが束の間で減る
 5. 並行するセッションで進めるなら、値を書く前に、題を `シーズン調査: <束の名前>` にした issue を起こし、本文に season とシリーズ名の対象表を置く
    PR を開くまでの間は束の season がどのブランチの `series.json` にも現れないので、issue で先に宣言しないと、他のセッションが同じ season を束に入れる
-6. `origin/main` からブランチ `feat/series-<束の名前>` を切る
+6. `origin/develop` からブランチ `feat/series-<束の名前>` を切る
 
 ## 2. 現物を数える
 
@@ -224,16 +225,16 @@ skill `series-vocabulary` の規則が、事実を当てても候補を一つに
 
 規則が決めていない表記（辞書の見出しの引き方など、規則の読み方でなく書き方の揺れ）は issue にせず、既存の現物に揃えて、選んだ表記と根拠を PR 本文に書く。
 
-## 10. main を取り込む
+## 10. develop を取り込む
 
-他の PR が main に入ったら、まだ入っていないこのセッションの PR のブランチへ取り込む。
+他の PR が develop に入ったら、まだ入っていないこのセッションの PR のブランチへ取り込む。
 
 1. `gh pr view <番号> --json state` で `MERGED` を確かめる
-2. `git merge origin/main` で取り込む
+2. `git merge origin/develop` で取り込む
    rebase して force push しない
 3. `catalog/series.json` と `catalog/loci.geojson` が衝突したら、両方の要素を残して `season` の順に並べ直す
 4. `pnpm check` を緑にし、手順 8 をやり直す
-5. main の skill `series-vocabulary` が変わっていたら、変わった規則で値と典拠のファイルを当て直す
+5. develop の skill `series-vocabulary` が変わっていたら、変わった規則で値と典拠のファイルを当て直す
    代表点や事物の `id` を動かしたシリーズだけ、手順 6 で裏どりを呼び直す
 
 ## 11. 仮決定を採用して見直しを切り出す
