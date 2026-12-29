@@ -26,6 +26,9 @@ const PRESSED_ARROW = "4px -4px";
  */
 async function press(page: Page, link: Locator): Promise<void> {
   await expect(link).toBeVisible();
+
+  // 差し替えた時計では `requestAnimationFrame` が描画を待たずに進み、配信基盤のリンクが、シートのスクロールのイベントより先に開いて閉じることがあるので、差し替えは押す直前にする。
+  await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);
   await link.evaluate((element: HTMLElement) => element.click());
 }
@@ -37,8 +40,6 @@ async function withLinks(
   page: Page,
   run: (links: Links) => Promise<void>,
 ): Promise<void> {
-  await page.clock.install();
-
   const server = await openExport(page, exportRoot(), {
     pagePath: `/?series=${SERIES_ID}`,
   });
