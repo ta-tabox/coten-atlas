@@ -87,6 +87,25 @@ test("文字のリンクを押すと、矢印が進んで下線が伸び、時�
   });
 });
 
+test("押し下げただけで離していない間は、矢印が進まない", async ({ page }) => {
+  await withLinks(page, async ({ text }) => {
+    const arrow = text.locator("svg").last();
+
+    await text.hover();
+    await page.mouse.down();
+
+    const translate = await arrow.evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations().map(({ finished }) => finished),
+      );
+
+      return getComputedStyle(element).translate;
+    });
+
+    expect(translate).not.toBe(PRESSED_ARROW);
+  });
+});
+
 test("配信基盤のリンクを押すと、波が出て矢印が進む", async ({ page }) => {
   await withLinks(page, async ({ listen }) => {
     await press(page, listen);
