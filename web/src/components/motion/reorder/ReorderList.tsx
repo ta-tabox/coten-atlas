@@ -4,7 +4,8 @@
  * 並びが替わると行が前の位置から今の位置へ滑る一覧（`<ul>`）の部品を置く。
  * 行は `ReorderListItem` で描き、何をどの順に並べるかは置く側が決める。
  *
- * `useReorderMotion` を呼ぶのはこの部品だけにし、動かす行が一覧の直下の子であることをこの部品の中で守る。
+ * `useReorderMotion` を呼ぶのはこの部品だけにする。
+ * 動くのは一覧の直下に置いた `ReorderListItem` だけで、別の要素で包んだ行は動かない。
  */
 
 import type { ComponentProps } from "react";
