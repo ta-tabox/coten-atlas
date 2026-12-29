@@ -1,10 +1,11 @@
 /**
- * 別タブで開く文字のリンクと配信基盤のリンクを押すと波が出て矢印が右上へ進み、文字のリンクは下線が伸びることと、動きを減らす設定では波を出さず動かさずに応えることを、スマホとデスクトップの幅で見る。
+ * 別タブで開く文字のリンクと配信基盤のリンクを押すと波が出て矢印が右上へ進み、文字のリンクは下線が伸びることと、押し下げただけでは矢印が進まないことと、動きを減らす設定では波を出さず動かさずに応えることを、スマホとデスクトップの幅で見る。
  *
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { waitForMotionEnd } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
 /** 配信の URL を持つ回があるシリーズの id。 */
@@ -82,6 +83,19 @@ test("文字のリンクを押すと、矢印が進んで下線が伸び、時�
     await expect(underline).toHaveCSS("background-size", "100% 1px");
 
     await page.clock.runFor(RELEASE_MS);
+
+    await expect(arrow).not.toHaveCSS("translate", PRESSED_ARROW);
+  });
+});
+
+test("押し下げただけで離していない間は、矢印が進まない", async ({ page }) => {
+  await withLinks(page, async ({ text }) => {
+    const arrow = text.locator("svg").last();
+
+    await text.hover();
+    await page.mouse.down();
+
+    await waitForMotionEnd(page);
 
     await expect(arrow).not.toHaveCSS("translate", PRESSED_ARROW);
   });
