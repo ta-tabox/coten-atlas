@@ -172,6 +172,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      # deploy-pages は GitHub が配信の成功を返すまで待って終わるので、検証環境のように配信された版を待つステップは置かない。
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
