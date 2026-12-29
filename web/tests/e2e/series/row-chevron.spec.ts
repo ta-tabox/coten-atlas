@@ -1,7 +1,7 @@
 /**
  * シリーズの行の山形が、押し下げただけでは進まないことと、波の出ない、動きを減らす設定では押し下げている間に進むことを、スマホとデスクトップの幅で見る。
  *
- * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
+ * テストの対象は `next build` が出力した `out/` の実物なので、`pnpm build` の後でしか実行できない。
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
@@ -11,8 +11,8 @@ import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 /** 同じ時代のシリーズがあるシリーズの id。 */
 const SERIES_ID = "wrightkyodai";
 
-/** 押した山形の位置。 */
-const PRESSED_CHEVRON = "4px";
+/** 押した山形が右へずれる距離。 */
+const PRESSED_OFFSET = "4px";
 
 /**
  * シリーズを選んだ画面を開き、`run` へ見えている先頭の行を渡して、終わったら `server` を閉じる。
@@ -59,7 +59,7 @@ test("押し下げただけで離していない間は、山形が進まない",
 
     await expect(row.locator("[data-series-chevron]")).not.toHaveCSS(
       "translate",
-      new RegExp(`^${PRESSED_CHEVRON}`),
+      new RegExp(`^${PRESSED_OFFSET}`),
     );
   });
 });
@@ -72,7 +72,7 @@ test("動きを減らす設定では、押し下げている間に山形が進�
 
     await expect(row.locator("[data-series-chevron]")).toHaveCSS(
       "translate",
-      new RegExp(`^${PRESSED_CHEVRON}`),
+      new RegExp(`^${PRESSED_OFFSET}`),
     );
   });
 });
