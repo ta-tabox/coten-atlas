@@ -1,0 +1,13 @@
+/* `sticky-gap-cover` は、ほかの留まる要素のすぐ下に留まる要素の白い地を、上へ 2px 伸ばす。
+   画素比が端数の端末では、二つの要素の位置が別々に画素へ丸められ、間に空いた隙間から下を通る中身が見える。
+   スクロールの枠の上端は、枠に切り取られて塞げないので、`ScrollClipCover` が覆う。
+   `box-shadow` は要素との境目にも隙間が残るので、要素に 2px 重ねた疑似要素で塞ぐ。 */
+@utility sticky-gap-cover {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 4px;
+    background: var(--color-paper);
+  }
+}
