@@ -21,7 +21,6 @@ type ReorderListProps = Omit<ComponentProps<"ul">, "ref"> & {
 
 /**
  * 子の `ReorderListItem` を `<ul>` で並べ、描画のたびに前の描画からの行の位置の変化を動きにする。
- * 子は `ReorderListItem` を直に置き、ほかの要素で包まない。
  */
 export default function ReorderList({
   focusKey = null,
