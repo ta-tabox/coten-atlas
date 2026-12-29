@@ -2,14 +2,14 @@
 
 /**
  * シリーズを選ぶ一覧（地図に出ているシリーズか横断テーマのシリーズの区画）の中身だけを描く。
- * 外枠と、一覧全体の開閉と、どちらの区画を出すかの切り替えと、タグの絞り込みの行は持たない。
+ * 外枠と、一覧全体の開閉と、どちらの区画を出すかの切り替えと、タグの絞り込みの区画は持たない。
  *
  * 選択も絞り込みも保持しない。
  */
 
 import type { SeriesListValues } from "@/components/screen/layout-values";
+import ScrollFrame from "@/components/scroll/ScrollFrame";
 import SeriesPanelSection from "@/components/series-panel/SeriesPanelSection";
-import ScrollFrame from "@/components/shared/ScrollFrame";
 import { formatTagCondition } from "@/lib/format";
 
 type SeriesPanelBodyProps = Omit<
@@ -50,7 +50,7 @@ export default function SeriesPanelBody({
   };
 
   return (
-    <ScrollFrame className="flex scroll-frame-inset flex-col gap-3 pt-3 pb-1">
+    <ScrollFrame className="flex scroll-frame-inset flex-col gap-3 py-1">
       {isCrossThemeOpen && (
         <p className="text-[0.8125rem] text-ink-muted">
           場所や時代をまたいで、一つのテーマの歴史をたどるシリーズです。

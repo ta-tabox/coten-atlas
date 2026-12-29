@@ -5,12 +5,12 @@
  * 枠と開閉の動きは `CollapsiblePanel`、中身は `SeriesDetailBody` が描く。
  */
 
+import CollapseButton from "@/components/button/CollapseButton";
+import CollapsiblePanel from "@/components/panel/CollapsiblePanel";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
 import SeriesDetailBody, {
   SERIES_DETAIL_TITLE_ID,
 } from "@/components/series-detail/SeriesDetailBody";
-import CollapseButton from "@/components/shared/CollapseButton";
-import CollapsiblePanel from "@/components/shared/CollapsiblePanel";
 
 type SeriesDetailCardProps = SeriesDetailValues & {
   onSelect: (seriesId: string) => void;
@@ -42,7 +42,7 @@ export default function SeriesDetailCard({
       openLabel="詳細を開く"
       side="right"
       labelledBy={SERIES_DETAIL_TITLE_ID}
-      className="w-[22rem] px-5 py-4 leading-[1.7]"
+      className="w-[min(26rem,calc((100vw-3rem)/2))] py-4 leading-[1.7]"
     >
       {/* 別のシリーズへ選択を移したら、前のシリーズのスクロールの位置を引き継がずに描き直す。 */}
       <SeriesDetailBody

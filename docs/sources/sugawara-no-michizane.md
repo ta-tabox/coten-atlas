@@ -32,7 +32,8 @@
 
 種別は `人物` だけなので、[ADR-20260911-series-vocabulary-tiebreaks（候補が割れたときの語彙の選び方）](../adr/20260911-series-vocabulary-tiebreaks.md) の「代表点と `kind` の選び方」の表の 3 行目で、活動の拠点に代表点を置いた。
 官僚として仕えた朝廷の都の平安京にした。
-`@historian` によれば、道真は 845 年の生年から 901 年の左遷まで約 56 年間を都で過ごし、大宰府での期間は約 2 年にとどまる（[太宰府市: 文化財](https://www.city.dazaifu.lg.jp/site/bunkazai/34082.html)、参考程度）。
+道真は、讃岐守として任国で過ごした 886〜890 年の約 4 年（[香川県埋蔵文化財センター: 菅原道真の足跡](https://www.pref.kagawa.lg.jp/maibun/maibun/sanukikokuhu/s-michizanenoashiato.html)、二次）を除き、845 年の生年から 901 年の左遷まで都で過ごした。
+大宰府での期間は約 2 年にとどまる（[太宰府市: 文化財](https://www.city.dazaifu.lg.jp/site/bunkazai/34082.html)、参考程度）。
 
 紫式部（`murasaki-shikibu`）の活動の拠点も平安京である。
 ADR-20260911-series-vocabulary-tiebreaks の決定（#166）により、同じ地名を二つのシリーズが要求したときは、同じ地名の表を上の順から当てて、どちらが具体的な地点名へ移るかを決める。

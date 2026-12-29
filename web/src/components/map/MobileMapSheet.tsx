@@ -1,14 +1,15 @@
 "use client";
 
 /**
- * スマホの幅で、シリーズを探す一覧と、選んだシリーズの詳細を、画面の下から引き出すシートで出し、タグの絞り込みを解除するボタンを地図の上に重ねる部品である。
+ * スマホの幅で、シリーズを探す一覧と、選んだシリーズの詳細を、画面の下から引き出すシートで出し、タグの絞り込みを解除するボタンと地図の向きを示すコンパスを地図の上に重ねる部品である。
  * 一覧と詳細は別のシートに入れ、選んでいる間は詳細のシートを一覧のシートの上に出す。
- * シートの段と era スライダーを出すかの状態は持たず、`MapCanvas` が持つ。
+ * シートの段と era スライダーを出すかの状態は持たず、`useMapSelection` が持つ。
  */
 
 import BottomSheet from "@/components/bottom-sheet/BottomSheet";
 import SheetSwap from "@/components/bottom-sheet/SheetSwap";
 import SheetEraSlider from "@/components/era-slider/SheetEraSlider";
+import MapCompass from "@/components/map/controls/MapCompass";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -17,16 +18,16 @@ import type {
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
 import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
-import SeriesPanelTagFilterRow from "@/components/series-panel/SeriesPanelTagFilterRow";
+import SeriesPanelTagFilterSection from "@/components/series-panel/SeriesPanelTagFilterSection";
 import SeriesPanelTagFilterToggle from "@/components/series-panel/SeriesPanelTagFilterToggle";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
 import {
   DETAIL_SHEET_STAGES,
   SHEET_STAGE,
   SHEET_STAGES,
   type SheetStage,
-} from "@/lib/map/sheet";
+} from "@/lib/sheet/sheet";
 
 type MobileMapSheetProps = {
   /** 一覧のシートの段で、詳細を出している間も、詳細を閉じたときに戻す段として保つ。 */
@@ -75,18 +76,23 @@ export default function MobileMapSheet({
 }: MobileMapSheetProps) {
   const isDetailShown = detail !== null;
 
-  // `closed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
-  // 選択中は絞り込みが効かないので出さない。
+  // `collapsed` の段では絞り込みのボタンも隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
+  // 選択中は絞り込みを適用しないので出さない。
   const isClearButtonShown =
-    listStage === SHEET_STAGE.closed &&
+    listStage === SHEET_STAGE.collapsed &&
     !isDetailShown &&
     list.selectedTags.length > 0 &&
     !list.isCrossThemeOpen;
 
-  /** タグの列を開き、タグの列と絞り込んだ一覧が一緒に見える `list` の段へシートを広げる。 */
+  // `expanded` の段では地図がほとんど見えず、横断テーマのモードの間は地図の操作を止めるので、コンパスを出さない。
+  const shownStage = isDetailShown ? detailStage : listStage;
+  const isCompassShown =
+    shownStage !== SHEET_STAGE.expanded && !list.isCrossThemeOpen;
+
+  /** タグの列を開き、タグの列と絞り込んだ一覧が一緒に見える `half` の段へシートを広げる。 */
   function openTagFilter(): void {
     list.onTagFilterOpenChange(true);
-    onListStageChange(SHEET_STAGE.list);
+    onListStageChange(SHEET_STAGE.half);
   }
 
   return (
@@ -99,6 +105,13 @@ export default function MobileMapSheet({
           onClear={onTagsClear}
         />
       </div>
+
+      {/* シートの段を変えても動かないよう、ヘッダーの下に置く。 */}
+      {isCompassShown && (
+        <div className="absolute top-header right-4 z-(--z-panel) mt-4 animate-panel-in motion-reduce:animate-none">
+          <MapCompass />
+        </div>
+      )}
 
       <div className="absolute inset-x-0 bottom-0 z-(--z-panel)">
         <SheetSwap isShown={!isDetailShown} layer="under">
@@ -134,8 +147,8 @@ export default function MobileMapSheet({
                   // 隠す設定のままシートを広げるときに、縮んでいくスライダーの中で閉じるボタンが広がらないよう、出す設定のときだけ出す。
                   isCloseShown={
                     isEraSliderShown &&
-                    (listStage === SHEET_STAGE.list ||
-                      listStage === SHEET_STAGE.full)
+                    (listStage === SHEET_STAGE.half ||
+                      listStage === SHEET_STAGE.expanded)
                   }
                 />
               ),
@@ -145,7 +158,7 @@ export default function MobileMapSheet({
               hasRestoreButton: !list.isCrossThemeOpen,
               onShownChange: onEraSliderShownChange,
             }}
-            tagFilter={<SeriesPanelTagFilterRow {...list} />}
+            tagFilter={<SeriesPanelTagFilterSection {...list} />}
             onTargetHeightChange={onTargetHeightChange}
           >
             <div className="flex min-h-0 flex-1 flex-col leading-[1.6]">
@@ -167,7 +180,7 @@ export default function MobileMapSheet({
               eraSlider={null}
               onTargetHeightChange={onTargetHeightChange}
             >
-              <div className="flex min-h-0 flex-1 flex-col px-5 pt-1 pb-4 leading-[1.7]">
+              <div className="@container flex min-h-0 flex-1 flex-col pt-1 pb-4 leading-[1.7]">
                 {/* 別のシリーズへ選択を移したら、選んだタブとスクロールの位置を引き継がずに描き直す。 */}
                 <SeriesDetailSheetBody
                   key={detail.series.id}

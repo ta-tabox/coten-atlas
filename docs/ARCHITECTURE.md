@@ -17,7 +17,8 @@
 | 項目            | 確定                                                                                                                                                                        | 理由                                                                                                                                                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | スタック        | Next.js (App Router) + TypeScript、static export（`output: 'export'`）                                                                                                      | [ADR-20260714-nextjs-static-export（static export）](adr/20260714-nextjs-static-export.md)                                                                                                                                                                                                  |
-| スタイル        | Tailwind v4（`globals.css` が `@import "tailwindcss"`、`@theme` のトークン、擬似要素へユーティリティを当てる `@custom-variant` を持つ）。`*.module.css` は持たない          | [ADR-20260831-tailwind-v4（Tailwind v4）](adr/20260831-tailwind-v4.md)                                                                                                                                                                                                                      |
+| スタイル        | Tailwind v4（`*.module.css` は持たない）                                                                                                                                    | [ADR-20260831-tailwind-v4（Tailwind v4）](adr/20260831-tailwind-v4.md)                                                                                                                                                                                                                      |
+| CSS の置き場    | トークンと共有の `@utility` は `globals.css`、一つの部品だけが使う規則は部品の隣の CSS（`globals.css` が `@import` する）                                                   | [ADR-20261225-css-beside-component（CSS の置き場）](adr/20261225-css-beside-component.md)                                                                                                                                                                                                   |
 | 地図の DOM 境界 | overlay は React + Tailwind。MapLibre 由来の DOM は canvas コンテナと attribution だけ                                                                                      | [ADR-20260831-map-dom-boundary（地図の DOM の境界）](adr/20260831-map-dom-boundary.md)                                                                                                                                                                                                      |
 | 地図            | MapLibre GL JS（+ react-map-gl の maplibre エントリ）                                                                                                                       | [ADR-20260714-maplibre（地図ライブラリの選択）](adr/20260714-maplibre.md)                                                                                                                                                                                                                   |
 | ベースマップ    | OpenFreeMap positron（代替は Carto Positron）                                                                                                                               | [ADR-20260823-openfreemap-positron（ベースマップの選択）](adr/20260823-openfreemap-positron.md)                                                                                                                                                                                             |
@@ -28,7 +29,7 @@
 | 配信リンク      | 回ごとは Spotify と Apple Podcasts、YouTube は公式チャンネルへのリンク 1 つ（RSS の `<link>` は使わない）                                                                   | [ADR-20261109-episode-links-and-youtube-channel（配信リンクと YouTube のチャンネル）](adr/20261109-episode-links-and-youtube-channel.md)                                                                                                                                                    |
 | デプロイ        | GitHub Pages（`https://ta-tabox.github.io/coten-atlas/`、`basePath` = `/coten-atlas`）                                                                                      | [ADR-20260823-github-pages（GitHub Pages での配信）](adr/20260823-github-pages.md)                                                                                                                                                                                                          |
 | 検証環境        | `develop` と `hotfix/*` を配信する GitHub Pages（`https://ta-tabox.github.io/coten-atlas-staging/`、`basePath` = `/coten-atlas-staging`）                                   | [ADR-20261215-staging-pages-repository（検証環境）](adr/20261215-staging-pages-repository.md)・[ADR-20261215-develop-main-branches（develop と main）](adr/20261215-develop-main-branches.md)                                                                                               |
-| 引用の範囲      | シリーズ名とエピソードタイトルのみ                                                                                                                                          | [ADR-20261112-quote-titles-only-without-summary（引用は題号に限る）](adr/20261112-quote-titles-only-without-summary.md)                                                                                                                                                                     |
+| 引用の範囲      | シリーズ名とエピソードタイトルのみ                                                                                                                                          | [ADR-20261226-quote-titles-only-from-show（引用は題号に限る）](adr/20261226-quote-titles-only-from-show.md)                                                                                                                                                                                 |
 | 判定の口        | `pnpm check` の一本                                                                                                                                                         | [ADR-20261222-pnpm-check-parallel-ci（判定の口と、段を回す時点）](adr/20261222-pnpm-check-parallel-ci.md)                                                                                                                                                                                   |
 | ツールチェーン  | mise + pnpm + Biome                                                                                                                                                         | ADR を持たない。このリポジトリの外で決めた既定をそのまま踏襲する。`mise.toml` は `[tools]` のみでランタイム版管理に徹する                                                                                                                                                                   |
 | テスト          | Vitest（+ React Testing Library）／ ブラウザを立てる層は Playwright                                                                                                         | 単体側は ADR を持たない。踏襲元の既定が JS のテストランナーを固定していない。Vite 系の事実上の既定で Biome と衝突せず、静的サイトに追加ランタイムを持ち込まない。ブラウザ側を分ける理由は [ADR-20260829-playwright-runner（ブラウザを立てる検証の担当）](adr/20260829-playwright-runner.md) |
@@ -114,6 +115,33 @@ catalog/
     "tags": ["集団", "戦争"]
   },
   {
+    "id": "roshi-soshi",
+    "title": "老子・荘子",
+    "anchor": "ku",
+    "anchorNote": "伝承地", // 任意。詳細の地名に括弧で添える。位置なしのシリーズには置けない
+    "timeRange": { "start": -571, "end": -286 },
+    // 任意。詳細の年代の直後のボタンを押すと開く文
+    "timeRangeNote": {
+      "kind": "uncertain", // 年が不確か = "uncertain"（「諸説あり」と ⓘ を出す）、年の採り方の説明 = "basis"（ⓘ だけを出す）
+      "text": "老子は実在に定説がなく、…"
+    },
+    "region": "中国",
+    "season": 55,
+    "links": {},
+    "tags": ["人物", "思想"]
+  },
+  {
+    "id": "chinggis-khan",
+    "title": "チンギス・カン",
+    "anchor": "avraga",
+    "timeRange": { "start": 1162, "end": 1227 },
+    "approximateYears": ["start"], // 任意。詳細の年に「頃」を付ける端で、"start" と "end" の片方か両方
+    "region": "中央ユーラシア",
+    "season": 17,
+    "links": {},
+    "tags": ["人物", "帝国", "戦争", "遠征"]
+  },
+  {
     "id": "sekai-sandai-shukyo",
     "title": "世界三大宗教",
     "anchor": "unlocated", // 位置なし。JSON に定数は無いので文字列をそのまま書き、コードは ANCHOR_UNLOCATED の名で読む。地図に出ず、横断テーマのモードの一覧に出る（§4）
@@ -193,6 +221,10 @@ catalog/
   `"untimed"` を置けるのは、種別が `概念史` だけで位置なしのシリーズに限る
   そのうち主題が終わっていて両端を史実の年で言えるシリーズは、`"untimed"` でなく年を書く
   位置なしのシリーズは事物を持たないので、事物の `"series"` が `"untimed"` へ解決されることは無い
+- 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（注釈を公開する理由は [ADR-20261226-publish-own-curation（独自に決めた情報の公開）](adr/20261226-publish-own-curation.md)）
+  読むのは詳細カードと詳細のシートだけで、地図・一覧・年表・ツールチップは `timeRange` の年をそのまま出す
+  `"untimed"` のシリーズは `timeRangeNote` と `approximateYears` を、位置なしのシリーズは `anchorNote` を持てない（`web/src/lib/schema/series.ts` が検査する）
+  どのシリーズに付けるかは skill `series-vocabulary` の手順 5（代表点）と手順 7（`timeRange` を年で書くか時期なしにするか）が持つ
 - 代表点に正確さを求めない
   活動の中心地か舞台の代表地点を 1 点置く
   代表点を 1 つ置くと嘘になるシリーズ（お金の歴史のように、同じ仕組みが各地で独立に立ち上がるもの）は位置なしにする
@@ -286,7 +318,7 @@ catalog/
   実装は #111
 - スマホの幅（`md` 未満）では、画面の下から引き出す一覧のシートと詳細のシートの 2 枚を置き、選択の有無で入れ替える
   デスクトップの幅の一覧パネルと詳細カードは置かない
-  一覧のシートは一覧を切り替えるトグル・era スライダー・タグの絞り込みの行・一覧を持ち、詳細のシートは詳細だけを持つ
+  一覧のシートは一覧を切り替えるトグル・era スライダー・タグの絞り込みの区画・一覧を持ち、詳細のシートは詳細だけを持つ
   詳細のシートは、エピソード・関連シリーズ行（「近い主題」）・同じ時代のシリーズの年表（「同じ時代」）をタブで切り替え、デスクトップの幅の詳細カードはエピソードと関連シリーズ行を縦に並べる
   一覧のシートは詳細を出している間も段とスクロールの位置を保ち、詳細を閉じると同じ段で戻る
   横断テーマのモードの間は、一覧のシートに era スライダーを入れず、モードから出ると一覧のシートはモードに入る前の段に戻る
@@ -300,7 +332,7 @@ catalog/
 - 地図の DOM の禁止則（MapLibre が出す DOM の範囲と、地図の上に載せる overlay の書き方）の正は `.claude/rules/layers.md`
 
 地図の画面のほかに、出典表記の置き場を二つ持つ。
-載せる文言の全文は `web/src/app/about/page.tsx` が持ち、何を載せるかを決めた理由は [ADR-20261112-quote-titles-only-without-summary](adr/20261112-quote-titles-only-without-summary.md) が持つ。
+載せる文言の全文は `web/src/app/about/page.tsx` が持ち、何を載せるかを決めた理由は [ADR-20261226-quote-titles-only-from-show](adr/20261226-quote-titles-only-from-show.md) が持つ。
 
 公開サイトの外に、手元でだけ立つ管理画面を持つ。
 シリーズを選んで地図の代表点をドラッグすると、座標が `loci.geojson` へ書かれる。

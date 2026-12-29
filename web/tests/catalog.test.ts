@@ -1,8 +1,8 @@
 /**
  * `catalog/` の現物が `src/lib/schema/` のスキーマに合っているかを見る。
  *
- * 型検査は `catalog/` を見ない（`tsconfig.json` の `include` が `web/` 配下しか見ない）ので、JSON がスキーマから外れても型では赤くならない。
- * 人手で書く層（`series.json`・`eras.json`）を持つ以上、書き間違いを機械で拾う場所がどこかに要る。
+ * 型検査は `catalog/` を見ない（`tsconfig.json` の `include` が `web/` 配下しか見ない）ので、JSON がスキーマから外れても型検査は失敗しない。
+ * 人手で書く層（`series.json`・`eras.json`）を持つ以上、書き間違いを機械で検出する場所がどこかに要る。
  *
  * ここが読むのは現物だけで、対応表と漏れの判定は `@/lib/schema/catalog-files` が、ファイルをまたぐ参照の判定は `@/lib/schema/references` が持つ。
  * jsdom では `import.meta.url` が file URL にならないので、環境を node に指定してある。
@@ -67,7 +67,7 @@ describe("catalog/", () => {
     const file = path.join(CATALOG_DIR, fileName);
 
     // まだ生成されていないファイルは飛ばす。
-    // 実在しないものを赤にしても、報せる中身が無い。
+    // 実在しないものを失敗にしても、報せる中身が無い。
     it.skipIf(!fs.existsSync(file))(`${fileName} がスキーマに合う`, () => {
       expect(() => parse(readCatalogFile(fileName))).not.toThrow();
     });
@@ -92,6 +92,19 @@ describe("catalog/", () => {
       expect(brokenSeriesReferences(episodes, series)).toEqual([]);
     },
   );
+
+  it.each([
+    ["roshi-soshi", "uncertain"],
+    ["murasaki-shikibu", "uncertain"],
+    ["gilgamesh", "uncertain"],
+    ["seppuku", "basis"],
+  ])("series.json の %s が、種類が %s の年代の注釈を持つ", (id, kind) => {
+    const series = parseSeries(readCatalogFile("series.json"));
+
+    expect(series.find((item) => item.id === id)?.timeRangeNote?.kind).toBe(
+      kind,
+    );
+  });
 
   // 片方でも無いうちは、シリーズと事物の対応がまだ生まれていない。
   const withoutSeriesAndLoci =

@@ -19,7 +19,7 @@ const MONGOL: Series = {
 
 /**
  * フィードの 1 件。
- * guid・題名・pubDate だけが表に効く。
+ * guid・題名・pubDate だけが表に影響する。
  */
 function item(overrides: Partial<FeedItem>): FeedItem {
   return {

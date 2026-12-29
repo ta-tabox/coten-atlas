@@ -14,6 +14,10 @@
     "title": "スパルタ",
     "anchor": "sparta-city",
     "timeRange": { "start": -800, "end": -192 },
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "都市国家の形成から独立を失うまでの年代です。始まりを前10世紀、終わりを前146年とする数え方もあります。"
+    },
     "region": "ヨーロッパ",
     "season": 2,
     "links": {},
@@ -124,6 +128,7 @@
     "title": "三蔵法師玄奘",
     "anchor": "changan",
     "timeRange": { "start": 602, "end": 664 },
+    "approximateYears": ["start"],
     "region": "中国",
     "season": 13,
     "links": {},
@@ -164,6 +169,7 @@
     "title": "チンギス・カン",
     "anchor": "avraga",
     "timeRange": { "start": 1162, "end": 1227 },
+    "approximateYears": ["start"],
     "region": "中央ユーラシア",
     "season": 17,
     "links": {},
@@ -174,6 +180,10 @@
     "title": "オスマン帝国",
     "anchor": "constantinople",
     "timeRange": { "start": 1299, "end": 1922 },
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "1299年は後世の年代記が伝える建国の年で、確定した年ではありません。"
+    },
     "region": "西アジア",
     "season": 18,
     "links": {},
@@ -184,6 +194,7 @@
     "title": "最澄と空海",
     "anchor": "mount-hiei",
     "timeRange": { "start": 767, "end": 835 },
+    "approximateYears": ["start"],
     "region": "日本",
     "season": 19,
     "links": {},
@@ -194,6 +205,7 @@
     "title": "ユリウス・カエサル",
     "anchor": "forum-romanum",
     "timeRange": { "start": -100, "end": -44 },
+    "approximateYears": ["start"],
     "region": "ヨーロッパ",
     "season": 20,
     "links": {},
@@ -204,6 +216,10 @@
     "title": "宗教改革",
     "anchor": "wittenberg",
     "timeRange": { "start": 1517, "end": 1648 },
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "終わりの数え方は分かれ、アウクスブルクの宗教和議の1555年までとする説から、18世紀まで続いたとする説まであります。ここでは、ヴェストファーレン条約の1648年までとしています。"
+    },
     "region": "ヨーロッパ",
     "season": 21,
     "links": {},
@@ -264,6 +280,7 @@
     "title": "武則天",
     "anchor": "luoyang",
     "timeRange": { "start": 624, "end": 705 },
+    "approximateYears": ["start"],
     "region": "中国",
     "season": 27,
     "links": {},
@@ -304,6 +321,10 @@
     "title": "切腹",
     "anchor": "edo",
     "timeRange": { "start": 988, "end": 1868 },
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "始まりは記録に残る最古の切腹とされる藤原保輔の事例の年、終わりは堺事件で土佐藩士が切腹した年です。刑罰としての切腹は1873年に廃止されました。"
+    },
     "region": "日本",
     "season": 31,
     "links": {},
@@ -394,6 +415,10 @@
     "title": "サラディンと十字軍",
     "anchor": "jerusalem",
     "timeRange": { "start": 1096, "end": 1291 },
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "十字軍の年代で、始まりを提唱された1095年、終わりを最後の大規模な遠征の1270年とする数え方もあります。サラディンの生没年は1137年頃〜1193年です。"
+    },
     "region": "西アジア",
     "season": 40,
     "links": {},
@@ -414,6 +439,7 @@
     "title": "ハンニバル",
     "anchor": "carthage",
     "timeRange": { "start": -247, "end": -183 },
+    "approximateYears": ["end"],
     "region": "アフリカ",
     "season": 42,
     "links": {},
@@ -484,6 +510,10 @@
     "title": "紫式部",
     "anchor": "ichijo-in",
     "timeRange": { "start": 973, "end": 1014 },
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "生没年は不詳です。973年と1014年は、どちらも諸説の一つです。"
+    },
     "region": "日本",
     "season": 49,
     "links": {},
@@ -494,6 +524,7 @@
     "title": "ジャンヌ・ダルク",
     "anchor": "orleans",
     "timeRange": { "start": 1412, "end": 1431 },
+    "approximateYears": ["start"],
     "region": "ヨーロッパ",
     "season": 50,
     "links": {},
@@ -514,6 +545,7 @@
     "title": "秀吉・家康",
     "anchor": "osaka",
     "timeRange": { "start": 1537, "end": 1616 },
+    "approximateYears": ["start"],
     "region": "日本",
     "season": 52,
     "links": {},
@@ -543,7 +575,12 @@
     "id": "roshi-soshi",
     "title": "老子・荘子",
     "anchor": "ku",
+    "anchorNote": "伝承地",
     "timeRange": { "start": -571, "end": -286 },
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "老子は実在に定説がなく、前571年は生年の説の一つです。荘子も生没年は不詳で、前286年は没年の説の一つです。"
+    },
     "region": "中国",
     "season": 55,
     "links": {},
@@ -554,6 +591,7 @@
     "title": "鑑真",
     "anchor": "nara",
     "timeRange": { "start": 688, "end": 763 },
+    "approximateYears": ["start"],
     "region": "中国",
     "season": 56,
     "links": {},
@@ -594,6 +632,7 @@
     "title": "項羽と劉邦",
     "anchor": "pengcheng",
     "timeRange": { "start": -256, "end": -195 },
+    "approximateYears": ["start"],
     "region": "中国",
     "season": 60,
     "links": {},
@@ -624,6 +663,10 @@
     "title": "ギルガメシュ",
     "anchor": "uruk",
     "timeRange": { "start": -2800, "end": -2500 },
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "ギルガメシュが実在したとすれば生きていたと推定される時期の幅で、治世の長さではありません。実在した王とみる説が有力ですが、疑う説もあります。"
+    },
     "region": "西アジア",
     "season": 63,
     "links": {},
@@ -654,6 +697,10 @@
     "title": "帝政ローマ",
     "anchor": "rome",
     "timeRange": { "start": -27, "end": 476 },
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "終わりは西ローマ皇帝が廃位された年です。東ローマ帝国が滅びた1453年までとする数え方もあります。"
+    },
     "region": "ヨーロッパ",
     "season": 66,
     "links": {},

@@ -5,7 +5,7 @@
  * 年は西暦の整数で、負値が紀元前を表す（0 年は暦に存在しないが、区別しても得るものが無いので許す）。
  * 地図へ置く図形は持たない。
  * 図形は事物の側にあり、`locus.ts` が持つ。
- * zod の既定は未知のキーを黙って捨て、手書きの書き間違いや規約外の欄の混入がどこにも映らないので、スキーマに無いキーは拒否する。
+ * zod の既定は未知のキーをエラーを出さずに取り除き、手書きの書き間違いや規約外の欄の混入がどこにも現れないので、スキーマに無いキーは拒否する。
  *
  * 描画も RSS 同期もこの形だけを前提にしてよい。
  * 渡された値を検査するだけで `catalog/` のパスは呼ぶ側が知るので、ファイルを読み込む関数はここが持たない。
@@ -120,6 +120,23 @@ export const SERIES_BROAD_TOPIC_TAGS = [
 ] as const satisfies readonly (typeof SERIES_TOPIC_TAGS)[number][];
 
 /**
+ * 年代の注釈の種類。
+ * 詳細は `uncertain` のシリーズにだけ「諸説あり」の文字を出し、`basis` のシリーズにはアイコンだけを出す。
+ *
+ * - `uncertain`: 年が定まっていない
+ * - `basis`: 年は確かで、どの出来事を始まりと終わりに採ったかの説明が要る
+ */
+export const TIME_RANGE_NOTE_KINDS = ["uncertain", "basis"] as const;
+
+/** 詳細の年代に付ける注釈の、種類（`kind`）と、ボタンを押すと開く文（`text`）。 */
+const timeRangeNoteSchema = z.strictObject({
+  kind: z.enum(TIME_RANGE_NOTE_KINDS),
+  text: trimmedNonEmptyStringSchema,
+});
+
+export type TimeRangeNoteValue = z.infer<typeof timeRangeNoteSchema>;
+
+/**
  * タグ（`tag`）が種別の一覧（`SERIES_CATEGORY_TAGS`）の語なら true を返す。
  *
  * `as const` の並びの `includes` は引数に並びの語の型を要求するので、`string` の値は `some` で照らす。
@@ -182,123 +199,178 @@ export const seriesTimeRangeSchema = z
   });
 
 /**
+ * `approximateYears` に置ける、`timeRange` の端の名前。
+ * 年表も絞り込みも `timeRange` の年をそのまま使い、詳細だけがこの端の年に「頃」を付ける。
+ */
+const approximateYearSchema = z.enum(["start", "end"]);
+
+/**
+ * シリーズ 1 件の、欄ごとの形だけを見る zod スキーマ。
+ * 欄どうしの組み合わせは見ないので、外へは出さず、使う側は `seriesSchema` を読む。
+ */
+const seriesFieldsSchema = z.strictObject({
+  /** エピソードの `seriesId` と事物の `seriesId` が指す先。 */
+  id: trimmedNonEmptyStringSchema,
+
+  /**
+   * シリーズの主題の名で、番組の題の「〇〇編」から「編」とコーナー名を除いた語。
+   * 番組から引用してよいのは題号までなので、説明文をここへ入れない。
+   */
+  title: trimmedNonEmptyStringSchema,
+
+  /**
+   * 代表点の事物 id か、位置なしを表す `ANCHOR_UNLOCATED`。
+   * そのシリーズの事物のうちどれが代表点かを示す欄であって、シリーズと事物の紐づけではない。
+   * 紐づけは事物側の `seriesId` が担う。
+   * 指す先が実在するかは 2 つのファイルを並べないと見えないので、`references.ts` が見る。
+   */
+  anchor: trimmedNonEmptyStringSchema,
+
+  /**
+   * 代表点が伝承の地のように確かでないとき、詳細の地名に括弧で添える短い語（`伝承地`）。
+   * 位置なしのシリーズには置けない。
+   */
+  anchorNote: trimmedNonEmptyStringSchema.optional(),
+
+  /**
+   * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
+   * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
+   */
+  timeRange: z.union([seriesTimeRangeSchema, z.literal(TIME_RANGE_UNTIMED)]),
+
+  /**
+   * 並立する説が数年ずれるだけの端で、詳細の年に「頃」を付ける。
+   * 時期を持たないシリーズには置けない。
+   */
+  approximateYears: z.array(approximateYearSchema).min(1).optional(),
+
+  /**
+   * 年代の確かさか、年の採り方を利用者に伝える注釈。
+   * 時期を持たないシリーズには置けない。
+   * 置くシリーズと種類の条件は skill `series-vocabulary` の手順 7（`timeRange` を年で書くか時期なしにするか）が持つ。
+   */
+  timeRangeNote: timeRangeNoteSchema.optional(),
+
+  /**
+   * そのシリーズが扱う地理の広がりを表す区画。
+   * 代表点の在り処ではないので、`anchor` の値とは独立に決まる。
+   * `tags` と並べて、近接の判定（関連シリーズ行）が読む。
+   */
+  region: seriesRegionSchema,
+
+  /**
+   * 割当キーになる `itunes:season` の値。
+   * 1 シリーズ = 1 値で、複数を束ねない。
+   */
+  season: z.int().positive(),
+
+  /**
+   * シリーズ単位の配信ページの URL を、配信基盤ごとに持つ欄。
+   * 配信側にシリーズ単位のページが無いので、指す先は未決定である（当面は空）。
+   */
+  links: linksSchema,
+
+  /**
+   * 種別と主題のラベル。
+   * 主題の近さは地図にも era スライダーにも現れないので、これだけが表す。
+   */
+  tags: z.array(trimmedNonEmptyStringSchema),
+});
+
+type SeriesFields = z.infer<typeof seriesFieldsSchema>;
+
+/** `title` の規則に反する点を、報告する文の配列で返し、無ければ空の配列を返す。 */
+function listTitleIssues({ title }: SeriesFields): string[] {
+  return TITLE_PREFIXES.filter((name) => title.startsWith(name)).map(
+    (name) => `title が番組内のコーナー名で始まっている: ${name}`,
+  );
+}
+
+/**
+ * 時期なしのシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
+ * 時期を持つシリーズには空の配列を返す。
+ */
+function listUntimedIssues(series: SeriesFields): string[] {
+  if (series.timeRange !== TIME_RANGE_UNTIMED) {
+    return [];
+  }
+
+  const categories = series.tags.filter(isCategoryTag);
+  const issues: string[] = [];
+
+  if (categories.length !== 1 || categories[0] !== "概念史") {
+    issues.push("tags の種別が概念史だけでない");
+  }
+
+  if (series.anchor !== ANCHOR_UNLOCATED) {
+    issues.push(`anchor が ${ANCHOR_UNLOCATED} でない`);
+  }
+
+  for (const key of ["approximateYears", "timeRangeNote"] as const) {
+    if (series[key] !== undefined) {
+      issues.push(`${key} がある`);
+    }
+  }
+
+  return issues.map(
+    (issue) => `timeRange が ${TIME_RANGE_UNTIMED} なのに、${issue}`,
+  );
+}
+
+/**
+ * 位置なしのシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
+ * 代表点を持つシリーズには空の配列を返す。
+ */
+function listUnlocatedIssues({ anchor, anchorNote }: SeriesFields): string[] {
+  return anchor === ANCHOR_UNLOCATED && anchorNote !== undefined
+    ? [`anchor が ${ANCHOR_UNLOCATED} なのに、anchorNote がある`]
+    : [];
+}
+
+/** `tags` の規則に反する点を、報告する文の配列で返し、無ければ空の配列を返す。 */
+function listTagIssues({ tags }: SeriesFields): string[] {
+  const issues: string[] = [];
+
+  if (!tags.some(isCategoryTag)) {
+    issues.push(
+      `tags に種別が 1 つも無い（${SERIES_CATEGORY_TAGS.join(" / ")} のどれかを入れる）`,
+    );
+  }
+
+  if (tags.length > MAX_TAGS) {
+    issues.push(`tags が ${MAX_TAGS} 個を超えている: ${tags.length} 個`);
+  }
+
+  // era と同じ粒度の時代名は専用の文言で報告するので、tags を z.enum にせずここで見る。
+  for (const tag of tags) {
+    if (ERA_GRADE_TAGS.includes(tag)) {
+      issues.push(`tags に era と同じ粒度の時代名がある: ${tag}`);
+    } else if (!isCategoryTag(tag) && !isTopicTag(tag)) {
+      issues.push(
+        `tags に種別でも主題の一覧（SERIES_TOPIC_TAGS）の語でもない語がある: ${tag}`,
+      );
+    }
+  }
+
+  return issues;
+}
+
+/**
  * `catalog/series.json` の要素 1 件の zod スキーマ。
  * 地図の描画・一覧パネル・詳細カード・RSS 同期の全部がここを読む。
  */
-export const seriesSchema = z
-  .strictObject({
-    /** エピソードの `seriesId` と事物の `seriesId` が指す先。 */
-    id: trimmedNonEmptyStringSchema,
+export const seriesSchema = seriesFieldsSchema.superRefine((series, ctx) => {
+  const messages = [
+    ...listTitleIssues(series),
+    ...listUntimedIssues(series),
+    ...listUnlocatedIssues(series),
+    ...listTagIssues(series),
+  ];
 
-    /**
-     * シリーズの主題の名で、番組の題の「〇〇編」から「編」とコーナー名を除いた語。
-     * 番組から引用してよいのは題号までなので、説明文をここへ入れない。
-     */
-    title: trimmedNonEmptyStringSchema,
-
-    /**
-     * 代表点の事物 id か、位置なしを表す `ANCHOR_UNLOCATED`。
-     * そのシリーズの事物のうちどれが代表点かを示す欄であって、シリーズと事物の紐づけではない。
-     * 紐づけは事物側の `seriesId` が担う。
-     * 指す先が実在するかは 2 つのファイルを並べないと見えないので、`references.ts` が見る。
-     */
-    anchor: trimmedNonEmptyStringSchema,
-
-    /**
-     * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
-     * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
-     */
-    timeRange: z.union([seriesTimeRangeSchema, z.literal(TIME_RANGE_UNTIMED)]),
-
-    /**
-     * そのシリーズが扱う地理の広がりを表す区画。
-     * 代表点の在り処ではないので、`anchor` の値とは独立に決まる。
-     * `tags` と並べて、近接の判定（関連シリーズ行）が読む。
-     */
-    region: seriesRegionSchema,
-
-    /**
-     * 割当キーになる `itunes:season` の値。
-     * 1 シリーズ = 1 値で、複数を束ねない。
-     */
-    season: z.int().positive(),
-
-    /**
-     * シリーズ単位の配信ページの URL を、配信基盤ごとに持つ欄。
-     * 配信側にシリーズ単位のページが無いので、指す先は未決定である（当面は空）。
-     */
-    links: linksSchema,
-
-    /**
-     * 種別と主題のラベル。
-     * 主題の近さは地図にも era スライダーにも現れないので、これだけが表す。
-     */
-    tags: z.array(trimmedNonEmptyStringSchema),
-  })
-  .superRefine((series, ctx) => {
-    const prefix = TITLE_PREFIXES.find((name) => series.title.startsWith(name));
-
-    if (prefix !== undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: `title が番組内のコーナー名で始まっている: ${prefix}`,
-      });
-    }
-
-    if (series.timeRange === TIME_RANGE_UNTIMED) {
-      const categories = series.tags.filter(isCategoryTag);
-
-      if (categories.length !== 1 || categories[0] !== "概念史") {
-        ctx.addIssue({
-          code: "custom",
-          message: `timeRange が ${TIME_RANGE_UNTIMED} なのに、tags の種別が概念史だけでない`,
-        });
-      }
-
-      if (series.anchor !== ANCHOR_UNLOCATED) {
-        ctx.addIssue({
-          code: "custom",
-          message: `timeRange が ${TIME_RANGE_UNTIMED} なのに、anchor が ${ANCHOR_UNLOCATED} でない`,
-        });
-      }
-    }
-
-    if (!series.tags.some(isCategoryTag)) {
-      ctx.addIssue({
-        code: "custom",
-        message: `tags に種別が 1 つも無い（${SERIES_CATEGORY_TAGS.join(" / ")} のどれかを入れる）`,
-      });
-    }
-
-    if (series.tags.length > MAX_TAGS) {
-      ctx.addIssue({
-        code: "custom",
-        message: `tags が ${MAX_TAGS} 個を超えている: ${series.tags.length} 個`,
-      });
-    }
-
-    for (const tag of series.tags.filter((tag) =>
-      ERA_GRADE_TAGS.includes(tag),
-    )) {
-      ctx.addIssue({
-        code: "custom",
-        message: `tags に era と同じ粒度の時代名がある: ${tag}`,
-      });
-    }
-
-    // era と同じ粒度の時代名は上の検査が専用の文言で報告するので、tags を z.enum にせずここで見て、時代名を除く。
-    for (const tag of series.tags.filter(
-      (tag) =>
-        !isCategoryTag(tag) &&
-        !isTopicTag(tag) &&
-        !ERA_GRADE_TAGS.includes(tag),
-    )) {
-      ctx.addIssue({
-        code: "custom",
-        message: `tags に種別でも主題の一覧（SERIES_TOPIC_TAGS）の語でもない語がある: ${tag}`,
-      });
-    }
-  });
+  for (const message of messages) {
+    ctx.addIssue({ code: "custom", message });
+  }
+});
 
 /**
  * `catalog/series.json` の全体の zod スキーマ。
@@ -325,6 +397,7 @@ export const seriesListSchema = z
 export type Series = z.infer<typeof seriesSchema>;
 export type SeriesList = z.infer<typeof seriesListSchema>;
 export type SeriesTimeRange = z.infer<typeof seriesTimeRangeSchema>;
+export type ApproximateYear = z.infer<typeof approximateYearSchema>;
 
 /**
  * 時期を持つシリーズ。

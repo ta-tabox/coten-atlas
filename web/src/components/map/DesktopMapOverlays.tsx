@@ -1,13 +1,16 @@
 "use client";
 
 /**
- * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・詳細カードを、ヘッダーの下の左・下の中央・ヘッダーの下の右に並べ、一覧パネルを閉じている間はタグの絞り込みを解除するボタンも出す部品である。
+ * デスクトップの幅で地図の上に重ねる、一覧パネル・era スライダー・地図を拡大・縮小するボタン・詳細カードを、ヘッダーの下の左・下の中央・下の右・ヘッダーの下の右に並べ、一覧パネルを閉じている間はタグの絞り込みを解除するボタンも出し、地図を北が上の向きに固定する部品である。
  * どの値と操作を渡すかは持たず、`MapCanvas` が持つ。
  */
 
 import DesktopEraSlider from "@/components/era-slider/DesktopEraSlider";
-import HeightMotionBox from "@/components/motion/HeightMotionBox";
-import PresenceMotionBox from "@/components/motion/PresenceMotionBox";
+import MapNorthLock from "@/components/map/controls/MapNorthLock";
+import MapZoomControls from "@/components/map/controls/MapZoomControls";
+import type { ViewPadding } from "@/components/map/use-map-viewport";
+import HeightMotionBox from "@/components/motion/height/HeightMotionBox";
+import PresenceMotionBox from "@/components/motion/presence/PresenceMotionBox";
 import type {
   EraSliderValues,
   SeriesDetailValues,
@@ -16,8 +19,8 @@ import type {
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
 import SeriesPanel from "@/components/series-panel/SeriesPanel";
 import TagFilterClearButton from "@/components/series-panel/TagFilterClearButton";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
 import { isTimedSeries } from "@/lib/schema/series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
 
 type DesktopMapOverlaysProps = {
   list: SeriesListValues;
@@ -25,6 +28,7 @@ type DesktopMapOverlaysProps = {
   onPanelOpenChange: (isOpen: boolean) => void;
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   eraSliderValues: EraSliderValues;
+  viewPadding: ViewPadding;
   /** 選択が無ければ null で、詳細カードを置かない。 */
   detail: (SeriesDetailValues & ContemporarySeriesValues) | null;
   isDetailCardOpen: boolean;
@@ -46,6 +50,7 @@ export default function DesktopMapOverlays({
   onPanelOpenChange,
   onCrossThemeOpenChange,
   eraSliderValues,
+  viewPadding,
   detail,
   isDetailCardOpen,
   onDetailCardOpenChange,
@@ -54,7 +59,7 @@ export default function DesktopMapOverlays({
   onTagsClear,
 }: DesktopMapOverlaysProps) {
   // 一覧パネルを閉じるとタグの列も隠れるので、地図から消えたシリーズがある理由を地図の上で知らせる。
-  // 選択中は絞り込みが効かないので出さない。
+  // 選択中は絞り込みを適用しないので出さない。
   const isClearButtonShown =
     !isPanelOpen &&
     detail === null &&
@@ -75,6 +80,7 @@ export default function DesktopMapOverlays({
 
   return (
     <>
+      <MapNorthLock />
       {/* 解除のボタンは「シリーズ一覧を開く」のボタンの下に置き、開く一覧パネルが上に重なって隠すよう、一覧パネルより先に描く。 */}
       <div className="absolute top-header left-4 z-(--z-panel) mt-16">
         <TagFilterClearButton
@@ -110,15 +116,25 @@ export default function DesktopMapOverlays({
             </p>
           </div>
         ) : (
-          <DesktopEraSlider
-            {...eraSliderValues}
-            selectedSeries={detail?.series ?? null}
-            onDeselect={onDeselect}
-          />
+          // スライダーの下端の年は小さく薄い文字で、枠の余白のままだと下だけ広く見えるので、その分を詰める。
+          <div className="-mb-1">
+            <DesktopEraSlider
+              {...eraSliderValues}
+              selectedSeries={detail?.series ?? null}
+              onDeselect={onDeselect}
+            />
+          </div>
         )}
       </HeightMotionBox>
-      {/* 2xl に満たない幅では、詳細カードの左端が下の中央の era スライダーと横に重なるので、一覧パネルと同じく era スライダーの上端より上で止める。 */}
-      <PresenceMotionBox className="absolute top-header right-4 z-(--z-panel) mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] origin-top-right flex-col items-end 2xl:max-h-[calc(100dvh-var(--spacing-header)-2rem)]">
+      {/* 横断テーマのモードの間は地図の操作を止めるので、地図を動かすボタンも出さない。 */}
+      {/* 画面の下端との間には、出典表記の一行の分を空ける。 */}
+      {!list.isCrossThemeOpen && (
+        <div className="absolute right-4 bottom-8 z-(--z-panel)">
+          <MapZoomControls viewPadding={viewPadding} />
+        </div>
+      )}
+      {/* 詳細カードは、下の中央の era スライダーと下の右の地図を動かすボタンに重ならないよう、一覧パネルと同じ高さで止める。 */}
+      <PresenceMotionBox className="absolute top-header right-4 z-(--z-panel) mt-4 flex max-h-[calc(100dvh-var(--spacing-header)-12rem)] max-w-[calc(100vw-2rem)] origin-top-right flex-col items-end">
         {detail === null ? null : (
           <SeriesDetailCard
             {...detail}

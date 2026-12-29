@@ -23,19 +23,17 @@ import {
   findTargetUnder,
   isTouchEvent,
 } from "@/components/map/pointer/targets-under";
-import { withProjectedAnchor } from "@/components/map/project-anchor";
+import {
+  type OverlayPoint,
+  withProjectedAnchor,
+} from "@/components/map/project-anchor";
 import { useTooltipDelay } from "@/components/tooltip/use-tooltip-delay";
 import type { ScreenPoint } from "@/lib/map/overlap-candidates";
 import type { Series, SeriesList } from "@/lib/schema/series";
 
-/**
- * マウスがホバーしている代表点。
- * `anchor` は代表点の画面上の位置で、地図が動くたびに更新する。
- */
-type HoverState = {
+/** マウスがホバーしている代表点で、`anchor` は地図が動くたびに更新する。 */
+type HoverState = OverlayPoint & {
   seriesIds: string[];
-  coordinates: [number, number];
-  anchor: ScreenPoint;
 };
 
 /** ツールチップを描くのに要る値。 */

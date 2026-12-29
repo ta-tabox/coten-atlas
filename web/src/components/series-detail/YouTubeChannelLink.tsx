@@ -6,7 +6,7 @@
  */
 
 import YouTubeIcon from "@/components/icons/YouTubeIcon";
-import ExternalTextLink from "@/components/shared/ExternalTextLink";
+import ExternalTextLink from "@/components/link/ExternalTextLink";
 
 const CHANNEL_URL = "https://www.youtube.com/@cotenradio";
 
@@ -17,7 +17,7 @@ export default function YouTubeChannelLink() {
     <ExternalTextLink
       href={CHANNEL_URL}
       note="YouTube の公式チャンネルを新しいタブで開く"
-      className="px-0.5 py-1 text-[0.75rem]"
+      className="py-1 text-[0.75rem]"
     >
       <YouTubeIcon className="size-3.5 flex-none" />
       <span>@cotenradio</span>

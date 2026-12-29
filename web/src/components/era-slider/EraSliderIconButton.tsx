@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from "react";
-import Button from "@/components/shared/Button";
+import Button from "@/components/button/Button";
 
 type EraSliderIconButtonProps = {
   /** 画面に文字を出さないので、読み上げの名前になる文。 */

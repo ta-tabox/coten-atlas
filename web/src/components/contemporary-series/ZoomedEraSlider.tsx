@@ -85,7 +85,7 @@ export default function ZoomedEraSlider({
       <div
         aria-hidden="true"
         data-testid="zoomed-era-head"
-        className="sticky top-(--sticky-top,0rem) z-3 -mt-1.5 bg-paper pt-1.5"
+        className="sticky top-(--sticky-top,0rem) z-3 -mt-1.5 bg-paper pt-1.5 sticky-gap-cover"
       >
         <ZoomedEraHead
           eras={eras}

@@ -6,7 +6,7 @@ describe("getDuplicates", () => {
     expect(getDuplicates(["a", "b", "c"])).toEqual([]);
   });
 
-  it("二度使われた値を拾う", () => {
+  it("二度使われた値を検出する", () => {
     expect(getDuplicates(["a", "b", "a"])).toEqual(["a"]);
   });
 

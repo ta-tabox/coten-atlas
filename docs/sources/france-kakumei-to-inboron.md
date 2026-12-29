@@ -11,10 +11,10 @@
 
 ## `timeRange`
 
-| 欄      | 値   | 何の年か                                                                                    | 典拠                                                                                                                                    | 並立する説 |
-| ------- | ---- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `start` | 1789 | 全国三部会の開会（5 月 5 日）と球戯場の誓い（6 月 20 日）                                   | [ヴェルサイユ宮殿: The Tennis Court Oath, 1789](https://en.chateauversailles.fr/discover/history/key-dates/jeu-paume-oath-1789)（三次） | 無し       |
-| `end`   | 1794 | テルミドール 9 日のクーデタ（7 月 27 日。ロベスピエールの逮捕が決議され、翌日に処刑された） | [Encyclopædia Universalis: Journée du 9 thermidor an II](https://www.universalis.fr/encyclopedie/journee-du-thermidor-an-ii/)（三次）   | 無し       |
+| 欄      | 値   | 何の年か                                                                                    | 典拠                                                                                                                                                                                                                                                                                                                 | 並立する説 |
+| ------- | ---- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `start` | 1789 | 全国三部会の開会（5 月 5 日）と球戯場の誓い（6 月 20 日）                                   | [ヴェルサイユ宮殿: Summoning of the Estates General, 1789](https://en.chateauversailles.fr/discover/history/key-dates/summoning-estates-general-1789)（開会）・[ヴェルサイユ宮殿: The Tennis Court Oath, 1789](https://en.chateauversailles.fr/discover/history/key-dates/jeu-paume-oath-1789)（誓い。どちらも三次） | 無し       |
+| `end`   | 1794 | テルミドール 9 日のクーデタ（7 月 27 日。ロベスピエールの逮捕が決議され、翌日に処刑された） | [Encyclopædia Universalis: Journée du 9 thermidor an II](https://www.universalis.fr/encyclopedie/journee-du-thermidor-an-ii/)（三次）                                                                                                                                                                                | 無し       |
 
 配信フィードの各回の説明によれば、第 1 回が啓蒙思想・王家の財政・全国三部会・球戯場の誓い、第 2 回が陰謀論的な思考とロベスピエール、第 3 回がバスティーユ襲撃・大恐怖・ヴェルサイユ行進・「オーストリア委員会」の陰謀論、第 4 回が宮殿の陥落・国王の処刑・恐怖政治・ロベスピエールの失脚を扱う。
 種別が `出来事` なので、第 1 回が事の運びの始まりとして扱う全国三部会の年を `start` にし、第 4 回が結末として扱うロベスピエールの失脚の年を `end` にした。
@@ -65,7 +65,8 @@
 `title`・`id`・`tags` は `@historian` に依頼しておらず、見ていない。
 
 「オーストリア委員会（comité autrichien）」は、`@historian` によれば実在の組織でなく、宮廷が敵国と通じているという告発として伝わる。
-1791 年 6 月にデムーランが言及し、1792 年 4 月の開戦の後に強まった（[Liberty, Equality, Fraternity: Exploring the French Revolution](https://www.revolution.chnm.org/d/330)、一次の引用を含む二次）。
+1791 年 6 月にデムーランが言及し（[Liberty, Equality, Fraternity: Exploring the French Revolution](https://www.revolution.chnm.org/d/330)、一次の引用を含む二次）、開戦の後の 1792 年 5 月 23 日にブリソが議会で告発した（[fr.wikipedia: Comité autrichien](https://fr.wikipedia.org/wiki/Comit%C3%A9_autrichien)、三次）。
+実在したかは説が割れ、広まった神話とする研究（[Savage: Favier's Heirs](https://www.cambridge.org/core/product/identifier/S0018246X97007711/type/journal_article)、二次。要旨だけを読んだ）と、宮廷の密議を実在とみる記述（fr.wikipedia）がある。
 1791 年 6 月の言及は検索結果の要約に基づき、`@historian` は原文を読めていない。
 
 ## 仮決定と論点

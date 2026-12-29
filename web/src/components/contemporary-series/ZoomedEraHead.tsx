@@ -4,12 +4,12 @@
  * 高さを変えるときは、留める位置の計算に使う `ZoomedEraSlider` の `--timeline-head-height` も直す。
  */
 
-import CrossFade from "@/components/motion/CrossFade";
+import CrossFade from "@/components/motion/presence/CrossFade";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
 import { formatYearWithoutUnit } from "@/lib/format";
-import { listYearTicks } from "@/lib/map/timeline-bar";
 import type { TimedSeries } from "@/lib/schema/series";
+import { listYearTicks } from "@/lib/series/timeline-bar";
 
 type ZoomedEraHeadProps = EraScale & {
   selectedSeries: TimedSeries;

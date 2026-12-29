@@ -1,6 +1,6 @@
 /**
  * 出典と引用の範囲の 4 点（非公式のファンサイトである旨・番組の権利の帰属・地図と時代区分への整理が独自である旨・番組公式への導線）と、ライセンスの範囲が、文言としてページに載っているかを固定する。
- * 載せる点とライセンスの範囲を決めた理由は docs/adr/20261112-quote-titles-only-without-summary.md と docs/adr/20260827-license.md が持つ。
+ * 載せる点とライセンスの範囲を決めた理由は docs/adr/20261226-quote-titles-only-from-show.md と docs/adr/20260827-license.md が持つ。
  * どの語を削除すると表記が成り立たなくなるかを、観点ごとに 1 本ずつ置く。
  *
  * 見るのは文言だけで、`out/about/index.html` として書き出され、開けるかどうかは Playwright のスモーク（`tests/smoke/about.spec.ts`）が見る。
@@ -12,7 +12,7 @@ import AboutPage from "@/app/about/page";
 
 /**
  * 描画した /about の全文。
- * 一つの文が複数の要素へ分かれても拾えるように textContent を見る。
+ * 一つの文が複数の要素へ分かれても検出できるように textContent を見る。
  */
 function renderedText(): string {
   const { container } = render(<AboutPage />);

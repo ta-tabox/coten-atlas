@@ -5,7 +5,7 @@
  * タイマーで移動を遅らせないので、待ち時間の途中の次の移動や利用者の操作による打ち切りは MapLibre が扱う。
  */
 
-import { EASE, getCubicBezier } from "@/lib/map/cubic-bezier";
+import { EASE, getCubicBezier } from "@/lib/motion/cubic-bezier";
 
 /** 待ち時間の後の移動の進み方で、MapLibre の既定と同じ CSS の `ease`。 */
 const ease = getCubicBezier(EASE);

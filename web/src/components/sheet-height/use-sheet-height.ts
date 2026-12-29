@@ -3,7 +3,7 @@
 /**
  * シートの段ごとの高さを、描いた要素を測って返すフックと、シートの中の部品が測り直しを頼むフックを置く。
  * 段は持たず、使う側が渡す。
- * 要素の測り方は `measure-sheet.ts`、測った値から高さを求める計算は `@/lib/map/sheet-height` が持つ。
+ * 要素の測り方は `measure-sheet.ts`、測った値から高さを求める計算は `@/lib/sheet/sheet-height` が持つ。
  */
 
 import {
@@ -19,13 +19,13 @@ import {
   measureSheetHeights,
   readSheetViewport,
 } from "@/components/sheet-height/measure-sheet";
-import type { SheetStage } from "@/lib/map/sheet";
+import type { SheetStage } from "@/lib/sheet/sheet";
 import {
   getSheetHeightPx,
   getSheetHeightStyle,
   isSheetScrollNeeded,
   type MeasuredSheetHeights,
-} from "@/lib/map/sheet-height";
+} from "@/lib/sheet/sheet-height";
 
 /** シートの中の部品へ、囲むシートを測り直す関数を渡す context で、シートの枠の部品が値を入れる。 */
 export const MeasureSheetContext = createContext<() => void>(() => {});
@@ -67,8 +67,8 @@ export function useSheetHeight({
   const [measured, setMeasured] = useState<
     MeasuredSheetHeights & { isContentOverflowing: boolean }
   >({
-    closed: 0,
-    era: 0,
+    collapsed: 0,
+    peek: 0,
     content: null,
     isContentOverflowing: false,
   });
@@ -84,7 +84,7 @@ export function useSheetHeight({
     const heights = measureSheetHeights({
       sheet,
       handleRow,
-      eraStageRows: [headingRowRef.current, eraContentRef.current],
+      peekStageRows: [headingRowRef.current, eraContentRef.current],
     });
 
     const next = {
@@ -93,8 +93,8 @@ export function useSheetHeight({
     };
 
     setMeasured((previous) =>
-      previous.closed === next.closed &&
-      previous.era === next.era &&
+      previous.collapsed === next.collapsed &&
+      previous.peek === next.peek &&
       previous.content === next.content &&
       previous.isContentOverflowing === next.isContentOverflowing
         ? previous

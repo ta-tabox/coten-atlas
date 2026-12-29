@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `kou-to-ryuho`      |
 | `series.json` の `season`    | 60                  |
 | `series.json` の `timeRange` | -256..-195          |
-| `loci.geojson` の `anchor`   | `pengcheng`         |
+| `series.json` の `anchor`    | `pengcheng`         |
 | `loci.geojson` の座標        | `[117.185, 34.262]` |
 
 ## `timeRange`

@@ -10,8 +10,8 @@ import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesC
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggle";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
-import type { ContemporaryTimelineValues } from "@/lib/map/contemporary-series";
 import type { SeriesTimeRange } from "@/lib/schema/series";
+import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 type ContemporarySeriesSectionProps = ContemporaryTimelineValues & {
   onSelect: (seriesId: string) => void;
@@ -50,7 +50,7 @@ export default function ContemporarySeriesSection({
     hovered?.selectedSeriesId === selectedSeries.id ? hovered.range : null;
 
   return (
-    <div className="flex flex-col gap-2.5 pt-3 pb-1">
+    <div className="flex flex-col gap-2.5 pb-1">
       {/* 帯・台形・目盛り・選択中のシリーズの横棒が縦に途切れずつながるよう、トグルは年表の中に入れない。 */}
       {contemporarySeries.length > 0 && (
         <div className="-mb-0.5 flex justify-end">

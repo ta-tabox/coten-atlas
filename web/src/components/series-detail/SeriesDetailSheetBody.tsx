@@ -4,7 +4,7 @@
  * スマホの幅のシートに置く、シリーズ 1 件の詳細の中身を描く部品を置く。
  * デスクトップの幅の詳細カードの中身は持たず、`SeriesDetailBody` が持つ。
  *
- * 題はスクロールの外に置き、年代と地名・札・タブの行・選んだタブの中身を一つのスクロールに並べる。
+ * 題はスクロールの外に置き、年代と場所・タグ・タブの行・選んだタブの中身を一つのスクロールに並べる。
  * タブの行はスクロールの上端に留まるので、中身を読み進めても題とタブが残る。
  * シートの段は持たず、`stage` で受け取り、広げる操作を `onStageChange` で返す。
  */
@@ -22,6 +22,7 @@ import ContemporarySeriesSection from "@/components/contemporary-series/Contempo
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import StickyHeader from "@/components/scroll/StickyHeader";
 import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesList from "@/components/series-detail/RelatedSeriesList";
@@ -29,18 +30,17 @@ import SeriesDetailTabs, {
   type SeriesDetailTab,
   type SeriesDetailTabId,
 } from "@/components/series-detail/SeriesDetailTabs";
-import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
+import SeriesTagList from "@/components/series-detail/SeriesTagList";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
-import StickyHeader from "@/components/shared/StickyHeader";
 import {
   isSheetContentOverflowing,
   useMeasureSheet,
 } from "@/components/sheet-height/use-sheet-height";
 import type { EraScale } from "@/lib/era/scale";
-import type { ContemporarySeriesValues } from "@/lib/map/contemporary-series";
-import { SHEET_STAGE, type SheetStage } from "@/lib/map/sheet";
 import { isTimedSeries } from "@/lib/schema/series";
+import type { ContemporarySeriesValues } from "@/lib/series/contemporary-series";
+import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
 
 /** タブと、そのタブを選ぶと出す中身。 */
 type DetailSection = SeriesDetailTab & {
@@ -60,9 +60,9 @@ type SeriesDetailSheetBodyProps = SeriesDetailValues &
   };
 
 /**
- * `series` の題・年代と地名・札と、エピソード・近い主題・同じ時代を切り替えるタブを描く。
- * タブを押すとシートを `full` の段へ広げ、中身が収まらなければ、題とタブの行だけが上に残る位置までスクロールする。
- * `full` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
+ * `series` の題・年代と場所・タグと、エピソード・近い主題・同じ時代を切り替えるタブを描く。
+ * タブを押すとシートを `expanded` の段へ広げ、中身が収まらなければ、題とタブの行だけが上に残る位置までスクロールする。
+ * `expanded` の段を離れると、開いている配信のリンクを閉じ、年代と地名から見えるよう先頭へ戻す。
  */
 export default function SeriesDetailSheetBody({
   series,
@@ -129,17 +129,19 @@ export default function SeriesDetailSheetBody({
       count: contemporarySeries.length,
       isShown: isTimedSeries(series),
       content: isTimedSeries(series) && (
-        <ContemporarySeriesSection
-          selectedSeries={series}
-          contemporarySeries={contemporarySeries}
-          adjacentSeries={adjacentSeries}
-          eras={eras}
-          presentEnd={presentEnd}
-          onSelect={onSelect}
-          // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
-          onDeselect={null}
-          isSelectedCardSticky={false}
-        />
+        <div className="pt-2">
+          <ContemporarySeriesSection
+            selectedSeries={series}
+            contemporarySeries={contemporarySeries}
+            adjacentSeries={adjacentSeries}
+            eras={eras}
+            presentEnd={presentEnd}
+            onSelect={onSelect}
+            // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
+            onDeselect={null}
+            isSelectedCardSticky={false}
+          />
+        </div>
       ),
     },
   ];
@@ -152,7 +154,7 @@ export default function SeriesDetailSheetBody({
   useLayoutEffect(measureSheet);
 
   useEffect(() => {
-    if (stage !== SHEET_STAGE.full) {
+    if (stage !== SHEET_STAGE.expanded) {
       scrollHeaderTo(scrollRef.current, sectionRef.current, "shown");
 
       // 配信のリンクは画面に固定した位置に出るので、閉じないと、低くなったシートの外に残る。
@@ -163,10 +165,10 @@ export default function SeriesDetailSheetBody({
   }, [stage]);
 
   /**
-   * シートを `full` の段へ広げ、中身が収まらなければ題とタブの行だけが上に残る位置までスクロールし、どちらも終わると解決する Promise を返す。
+   * シートを `expanded` の段へ広げ、中身が収まらなければ題とタブの行だけが上に残る位置までスクロールし、どちらも終わると解決する Promise を返す。
    * Promise の値は、シートが最後まで広がれば true、途中で打ち切られれば false になる。
    *
-   * 既に `full` の段なら、読んでいる位置を変えないよう、スクロールしない。
+   * 既に `expanded` の段なら、読んでいる位置を変えないよう、スクロールしない。
    */
   async function expandSheet(): Promise<boolean> {
     const scroll = scrollRef.current;
@@ -177,9 +179,9 @@ export default function SeriesDetailSheetBody({
     }
 
     // 段を変えた描画を終えないと、シートの高さの動きが始まらず、待つ相手を取れない。
-    flushSync(() => onStageChange(SHEET_STAGE.full));
+    flushSync(() => onStageChange(SHEET_STAGE.expanded));
 
-    if (stage === SHEET_STAGE.full) {
+    if (stage === SHEET_STAGE.expanded) {
       return waitForSheetMotion(scroll);
     }
 
@@ -194,17 +196,17 @@ export default function SeriesDetailSheetBody({
     return isExpanded;
   }
 
-  /** 押したタブ（`id`）の中身を先頭から見せ、シートを `full` の段へ広げる。 */
+  /** 押したタブ（`id`）の中身を先頭から見せ、シートを `expanded` の段へ広げる。 */
   function pressTab(id: SeriesDetailTabId): void {
     flushSync(() => {
       setSelectedId(id);
-      onStageChange(SHEET_STAGE.full);
+      onStageChange(SHEET_STAGE.expanded);
     });
     scrollHeaderForReading(scrollRef.current, sectionRef.current);
   }
 
   /**
-   * スクロールが札の途中で止まったら、先頭か区画の上端のうち近い方へ動かし、題の下に切れた札を残さない。
+   * スクロールがタグの途中で止まったら、先頭か区画の上端のうち近い方へ動かし、題の下に切れたタグを残さない。
    * CSS の scroll snap は、一覧の末尾を行き過ぎて跳ね返るブラウザで、区画の上端まで戻してしまうので使わない。
    */
   function settleHeader(): void {
@@ -230,7 +232,7 @@ export default function SeriesDetailSheetBody({
 
   return (
     <>
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3 px-frame-inset">
         <h2 className="grow font-heading text-[1.2rem] font-bold text-heading">
           {series.title}
         </h2>
@@ -242,19 +244,24 @@ export default function SeriesDetailSheetBody({
         ref={scrollRef}
         data-sheet-scroll
         onScrollEnd={settleHeader}
-        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar"
+        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain stable-scrollbar scroll-frame-inset"
       >
-        {/* 年代も地名も無いシリーズでは高さが 0 になり、`era` の段は題の下端までになる。 */}
-        <div data-sheet-era-end>
-          <SeriesPeriodPlace series={series} placeName={placeName} />
+        {/* 年代も場所も無いシリーズでは高さが 0 になり、`peek` の段は題の下端までになる。 */}
+        <div data-sheet-peek-end>
+          {/* 年代の注釈は画面の最前面に出るので、シートが閉じるときも作り直し、開いた注釈を画面に残さない。 */}
+          <SeriesPeriodPlace
+            key={`${series.id}-${isSheetShown}`}
+            series={series}
+            placeName={placeName}
+          />
         </div>
-        {/* スクロールの位置は整数へ丸められて区画の上端に 1px 届かないことがあるので、下に余白を置き、隠した札の下端を見せない。 */}
+        {/* スクロールの位置は整数へ丸められて区画の上端に 1px 届かないことがあるので、下に余白を置き、隠したタグの下端を見せない。 */}
         <div className="pb-1">
-          <SeriesLabels series={series} />
+          <SeriesTagList tags={series.tags} />
         </div>
 
         {/* シートにわずかに収まらない中身でも、題とタブの行だけが残る位置までスクロールできるよう、スクロールの枠の高さを下限にする。
-            収まる中身に下限を置くと、年代と札の高さの分だけ余計にスクロールできてしまう。
+            収まる中身に下限を置くと、年代とタグの高さの分だけ余計にスクロールできてしまう。
             `--sticky-top` はタブの行の高さで、中身の要素を上端に留めるときに、タブの行の下へ置く位置になる。 */}
         <section
           ref={sectionRef}
@@ -278,8 +285,8 @@ export default function SeriesDetailSheetBody({
 }
 
 /**
- * `full` の段で中身を読む位置へ、スクロールの枠（`scroll`）を動かす。
- * 中身がシートに収まらなければ、読む場所を広げるよう年代と地名と札を隠し、収まれば、すべてが見える先頭へ動かす。
+ * `expanded` の段で中身を読む位置へ、スクロールの枠（`scroll`）を動かす。
+ * 中身がシートに収まらなければ、読む場所を広げるよう年代と場所とタグを隠し、収まれば、すべてが見える先頭へ動かす。
  */
 function scrollHeaderForReading(
   scroll: HTMLElement | null,
@@ -295,7 +302,7 @@ function scrollHeaderForReading(
 }
 
 /**
- * スクロールの枠（`scroll`）を、年代と地名と札が見える先頭（`shown`）か、区画（`section`）が上端に来てそれらが隠れる位置（`hidden`）へ動かす。
+ * スクロールの枠（`scroll`）を、年代と場所とタグが見える先頭（`shown`）か、区画（`section`）が上端に来てそれらが隠れる位置（`hidden`）へ動かす。
  * 区画の途中まで読み進めていれば、まず動きなしで区画の先頭へ戻し、長い一覧を通り過ぎる動きを見せない。
  * 動きを減らす設定の端末では、すべて動きなしで移す。
  */

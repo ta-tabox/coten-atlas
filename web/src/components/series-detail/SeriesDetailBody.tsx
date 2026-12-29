@@ -11,13 +11,13 @@
 
 import type { ReactNode } from "react";
 import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import ScrollFrame from "@/components/scroll/ScrollFrame";
+import StickyHeader from "@/components/scroll/StickyHeader";
 import EpisodeList from "@/components/series-detail/EpisodeList";
 import RelatedSeriesSection from "@/components/series-detail/RelatedSeriesSection";
-import SeriesLabels from "@/components/series-detail/SeriesLabels";
 import SeriesPeriodPlace from "@/components/series-detail/SeriesPeriodPlace";
+import SeriesTagList from "@/components/series-detail/SeriesTagList";
 import YouTubeChannelLink from "@/components/series-detail/YouTubeChannelLink";
-import ScrollFrame from "@/components/shared/ScrollFrame";
-import StickyHeader from "@/components/shared/StickyHeader";
 
 /**
  * 枠（`CollapsiblePanel`）の `aria-labelledby` が参照する、`h2` の id。
@@ -42,27 +42,31 @@ export default function SeriesDetailBody({
 }: SeriesDetailBodyProps) {
   return (
     <>
-      <header className="flex items-start gap-3 pb-2">
-        <div className="grow">
+      <header className="px-frame-inset pb-2">
+        <div className="flex items-start gap-3">
           <h2
             id={SERIES_DETAIL_TITLE_ID}
-            className="font-heading text-[1.2rem] font-bold text-heading"
+            className="grow font-heading text-[1.2rem] font-bold text-heading"
           >
             {series.title}
           </h2>
 
-          <SeriesPeriodPlace series={series} placeName={placeName} />
-          <SeriesLabels series={series} />
+          {closeButton}
         </div>
 
-        {closeButton}
+        <SeriesPeriodPlace
+          key={series.id}
+          series={series}
+          placeName={placeName}
+        />
+        <SeriesTagList tags={series.tags} />
       </header>
 
       {/*
         エピソードと関連するシリーズは一つの縦のスクロールに並べ、各区画の見出しはスクロールしても上端に残す。
         シリーズ名と年代はスクロールの外に置くので、エピソードの多いシリーズでも画面の外に出ない。
       */}
-      <ScrollFrame className="pr-1.5" hasEdge={false}>
+      <ScrollFrame className="scroll-frame-inset" hasEdge={false}>
         <section>
           <StickyHeader className="flex items-center justify-between gap-2 pt-4 pb-2">
             <h3 className="font-heading text-[0.85rem] tracking-[0.04em] text-ink-muted">

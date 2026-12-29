@@ -2,11 +2,11 @@
 
 /**
  * シートの上の指とマウスの押下を、シートを指に付けて動かすドラッグと、段を移すタップに分けて受けるフックを置く。
- * 段ごとのシートの高さと、離した後にどの段へ移すかの計算は持たず、高さは呼び出し側の `getStops`、行き先は `@/lib/map/sheet` が持つ。
+ * 段ごとのシートの高さと、離した後にどの段へ移すかの計算は持たず、高さは呼び出し側の `getStops`、行き先は `@/lib/sheet/sheet` が持つ。
  *
  * 押した指が最初に動いた向き（`getPointerAxis`）で、シートを動かすか、中身の操作に任せるかを一度だけ決める。
  * 横なら中身（era スライダー）に任せ、縦ならシートを動かす。
- * ただし `full` の段では、中身が先頭までスクロールしているときの下向きの動きだけをシートの移動に使い、それ以外は中身のスクロールに任せる。
+ * ただし `expanded` の段では、中身が先頭までスクロールしているときの下向きの動きだけをシートの移動に使い、それ以外は中身のスクロールに任せる。
  * ドラッグの間の高さは React の描画を通さずシートの `style.height` へ直に書き、離したときに行き先の段の高さへ書き戻してから `onStageChange` を呼ぶ。
  */
 
@@ -28,7 +28,7 @@ import {
   type SheetDragSample,
   type SheetStage,
   type SheetStop,
-} from "@/lib/map/sheet";
+} from "@/lib/sheet/sheet";
 
 /**
  * タップしても段を移さない要素。
@@ -107,7 +107,7 @@ export function useSheetDrag({
   useEffect(() => () => stopListening.current?.(), []);
 
   // ブラウザがドラッグをスクロールに使い始めると pointercancel が届いて指を追えなくなるので、シートを動かしている間の touchmove の既定の動作を止める。
-  // React の onTouchMove は passive で登録されて preventDefault が効かないので、要素へ直に登録する。
+  // React の onTouchMove は passive で登録されて preventDefault を呼んでも既定の動作が止まらないので、要素へ直に登録する。
   useEffect(() => {
     const sheet = sheetRef.current;
 
@@ -209,7 +209,7 @@ export function useSheetDrag({
 
   /**
    * 押した指の動き（`event`）が、シートを動かす操作（`drag`）か、中身の操作に任せるもの（`ignored`）か、まだ決まらない（`pending`）かを返す。
-   * `full` の段では、中身が先頭までスクロールしていて指が下へ動いたときだけ `drag` にする。
+   * `expanded` の段では、中身が先頭までスクロールしていて指が下へ動いたときだけ `drag` にする。
    */
   function getDragMode(
     state: Press,
@@ -229,7 +229,7 @@ export function useSheetDrag({
       return "ignored";
     }
 
-    // 横へ動かす部品は、指のときだけ縦の動きをシートへ譲り、マウスとペンでは押してから離すまでを自分の操作として受ける。
+    // 横へ動かす部品は、指のときだけ縦の動きの処理をシートへ渡し、マウスとペンでは押してから離すまでを自分の操作として受ける。
     // シートがポインタを捕まえると、その部品へ離す操作が届かなくなる。
     if (
       state.pointerType !== "touch" &&
@@ -238,7 +238,7 @@ export function useSheetDrag({
       return "ignored";
     }
 
-    if (stage !== SHEET_STAGE.full) {
+    if (stage !== SHEET_STAGE.expanded) {
       return "drag";
     }
 

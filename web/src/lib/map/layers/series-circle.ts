@@ -7,7 +7,6 @@
  */
 
 import type { CurrentWindow } from "@/lib/era/window";
-import { getShownSeries } from "@/lib/map/contemporary-series";
 import {
   getCoreRadius,
   SELECTED_CORE_SCALE,
@@ -22,7 +21,10 @@ import {
   type SeriesLayerSpecification,
 } from "@/lib/map/layers/shared";
 import type { MapLocusCollection } from "@/lib/map/loci";
-import type { Series } from "@/lib/schema/series";
+import {
+  getShownSeries,
+  type SeriesSelection,
+} from "@/lib/series/contemporary-series";
 
 type CircleColor = NonNullable<
   SeriesLayerSpecification["paint"]
@@ -108,21 +110,18 @@ export function getCircleLayer(
 /**
  * 地図に描く事物の id と円の色を、`currentWindow` と `loci` の各事物の年の重なりから求め、重なりの濃さが 0 の事物を除いて返す。
  *
- * `selectedSeries` が null ならどの事物も濃さを `getDotColor` の 3 段の色にし、`selectedSeries` があれば年が重なるシリーズ（`contemporarySeries`）と選択中のシリーズの事物だけを含めて、選択中のシリーズの事物を `MAP_COLORS.selected` にする。
- * `contemporarySeries` は `@/lib/map/contemporary-series` の `getContemporarySeries` が返した値を渡す。
+ * 選択（`selection`）が null ならどの事物も濃さを `getDotColor` の 3 段の色にし、選択があれば年が重なるシリーズと選択中のシリーズの事物だけを含めて、選択中のシリーズの事物を `MAP_COLORS.selected` にする。
  */
 export function getLocusColors({
   currentWindow,
   loci,
-  selectedSeries,
-  contemporarySeries,
+  selection,
 }: {
   currentWindow: CurrentWindow;
   loci: MapLocusCollection;
-  selectedSeries: Series | null;
-  contemporarySeries: readonly Series[];
+  selection: SeriesSelection | null;
 }): LocusColor[] {
-  if (selectedSeries === null) {
+  if (selection === null) {
     return getFades(currentWindow, loci).map(({ id, fade }) => ({
       id,
       color: getDotColor(fade),
@@ -130,7 +129,7 @@ export function getLocusColors({
   }
 
   const shownSeriesIds: ReadonlySet<string> = new Set(
-    getShownSeries(selectedSeries, contemporarySeries).map(({ id }) => id),
+    getShownSeries(selection).map(({ id }) => id),
   );
   const shownLoci: MapLocusCollection = {
     ...loci,
@@ -142,7 +141,9 @@ export function getLocusColors({
   return getFades(currentWindow, shownLoci).map(({ id, seriesId, fade }) => ({
     id,
     color:
-      seriesId === selectedSeries.id ? MAP_COLORS.selected : getDotColor(fade),
+      seriesId === selection.series.id
+        ? MAP_COLORS.selected
+        : getDotColor(fade),
   }));
 }
 
@@ -159,40 +160,30 @@ export function seriesCircleLayerIn(
     getLocusColors({
       currentWindow,
       loci,
-      selectedSeries: null,
-      contemporarySeries: [],
+      selection: null,
     }),
   );
 }
 
 /**
- * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selectedSeries`）と年が重なるシリーズ（`contemporarySeries`）の事物だけを描くレイヤを返す。
+ * `seriesCircleLayerIn` の円のうち、選択中のシリーズ（`selection.series`）と年が重なるシリーズ（`selection.contemporarySeries`）の事物だけを描くレイヤを返す。
  * 選択中のシリーズの事物は `MAP_COLORS.selected` で塗って芯を `SELECTED_CORE_SCALE` 倍に大きくし、重なったほかの事物より手前に描く。
  * 年が重なるシリーズの事物は、選択の無いときと同じ `getDotColor` の 3 段の色で塗る。
- * `selectedSeries` が時期を持たなければ、どの事物も描かない `filter` を設定する。
- * `selectedSeries` が null なら、`seriesCircleLayerIn` と同じ円を返す。
- *
- * `contemporarySeries` は `@/lib/map/contemporary-series` の `getContemporarySeries` が返した値を渡す。
+ * 選択中のシリーズが時期を持たなければ、どの事物も描かない `filter` を設定する。
+ * `selection` が null なら、`seriesCircleLayerIn` と同じ円を返す。
  */
 export function selectionCircleLayerIn({
   currentWindow,
   loci,
-  selectedSeries,
-  contemporarySeries,
+  selection,
 }: {
   currentWindow: CurrentWindow;
   loci: MapLocusCollection;
-  selectedSeries: Series | null;
-  contemporarySeries: readonly Series[];
+  selection: SeriesSelection | null;
 }): SeriesLayerSpecification {
   return getSelectionCircleLayer({
-    locusColors: getLocusColors({
-      currentWindow,
-      loci,
-      selectedSeries,
-      contemporarySeries,
-    }),
-    selectedSeriesId: selectedSeries?.id ?? null,
+    locusColors: getLocusColors({ currentWindow, loci, selection }),
+    selectedSeriesId: selection?.series.id ?? null,
   });
 }
 
