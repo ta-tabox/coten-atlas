@@ -17,7 +17,7 @@ on:
   # 使うのは、マージ直後の動作確認・series.json へシリーズを足した直後の割当の更新・失敗した run の走らせ直しである。
   # 起動できるのは書き込み権限を持つ人で、Actions タブの「Sync feed」の「Run workflow」か、gh workflow run sync.yml --ref main で起動する。
   # main 以外のブランチを選ぶと、job sync の if で全 job が skipped になる。
-  # 定期実行は既定のブランチ（develop）の上で起動するが、どちらの job も main を checkout し、PR も main へ開く。
+  # 定期実行は既定のブランチ（develop）の上で起動するが、job sync と job publish はどちらも main を checkout し、PR も main へ開く。
   # 入力 backfill を選ぶと、pnpm sync --backfill で、最新の取得の代わりに、URL を持たない古い回の配信基盤の URL だけを取得する。
   workflow_dispatch:
     inputs:
