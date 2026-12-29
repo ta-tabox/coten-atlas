@@ -15,6 +15,11 @@
 - **`Co-authored-by: Claude <noreply@anthropic.com>` を付ける**（文言は `.claude/settings.json` の `attribution`）
 - **prefix は変更の型**（`feat:` `fix:` `docs:` `refactor:` `chore:` `test:`、部位を添えるなら `feat(web):`）
   プロジェクト名は名乗らない
+- **作業の PR の base は既定のブランチの `develop`**
+  `develop` への push は検証環境へ、`main` への push は本番へ配信する
+  `main` へ PR を出すのは `develop`・`hotfix/*`・配信フィードの同期のボットだけで、`.github/workflows/pr-head-branch.yml` が検査する
+  hotfix も `develop` へ先に入れ、`develop` に未公開の変更があるときだけ、`main` から切った `hotfix/*` へ修正の commit を cherry-pick する
+  ブランチ間の PR は merge commit でマージする（理由は `docs/adr/20261215-develop-main-branches.md`）
 - **push・issue の起票・コメント・close は Claude が叩いてよい**（どれも追記か、reopen で戻る）
   Claude が投稿したコメントの編集も、編集履歴から戻せるので訊かずに行う
   PR の作成と本文・base の書き換えは、クラウドセッションでは push した後に Claude が訊かずに行う（戻せる。close で消え、本文は編集履歴が残る）
@@ -30,7 +35,7 @@
   ラベルは起票の呼び出しで `-f 'labels[]=ui'` のように渡し、付け忘れた issue は `gh api repos/ta-tabox/coten-atlas/issues/<N>/labels -f 'labels[]=ui'` で足す
 - **戻せない操作（force push・履歴の書き換え・ブランチやタグの削除）・`gh pr merge`・`gh release` は、その都度人間に諾否を訊く**
   マージは main への push が本番デプロイや migration を起こしうるので、戻る操作に入れない
-  例外は main 以外の名前付きブランチへの `--force-with-lease` で、スタック型 PR の積み直しのために Claude が訊かずに行う
+  例外は `main` と `develop` 以外の名前付きブランチへの `--force-with-lease` で、スタック型 PR の積み直しのために Claude が訊かずに行う
 - 機械の判定は `.claude/settings.json` の `permissions`（`gh repo delete`・`gh repo edit`・`gh secret`・`gh auth` は deny。`gh` を通らない MCP の GitHub ツールもツール名で同じ層に置く）と、コマンド全文を見る `.claude/hooks/guard-force-push.sh`・`guard-gh-api.sh` が持つ
   `gh api` の読み取り・コメント投稿・PR と issue の作成・PR 自体の書き換え・レビュースレッドの resolve だけを訊かずに通す形は雛形からの逸脱で、正はこの節
   各規則の仕組み上の理由は `docs/HARNESS.md`「権限の規則」が持つ
