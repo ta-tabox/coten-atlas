@@ -70,6 +70,8 @@ issue を閉じてよいかを判定する入口は `pnpm check` の一本だけ
 - 書き終えたら、PR の前に skill `review-checklist` の表を、変更した各コメント・名前・ファイルへ当てる
 - `review-checklist` の後、PR を作る前に一度だけ skill `perspective-review` を回し、戻った指摘を確かめてから PR にする
   サブエージェント `perspective-reviewer`（`.claude/agents/`）が、自動レビューと同じ観点（style・design・security）の md（`perspective-review/perspectives/`）を、書いた本人と別の文脈で読む
+  作業の PR は `main` へ出さないので、差分の範囲は skill の既定の `origin/main...HEAD` でなく、PR の base を fetch した後の `origin/<PR の base>...HEAD` にする
+  base が `develop` なら `origin/develop...HEAD` である
   PR を作った後の再レビューは、人間が頼んだときだけ回す
 - 同梱した外部由来の skill（`karpathy-guidelines`・`ponytail`）の出所と上流との差は、各 skill の `SOURCE.md` が持つ
 - `ponytail-review`・`ponytail-audit` は、差分や全体のレビューが要るときだけ呼ぶ
