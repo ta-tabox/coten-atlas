@@ -1,7 +1,7 @@
 /**
  * スクロールの枠の上端に、留まった見出しの下を通る中身が見えないかを、画面の画素で見る。
  * 見出しと枠の隙間は、画素比が端数の端末（`e2e-android`）だけに空く。
- * iPhone の Safari だけに出る切れ端は `e2e-iphone` でも再現しないので、枠の中身が何であっても上端に見えないことを、すべての端末で確かめる。
+ * iPhone の Safari の切れ端は `e2e-iphone` のブラウザの画素には出ないので、枠の中身が何であっても上端に見えないことを、すべての端末で確かめる。
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
