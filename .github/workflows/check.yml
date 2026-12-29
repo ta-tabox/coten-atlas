@@ -7,8 +7,9 @@ name: Check
 
 on:
   pull_request:
+  # hotfix/* は必ず main への PR を通り、その PR の run が同じ段を回すので、push では起動しない。
   push:
-    branches: [main, develop, "hotfix/**"]
+    branches: [main, develop]
 
 # 検査は checkout・ランタイムの取得・`pnpm check` の段だけで、リポジトリへ書き込まないので、トークンを読み取りに絞る。
 # 絞らないとトークンの権限はリポジトリの設定に依り、書き込みを許す設定のとき、依存のコードが書き込みの権限を持つ。
@@ -16,7 +17,7 @@ permissions:
   contents: read
 
 # PR は連続 push で古い run を捨てる（cancel-in-progress: true）。
-# main・develop・hotfix/* は捨てると直近の commit が緑を持たなくなるので false。
+# main・develop は捨てると直近の commit が緑を持たなくなるので false。
 # ジョブに置くと、同じ group を持つ並列のジョブどうしが止め合う。
 concurrency:
   group: check-${{ github.ref }}
@@ -24,7 +25,7 @@ concurrency:
 
 jobs:
   # PR がコード（docs/・.claude/・md のどれでもないファイル）を変えたかを `code` に出す。
-  # main・develop・hotfix/* への push は配信物の元になるので、変更の中身によらず `true` にする。
+  # main・develop への push は配信物の元になるので、変更の中身によらず `true` にする。
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -99,7 +99,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 `Check` と自動レビューは起動条件が違うので、push の後に待つものを取り違えない。
 
 - **`Check`（`check.yml`）は PR への push ごとに走る**。`pull_request` にフィルタを置いていないので、md 一枚の変更でも回る
-  `main`・`develop`・`hotfix/*` への push でも、すべてのジョブが走る
+  `main`・`develop` への push でも、すべてのジョブが走る
   `main` と `develop` の必須の検査は、すべてのジョブの結果をまとめるジョブ `check` である
   どちらの ruleset でも「Require branches to be up to date before merging」は無効にする（理由は [ADR-20261215-develop-main-branches（develop と main の運用）](adr/20261215-develop-main-branches.md)）
   `docs/`・`.claude/`・md だけを変える PR では、ビルドとブラウザを立てる段（L3〜L5）のジョブ `browser` が skipped になる
