@@ -23,10 +23,11 @@ const PRESSED_ARROW = "4px -4px";
  * ページの時計を止めて `link` を押す。
  *
  * 押した見た目を外すタイマーは、Playwright の `click` が戻るより先に切れることがあるので、時計を止め、要素の `click` を直に呼ぶ。
- * 差し替えた時計では `requestAnimationFrame` が描画を待たずに進み、配信基盤のリンクが、シートのスクロールのイベントより先に開いて閉じることがあるので、差し替えは押す直前にする。
  */
 async function press(page: Page, link: Locator): Promise<void> {
   await expect(link).toBeVisible();
+
+  // 差し替えた時計では `requestAnimationFrame` が描画を待たずに進み、配信基盤のリンクが、シートのスクロールのイベントより先に開いて閉じることがあるので、差し替えは押す直前にする。
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 60_000);
   await link.evaluate((element: HTMLElement) => element.click());
