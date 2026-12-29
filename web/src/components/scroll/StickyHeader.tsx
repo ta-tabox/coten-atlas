@@ -51,11 +51,7 @@ export default function StickyHeader({
   }, []);
 
   return (
-    // 留まらない間は、区画の上の罫線を隠さないよう、地を上へ伸ばさない。
-    <div
-      ref={headerRef}
-      className={`sticky top-0 z-10 bg-paper ${isHiding ? "sticky-gap-cover" : ""}`}
-    >
+    <div ref={headerRef} className="sticky top-0 z-10 bg-paper">
       <div className={className}>{children}</div>
       {hasEdge && (
         <div

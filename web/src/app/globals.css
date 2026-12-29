@@ -11,6 +11,7 @@
 @import "../components/bottom-sheet/BottomSheet.css";
 @import "../components/bottom-sheet/SheetSwap.css";
 @import "../components/contemporary-series/TimelineHoverBand.css";
+@import "../components/contemporary-series/ZoomedEraSlider.css";
 @import "../components/era-slider/EraSlider.css";
 @import "../components/series-detail/EpisodeRow.css";
 @import "../components/series-detail/ListenLinksPopover.css";
@@ -276,19 +277,6 @@
   }
 }
 
-/* `sticky-gap-cover` は、上端に留まる要素の白い地を上へ 2px 伸ばす。
-   画素比が端数の端末では、スクロールの枠と留まる要素の位置が別々に画素へ丸められ、間に空いた隙間から下を通る中身が見える。
-   `box-shadow` は要素との境目にも隙間が残るので、要素に 2px 重ねた疑似要素で塞ぐ。 */
-@utility sticky-gap-cover {
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -2px 0 auto;
-    height: 4px;
-    background: var(--color-paper);
-  }
-}
-
 /* `timeline-clip-fade` は、年表の上端に留まる要素の下へ隠れ始めると薄くする、カードと行に当てる。
    隠れ始めたことを示す `data-clipping` は `useStuckBar` が付ける。 */
 @utility timeline-clip-fade {
@@ -310,7 +298,7 @@
 }
 
 /* `muted-link` は、ページや外部サイトへ移る文字のリンクの見た目を当てる。
-   下線は普段は幅 0 で、ホバーとキーボードのフォーカスで左から右へ伸びる。
+   下線は普段は幅 0 で、ホバーとキーボードのフォーカスと押下（`data-pressed`）で左から右へ伸びる。
    リンクの要素か、その直下の要素に当てる。
    角丸を持つリンクは下線の両端が角で欠けるので、直下の要素に当てる。
    ホバーはポインタ操作の端末に限る。タッチ端末では、押した後に下線と色が次のタップまで残る。
@@ -327,7 +315,9 @@
     background-size 0.4s ease;
 
   &:focus-visible,
-  a:focus-visible > & {
+  a:focus-visible > &,
+  &[data-pressed],
+  a[data-pressed] > & {
     color: var(--color-link);
     background-size: 100% 1px;
   }

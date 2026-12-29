@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `sparta`         |
 | `series.json` の `season`    | 2                |
 | `series.json` の `timeRange` | -800..-192       |
-| `loci.geojson` の `anchor`   | `sparta-city`    |
+| `series.json` の `anchor`    | `sparta-city`    |
 | `loci.geojson` の座標        | `[22.43, 37.07]` |
 
 ## `timeRange`
@@ -23,7 +23,7 @@
 
 | 欄           | 値                                                         |
 | ------------ | ---------------------------------------------------------- |
-| 典拠が示す値 | 22.4247, 37.0818（現在値との差は約 1.3 km）                |
+| 典拠が示す値 | 22.4247, 37.0818（現在値との差は約 1.4 km）                |
 | 典拠         | [Pleiades 570685](https://pleiades.stoa.org/places/570685) |
 | 典拠の格     | 二次                                                       |
 

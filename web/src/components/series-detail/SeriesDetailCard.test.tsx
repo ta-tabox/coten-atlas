@@ -100,6 +100,17 @@ function renderEpisodeRow(episodes: Episode[], title: string): HTMLElement {
   return row;
 }
 
+/** 注釈の文（`text`）を持つ吹き出しを返し、無ければ throw する。 */
+function getNotePopover(text: string): HTMLElement {
+  const popover = screen.getByText(text).closest<HTMLElement>("[popover]");
+
+  if (popover === null) {
+    throw new Error("注釈の文が吹き出しの中に無い");
+  }
+
+  return popover;
+}
+
 describe("SeriesDetailCard", () => {
   it("シリーズ名と、整形した年代と地名を出す", () => {
     render(
@@ -149,7 +160,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText(/\d+年/)).toBeNull();
   });
 
-  it("代表点の地名を、年代と同じ行に縦線で区切って出す", () => {
+  it("代表点の地名を、年代と別の行に出す", () => {
     render(
       <SeriesDetailCard
         series={SPARTA}
@@ -169,7 +180,8 @@ describe("SeriesDetailCard", () => {
       throw new Error("年代の行が無い");
     }
 
-    expect(within(row).getByText("スパルタ")).toBeVisible();
+    expect(within(row).queryByText("スパルタ")).toBeNull();
+    expect(screen.getByText("スパルタ", { selector: "p span" })).toBeVisible();
   });
 
   it("位置なしのシリーズは地名を出さず、年代だけを出す", () => {
@@ -187,10 +199,10 @@ describe("SeriesDetailCard", () => {
     );
 
     expect(screen.getByText("前900年〜前200年")).toBeVisible();
-    expect(screen.queryByText(/｜/)).toBeNull();
+    expect(screen.queryByText("スパルタ", { selector: "p span" })).toBeNull();
   });
 
-  it("時期も位置も持たないシリーズは、年代と地名の行を出さない", () => {
+  it("時期も位置も持たないシリーズは、年代の行を出さず、場所の行に地域だけを出す", () => {
     render(
       <SeriesDetailCard
         series={{
@@ -208,10 +220,13 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    expect(screen.queryByText(/年|｜/)).toBeNull();
+    expect(screen.queryByText(/年/)).toBeNull();
+    expect(screen.getByText("ヨーロッパ").closest("p")).toHaveTextContent(
+      /^ヨーロッパ$/,
+    );
   });
 
-  it("region のラベルを先頭に置き、tags のラベルを series の順に並べる", () => {
+  it("タグの行は、地域を入れず、tags を series の順に並べる", () => {
     render(
       <SeriesDetailCard
         series={{ ...SPARTA, tags: ["集団", "戦争"] }}
@@ -225,14 +240,14 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    const labels = within(screen.getByRole("list", { name: "地域とタグ" }));
+    const labels = within(screen.getByRole("list", { name: "タグ" }));
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
-    ).toEqual(["ヨーロッパ", "#集団", "#戦争"]);
+    ).toEqual(["#集団", "#戦争"]);
   });
 
-  it("region が地域なしのシリーズは、region のラベルを出さず tags のラベルだけを出す", () => {
+  it("region が地域なしで地名も無いシリーズは、場所の行を出さず、タグの行だけを出す", () => {
     render(
       <SeriesDetailCard
         series={{ ...SPARTA, region: "地域なし", tags: ["経済", "概念史"] }}
@@ -246,7 +261,7 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    const labels = within(screen.getByRole("list", { name: "地域とタグ" }));
+    const labels = within(screen.getByRole("list", { name: "タグ" }));
 
     expect(
       labels.getAllByRole("listitem").map((item) => item.textContent),
@@ -254,7 +269,7 @@ describe("SeriesDetailCard", () => {
     expect(screen.queryByText("地域なし")).toBeNull();
   });
 
-  it("region と tags のラベルは押せる要素でない", () => {
+  it("タグは押せる要素でない", () => {
     render(
       <SeriesDetailCard
         series={SPARTA}
@@ -268,7 +283,7 @@ describe("SeriesDetailCard", () => {
       />,
     );
 
-    const labels = within(screen.getByRole("list", { name: "地域とタグ" }));
+    const labels = within(screen.getByRole("list", { name: "タグ" }));
 
     expect(labels.queryAllByRole("button")).toEqual([]);
     expect(labels.queryAllByRole("link")).toEqual([]);
@@ -806,5 +821,40 @@ describe("SeriesDetailCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "詳細を開く" }));
 
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it("年代の注釈を開いたまま別のシリーズに替えると、注釈が閉じた状態に戻る", () => {
+    const renderCard = (series: Series) => (
+      <SeriesDetailCard
+        series={{
+          ...series,
+          timeRangeNote: { kind: "uncertain", text: `${series.title}の注釈` },
+        }}
+        placeName="スパルタ"
+        episodes={{ kind: "loaded", episodes: EPISODES }}
+        relatedSeries={[]}
+        onSelect={vi.fn()}
+        isOpen={true}
+        onOpenChange={vi.fn()}
+        isCollapsible={true}
+      />
+    );
+    const { rerender } = render(renderCard(SPARTA));
+
+    fireEvent(
+      getNotePopover("スパルタの注釈"),
+      Object.assign(new Event("toggle"), { newState: "open" }),
+    );
+    expect(screen.getByRole("button", { name: "諸説あり" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+
+    rerender(renderCard(OSMAN));
+    expect(screen.getByRole("button", { name: "諸説あり" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.getByText("オスマン帝国の注釈")).not.toBeVisible();
   });
 });

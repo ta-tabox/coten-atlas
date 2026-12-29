@@ -23,7 +23,7 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [108.709, 34.333] },
+      "geometry": { "type": "Point", "coordinates": [108.858, 34.414] },
       "properties": {
         "id": "xianyang",
         "seriesId": "shin-no-shikotei",
@@ -343,7 +343,7 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [139.721, 35.69] },
+      "geometry": { "type": "Point", "coordinates": [139.725, 35.692] },
       "properties": {
         "id": "shinjuku",
         "seriesId": "yanase-takashi",
@@ -353,7 +353,7 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [135.748, 35.029] },
+      "geometry": { "type": "Point", "coordinates": [135.749, 35.026] },
       "properties": {
         "id": "ichijo-in",
         "seriesId": "murasaki-shikibu",

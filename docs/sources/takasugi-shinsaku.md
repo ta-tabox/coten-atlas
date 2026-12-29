@@ -6,7 +6,7 @@
 | `series.json` の `season`    | 14                  |
 | `series.json` の `timeRange` | 1839..1867          |
 | `series.json` の `region`    | `日本`              |
-| `loci.geojson` の `anchor`   | `shimonoseki`       |
+| `series.json` の `anchor`    | `shimonoseki`       |
 | `loci.geojson` の座標        | `[130.941, 33.957]` |
 
 ## `timeRange`
@@ -41,8 +41,8 @@ Wikidata の座標の参照元は日本語版ウィキペディアで、GeoNames
 | 山口（1863 年以降の藩庁）             | 藩庁の在った地に点が立つが、各回が扱う挙兵と戦いの地から離れる                                                                                                                   |
 
 事物の `id` は `shimonoseki` にした。
-1863〜1867 年の公称は赤間関で、馬関と下関は通称だった（[コトバンク: 赤間関（日本大百科全書）](https://kotobank.jp/word/%E8%B5%A4%E9%96%93%E9%96%A2-24446)、三次）。
-下関市への改称は 1902 年の市制施行である。
+当時の地名は赤間関で、馬関や下関とも呼ばれた（[コトバンク: 赤間関（百科事典マイペディア・旺文社日本史事典）](https://kotobank.jp/word/%E8%B5%A4%E9%96%93%E9%96%A2-24446)、三次）。
+1889 年に赤間関市として市制を施行し、1902 年に下関市へ改称した（[コトバンク: 下関市](https://kotobank.jp/word/%E4%B8%8B%E9%96%A2%E5%B8%82-75400)、三次）。
 代表点に選んだ時代の地点が複数の名を持つときは、現在の英語の文献がその時代のその地点を指すときに通用する名を使うと、#170 で決まった（ADR-20260911-series-vocabulary-tiebreaks）。
 英語の文献は 1863〜1864 年の砲撃戦を Shimonoseki campaign と書くので、`shimonoseki` のまま決着した。
 

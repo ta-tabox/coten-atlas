@@ -5,7 +5,7 @@
 | `series.json` の `id`        | `teisei-roma`      |
 | `series.json` の `season`    | 66                 |
 | `series.json` の `timeRange` | -27..476           |
-| `loci.geojson` の `anchor`   | `rome`             |
+| `series.json` の `anchor`    | `rome`             |
 | `loci.geojson` の座標        | `[12.496, 41.903]` |
 
 ## `timeRange`
@@ -26,7 +26,7 @@
 
 | 欄           | 値                                                         |
 | ------------ | ---------------------------------------------------------- |
-| 典拠が示す値 | 12.4913, 41.8900（現在値との差は約 1.4 km）                |
+| 典拠が示す値 | 12.4917, 41.8899（現在値との差は約 1.5 km）                |
 | 典拠         | [Pleiades 423025](https://pleiades.stoa.org/places/423025) |
 | 典拠の格     | 二次                                                       |
 

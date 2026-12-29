@@ -44,7 +44,7 @@ export default function SeriesDetailTabs({
             type="button"
             aria-pressed={isSelected}
             onClick={() => onPress(id)}
-            className={`-mb-px flex h-10 flex-none cursor-pointer items-center gap-1 border-b-2 text-[0.875rem] whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${isSelected ? "border-active font-bold text-heading" : "border-transparent font-medium text-ink-muted hover:text-ink"}`}
+            className={`-mb-px flex h-10 flex-none cursor-pointer items-center gap-1 border-b-2 text-[0.875rem] whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-focus ${isSelected ? "border-active font-bold text-heading" : "border-transparent font-medium text-ink-muted hover:text-ink"}`}
           >
             {label}
             {count !== null && (

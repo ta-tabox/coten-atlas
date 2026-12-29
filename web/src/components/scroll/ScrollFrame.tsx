@@ -7,6 +7,7 @@
  */
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import ScrollClipCover from "@/components/scroll/ScrollClipCover";
 
 /** 上端のぼかしを出し始めるスクロールの量（px）で、端末の端数の揺れでぼかしがちらつかない大きさにする。 */
 const SCROLLED_THRESHOLD_PX = 2;
@@ -46,6 +47,7 @@ export default function ScrollFrame({
   // `--scroll-overflow` は、枠を囲む要素の高さが動く間だけ `useHeightMotion` が hidden にする。
   return (
     <div className="@container relative flex min-h-0 flex-col">
+      <ScrollClipCover />
       {hasEdge && (
         <div aria-hidden="true" data-scroll-edge data-scrolled={isScrolled} />
       )}
