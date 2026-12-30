@@ -53,10 +53,16 @@ export default function PressRippleButton<
       {...buttonProps}
       onClick={press}
       data-rippling={origin !== null || undefined}
-      className={`relative overflow-hidden ${className}`}
+      className={`relative ${className}`}
     >
       {children}
-      <PressRipple origin={origin} onEnd={clearRipple} />
+      {/* ボタンの外へ広げた押せる範囲（`touch-area-y`）を切らないよう、波はボタンでなく専用の要素で切り取る。 */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+      >
+        <PressRipple origin={origin} onEnd={clearRipple} />
+      </span>
     </Component>
   );
 }

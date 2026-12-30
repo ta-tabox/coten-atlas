@@ -3,7 +3,7 @@
  * 波の中心は持たず、`@/components/press-ripple/use-press-ripple` が保持する。
  *
  * 波の色は、どの地の色の上でも要素の色と揃うよう、押した要素の文字の色を薄めて使う。
- * 波は押した要素からはみ出すので、`PressRippleButton` が押した要素に `relative` と `overflow-hidden` を付ける。
+ * 波は押した要素からはみ出すので、使う側が、押した要素と同じ角の丸みの枠（`overflow-hidden`）で囲んで切り取る。
  */
 
 import type { RippleOrigin } from "@/components/press-ripple/ripple-origin";

@@ -40,7 +40,7 @@ export default function SeriesSelectButton({
   return (
     <PressRippleButton
       onPress={press}
-      className={`group w-full cursor-pointer rounded-lg border border-rule text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${className}`}
+      className={`group w-full cursor-pointer overflow-hidden rounded-lg border border-rule text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${className}`}
     >
       {children}
       <RowChevron position={chevronPosition} />
