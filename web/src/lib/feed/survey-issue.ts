@@ -62,7 +62,7 @@ function formatBody({
 ## 目的
 
 配信フィードに現れた season ${season} のシリーズを \`catalog/series.json\` へ載せる。
-\`docs/ARCHITECTURE.md\` §3 は、フィードの season をすべて \`series.json\` に載せると決めているので、season ${season} を載せて揃え直す。
+\`docs/ARCHITECTURE.md\` §3「データモデル」は、フィードの season をすべて \`series.json\` に載せると決めているので、season ${season} を載せて揃え直す。
 
 ## 事実（起票した時点の配信フィード）
 
