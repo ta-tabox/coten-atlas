@@ -4,7 +4,6 @@
 
 - **なぜ**は `VISION.md`（未作成。#41 が起こす）
 - **なぜそう決めたか**は `docs/adr/`
-- **順序**は `ROADMAP.md`
 - **検証**は `HARNESS.md`
 
 この文書は理由を持たない。検査は「**過去形の文が無いか**」——過去形が出たら、
@@ -14,26 +13,26 @@
 
 結論だけを置く。理由は ADR を開く。
 
-| 項目            | 確定                                                                                                                                                                        | 理由                                                                                                                                                                                                                                                                                        |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| スタック        | Next.js (App Router) + TypeScript、static export（`output: 'export'`）                                                                                                      | [ADR-20260714-nextjs-static-export（static export）](adr/20260714-nextjs-static-export.md)                                                                                                                                                                                                  |
-| スタイル        | Tailwind v4（`*.module.css` は持たない）                                                                                                                                    | [ADR-20260831-tailwind-v4（Tailwind v4）](adr/20260831-tailwind-v4.md)                                                                                                                                                                                                                      |
-| CSS の置き場    | トークンと共有の `@utility` は `globals.css`、一つの部品だけが使う規則は部品の隣の CSS（`globals.css` が `@import` する）                                                   | [ADR-20261225-css-beside-component（CSS の置き場）](adr/20261225-css-beside-component.md)                                                                                                                                                                                                   |
-| 地図の DOM 境界 | overlay は React + Tailwind。MapLibre 由来の DOM は canvas コンテナと attribution だけ                                                                                      | [ADR-20260831-map-dom-boundary（地図の DOM の境界）](adr/20260831-map-dom-boundary.md)                                                                                                                                                                                                      |
-| 地図            | MapLibre GL JS（+ react-map-gl の maplibre エントリ）                                                                                                                       | [ADR-20260714-maplibre（地図ライブラリの選択）](adr/20260714-maplibre.md)                                                                                                                                                                                                                   |
-| ベースマップ    | OpenFreeMap positron（代替は Carto Positron）                                                                                                                               | [ADR-20260823-openfreemap-positron（ベースマップの選択）](adr/20260823-openfreemap-positron.md)                                                                                                                                                                                             |
-| データ          | エピソード = RSS 自動 / シリーズ = 人間キュレーション の二層                                                                                                                | [ADR-20260904-two-layer-data-without-inbox（データの二層分離）](adr/20260904-two-layer-data-without-inbox.md)                                                                                                                                                                               |
-| 位置情報        | 二段階。第一段階は代表点 1 つか位置なしで、Point 以外の図形を持たない。第二段階（S9）で精緻な図形を足す。代表点は第二段階でも独立に持ち、どちらを描くかは利用者が切り替える | [ADR-20260902-two-phase-location（位置情報の二段階）](adr/20260902-two-phase-location.md)                                                                                                                                                                                                   |
-| シリーズと事物  | 1 対多。`series.json`（属性）と `loci.geojson`（事物）に分け、シリーズは代表点の参照か位置なしの印を持つ                                                                    | [ADR-20261113-locus-display-name（シリーズと事物を分け、事物は表示用の地名を持つ）](adr/20261113-locus-display-name.md)                                                                                                                                                                     |
-| 管理画面        | 手元でだけ動き、`catalog/` のファイルへ書く。公開サイトの成果物に含まれない                                                                                                 | [ADR-20260902-local-only-admin（手元でだけ動く管理画面）](adr/20260902-local-only-admin.md)                                                                                                                                                                                                 |
-| 配信リンク      | 回ごとは Spotify と Apple Podcasts、YouTube は公式チャンネルへのリンク 1 つ（RSS の `<link>` は使わない）                                                                   | [ADR-20261109-episode-links-and-youtube-channel（配信リンクと YouTube のチャンネル）](adr/20261109-episode-links-and-youtube-channel.md)                                                                                                                                                    |
-| デプロイ        | GitHub Pages（`https://ta-tabox.github.io/coten-atlas/`、`basePath` = `/coten-atlas`）                                                                                      | [ADR-20260823-github-pages（GitHub Pages での配信）](adr/20260823-github-pages.md)                                                                                                                                                                                                          |
-| 検証環境        | `develop` と `hotfix/*` を配信する GitHub Pages（`https://ta-tabox.github.io/coten-atlas-staging/`、`basePath` = `/coten-atlas-staging`）                                   | [ADR-20261215-staging-pages-repository（検証環境）](adr/20261215-staging-pages-repository.md)・[ADR-20261215-develop-main-branches（develop と main）](adr/20261215-develop-main-branches.md)                                                                                               |
-| 引用の範囲      | シリーズ名とエピソードタイトルのみ                                                                                                                                          | [ADR-20261226-quote-titles-only-from-show（引用は題号に限る）](adr/20261226-quote-titles-only-from-show.md)                                                                                                                                                                                 |
-| 判定の口        | `pnpm check` の一本                                                                                                                                                         | [ADR-20261222-pnpm-check-parallel-ci（判定の口と、段を回す時点）](adr/20261222-pnpm-check-parallel-ci.md)                                                                                                                                                                                   |
-| ツールチェーン  | mise + pnpm + Biome                                                                                                                                                         | ADR を持たない。このリポジトリの外で決めた既定をそのまま踏襲する。`mise.toml` は `[tools]` のみでランタイム版管理に徹する                                                                                                                                                                   |
-| テスト          | Vitest（+ React Testing Library）／ ブラウザを立てる層は Playwright                                                                                                         | 単体側は ADR を持たない。踏襲元の既定が JS のテストランナーを固定していない。Vite 系の事実上の既定で Biome と衝突せず、静的サイトに追加ランタイムを持ち込まない。ブラウザ側を分ける理由は [ADR-20260829-playwright-runner（ブラウザを立てる検証の担当）](adr/20260829-playwright-runner.md) |
-| エピソード取得  | RSS を正とする自動同期（ビルド前スクリプト）                                                                                                                                | ADR を持たない。手順は §5 が持つ。今後の追加に耐えるため                                                                                                                                                                                                                                    |
+| 項目            | 確定                                                                                                                                                                  | 理由                                                                                                                                                                                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| スタック        | Next.js (App Router) + TypeScript、static export（`output: 'export'`）                                                                                                | [ADR-20260714-nextjs-static-export（static export）](adr/20260714-nextjs-static-export.md)                                                                                                                                                                                                  |
+| スタイル        | Tailwind v4（`*.module.css` は持たない）                                                                                                                              | [ADR-20260831-tailwind-v4（Tailwind v4）](adr/20260831-tailwind-v4.md)                                                                                                                                                                                                                      |
+| CSS の置き場    | トークンと共有の `@utility` は `globals.css`、一つの部品だけが使う規則は部品の隣の CSS（`globals.css` が `@import` する）                                             | [ADR-20261225-css-beside-component（CSS の置き場）](adr/20261225-css-beside-component.md)                                                                                                                                                                                                   |
+| 地図の DOM 境界 | overlay は React + Tailwind。MapLibre 由来の DOM は canvas コンテナと attribution だけ                                                                                | [ADR-20260831-map-dom-boundary（地図の DOM の境界）](adr/20260831-map-dom-boundary.md)                                                                                                                                                                                                      |
+| 地図            | MapLibre GL JS（+ react-map-gl の maplibre エントリ）                                                                                                                 | [ADR-20260714-maplibre（地図ライブラリの選択）](adr/20260714-maplibre.md)                                                                                                                                                                                                                   |
+| ベースマップ    | OpenFreeMap positron（代替は Carto Positron）                                                                                                                         | [ADR-20260823-openfreemap-positron（ベースマップの選択）](adr/20260823-openfreemap-positron.md)                                                                                                                                                                                             |
+| データ          | エピソード = RSS 自動 / シリーズ = 人間キュレーション の二層                                                                                                          | [ADR-20260904-two-layer-data-without-inbox（データの二層分離）](adr/20260904-two-layer-data-without-inbox.md)                                                                                                                                                                               |
+| 位置情報        | 二段階。第一段階は代表点 1 つか位置なしで、Point 以外の図形を持たない。第二段階で精緻な図形を足す。代表点は第二段階でも独立に持ち、どちらを描くかは利用者が切り替える | [ADR-20260902-two-phase-location（位置情報の二段階）](adr/20260902-two-phase-location.md)                                                                                                                                                                                                   |
+| シリーズと事物  | 1 対多。`series.json`（属性）と `loci.geojson`（事物）に分け、シリーズは代表点の参照か位置なしの印を持つ                                                              | [ADR-20261113-locus-display-name（シリーズと事物を分け、事物は表示用の地名を持つ）](adr/20261113-locus-display-name.md)                                                                                                                                                                     |
+| 管理画面        | 手元でだけ動き、`catalog/` のファイルへ書く。公開サイトの成果物に含まれない                                                                                           | [ADR-20260902-local-only-admin（手元でだけ動く管理画面）](adr/20260902-local-only-admin.md)                                                                                                                                                                                                 |
+| 配信リンク      | 回ごとは Spotify と Apple Podcasts、YouTube は公式チャンネルへのリンク 1 つ（RSS の `<link>` は使わない）                                                             | [ADR-20261109-episode-links-and-youtube-channel（配信リンクと YouTube のチャンネル）](adr/20261109-episode-links-and-youtube-channel.md)                                                                                                                                                    |
+| デプロイ        | GitHub Pages（`https://ta-tabox.github.io/coten-atlas/`、`basePath` = `/coten-atlas`）                                                                                | [ADR-20260823-github-pages（GitHub Pages での配信）](adr/20260823-github-pages.md)                                                                                                                                                                                                          |
+| 検証環境        | `develop` と `hotfix/*` を配信する GitHub Pages（`https://ta-tabox.github.io/coten-atlas-staging/`、`basePath` = `/coten-atlas-staging`）                             | [ADR-20261215-staging-pages-repository（検証環境）](adr/20261215-staging-pages-repository.md)・[ADR-20261215-develop-main-branches（develop と main）](adr/20261215-develop-main-branches.md)                                                                                               |
+| 引用の範囲      | シリーズ名とエピソードタイトルのみ                                                                                                                                    | [ADR-20261226-quote-titles-only-from-show（引用は題号に限る）](adr/20261226-quote-titles-only-from-show.md)                                                                                                                                                                                 |
+| 判定の口        | `pnpm check` の一本                                                                                                                                                   | [ADR-20261222-pnpm-check-parallel-ci（判定の口と、段を回す時点）](adr/20261222-pnpm-check-parallel-ci.md)                                                                                                                                                                                   |
+| ツールチェーン  | mise + pnpm + Biome                                                                                                                                                   | ADR を持たない。このリポジトリの外で決めた既定をそのまま踏襲する。`mise.toml` は `[tools]` のみでランタイム版管理に徹する                                                                                                                                                                   |
+| テスト          | Vitest（+ React Testing Library）／ ブラウザを立てる層は Playwright                                                                                                   | 単体側は ADR を持たない。踏襲元の既定が JS のテストランナーを固定していない。Vite 系の事実上の既定で Biome と衝突せず、静的サイトに追加ランタイムを持ち込まない。ブラウザ側を分ける理由は [ADR-20260829-playwright-runner（ブラウザを立てる検証の担当）](adr/20260829-playwright-runner.md) |
+| エピソード取得  | RSS を正とする自動同期（ビルド前スクリプト）                                                                                                                          | ADR を持たない。手順は §5 が持つ。今後の追加に耐えるため                                                                                                                                                                                                                                    |
 
 ## 2. システム全体像
 
@@ -74,7 +73,7 @@ catalog/
 シリーズと事物は 1 対多で、多の側（事物）が `seriesId` で一の側を指す。
 位置情報は二段階で持つ。
 第一段階では、シリーズが代表点 1 つか位置なしのどちらかを持ち、事物の geometry は Point だけである。
-第二段階（S9、完了条件の外）で事物に年範囲と精緻な図形を足す。
+第二段階で事物に年範囲と精緻な図形を足す。
 
 **episodes.json**（RSS 由来、guid キー）:
 
@@ -193,7 +192,7 @@ catalog/
 `series.json` の例の `2` はスパルタ、`7` は世界三大宗教の、フィードでの `itunes:season` の値である。
 
 - **1 シリーズ = `season` の 1 値**
-  `ROADMAP.md` の完了判定がシリーズ数を数えるので、複数の season を 1 件へ束ねない
+  複数の season を 1 件へ束ねず、フィードで番外編を除く回が持つ season の値を、`COTEN RADIOショート` の回も含めてすべて `series.json` に載せる
 - エピソードとシリーズの割当キーは `season` で、エピソードの `season` は `season-corrections.json`・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に最初に決まった値である（理由は [ADR-20260915-season-assignment-precedence（season の決め方の順序）](adr/20260915-season-assignment-precedence.md)）
   シリーズもエピソードも `season` を持ち、シリーズでは必須、エピソードでは決まらない回があるので nullable
 - `season-corrections.json` には、題名と `itunes:season` から正しい season が決まらない回と、題名の `NN` と `itunes:season` の食い違いを確かめた回を書く
@@ -279,7 +278,7 @@ catalog/
   検査は `eraListSchema` が持つ
 - **終わっていない era の `end` には年を書かず `"present"` を置く**（理由は [ADR-20260829-era-open-end（終わっていない era の `end`）](adr/20260829-era-open-end.md)）
   置けるのは末尾だけで、この区間を補間するときの右端はビルドした時点の年である（ブラウザの時計を読まない理由は [ADR-20260911-present-end-at-build（右端の年の確定）](adr/20260911-present-end-at-build.md)）
-- era の刻みはデータが揃ってから密度に合わせて調整する（S7 の後に見直し）
+- era の刻みはデータが揃ってから密度に合わせて調整する
 
 **年からシリーズの濃さへ**——スライダーが指すのは 1 点だが、シリーズは `timeRange` という幅を持つので、点と幅は直接比べられない。
 そこで点の周りに幅を持つ**カレントウィンドウ**（年範囲）を取り、`timeRange` との重なり率（0..1）をイージングに通した値を濃さにする。
@@ -367,7 +366,7 @@ catalog/
 
 近接のためにスキーマは増やさない。
 判定は既存の properties（`tags` / `timeRange`）だけで行う。
-シリーズ間の明示的な関連リンク（`related` のような属性）は、全シリーズ（67 件）へ人手で張る費用が S7 に乗るので採らない。
+シリーズ間の明示的な関連リンク（`related` のような属性）は、全シリーズ（67 件）へ人手で張る費用が大きいので採らない。
 
 ## 5. RSS 同期パイプライン
 
@@ -429,7 +428,6 @@ catalog/
 ├── catalog/               # 人間キュレーション層と時代区分。アプリの外なのでルート側
 ├── docs/                  # リポジトリ自身の文書
 │   ├── ARCHITECTURE.md    # この文書（現況）
-│   ├── ROADMAP.md         # 作る順序
 │   ├── HARNESS.md         # 検証と実行環境
 │   ├── adr/               # 決定と経緯。1決定1レコード
 │   └── sources/           # `catalog/` の値の典拠。1 シリーズ 1 ファイル
@@ -465,12 +463,12 @@ RSS 同期（`sync-feed.ts`）は `web/src/` のモジュールを import し `p
 
 ## 7. 意図的にやらないこと
 
-- **OpenHistoricalMap 連動を MVP に入れない**。S9 の任意課題として分離する（`ROADMAP.md`）
+- **OpenHistoricalMap と連動しない**。第二段階で図形を取得する元の候補の一つに留める
 - **番組の説明文・ロゴ・カバーアートを使わない**
   載せるのはシリーズ名とエピソードタイトルだけ
 - **公開サイトにユーザ登録・コメント等の動的機能を持たない**。static export の前提から外れる
   データの編集は手元の管理画面が担い、公開サイトの成果物に含まれない
-- **第一段階で Point 以外の図形を持たない**。版図や経路の精緻な図形は第二段階（S9）で、完了条件の外
+- **第一段階で Point 以外の図形を持たない**。版図や経路の精緻な図形は第二段階で足す
 - **シリーズ間の明示的な関連リンク（`related` のような属性）を持たない**（§4）
 - **実行時に RSS を取得しない**。同期は常にビルド前（§5）
 

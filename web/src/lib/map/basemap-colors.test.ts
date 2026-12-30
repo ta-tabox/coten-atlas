@@ -51,6 +51,18 @@ const WATER_LABEL = {
   paint: { "text-color": "#495e91" },
 };
 
+const GLACIER = {
+  id: "landcover_glacier",
+  type: "fill",
+  paint: { "fill-color": "hsl(0,0%,98%)", "fill-opacity": 1 },
+};
+
+const RIVER_LABEL = {
+  id: "waterway_line_label",
+  type: "symbol",
+  paint: { "text-color": "hsl(0,0%,66%)" },
+};
+
 /** `layers` を持つスタイルを作る。 */
 function styleOf(...layers: { id: string; type: string }[]) {
   return { version: 8, sources: {}, layers };
@@ -88,8 +100,22 @@ describe("toBasemapColorStyle", () => {
     });
   });
 
-  it("対象にない id のレイヤ（道路の白い芯・水域の名前）は書き換えない", () => {
-    const style = styleOf(ROAD_INNER, WATER_LABEL);
+  it("氷のレイヤと海の名前の文字の色を、それぞれの色の値にする", () => {
+    const [glacier, waterLabel] = toBasemapColorStyle(
+      styleOf(GLACIER, WATER_LABEL),
+    ).layers;
+
+    expect(glacier).toHaveProperty("paint", {
+      "fill-color": BASEMAP_COLORS.ice,
+      "fill-opacity": 1,
+    });
+    expect(waterLabel).toHaveProperty("paint", {
+      "text-color": BASEMAP_COLORS["water-label"],
+    });
+  });
+
+  it("対象にない id のレイヤ（道路の白い芯・川の名前）は書き換えない", () => {
+    const style = styleOf(ROAD_INNER, RIVER_LABEL);
 
     expect(toBasemapColorStyle(style).layers).toEqual(style.layers);
   });

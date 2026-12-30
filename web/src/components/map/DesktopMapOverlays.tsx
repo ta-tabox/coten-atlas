@@ -104,7 +104,7 @@ export default function DesktopMapOverlays({
         />
       </div>
       {/* 包みは左端を left-1/2 で画面の中央に置くので、幅を包みに書かないと、包みの幅は画面の幅の半分を上限に縮む。 */}
-      <HeightMotionBox className="absolute bottom-10 left-1/2 z-(--z-panel) w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-rule bg-paper px-6 py-3 shadow-sm">
+      <HeightMotionBox className="absolute bottom-10 left-1/2 z-(--z-panel) w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-box border border-frame bg-paper px-6 py-3 shadow-panel">
         {/* 横断テーマのモードの間は、era スライダーの代わりに、地図と年表がモードの対象外だと知らせる文を置く。 */}
         {list.isCrossThemeOpen ? (
           <div data-cross-theme-notice className="py-1 text-center font-body">

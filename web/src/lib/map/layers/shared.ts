@@ -40,8 +40,8 @@ export type SeriesSymbolLayerSpecification = Omit<
 export const MAP_COLORS = {
   paper: "#ffffff",
   dot: "#8c4a32",
-  "dot-mid": "#ad7e6c",
-  "dot-faint": "#c8a99c",
+  "dot-mid": "#a8705a",
+  "dot-faint": "#bd9484",
   selected: "#d94826",
 } as const;
 

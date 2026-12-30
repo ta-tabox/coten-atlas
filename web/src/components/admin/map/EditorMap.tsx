@@ -11,6 +11,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import MapLibreMap from "react-map-gl/maplibre";
 import { useBasemapStyle } from "@/components/map/basemap/use-basemap-style";
+import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import { INITIAL_VIEW_STATE, MAP_WORKER_URL } from "@/lib/map/config";
 
 /** 地図の中心を移すのにかける時間（ミリ秒）。 */
@@ -61,8 +62,13 @@ export default function EditorMap({ panTarget, children }: EditorMapProps) {
       mapStyle={mapStyle}
       initialViewState={INITIAL_VIEW_STATE}
       workerUrl={MAP_WORKER_URL}
-      // MapLibreMap は container の `className` を受け取らないので、寸法は style で渡す。
-      style={{ width: "100%", height: "100dvh" }}
+      // `MapLibreMap` は地図を包む要素の `className` を受け取らないので、寸法と地の色は style で渡す。
+      // 縦に長い画面では地図の南北の端の外側が見えるので、海の色で塗って地図の続きに見せる。
+      style={{
+        width: "100%",
+        height: "100dvh",
+        backgroundColor: BASEMAP_COLORS.water,
+      }}
     >
       {children}
     </MapLibreMap>

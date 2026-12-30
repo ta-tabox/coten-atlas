@@ -1,7 +1,7 @@
 # ADR — 決定と経緯の置き場
 
 このリポジトリの決定は、1決定1レコードでここに置く。
-`docs/ARCHITECTURE.md` が持つのは**現況**、`docs/ROADMAP.md` が持つのは**順序**、
+`docs/ARCHITECTURE.md` が持つのは**現況**、
 `docs/HARNESS.md` が持つのは**検証**で、**なぜそう決めたか**を持つのはここだけ。
 
 前身は「coten-atlas 実装プラン（地図）」§1 決定事項の表で、2026-08-25 に1決定1レコードへ割った。
@@ -39,7 +39,7 @@
    issue や着手の指示が ADR を書くと指定していても、この判定を先に通す
    ADR にしない選択の理由は、コミットの本文と、そのモジュールの冒頭のコメントに書く（規範は `.claude/rules/coding.md`「コメント」節）
    ADR にしなかった事柄は列挙しない（判定が上の一問なので、一覧が無くても次に書く人が同じ答えに至る）
-   未決の論点は issue、順序は `docs/ROADMAP.md`、現況は `docs/ARCHITECTURE.md` が持つ
+   未決の論点は issue、現況は `docs/ARCHITECTURE.md` が持つ
 6. **簡潔に書く。**
    ADR は決めた回に一度書かれ、その後は何度も参照される
    書く労力より読む労力を減らす方を選ぶ
@@ -124,7 +124,7 @@ ADR の外（コード・現況の文書・issue・PR）から指すときは、
 | [20260831-map-dom-boundary](20260831-map-dom-boundary.md)                                       | 地図の上に載せるものは React 側で書き、MapLibre の DOM は canvas と attribution に限る                                                                                                                            | 2026-08-31 | 採用                                                                   | 0022   |
 | [20260831-tailwind-v4](20260831-tailwind-v4.md)                                                 | スタイルを Tailwind v4 で書く（20260828-css-modules を supersede）                                                                                                                                                | 2026-08-31 | 採用                                                                   | 0021   |
 | [20260901-map-feature-carries-key-only](20260901-map-feature-carries-key-only.md)               | 地図から返る feature は鍵の運搬に限り、シリーズの属性は `data/` を読んだ値から引く                                                                                                                                | 2026-09-01 | 採用                                                                   | 0024   |
-| [20260901-retire-next-md](20260901-retire-next-md.md)                                           | 申し送りの層（`NEXT.md`）を閉じ、状態・順序・決定・現況の四つの外に層を作らない                                                                                                                                   | 2026-09-01 | 採用                                                                   | 0025   |
+| [20260901-retire-next-md](20260901-retire-next-md.md)                                           | 申し送りの層（`NEXT.md`）を閉じ、状態・順序・決定・現況の四つの外に層を作らない                                                                                                                                   | 2026-09-01 | supersede 済み（→ 20261230-order-outside-repository）                  | 0025   |
 | [20260902-local-only-admin](20260902-local-only-admin.md)                                       | データを編集する管理画面は手元でだけ動かし、保存先は git のまま                                                                                                                                                   | 2026-09-02 | 採用                                                                   | 0028   |
 | [20260902-series-and-loci](20260902-series-and-loci.md)                                         | シリーズと事物を分け、シリーズは代表点の参照か位置なしの印を持つ                                                                                                                                                  | 2026-09-02 | supersede 済み（→ 20261113-locus-display-name）                        | 0027   |
 | [20260902-two-phase-location](20260902-two-phase-location.md)                                   | 位置情報を二段階に分け、第一段階は代表点か位置なしに限る                                                                                                                                                          | 2026-09-02 | 採用                                                                   | 0026   |
@@ -167,6 +167,7 @@ ADR の外（コード・現況の文書・issue・PR）から指すときは、
 | [20261225-css-beside-component](20261225-css-beside-component.md)                               | 一つの部品だけが使う CSS の規則は部品の隣の CSS に置き、`globals.css` から読み込む                                                                                                                                | 2026-12-25 | 採用                                                                   | —      |
 | [20261226-quote-titles-only-from-show](20261226-quote-titles-only-from-show.md)                 | 番組から使うのはシリーズ名とエピソードタイトルと番組名の文字だけにする（20261112-quote-titles-only-without-summary を supersede）                                                                                 | 2026-12-26 | 採用                                                                   | —      |
 | [20261226-publish-own-curation](20261226-publish-own-curation.md)                               | このプロジェクトが独自に決めた情報は、番組の中身の要約を除いて公開し、確かでないものは確かでないと伝える（20261112-quote-titles-only-without-summary を supersede）                                               | 2026-12-26 | 採用                                                                   | —      |
+| [20261230-order-outside-repository](20261230-order-outside-repository.md)                       | 作業の順序と残りの作業の一覧をリポジトリに置かない（20260901-retire-next-md を supersede）                                                                                                                        | 2026-12-30 | 採用                                                                   | —      |
 
 **20260828-e2e-offline-smoke は人間の目視を L5 と呼んでいる。**
 `docs/HARNESS.md`「検証の層構造」は番号を `pnpm check` の連鎖の位置に限り、人間の目視に番号を与えないので、20260828-e2e-offline-smoke の L5 は、いまの L5（E2E）でなく「人間の目視」と読む。
@@ -176,6 +177,9 @@ ADR の外（コード・現況の文書・issue・PR）から指すときは、
 
 **呼び名を `series` へ揃える前に書かれたレコードは `テーマ` の語で書かれている。**
 地図の 1 エントリの呼び名を [20260830-series-rename](20260830-series-rename.md) で `series`（シリーズ）へ揃えたので、決定日が 20260830-series-rename より前のレコードにある「テーマ」は「シリーズ」と読む。
+
+**`docs/ROADMAP.md` を削除する前に書かれたレコードは、作業の順序と完了条件の閾値を持つ文書として `ROADMAP.md` を指している。**
+順序をリポジトリの外で管理する形へ [20261230-order-outside-repository](20261230-order-outside-repository.md) で改めたので、それらの名指しは決定した時点の文書と読む。
 
 **文書を `docs/` へ移す前に書かれたレコードは `ARCHITECTURE.md`・`CODING.md`・`HARNESS.md`・`ROADMAP.md` をルート直下のものとして指している。**
 この 4 本を [20260906-docs-under-docs](20260906-docs-under-docs.md) で `docs/` へ移したので、決定日が 20260906-docs-under-docs より前のレコードにある名指しは `docs/` の下と読む。

@@ -45,7 +45,9 @@ import SiteHeader from "@/components/site-header/SiteHeader";
 import type { EraScale } from "@/lib/era/scale";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
+import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import {
+  DESKTOP_INITIAL_VIEW_STATE,
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
@@ -119,6 +121,9 @@ export default function MapCanvas({
 
   const episodes = useEpisodes();
   const isDesktop = useIsDesktop();
+  const initialViewState = isDesktop
+    ? DESKTOP_INITIAL_VIEW_STATE
+    : INITIAL_VIEW_STATE;
   const {
     selectedSeries,
     isCrossThemeOpen,
@@ -208,6 +213,7 @@ export default function MapCanvas({
     loci: lociOnMap,
     locusColors,
     selectedSeriesId,
+    initialZoom: initialViewState.zoom,
   });
 
   usePointPresence({
@@ -364,7 +370,7 @@ export default function MapCanvas({
       attributionControl={{ compact: false }}
       mapStyle={mapStyle}
       initialViewState={{
-        ...INITIAL_VIEW_STATE,
+        ...initialViewState,
         ...getInitialCenter(loci, selectedSeries),
         padding: viewPadding,
       }}
@@ -381,8 +387,13 @@ export default function MapCanvas({
       maxPitch={0}
       keyboard={isMapInteractive}
       workerUrl={MAP_WORKER_URL}
-      // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
-      style={{ width: "100%", height: "100dvh" }}
+      // `MapLibreMap` は地図を包む要素の `className` を受け取らないので、寸法と地の色は Tailwind のユーティリティでなく style で渡す。
+      // 縦に長い画面では地図の南北の端の外側が見えるので、海の色で塗って地図の続きに見せる。
+      style={{
+        width: "100%",
+        height: "100dvh",
+        backgroundColor: BASEMAP_COLORS.water,
+      }}
       interactiveLayerIds={[
         SERIES_UNDERLAY_LAYER.id,
         SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,
@@ -433,7 +444,7 @@ export default function MapCanvas({
       {!isDesktop && isCrossThemeOpen && (
         <p
           data-cross-theme-notice
-          className="absolute top-header left-1/2 z-(--z-panel) mt-7 -translate-x-1/2 rounded-full border border-rule bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-sm"
+          className="absolute top-header left-1/2 z-(--z-panel) mt-7 -translate-x-1/2 rounded-full border border-frame bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-control"
         >
           横断テーマ（地図・年表は対象外）
         </p>
