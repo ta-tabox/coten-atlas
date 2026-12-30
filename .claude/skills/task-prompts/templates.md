@@ -13,19 +13,19 @@ skill `task-prompts` の手順 6 が使う。
 
 - 着手の前に `gh api repos/ta-tabox/coten-atlas/issues/<前提の番号> -q .state` で前提の issue が `closed` であることを確かめ、閉じていなければ閉じていないことを書いて止まる（あれば）
 - `CLAUDE.md`・`.claude/rules/`・`docs/ROADMAP.md` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
-- <本文の事実のうち、先に main へ入った PR が変えたもの>（あれば）
+- <本文の事実のうち、先に develop へ入った PR が変えたもの>（あれば）
 - <本文に無く、着手のときに決めることと、決めた理由を書く先>（あれば）
 - 区切りごとに `web/` で `pnpm check:static` を回し、緑ならコミットする
   画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の e2e の spec も回す
   push の前に `pnpm check` を回し、緑なら push する
 - 書き終えたら skill `review-checklist` を当て、push して PR を作る（PR の作成はこのプロンプトで指示する）
-  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=main -F body=@<本文のファイル>` で作る
+  GraphQL は使えないので、`gh api repos/ta-tabox/coten-atlas/pulls -f title=... -f head=<ブランチ> -f base=develop -F body=@<本文のファイル>` で作る
   本文に `closes #<N>` を書き、`.github/pull_request_template.md` の見出しに従う
   <PR に載せるスクリーンショットや出力>（あれば）
 
 並行して <並行する issue の番号と名前> が別のセッションで進む。
 <重なるファイルと、相手が触る行>（あれば）
-push の前に main を fetch し、先に入った PR があれば取り込んで衝突を解く。
+push の前に develop を fetch し、先に入った PR があれば取り込んで衝突を解く。
 ````
 
 ## オーケストレーター
@@ -39,7 +39,7 @@ push の前に main を fetch し、先に入った PR があれば取り込ん�
 
 | 順 | issue | ブランチ | 初めの PR の base | モデル |
 |---|---|---|---|---|
-| 1 | #<A>（<題>） | `<型>/<A>-<短い名前>` | `main` | `<モデル>` |
+| 1 | #<A>（<題>） | `<型>/<A>-<短い名前>` | `develop` | `<モデル>` |
 | 2 | #<B>（<題>） | `<型>/<B>-<短い名前>` | 順 1 のブランチ | `<モデル>` |
 
 <既定から変えたサブのモデルの理由を一文ずつ>
@@ -59,8 +59,8 @@ PR の本文とコミットの本文が `.claude/rules/writing.md` の規律を�
 - PR が無ければ、無いと一文書いてターンを終える
 
 ### `マージした #<PR 番号>`
-- 名指された PR の次の順の PR の base を、`gh api -X PATCH repos/ta-tabox/coten-atlas/pulls/<番号> -f base=main` で main へ替える
-- 次の順以降のブランチへ、前から順に main を `git merge --no-edit` する
+- 名指された PR の次の順の PR の base を、`gh api -X PATCH repos/ta-tabox/coten-atlas/pulls/<番号> -f base=develop` で develop へ替える
+- 次の順以降のブランチへ、前から順に develop を `git merge --no-edit` する
 - `web/` で `pnpm check` が緑なら、通常の push をする
 
 ### `直した #<PR 番号>`
@@ -72,7 +72,7 @@ PR の本文とコミットの本文が `.claude/rules/writing.md` の規律を�
 - 組の PR の番号・base・状態（open・merged）を `gh api` で取得し、表で書く
 
 ### どの指示でも守ること
-- 衝突したら自分では解かず、`git merge --abort` で戻してから、衝突したブランチを持つサブへ `send_message` で「main（または前のブランチ）を取り込んで衝突を解き、push して止まる」と頼む
+- 衝突したら自分では解かず、`git merge --abort` で戻してから、衝突したブランチを持つサブへ `send_message` で「develop（または前のブランチ）を取り込んで衝突を解き、push して止まる」と頼む
 - `catalog/episodes.json` の衝突は、サブに `pnpm sync` で書き直させる（あれば）
 - `pnpm check` が赤なら push せず、赤になったブランチを持つサブへ同じく頼む
 - `--force-with-lease` を含む force push と PR のマージはしない
@@ -88,8 +88,8 @@ PR の本文とコミットの本文が `.claude/rules/writing.md` の規律を�
 `create_session` を次の値で呼ぶ。
 
 - `source_url` は `https://github.com/ta-tabox/coten-atlas`
-- `source_revision` は、順 1 なら `main`、順 2 以降は前の順のブランチ
-  前の順の PR が既にマージされていれば `main`
+- `source_revision` は、順 1 なら `develop`、順 2 以降は前の順のブランチ
+  前の順の PR が既にマージされていれば `develop`
 - `outcome_branch` は「順の表」の「ブランチ」列の値
 - `model` は「順の表」の「モデル」列の値
 - `effort` と `permission_mode` は渡さない
