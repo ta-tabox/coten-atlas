@@ -29,9 +29,13 @@ if [ -z "$pages" ]; then
   exit 1
 fi
 
+# 値は scripts/add-noindex.sh の NOINDEX_PATTERN と同じにする。
+# 食い違うと、入れた noindex を本番の検証が見つけられない。
+NOINDEX_PATTERN='<meta name="robots"[^>]*noindex'
+
 noindex_pages=""
 while IFS= read -r page; do
-  if grep -qE '<meta name="robots"[^>]*noindex' "$page"; then
+  if grep -qE "$NOINDEX_PATTERN" "$page"; then
     noindex_pages="${noindex_pages}${page} "
   fi
 done <<< "$pages"

@@ -17,6 +17,7 @@ if [ -z "$SITE_DIR" ]; then
   exit 2
 fi
 
+# 値を変えるときは scripts/check-indexable.sh の NOINDEX_PATTERN も変える。
 NOINDEX_PATTERN='<meta name="robots"[^>]*noindex'
 
 pages=$(find "$SITE_DIR" -name '*.html')
