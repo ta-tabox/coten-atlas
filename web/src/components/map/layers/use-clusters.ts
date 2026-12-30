@@ -12,7 +12,6 @@ import { type RefObject, useState } from "react";
 import type { MapRef, ViewStateChangeEvent } from "react-map-gl/maplibre";
 import { useClusterPresence } from "@/components/map/motion/use-cluster-presence";
 import { getClusterLoci } from "@/lib/map/clusters";
-import { INITIAL_VIEW_STATE } from "@/lib/map/config";
 import type { LocusColor } from "@/lib/map/layers/series-circle";
 import type { MapLocusCollection } from "@/lib/map/loci";
 
@@ -24,6 +23,11 @@ type UseClustersArgs = {
   locusColors: readonly LocusColor[];
   /** 選択が無ければ null。 */
   selectedSeriesId: string | null;
+  /**
+   * 地図を最初に描くときのズーム。
+   * 静的な書き出しの HTML から画面の幅が決まるまでの間に変わりうる。
+   */
+  initialZoom: number;
 };
 
 /**
@@ -37,14 +41,16 @@ export function useClusters({
   loci,
   locusColors,
   selectedSeriesId,
+  initialZoom,
 }: UseClustersArgs) {
-  const [zoom, setZoom] = useState<number>(INITIAL_VIEW_STATE.zoom);
+  // ズームが一度も止まっていない間は null。
+  const [settledZoom, setSettledZoom] = useState<number | null>(null);
 
   const currentClusters = getClusterLoci({
     loci,
     shownLocusIds: new Set(locusColors.map(({ id }) => id)),
     unclusteredSeriesId: selectedSeriesId,
-    zoom,
+    zoom: settledZoom ?? initialZoom,
   });
   const clusters = useClusterPresence({ mapRef, clusters: currentClusters });
   const clusteredLocusIds = new Set(
@@ -56,7 +62,7 @@ export function useClusters({
 
   /** ズームが止まったときに、止まった後のズームを取り込む。 */
   function updateZoom(event: ViewStateChangeEvent): void {
-    setZoom(event.viewState.zoom);
+    setSettledZoom(event.viewState.zoom);
   }
 
   return { clusters, singleLocusColors, updateZoom };

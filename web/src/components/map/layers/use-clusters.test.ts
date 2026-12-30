@@ -45,6 +45,7 @@ describe("useClusters", () => {
         loci: LOCI,
         locusColors: COLORS,
         selectedSeriesId: null,
+        initialZoom: 1.6,
       }),
     );
 
@@ -61,11 +62,30 @@ describe("useClusters", () => {
         loci: LOCI,
         locusColors: COLORS,
         selectedSeriesId: "sa",
+        initialZoom: 1.6,
       }),
     );
 
     expect(result.current.clusters).toEqual([]);
     expect(result.current.singleLocusColors).toHaveLength(3);
+  });
+
+  it("ズームが止まる前に初期のズームが変わると、変わった後のズームでクラスターを組み直す", () => {
+    const { result, rerender } = renderHook(
+      ({ initialZoom }) =>
+        useClusters({
+          mapRef,
+          loci: LOCI,
+          locusColors: COLORS,
+          selectedSeriesId: null,
+          initialZoom,
+        }),
+      { initialProps: { initialZoom: 1.6 } },
+    );
+
+    rerender({ initialZoom: 10 });
+
+    expect(result.current.clusters).toEqual([]);
   });
 
   it("ズームが止まって離れて見える大きさになると、クラスターをほどく", () => {
@@ -75,6 +95,7 @@ describe("useClusters", () => {
         loci: LOCI,
         locusColors: COLORS,
         selectedSeriesId: null,
+        initialZoom: 1.6,
       }),
     );
 

@@ -16,13 +16,25 @@ export const BASEMAP_STYLE_URL =
   "https://tiles.openfreemap.org/styles/positron";
 
 /**
- * 地図を最初に描くときのカメラ位置（経度・緯度は度、ズームは MapLibre の段階）。
+ * スマホの幅の公開画面と管理画面で、地図を最初に描くときのカメラ位置（経度・緯度は度、ズームは MapLibre の段階）。
  * ユーラシアからアフリカまでが一望に入る値を選んである。
  */
 export const INITIAL_VIEW_STATE = {
   longitude: 20,
   latitude: 30,
   zoom: 1.6,
+} as const;
+
+/**
+ * デスクトップの幅の公開画面で、地図を最初に描くときのカメラ位置（単位は `INITIAL_VIEW_STATE` と同じ）。
+ *
+ * 全部の点が入るズームでは画面の大半が海になるので、一覧パネルの右にヨーロッパから日本までが入る値にする。
+ * アメリカの点は一覧パネルに隠れるか画面の外に出るが、そのシリーズは一覧から選べる。
+ */
+export const DESKTOP_INITIAL_VIEW_STATE = {
+  longitude: 68,
+  latitude: 30,
+  zoom: 2.2,
 } as const;
 
 /**

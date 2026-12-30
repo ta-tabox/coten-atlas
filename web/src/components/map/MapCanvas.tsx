@@ -47,6 +47,7 @@ import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
 import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import {
+  DESKTOP_INITIAL_VIEW_STATE,
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
@@ -120,6 +121,9 @@ export default function MapCanvas({
 
   const episodes = useEpisodes();
   const isDesktop = useIsDesktop();
+  const initialViewState = isDesktop
+    ? DESKTOP_INITIAL_VIEW_STATE
+    : INITIAL_VIEW_STATE;
   const {
     selectedSeries,
     isCrossThemeOpen,
@@ -209,6 +213,7 @@ export default function MapCanvas({
     loci: lociOnMap,
     locusColors,
     selectedSeriesId,
+    initialZoom: initialViewState.zoom,
   });
 
   usePointPresence({
@@ -365,7 +370,7 @@ export default function MapCanvas({
       attributionControl={{ compact: false }}
       mapStyle={mapStyle}
       initialViewState={{
-        ...INITIAL_VIEW_STATE,
+        ...initialViewState,
         ...getInitialCenter(loci, selectedSeries),
         padding: viewPadding,
       }}

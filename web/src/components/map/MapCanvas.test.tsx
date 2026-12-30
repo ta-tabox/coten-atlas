@@ -53,7 +53,11 @@ import {
 import { type CurrentWindow, currentWindow } from "@/lib/era/window";
 import { toBasemapColorStyle } from "@/lib/map/basemap-colors";
 import { toJapaneseLabelStyle } from "@/lib/map/basemap-labels";
-import { INITIAL_VIEW_STATE, MAP_WORKER_URL } from "@/lib/map/config";
+import {
+  DESKTOP_INITIAL_VIEW_STATE,
+  INITIAL_VIEW_STATE,
+  MAP_WORKER_URL,
+} from "@/lib/map/config";
 import { CLUSTER_UNDERLAY_LAYER } from "@/lib/map/layers/cluster";
 import {
   getLocusColors,
@@ -206,23 +210,25 @@ describe("MapCanvas が地図へ渡す設定", () => {
 
   it.each([
     {
-      name: "デスクトップの幅で一覧パネルが開いていれば、左に一覧パネルの右端までの幅",
+      name: "デスクトップの幅で一覧パネルが開いていれば、デスクトップの幅のカメラ位置と、左に一覧パネルの右端までの幅の padding",
       isDesktop: true,
+      viewState: DESKTOP_INITIAL_VIEW_STATE,
       padding: { top: 0, bottom: 0, right: 0, left: PANEL_RIGHT_EDGE_PX },
     },
     {
-      name: "デスクトップの幅でなければ、上にヘッダーの高さ",
+      name: "デスクトップの幅でなければ、スマホの幅のカメラ位置と、上にヘッダーの高さの padding",
       isDesktop: false,
+      viewState: INITIAL_VIEW_STATE,
       padding: { top: HEADER_HEIGHT_PX, bottom: 0, right: 0, left: 0 },
     },
   ])(
-    "初期の視野の padding に、$name だけを渡す",
-    async ({ isDesktop, padding }) => {
+    "初期の視野に、$name を渡す",
+    async ({ isDesktop, viewState, padding }) => {
       stubDesktop(isDesktop);
       await renderMapCanvas();
 
       expect(lastProps().initialViewState).toEqual({
-        ...INITIAL_VIEW_STATE,
+        ...viewState,
         padding,
       });
     },
