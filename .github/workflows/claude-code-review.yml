@@ -20,10 +20,12 @@ jobs:
     # 他のラベルを付けるたびにレビューが走ると同じ指摘が積むので、labeled はラベル claude-review のときだけ通す。
     # ボットが開く PR（同期の sync/episodes と、back-merge.yml が main から develop へ戻す PR）は除く。
     # 差分は生成した catalog/episodes.json か main へ入れたときに見た変更だけで、claude-code-action はボットが起動した run を拒否して赤い ✗ を残す。
+    # GitHub は Dependabot の PR の run に Actions の secrets を渡さず、レビューが必ず失敗するので、Dependabot の PR も除く。
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&
       github.event.pull_request.head.ref != 'main' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
 
     runs-on: ubuntu-latest
@@ -113,6 +115,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.head.ref != 'sync/episodes' &&
       github.event.pull_request.head.ref != 'main' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
 
     strategy:

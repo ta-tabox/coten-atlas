@@ -131,6 +131,18 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 条件に当たらず飛んだ観点は、run の notice にそう出る。
 セッションの中では、skill `perspective-review` が同じ md をサブエージェント `perspective-reviewer` に読ませる。
 
+### Dependabot の PR
+
+PR の種類は `.github/dependabot.yml` が決め、どの PR も `develop` へ向く。
+ボットの PR でも `Check` は承認を待たずに走り、自動レビューは走らない。
+
+- **脆弱性を直す npm の PR**: `Check` が緑ならマージする
+  `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` で落ちたら、直した版の公開から 1 日が過ぎた後に、落ちたジョブを走らせ直す
+  `minimumReleaseAgeExclude` で待ちを省かない
+- **`@playwright/test` を上げる PR**: §3「Playwright の版を上げる」に従い、イメージのタグも同じ PR で直す
+- **Actions の版の更新の PR（月に 1 回）**: 上がった Actions の変更点を読んでからマージする
+  `Deploy` と `Sync feed` は PR では走らないので、マージの後の run で確かめる
+
 ### レビューを掛け直す
 
 自動レビューが走るのは PR を開いた回だけなので、指摘へ対応した後の再レビューは自分で起こす。
@@ -265,6 +277,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 | `.githooks/commit-msg`                 | コミット本文の禁止語を commit の前で止める git フック                                                     |
 | `.githooks/pre-commit`                 | ステージした追加行の禁止語を、コミットを止めずに報告する git フック                                       |
 | `scripts/lint-vocabulary.sh`           | 禁止語の検査器。git の追加行・コミット本文・PR 本文を見る                                                 |
+| `.github/dependabot.yml`               | Dependabot が開く PR の種類と頻度                                                                         |
 | `.github/workflows/lint-pr-body.yml`   | PR 本文の禁止語を CI で報告する                                                                           |
 | `scripts/diff-coding-standards.sh`     | 規約の写しと共有の雛形の差を、手で走らせて報告する                                                        |
 | `.vocabulary/banned.tsv`               | 禁止語の検査が読む、`.claude/rules/writing.md` の表の写し                                                 |
