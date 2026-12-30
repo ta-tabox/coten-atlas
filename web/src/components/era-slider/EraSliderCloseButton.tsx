@@ -24,7 +24,7 @@ export default function EraSliderCloseButton({
 }: EraSliderCloseButtonProps) {
   return (
     // ボタンを出したときの `div` の幅は、`Button` の `icon` の大きさに合わせる。
-    // 隠したときの -ml-1.5 は、ボタンを並べる間隔（gap-1.5）の分も詰める。
+    // 隠したときは、負の余白で、ボタンを並べる間隔の分も詰める。
     <div
       data-testid="era-slider-close"
       inert={!isShown}

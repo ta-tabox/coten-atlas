@@ -9,7 +9,7 @@ import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
  * `half` の段のシートの高さ。
  * 画面の高さ（`dvh`）の `minRatio` 倍にし、`contentRem` より低くなる画面では、`maxRatio` 倍を超えない範囲で `contentRem` まで高くする。
  *
- * `contentRem` は、幅 390px の画面で、era スライダーと、開いたタグの列のすべての行が収まる高さである。
+ * `contentRem` は、開いたタグの列が画面の下へはみ出さないよう、era スライダーとタグの列を足した高さより高くする。
  */
 const SHEET_HALF = { minRatio: 0.5, contentRem: 24, maxRatio: 0.6 } as const;
 
