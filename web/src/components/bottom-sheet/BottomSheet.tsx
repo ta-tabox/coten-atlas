@@ -246,7 +246,10 @@ export default function BottomSheet({
           }}
           className="flex h-5 w-full items-start justify-center px-4 pt-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         >
-          <span aria-hidden="true" className="h-1 w-10 rounded-full bg-rule" />
+          <span
+            aria-hidden="true"
+            className="h-1 w-10 rounded-full bg-ink/30"
+          />
           <span className="sr-only">{label}</span>
         </button>
       </div>
