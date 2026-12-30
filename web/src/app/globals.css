@@ -54,7 +54,7 @@
   --color-bar-overlap: #b86b35;
   /* マウスを載せた年表の行の期間を示す縦の帯。広く敷いても白い地が濁らないよう `--color-bar-overlap` より明るくする。 */
   --color-hover-band: #d48a58;
-  --color-ink: #474c51;
+  --color-ink: #2f3236;
   --color-ink-muted: #62676d;
   /* スクロールバーのつまみの普段の色と、枠を操作している間の色。 */
   --color-scrollbar: color-mix(in oklab, var(--color-ink) 25%, transparent);
@@ -346,14 +346,14 @@
 }
 
 /* 出典表記は、利用条件で常に全文が見える必要があるので、ⓘ のボタンに隠さず一行で出す。
-   地図の絵を隠さないよう、背景は持たず、小さく控えめな色にする。
+   地図の絵を隠さないよう、背景は持たず、小さくする。
    文字が地図の線や文字に紛れないよう、背景色の縁取りだけを付ける。
    行の高さと下の余白は、画面の下端で下の字がかからないための値である。 */
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
   margin-top: 0.25rem;
   padding: 0 0.5rem 0.25rem;
   background: transparent;
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
   font-size: 0.625rem;
   line-height: 1.4;
   white-space: nowrap;
