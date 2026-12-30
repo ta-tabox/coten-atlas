@@ -15,7 +15,7 @@
 export const BASEMAP_COLORS = {
   land: "#f5eddb",
   ice: "#faf6ec",
-  water: "#adcbf0",
+  water: "#bcd5f3",
   boundary: "#b3a894",
   road: "#e6dfcf",
   label: "#3b322c",
