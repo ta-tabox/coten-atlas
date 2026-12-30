@@ -1,7 +1,7 @@
 /**
  * 検証環境にだけ `noindex` を入れる `scripts/add-noindex.sh` と、本番に無いことを検証する `scripts/check-indexable.sh` のテストを置く。
  *
- * 配信のワークフローでしか走らないので、壊れると本番が検索結果から消えるまで気づけない。
+ * 2 本のスクリプトは配信のワークフローでしか走らないので、誤りを配信の前にこのテストで検出する。
  */
 
 import { spawnSync } from "node:child_process";
