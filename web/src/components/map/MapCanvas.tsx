@@ -382,7 +382,7 @@ export default function MapCanvas({
       maxPitch={0}
       keyboard={isMapInteractive}
       workerUrl={MAP_WORKER_URL}
-      // MapLibreMap は container の `className` を受け取らないので、寸法と地の色は Tailwind のユーティリティでなく style で渡す。
+      // `MapLibreMap` は地図を包む要素の `className` を受け取らないので、寸法と地の色は Tailwind のユーティリティでなく style で渡す。
       // 縦に長い画面では地図の南北の端の外側が見えるので、海の色で塗って地図の続きに見せる。
       style={{
         width: "100%",
