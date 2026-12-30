@@ -75,8 +75,8 @@
   --color-link: var(--palette-blue);
   /* 次の 4 色は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --color-dot: #8c4a32;
-  --color-dot-mid: #ad7e6c;
-  --color-dot-faint: #c8a99c;
+  --color-dot-mid: #a8705a;
+  --color-dot-faint: #bd9484;
   --color-selected: #d94826;
   /* 地図の向きを示すコンパスの針の、北と南の側。 */
   --color-compass-north: #e0664f;
