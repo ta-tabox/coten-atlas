@@ -439,7 +439,7 @@ export default function MapCanvas({
       {!isDesktop && isCrossThemeOpen && (
         <p
           data-cross-theme-notice
-          className="absolute top-header left-1/2 z-(--z-panel) mt-7 -translate-x-1/2 rounded-full border border-rule bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-sm"
+          className="absolute top-header left-1/2 z-(--z-panel) mt-7 -translate-x-1/2 rounded-full border border-frame bg-paper px-3 py-1 font-body text-[0.8125rem] whitespace-nowrap text-ink-muted shadow-control"
         >
           横断テーマ（地図・年表は対象外）
         </p>

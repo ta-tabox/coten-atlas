@@ -80,7 +80,7 @@ export default function Button({
   const color =
     variant === "secondary" && isActive ? "secondaryActive" : variant;
   const shadowClassName =
-    variant === "floating" && !isGrouped ? "shadow-sm" : "";
+    variant === "floating" && !isGrouped ? "shadow-control" : "";
   // 枠が外側を切り取るので、並べるときのフォーカスの線は内側に描く。
   const shapeClassName = isGrouped
     ? "focus-visible:-outline-offset-2"

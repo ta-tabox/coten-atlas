@@ -225,7 +225,7 @@ export default function BottomSheet({
       data-stage={stage}
       data-sheet-content-overflow={isContentOverflowing || undefined}
       style={{ height: heightStyle }}
-      className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-rule bg-paper font-body text-ink shadow-sm ${isAnimated ? "transition-[height] duration-(--duration-sheet) ease-sheet motion-reduce:transition-none" : ""}`}
+      className={`flex min-h-0 flex-col overflow-hidden rounded-t-box border border-b-0 border-frame bg-paper font-body text-ink shadow-panel ${isAnimated ? "transition-[height] duration-(--duration-sheet) ease-sheet motion-reduce:transition-none" : ""}`}
       {...dragHandlers}
     >
       <div

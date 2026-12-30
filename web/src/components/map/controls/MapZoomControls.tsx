@@ -78,7 +78,7 @@ export default function MapZoomControls({ viewPadding }: MapZoomControlsProps) {
   return (
     <div
       data-map-controls
-      className="flex flex-col items-center overflow-hidden rounded-control-inner bg-paper shadow-sm"
+      className="flex flex-col items-center overflow-hidden rounded-control-inner bg-paper shadow-control"
     >
       <MapControlButton
         size="icon"

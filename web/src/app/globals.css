@@ -27,6 +27,9 @@
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d8e0ea;
+  /* 地図の上に浮く部品の枠。
+     `--color-rule` の青みは海の色と近く、枠が海に紛れる。 */
+  --color-frame: color-mix(in oklab, var(--color-ink) 8%, var(--color-paper));
   /* タブ・ボタン・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
   /* 地図の上に浮くボタンの、ホバーと押下の地。
@@ -113,6 +116,13 @@
     "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic,
     "Noto Sans JP", sans-serif;
 
+  /* 地図の上に浮くパネル・シート・吹き出しの影と、それより小さいボタンと札の影。 */
+  --shadow-panel:
+    0 2px 5px color-mix(in oklab, var(--color-ink) 22%, transparent),
+    0 10px 30px color-mix(in oklab, var(--color-ink) 26%, transparent);
+  --shadow-control:
+    0 1px 4px color-mix(in oklab, var(--color-ink) 28%, transparent),
+    0 4px 12px color-mix(in oklab, var(--color-ink) 20%, transparent);
   /* マウスを載せた年表の行の影。 */
   --shadow-bar-overlap: 0 2px 10px
     color-mix(in oklab, var(--color-bar-overlap) 10%, transparent);
