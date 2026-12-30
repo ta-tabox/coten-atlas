@@ -12,4 +12,4 @@
   閉じた issue の番号は §8 からも消す
 - **open の issue の順序を持つ文書を置かない**（「md の持ち場」の issue 番号の項からの逸脱）
   順序は作業が進むたびに変わり、文書に置くと古いまま公開されるので、リポジトリの外で管理する
-  issue 番号を置いてよいのは、上の項の `docs/ARCHITECTURE.md` §8 と、`CLAUDE.md` の未作成の文書を起こす issue だけにする
+  issue 番号を置いてよいのは、`docs/ARCHITECTURE.md` §8 と、`CLAUDE.md` の未作成の文書を起こす issue だけにする
