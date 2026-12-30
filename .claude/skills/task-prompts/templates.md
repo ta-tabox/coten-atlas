@@ -12,7 +12,7 @@ skill `task-prompts` の手順 6 が使う。
 <本文が参照する決定のコメントや ADR のうち、着手に要るもの>も読む。
 
 - 着手の前に `gh api repos/ta-tabox/coten-atlas/issues/<前提の番号> -q .state` で前提の issue が `closed` であることを確かめ、閉じていなければ閉じていないことを書いて止まる（あれば）
-- `CLAUDE.md`・`.claude/rules/`・`docs/ROADMAP.md` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
+- `CLAUDE.md`・`.claude/rules/` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
 - <本文の事実のうち、先に develop へ入った PR が変えたもの>（あれば）
 - <本文に無く、着手のときに決めることと、決めた理由を書く先>（あれば）
 - 区切りごとに `web/` で `pnpm check:static` を回し、緑ならコミットする
@@ -106,7 +106,7 @@ issue #<N> を実装し、PR を作って止まる。
 
 - issue の本文と全コメントを `gh api repos/ta-tabox/coten-atlas/issues/<N>` と `.../issues/<N>/comments` で読み、本文の「作るもの」「触らないもの」「完了条件」に従う
   本文が参照する決定のコメントも読む
-- `CLAUDE.md`・`.claude/rules/`・`docs/ROADMAP.md` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
+- `CLAUDE.md`・`.claude/rules/` に従い、コードを書く前に skill `coding-standards`・`karpathy-guidelines`・`ponytail` を開く
 - 区切りごとに `web/` で `pnpm check:static` を回し、緑ならコミットする
   画面の操作・配置・動きを変えた区切りでは、`pnpm build` の後に、変えた画面の e2e の spec も回す
   push の前に `pnpm check` を回し、緑なら push する
