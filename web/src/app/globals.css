@@ -63,6 +63,8 @@
     var(--color-ink) 65%,
     transparent
   );
+  /* シートの上端の取っ手。 */
+  --color-handle: color-mix(in oklab, var(--color-ink) 30%, transparent);
   --color-heading: #6e4e48;
   /* フォーカスの輪。 */
   --color-focus: var(--palette-blue);

@@ -248,7 +248,7 @@ export default function BottomSheet({
         >
           <span
             aria-hidden="true"
-            className="h-1 w-10 rounded-full bg-ink/30"
+            className="h-1 w-10 rounded-full bg-handle"
           />
           <span className="sr-only">{label}</span>
         </button>
