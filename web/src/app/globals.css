@@ -285,14 +285,15 @@
   }
 }
 
-/* `touch-area-y` は、スマホの幅で、見た目を変えずに押せる範囲を上下へ 5px ずつ広げる。
+/* `touch-area-y` は、スマホの幅で、見た目を変えずに押せる範囲を上下へ広げる。
+   広げる量は `--touch-area-y` で変える。
    一覧を狭めないよう 44px より低くするボタンに当て、当てる要素には `relative` も付ける。
    波を切り取る `overflow-hidden` を同じ要素に付けると、広げた範囲も切れる。 */
 @utility touch-area-y {
   @media (width < 48rem) {
     &::before {
       position: absolute;
-      inset: -0.3125rem 0;
+      inset: calc(-1 * var(--touch-area-y, 0.3125rem)) 0;
       content: "";
     }
   }

@@ -35,18 +35,18 @@ export default function SiteHeader() {
       </div>
 
       <nav className="flex items-baseline gap-2 text-sm sm:gap-3">
-        {/* 文字の大きさのままでは指で押しにくいので、どちらのリンクも、押せる範囲を文字の外へ広げる。
-            上下に押せる要素が無いので、`touch-area-y` より広く取る。 */}
+        {/* 公式サイトと `/about` のリンクは、文字の大きさのままでは指で押しにくいので、押せる範囲を文字の外へ広げる。
+            ヘッダーの中でリンクの上下に押せる要素は無いので、広げる量は `touch-area-y` の既定より大きくする。 */}
         <ExternalTextLink
           href={OFFICIAL_SITE_URL}
           note="新しいタブで開く"
-          className="before:absolute before:-inset-y-3 before:inset-x-0"
+          className="touch-area-y [--touch-area-y:0.75rem]"
         >
           Official
         </ExternalTextLink>
         <Link
           href="/about"
-          className="muted-link relative inline-flex items-center gap-1 whitespace-nowrap before:absolute before:-inset-x-1 before:-inset-y-3"
+          className="muted-link relative inline-flex items-center gap-1 whitespace-nowrap touch-area-y [--touch-area-y:0.75rem]"
         >
           About
         </Link>
