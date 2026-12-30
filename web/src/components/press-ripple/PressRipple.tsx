@@ -3,7 +3,8 @@
  * 波の中心は持たず、`@/components/press-ripple/use-press-ripple` が保持する。
  *
  * 波の色は、どの地の色の上でも要素の色と揃うよう、押した要素の文字の色を薄めて使う。
- * 波は押した要素からはみ出すので、使う側が、押した要素と同じ角の丸みの枠（`overflow-hidden`）で囲んで切り取る。
+ * 押した要素の外へ広げた押せる範囲や中身を切らないよう、波は押した要素でなく、同じ角の丸みの専用の枠で切り取る。
+ * 枠は `absolute` なので、押した要素に `relative` が要る。
  */
 
 import type { RippleOrigin } from "@/components/press-ripple/ripple-origin";
@@ -13,10 +14,16 @@ type PressRippleProps = {
   origin: RippleOrigin | null;
   /** 波が広がり終えたときに呼ぶ。 */
   onEnd: () => void;
+  /** true なら、波を押した要素の中身の後ろに描く。 */
+  isBehindContent?: boolean;
 };
 
 /** `origin` を中心に、`--animate-ripple` の時間をかけて広がり、薄れて消える円を描く。 */
-export default function PressRipple({ origin, onEnd }: PressRippleProps) {
+export default function PressRipple({
+  origin,
+  onEnd,
+  isBehindContent = false,
+}: PressRippleProps) {
   if (origin === null) {
     return null;
   }
@@ -24,10 +31,14 @@ export default function PressRipple({ origin, onEnd }: PressRippleProps) {
   return (
     <span
       aria-hidden="true"
-      data-press-ripple
-      style={{ left: origin.x, top: origin.y }}
-      onAnimationEnd={onEnd}
-      className="pointer-events-none absolute size-[40rem] animate-ripple rounded-full bg-current/18"
-    />
+      className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] ${isBehindContent ? "-z-10" : ""}`}
+    >
+      <span
+        data-press-ripple
+        style={{ left: origin.x, top: origin.y }}
+        onAnimationEnd={onEnd}
+        className="absolute size-[40rem] animate-ripple rounded-full bg-current/18"
+      />
+    </span>
   );
 }
