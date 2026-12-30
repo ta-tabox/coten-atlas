@@ -59,7 +59,7 @@ gh issue create --label history-review --label human \
 ## 目的
 
 `<シリーズ id>`（<シリーズ名>）の<論点>について、PR #<番号> の仮決定を採用したうえで、ゆっくり見直す。
-仮決定の値のまま main に入るので、この issue を見直す前でも地図とデータは壊れない。
+仮決定の値のまま develop に入るので、この issue を見直す前でも地図とデータは壊れない。
 
 ## いまの値（採用済み）
 
@@ -121,7 +121,7 @@ grep -nE '人間の判定(は|を).*待' docs/sources/<シリーズ id>.md
 - 人間が仮決定をすべて採用して決着させたこと
 - 見直しの issue の表（issue・シリーズ id・見直す論点）
 - 切り出した基準（手順 1 の表の「issue にする」の 4 項目）と、それ以外を決着としたこと
-- 見直しの流れ（PR が main に入った後に 1 件ずつ見る・人間が決定をコメントし Claude が反映の PR で閉じる・`label:history-review` で引ける）
+- 見直しの流れ（PR が develop に入った後に 1 件ずつ見る・人間が決定をコメントし Claude が反映の PR で閉じる・`label:history-review` で引ける）
 
 本文の他の節に「人間の判定を待つ」と書いた文があれば、「人間が仮決定を採用した」に直す。
 
@@ -142,7 +142,7 @@ grep -nE '人間の判定(は|を).*待' docs/sources/<シリーズ id>.md
 | 仮決定の値のまま | 典拠のファイルの「仮決定と論点」の「見直しは #N で行う」を「#N で人間が仮決定のまま決着させた」に直す | `docs(sources):` |
 | 値を変える | skill `series-vocabulary` の手順で新しい値（代表点・事物の `id`・`region`・`timeRange`）を決め、`catalog/` と典拠のファイルを直す。新しい地点の事実と座標は、skill `series-survey` の手順 6 で `@historian` に確かめさせる | `fix(catalog):` と `docs(sources):` |
 
-1. `main` からブランチを切る
+1. `develop` からブランチを切る
    値を変えない決定を複数まとめるなら `docs/history-review-<日付>`、値を変えるなら `fix/history-review-<シリーズ id>` にする
 2. 代表点や事物の `id` を動かしたら、skill `series-survey` の手順 2 の集計で、他のシリーズと同じ事物の `id` や同じ地名を要求していないかを確かめる
 3. 典拠のファイルの「代表点」節や鍵の表も、新しい値へ直す

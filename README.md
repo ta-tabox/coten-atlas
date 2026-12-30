@@ -81,7 +81,9 @@ MapLibre が出す DOM は canvas と attribution だけで、Popup と built-in
 判定は `web/` で打つ `pnpm check` の一本で、CI（`.github/workflows/check.yml`）は同じ段を並列のジョブに分けて回す。
 `pnpm check` は `tsc`・Biome・Vitest・`next build`・Playwright のスモークを安い順に回し、スモークは外部への通信を遮断して配信物が自足しているかを見る。
 Vitest は、`catalog/` の現物がスキーマとファイルをまたぐ参照の整合に合うかも検査する。
-main への push で `.github/workflows/deploy.yml` が GitHub Pages へ配信し、配信の直後に公開ページの `src`・`href` へ到達できるかを確かめる。
+作業は既定のブランチの `develop` へ入れ、`.github/workflows/deploy.yml` が検証環境（別リポジトリの GitHub Pages）へ配信します。
+人が検証環境で確かめた後に `develop` から `main` への PR をマージすると、本番の GitHub Pages へ配信します。
+どちらの配信も、直後に公開ページの `src`・`href` へ到達できるかを確かめます。
 
 各段が何を見るかと、打ち方は [HARNESS.md](docs/HARNESS.md) が持つ。
 
@@ -98,6 +100,26 @@ main への push で `.github/workflows/deploy.yml` が GitHub Pages へ配信�
 | `.github/workflows/claude.yml`                | コメントで `@claude` と名指したときの再レビュー                   |
 | `.github/workflows/claude-history-review.yml` | コメントで `@historian` と名指したときの歴史の裏どり              |
 | `scripts/lint-vocabulary.sh`                  | コミット本文と PR 本文の禁止語の報告                              |
+
+### 本番へ出す
+
+本番へ出すのは、`develop` から `main` への PR のマージです。
+
+1. 作業の PR を `develop` へマージすると、検証環境（<https://ta-tabox.github.io/coten-atlas-staging/>）へ配信されます
+2. `develop` から `main` への PR を開きます
+   差分は、検証環境に出ている内容と同じになります
+3. 検証環境で見た目と動線を確かめてから、PR を merge commit でマージします
+   `main` への push で本番へ配信されます
+4. GitHub の画面の Releases → Draft a new release で、`main` に `v<年>.<月>.<日>`（例: `v2026.12.25`）のタグを付け、「Generate release notes」で前回のタグから後にマージした PR の一覧を説明文にして公開します
+   同じ日に二度目を出すときは、末尾に `.2` を足します
+5. `main` にだけある commit（配信フィードの同期の commit や hotfix）があると、`main` から `develop` へ戻す PR が自動で開くので、merge commit でマージします
+
+`develop` に本番へ出せない変更が入っているときに修正だけを出すには、修正を `develop` へ入れた後、`main` から切った `hotfix/<名前>` へその commit を cherry-pick して push します。
+push すると検証環境へ配信されるので、確かめてから `hotfix/<名前>` から `main` への PR をマージし、上の 4 と 5 を行います。
+
+検証環境は一つで、`develop` と `hotfix/*` のうち最後に push した版を表示します。
+`main` へ PR を出せるのは `develop`・`hotfix/*`・配信フィードの同期のボットだけで、ほかのブランチからの PR は検査 `check-head-branch` が失敗します。
+理由は [ADR-20261215-develop-main-branches（develop と main の運用）](docs/adr/20261215-develop-main-branches.md) が持ちます。
 
 ### 管理画面でデータを編集する
 

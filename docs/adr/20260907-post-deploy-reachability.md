@@ -1,6 +1,6 @@
 # 配信の直後に到達テストを走らせる（ブラウザを立てず、`src`・`href` のパスへの到達だけを検証する）
 
-- **状態**: 採用
+- **状態**: supersede 済み（→ 20261215-post-deploy-reachability）
 - **決定日**: 2026-09-07（#132）
 - **関係する ADR**: 20260823-github-pages（GitHub Pages で配信する）、20260825-pnpm-check（判定を `pnpm check` の一本にする）、20260827-maplibre-worker-self-hosted（MapLibre の worker をこのリポジトリが配る）、20260828-e2e-offline-smoke（外部を遮断したスモーク 1 枚に限る）
 
