@@ -53,7 +53,7 @@ Next.js を static export し、GitHub Pages から静的ファイルだけを�
 `series.json` は geometry を持たず、地図の点は `loci.geojson` が持ち、点の側が `seriesId` でシリーズを指す。
 いまの段階では、各シリーズが代表点を 1 つ持つか `anchor` に `"unlocated"` を置いて位置なしを宣言し、版図や経路の図形は持たない。
 
-理由は [ADR-20260902-two-phase-location（位置情報の二段階）](docs/adr/20260902-two-phase-location.md) と [ADR-20260902-series-and-loci（シリーズと事物の分離）](docs/adr/20260902-series-and-loci.md) が持つ。
+理由は [ADR-20260902-two-phase-location（位置情報の二段階）](docs/adr/20260902-two-phase-location.md) と [ADR-20261113-locus-display-name（シリーズと事物の分離）](docs/adr/20261113-locus-display-name.md) が持つ。
 
 ### 時代の近さを、地図の点の濃さで見せる
 
