@@ -82,7 +82,7 @@ catalog/
   "syncedAt": "2026-08-23T00:00:00Z",
   "episodes": [
     {
-      // RSS の guid。差分同期のキー。747 件は UUID だが 5 件は先頭に空白の付いた URL なので trim して持つ
+      // RSS の guid。差分同期のキー。UUID のほかに、先頭に空白の付いた URL の回があるので trim して持つ
       "guid": "4d80b4a3-deee-41f3-8045-d06ade19132f",
       // フィードの文字列をそのまま持つ。シリーズ名をここから抽出しない（表記が揺れている）
       "title": "【66-10】五賢帝時代はじまる！…【COTEN RADIO 帝政ローマ編10】",
@@ -235,12 +235,12 @@ catalog/
   代表点が主題の中心の場所でなく代わりに置いた点（生地など）でも、地図は他のシリーズと同じ規則で描く
   代わりの点であることと選んだ理由は、`docs/sources/<シリーズ id>.md` の「代表点」節が持つ（描き分けない理由は [ADR-20260911-drop-series-kind（`kind` の廃止）](adr/20260911-drop-series-kind.md)）
 - `tags` は関連シリーズ行と tag 絞り込みが判定に使い、`region` は詳細カードが地域として表示する
-- `region` は陸地を重ならないように割った 12 区画と `地域なし` の 13 値で、区画を一つ選ぶと嘘になるシリーズが `地域なし` を書く（閉じた集合にする理由は [ADR-20261126-series-vocabulary-region-as-label（`region` を地域の表示とした語彙）](adr/20261126-series-vocabulary-region-as-label.md)）
+- `region` は陸地を重ならないように割った区画と `地域なし` で、区画を一つ選ぶと嘘になるシリーズが `地域なし` を書く（閉じた集合にする理由は [ADR-20261126-series-vocabulary-region-as-label（`region` を地域の表示とした語彙）](adr/20261126-series-vocabulary-region-as-label.md)）
   区画の境目の決め方は skill `series-vocabulary` の手順 6 が持つ
   値を足すときは、`web/src/lib/schema/series.ts` の `SERIES_REGIONS` と同じ skill の一覧を両方書き換え、足す理由を新しい ADR に書く
   `tags` は種別（`人物` / `集団` / `出来事` / `概念史` の閉じた集合から最低 1 つ）と主題（`web/src/lib/schema/series.ts` の `SERIES_TOPIC_TAGS` の閉じた集合から 0 個以上）を合わせて 4 個以内で、`eras.json` の区分と同じ粒度の時代名と地域名を入れない
   `幕末` や `三国志` のように era より細かい時代の名は主題として入れてよい
-- `region` の 13 値・種別が最低 1 つ在ること・主題が `SERIES_TOPIC_TAGS` の語であること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズの種別が `概念史` だけで位置なしであることは、`web/src/lib/schema/series.ts` が検査する
+- `region` が `SERIES_REGIONS` の値であること・種別が最低 1 つ在ること・主題が `SERIES_TOPIC_TAGS` の語であること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズの種別が `概念史` だけで位置なしであることは、`web/src/lib/schema/series.ts` が検査する
   外の知識が要る判定（区画を一つ選ぶと嘘になるか、`id` の表記が読みどおりか）は検査に入らない
 - スキーマの現物は `web/src/lib/schema/` の zod が持つ
   この節と食い違ったらスキーマが正で、`pnpm test`（`web/tests/catalog.test.ts`）が `catalog/` 全体をそれに掛ける
@@ -253,7 +253,7 @@ catalog/
 `eras.json` が持つ時代区分を**一区間ずつ等幅**に並べた一次元の空間（以下 era 空間）の上を動く。
 
 ```jsonc
-// catalog/eras.json — この 7 区間が era 空間を 7 等分する
+// catalog/eras.json — 並べた区間が era 空間を等分する
 [
   { "id": "prehistory", "label": "先史", "start": -10000, "end": -800 },
   { "id": "ancient", "label": "古代", "start": -800, "end": 550 },
@@ -366,7 +366,7 @@ catalog/
 
 近接のためにスキーマは増やさない。
 判定は既存の properties（`tags` / `timeRange`）だけで行う。
-シリーズ間の明示的な関連リンク（`related` のような属性）は、全シリーズ（67 件）へ人手で張る費用が大きいので採らない。
+シリーズ間の明示的な関連リンク（`related` のような属性）は、全シリーズへ人手で張る費用が大きいので採らない。
 
 ## 5. RSS 同期パイプライン
 
@@ -374,7 +374,7 @@ catalog/
   Apple Podcasts lookup API `https://itunes.apple.com/lookup?id=1450522865` が返す `feedUrl` の値で、RSS の取得は lookup API を経由せずこの URL を直接叩く
 - フィードの形（パーサはこれを前提にしてよい）:
   - `guid` は `isPermaLink="false"` の UUID
-    ただし初期の 5 件だけ `anchor.fm` のエピソード URL が入っており、先頭に空白が付く
+    ただし初期の一部の回には `anchor.fm` のエピソード URL が入っており、先頭に空白が付く
     突き合わせのキーにする前に trim する
   - `pubDate` は RFC 822（`Wed, 19 Aug 2026 21:00:00 GMT`）で、全件 GMT 表記
   - `<link>` は Spotify for Creators のエピソードページで、同期は読まない

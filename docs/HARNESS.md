@@ -57,7 +57,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 ファイル名が担当を決めるので、置き場所よりファイル名を間違えないほうが効く。
 
 ブラウザのバイナリは `pnpm check` が取りに行かない。
-`pnpm check` は繰り返し打つエントリポイントなので、そのたびに 600MB を超えるダウンロードの要否を確かめに行かせない。
+`pnpm check` は繰り返し打つエントリポイントなので、そのたびに大きなダウンロードの要否を確かめに行かせない。
 入っていないと L4 と L5 だけが落ちる。
 入れるのは §3 の準備（`pnpm exec playwright install chromium webkit` と、WebKit の OS の依存の `pnpm exec playwright install-deps webkit`）である。
 
@@ -153,7 +153,7 @@ Actions 経由の Claude はコメントしか残せないので、レビュー�
 ### 歴史の裏どりを呼ぶ
 
 `catalog/series.json` の `timeRange` と `catalog/loci.geojson` の座標は人手で決める値で、生没年が 50 年ずれていても `pnpm check` は緑になる。
-裏どりは三本目のワークフロー（`claude-history-review.yml`）が担い、コードのレビューとは別の起動語で呼ぶ（分ける理由は [ADR-20260909-history-review-lane（歴史の裏どりのワークフロー）](adr/20260909-history-review-lane.md)）。
+裏どりは専用のワークフロー（`claude-history-review.yml`）が担い、コードのレビューとは別の起動語で呼ぶ（分ける理由は [ADR-20260909-history-review-lane（歴史の裏どりのワークフロー）](adr/20260909-history-review-lane.md)）。
 
 - `gh pr comment <PR番号> --body "@historian この 6 件の timeRange と代表点を裏どりして"` で呼ぶ
   issue コメントでも同じように起動するので、`catalog/` へ載せる前に対象表へ対して呼べる
@@ -168,7 +168,7 @@ Actions 経由の Claude はコメントしか残せないので、レビュー�
   同じ欄を二度裏どりしたときは、後の回の典拠だけを残す
 
 歴史側への指示は **`.github/historian-prompt.md`** が全文を持つ。
-役割・対象・典拠の規則・報告の書式・実行の制約の 5 節で、直すのはこのファイルである。
+役割・対象・典拠の規則・報告の書式・実行の制約の節を持ち、直すのはこのファイルである。
 ワークフローは `--append-system-prompt-file` でこれを渡すだけなので、YAML の側に指示は書かれていない。
 
 **渡すのは default branch の版に固定してある。**
@@ -314,7 +314,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 `.claude/settings.json` の `permissions` と PreToolUse フックのうち、設定の値だけでは理由が読めないものを並べる。
 どの操作を人間に訊くかの方針は `CLAUDE.md`「git」節が持つ。
 
-- **ask の `git push --force` 系・`--delete`・`--mirror` と、`gh api` の DELETE の2パターン**
+- **ask の `git push --force` 系・`--delete`・`--mirror` と、`gh api` の DELETE**
   権限のパターンは前方一致で、`git push origin --force` のようにフラグが後ろに来る語順を拾えない
   語順に依存しない判定はフックが持ち、ask の列挙はフックを外したときの下限として残す
 - **フックの `if` を `Bash(git:*)`・`Bash(gh:*)` のコマンド名で絞る**
