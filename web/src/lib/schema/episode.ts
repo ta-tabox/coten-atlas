@@ -39,7 +39,7 @@ export const episodeSchema = z.strictObject({
 
   /**
    * エピソード一覧の並び順。
-   * これで足りるので `itunes:episode` は持たない。
+   * 並び順は `pubDate` で足りるので `itunes:episode` は持たない。
    */
   pubDate: z.iso.datetime(),
 
