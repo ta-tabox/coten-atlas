@@ -3,9 +3,10 @@
  * 訂正表とシリーズ一覧の読み込みは持たず、`scripts/sync-feed.ts` が持つ。
  *
  * 割当に使う season は、訂正表・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に、最初に決まったものを使う。
- * 題名の末尾の `【COTEN RADIO ○○編N】` は、`編` が無い回・前後編の回・開き `【` が欠落した回があるので、シリーズ名を取り出して当てにいかない。
- * どの順でも season が決まらない回は未割当のまま残り、機械で検出できないものをここで推測しない。
- * 順序の理由は `docs/adr/20260915-season-assignment-precedence.md` が持つ。
+ * どの順でも season が決まらない回は、題名の末尾の `【COTEN RADIO <名前>編<回>】` の `<名前>` を、season の無いシリーズの `feedSeriesName` と照合する。
+ * 題名の末尾には、`編` が無い回・前後編の回・開き `【` が欠落した回があるので、season を持つシリーズの割当には使わない。
+ * どちらでも決まらない回は未割当のまま残り、機械で検出できないものをここで推測しない。
+ * 順序の理由は `docs/adr/20261230-seasonless-series-by-title-name.md` が持つ。
  *
  * 入口は `getSeasonKey` と `getSeriesId`。
  */
@@ -35,16 +36,25 @@ const BONUS_TITLE_PREFIX = "【番外編＃";
 const TITLE_SEASON_PATTERN = /^【([1-9]\d*)-\d+】/;
 
 /**
+ * 題名の末尾の `【COTEN RADIO <名前>編<回>】` に当たる正規表現。
+ * 括弧の中の `<名前>` をシリーズ名として取り出す。
+ *
+ * 短い回のシリーズは `【COTEN RADIOショート <名前>編<回>】` と書くので、`COTEN RADIO` の直後から空白までの語は読み飛ばす。
+ */
+const TITLE_SERIES_NAME_PATTERN = /【COTEN RADIO[^ 【】]* ([^【】]+?)編\d*】$/;
+
+/**
  * フィードの 1 件の割当に使う season と、その season をどの情報から決めたか。
  *
  * `getSeasonKey` が作り、同期が `getSeriesId` へ渡す。
  * `source` が `"feed"` の回は題名から番号を読めなかった回なので、同期が警告に使う。
- * `"none"` は、番外編か、題名にも `itunes:season` にも番号が無い回である。
+ * `"bonus"` は番外編、`"none"` は題名にも `itunes:season` にも番号が無い回である。
  */
 export type SeasonKey =
   | { source: "correction"; season: number | null }
   | { source: "title"; season: number }
   | { source: "feed"; season: number }
+  | { source: "bonus"; season: null }
   | { source: "none"; season: null };
 
 /**
@@ -57,7 +67,7 @@ export function getSeasonKey(
   corrections: SeasonCorrectionList,
 ): SeasonKey {
   if (isBonusEpisode(item)) {
-    return { source: "none", season: null };
+    return { source: "bonus", season: null };
   }
 
   const correction = findCorrection(corrections, item.guid);
@@ -80,18 +90,42 @@ export function getSeasonKey(
 }
 
 /**
- * `getSeasonKey` が決めた season（`season`）を `series` の各シリーズの `season` と照合し、一致したシリーズの id を返す。
- * `season` が null か、どのシリーズも `season` を持たなければ null で、呼ぶ側が未割当として扱う。
+ * フィードの 1 件 `item` を割り当てるシリーズを `series` から探し、その id を返す。
+ * `getSeasonKey` が決めた season（`key`）があれば各シリーズの `season` と、無ければ題名の末尾のシリーズ名を各シリーズの `feedSeriesName` と照合する。
+ * 一致するシリーズが無ければ null で、呼ぶ側が未割当として扱う。
+ *
+ * 番外編と、訂正表で season を null にした回は、題名の末尾が一致しても null を返す。
  */
 export function getSeriesId(
-  season: number | null,
+  item: FeedItem,
+  key: SeasonKey,
   series: SeriesList,
 ): string | null {
-  if (season === null) {
+  if (key.season !== null) {
+    return series.find(({ season }) => season === key.season)?.id ?? null;
+  }
+
+  if (key.source !== "none") {
     return null;
   }
 
-  return getSeasonIndex(series).get(season) ?? null;
+  const name = getTitleSeriesName(item.title);
+
+  if (name === null) {
+    return null;
+  }
+
+  return (
+    series.find(({ feedSeriesName }) => feedSeriesName === name)?.id ?? null
+  );
+}
+
+/**
+ * 題名（`title`）の末尾の `【COTEN RADIO <名前>編<回>】` から `<名前>` を返す。
+ * 題名がその形で終わらなければ null。
+ */
+export function getTitleSeriesName(title: string): string | null {
+  return TITLE_SERIES_NAME_PATTERN.exec(title)?.[1] ?? null;
 }
 
 /**
@@ -148,13 +182,4 @@ function getTitleSeason(title: string): number | null {
   }
 
   return Number(match[1]);
-}
-
-/**
- * シリーズの全件（`series`）から、season をキー、シリーズの id を値にした索引を作る。
- *
- * season がシリーズ間で一意であることは `seriesListSchema` が見ているので、ここで衝突を数え直さない。
- */
-function getSeasonIndex(series: SeriesList): Map<number, string> {
-  return new Map(series.map(({ season, id }) => [season, id]));
 }

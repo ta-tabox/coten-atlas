@@ -261,8 +261,15 @@ const seriesFieldsSchema = z.strictObject({
   /**
    * 割当キーになる `itunes:season` の値。
    * 1 シリーズ = 1 値で、複数を束ねない。
+   * 配信フィードに season が無いシリーズは持たず、代わりに `feedSeriesName` を持つ。
    */
-  season: z.int().positive(),
+  season: z.int().positive().optional(),
+
+  /**
+   * `season` の無いシリーズの割当キーで、回の題名の末尾の `【COTEN RADIO <名前>編<回>】` の `<名前>`。
+   * 題名の字面と一字でも違うと、どの回も割り当たらない。
+   */
+  feedSeriesName: trimmedNonEmptyStringSchema.optional(),
 
   /**
    * シリーズ単位の配信ページの URL を、配信基盤ごとに持つ欄。
@@ -327,6 +334,20 @@ function listUnlocatedIssues({ anchor, anchorNote }: SeriesFields): string[] {
     : [];
 }
 
+/** 割当キーの `season` と `feedSeriesName` が、どちらも無いか両方ある点を、報告する文の配列で返し、無ければ空の配列を返す。 */
+function listAssignmentKeyIssues({
+  season,
+  feedSeriesName,
+}: SeriesFields): string[] {
+  if (season === undefined && feedSeriesName === undefined) {
+    return ["season も feedSeriesName も無い"];
+  }
+
+  return season !== undefined && feedSeriesName !== undefined
+    ? ["season と feedSeriesName の両方がある"]
+    : [];
+}
+
 /** `tags` の規則に反する点を、報告する文の配列で返し、無ければ空の配列を返す。 */
 function listTagIssues({ tags }: SeriesFields): string[] {
   const issues: string[] = [];
@@ -364,6 +385,7 @@ export const seriesSchema = seriesFieldsSchema.superRefine((series, ctx) => {
     ...listTitleIssues(series),
     ...listUntimedIssues(series),
     ...listUnlocatedIssues(series),
+    ...listAssignmentKeyIssues(series),
     ...listTagIssues(series),
   ];
 
@@ -376,8 +398,8 @@ export const seriesSchema = seriesFieldsSchema.superRefine((series, ctx) => {
  * `catalog/series.json` の全体の zod スキーマ。
  * `eras.json` と同じ素の配列で、GeoJSON ではない。
  *
- * `id` と `season` の重複をここで拒否する。
- * `id` はエピソードと事物が指す先の鍵で、`season` は同期が組む season → seriesId の索引の鍵なので、どちらも重複すると引いた先が一つに定まらない。
+ * `id`・`season`・`feedSeriesName` の重複をここで拒否する。
+ * `id` はエピソードと事物が指す先の鍵で、`season` と `feedSeriesName` は同期が回のシリーズを探す鍵なので、重複すると指す先が一つに定まらない。
  */
 export const seriesListSchema = z
   .array(seriesSchema)
@@ -386,10 +408,21 @@ export const seriesListSchema = z
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
 
-    for (const season of getDuplicates(list.map((series) => series.season))) {
+    for (const season of getDuplicates(
+      list.flatMap((series) => series.season ?? []),
+    )) {
       ctx.addIssue({
         code: "custom",
         message: `season が複数のシリーズに割り当てられている: ${season}`,
+      });
+    }
+
+    for (const name of getDuplicates(
+      list.flatMap((series) => series.feedSeriesName ?? []),
+    )) {
+      ctx.addIssue({
+        code: "custom",
+        message: `feedSeriesName が重複している: ${name}`,
       });
     }
   });
