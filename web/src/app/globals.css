@@ -27,6 +27,9 @@
 @theme {
   --color-paper: #ffffff;
   --color-rule: #d8e0ea;
+  /* 地図の上に浮く部品の枠。
+     `--color-rule` の青みは海の色と近く、枠が海に紛れる。 */
+  --color-frame: color-mix(in oklab, var(--color-ink) 8%, var(--color-paper));
   /* タブ・ボタン・固定中の era スライダー・ホバーの、白い地と見分ける薄い地。 */
   --color-fill: color-mix(in oklab, var(--color-ink) 6%, transparent);
   /* 地図の上に浮くボタンの、ホバーと押下の地。
@@ -51,7 +54,7 @@
   --color-bar-overlap: #b86b35;
   /* マウスを載せた年表の行の期間を示す縦の帯。広く敷いても白い地が濁らないよう `--color-bar-overlap` より明るくする。 */
   --color-hover-band: #d48a58;
-  --color-ink: #474c51;
+  --color-ink: #2f3236;
   --color-ink-muted: #62676d;
   /* スクロールバーのつまみの普段の色と、枠を操作している間の色。 */
   --color-scrollbar: color-mix(in oklab, var(--color-ink) 25%, transparent);
@@ -60,6 +63,8 @@
     var(--color-ink) 65%,
     transparent
   );
+  /* シートの上端の取っ手。 */
+  --color-handle: color-mix(in oklab, var(--color-ink) 30%, transparent);
   --color-heading: #6e4e48;
   /* フォーカスの輪。 */
   --color-focus: var(--palette-blue);
@@ -75,8 +80,8 @@
   --color-link: var(--palette-blue);
   /* 次の 4 色は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --color-dot: #8c4a32;
-  --color-dot-mid: #ad7e6c;
-  --color-dot-faint: #c8a99c;
+  --color-dot-mid: #a8705a;
+  --color-dot-faint: #bd9484;
   --color-selected: #d94826;
   /* 地図の向きを示すコンパスの針の、北と南の側。 */
   --color-compass-north: #e0664f;
@@ -113,6 +118,13 @@
     "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic,
     "Noto Sans JP", sans-serif;
 
+  /* 地図の上に浮くパネル・シート・吹き出しの影と、それより小さいボタンと札の影。 */
+  --shadow-panel:
+    0 2px 5px color-mix(in oklab, var(--color-ink) 22%, transparent),
+    0 10px 30px color-mix(in oklab, var(--color-ink) 26%, transparent);
+  --shadow-control:
+    0 1px 4px color-mix(in oklab, var(--color-ink) 28%, transparent),
+    0 4px 12px color-mix(in oklab, var(--color-ink) 20%, transparent);
   /* マウスを載せた年表の行の影。 */
   --shadow-bar-overlap: 0 2px 10px
     color-mix(in oklab, var(--color-bar-overlap) 10%, transparent);
@@ -336,14 +348,14 @@
 }
 
 /* 出典表記は、利用条件で常に全文が見える必要があるので、ⓘ のボタンに隠さず一行で出す。
-   地図の絵を隠さないよう、背景は持たず、小さく控えめな色にする。
+   地図の絵を隠さないよう、背景は持たず、小さくする。
    文字が地図の線や文字に紛れないよう、背景色の縁取りだけを付ける。
    行の高さと下の余白は、画面の下端で下の字がかからないための値である。 */
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
   margin-top: 0.25rem;
   padding: 0 0.5rem 0.25rem;
   background: transparent;
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
   font-size: 0.625rem;
   line-height: 1.4;
   white-space: nowrap;

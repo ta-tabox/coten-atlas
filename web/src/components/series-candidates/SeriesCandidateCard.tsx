@@ -110,7 +110,7 @@ export default function SeriesCandidateCard({
       <ul
         data-candidate-list
         style={{ maxHeight: maxHeightPx }}
-        className="overflow-y-auto stable-scrollbar rounded-box border border-rule bg-paper py-1 shadow-sm"
+        className="overflow-y-auto stable-scrollbar rounded-box border border-frame bg-paper py-1 shadow-panel"
       >
         {candidates.map((series) => (
           <li key={series.id}>
@@ -124,7 +124,7 @@ export default function SeriesCandidateCard({
         aria-hidden="true"
         data-candidate-arrow
         style={{ left: arrowLeftPx - 6 }}
-        className={`absolute size-3 rotate-45 border-rule bg-paper ${side === "above" ? "-bottom-1.5 border-r border-b" : "-top-1.5 border-t border-l"}`}
+        className={`absolute size-3 rotate-45 border-frame bg-paper ${side === "above" ? "-bottom-1.5 border-r border-b" : "-top-1.5 border-t border-l"}`}
       />
     </aside>
   );

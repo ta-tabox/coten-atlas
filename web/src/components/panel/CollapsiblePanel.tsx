@@ -60,7 +60,7 @@ export default function CollapsiblePanel({
         aria-labelledby={labelledBy}
         hidden={!isPresent}
         {...motionProps}
-        className={`flex min-h-0 max-w-full flex-col overflow-hidden rounded-box border border-rule bg-paper font-body text-ink shadow-sm ${originClassName} ${className} ${motionClassName}`}
+        className={`flex min-h-0 max-w-full flex-col overflow-hidden rounded-box border border-frame bg-paper font-body text-ink shadow-panel ${originClassName} ${className} ${motionClassName}`}
       >
         {children}
       </aside>

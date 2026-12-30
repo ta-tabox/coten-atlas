@@ -1,5 +1,5 @@
 /**
- * 初期表示で、地図に描かれた点が一覧パネルの下に隠れていないかを見る。
+ * 初期表示で、ヨーロッパから東の点が一覧パネルの下に隠れていないかを見る。
  * 地図の視野をヘッダー・一覧パネル・詳細カードの寸法だけずらす実装（`MapCanvas` の `padding`）が、それらの実際の位置と合っているかも、ここで見る。
  *
  * 地図の点の画面座標は MapLibre から取れないので、初期の視野の式（`toScreenPoint`）で求める。
@@ -21,16 +21,19 @@ import {
   HEADER_HEIGHT_PX,
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
-import { INITIAL_VIEW_STATE } from "@/lib/map/config";
+import { DESKTOP_INITIAL_VIEW_STATE } from "@/lib/map/config";
 
 const CATALOG = path.join(exportRoot(), "../../catalog");
+
+/** 南北アメリカのどの点よりも東で、ヨーロッパのどの点よりも西にある経度（度）。 */
+const AMERICAS_EAST_EDGE_LONGITUDE = -30;
 
 type LocusFeature = {
   geometry: { coordinates: [number, number] };
   properties: { seriesId: string };
 };
 
-test("初期表示で、地図に描かれたどの点も一覧パネルの外にある", async ({
+test("初期表示で、ヨーロッパから東の点は、どれも一覧パネルの外にある", async ({
   page,
 }) => {
   const series = loadCatalogSeries(exportRoot());
@@ -56,7 +59,9 @@ test("初期表示で、地図に描かれたどの点も一覧パネルの外�
   );
   const points = loci.features
     .filter((feature) => seriesIds.has(feature.properties.seriesId))
-    .map((feature) => feature.geometry.coordinates);
+    .map((feature) => feature.geometry.coordinates)
+    // アメリカの点が一覧パネルに隠れるのは、`DESKTOP_INITIAL_VIEW_STATE` が許す。
+    .filter(([longitude]) => longitude > AMERICAS_EAST_EDGE_LONGITUDE);
 
   expect(points.length).toBeGreaterThan(0);
   expect(panel?.right).toBeCloseTo(PANEL_RIGHT_EDGE_PX, 0);
@@ -64,7 +69,7 @@ test("初期表示で、地図に描かれたどの点も一覧パネルの外�
   for (const [longitude, latitude] of points) {
     const { x, y } = toScreenPoint(
       { longitude, latitude },
-      { ...INITIAL_VIEW_STATE, paddingLeft: PANEL_RIGHT_EDGE_PX },
+      { ...DESKTOP_INITIAL_VIEW_STATE, paddingLeft: PANEL_RIGHT_EDGE_PX },
       size,
     );
     const isInsidePanel =

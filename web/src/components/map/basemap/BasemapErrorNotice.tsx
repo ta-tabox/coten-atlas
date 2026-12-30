@@ -19,7 +19,7 @@ export default function BasemapErrorNotice({
   return (
     <div
       role="alert"
-      className="flex items-center gap-4 rounded-box border border-rule bg-paper py-3 pr-3 pl-5 font-body text-ink shadow-sm"
+      className="flex items-center gap-4 rounded-box border border-frame bg-paper py-3 pr-3 pl-5 font-body text-ink shadow-panel"
     >
       <p>地図を表示できませんでした。</p>
       <Button variant="primary" size="medium" onClick={onReload}>
