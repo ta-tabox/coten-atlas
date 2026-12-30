@@ -412,9 +412,9 @@ export default function EraSlider({
           {/* つまみは枠の外へはみ出すので、つまみ自身もトラックと同じポインタの操作を受ける。before 擬似要素は、つまみより広く押せる範囲を足す。 */}
           <div
             data-testid="era-slider-thumb"
-            // つまみがトラックの両端で枠の外へはみ出さないよう、中心を両端から幅の半分（0.4375rem）より内側に留める。
+            // つまみがトラックの両端で枠の外へはみ出さないよう、中心を両端から幅の半分より内側に留める。
             style={{
-              left: `clamp(0.4375rem, ${thumbPercent}%, calc(100% - 0.4375rem))`,
+              left: `clamp(var(--spacing-era-thumb) / 2, ${thumbPercent}%, 100% - var(--spacing-era-thumb) / 2)`,
             }}
             className="era-slider-thumb"
             data-visible={isThumbVisible ? "true" : undefined}

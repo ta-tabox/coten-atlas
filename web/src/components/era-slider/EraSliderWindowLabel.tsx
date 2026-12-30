@@ -25,7 +25,7 @@ export default function EraSliderWindowLabel({
       {/* スライダーの aria-valuetext が同じ範囲を読み上げるので、スクリーンリーダーには重ねて読ませない。 */}
       <p
         aria-hidden="true"
-        className="text-[0.8125rem] font-medium max-md:text-[0.875rem] whitespace-nowrap text-ink tabular-nums"
+        className="text-control font-medium whitespace-nowrap text-ink tabular-nums"
       >
         {years}
       </p>

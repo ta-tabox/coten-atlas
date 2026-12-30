@@ -35,7 +35,8 @@ export default function SiteHeader() {
       </div>
 
       <nav className="flex items-baseline gap-2 text-sm sm:gap-3">
-        {/* 文字の大きさのままでは指で押しにくいので、どちらのリンクも、押せる範囲を文字の外へ広げる。 */}
+        {/* 文字の大きさのままでは指で押しにくいので、どちらのリンクも、押せる範囲を文字の外へ広げる。
+            上下に押せる要素が無いので、`touch-area-y` より広く取る。 */}
         <ExternalTextLink
           href={OFFICIAL_SITE_URL}
           note="新しいタブで開く"
