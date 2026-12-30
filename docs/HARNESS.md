@@ -107,12 +107,12 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
   ボットが開く PR（配信フィードの同期の `sync/episodes` と、`main` から `develop` へ戻す PR）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
 - **`PR head branch`（`pr-head-branch.yml`）は `main` への PR でだけ走る**
   head のブランチを検査するジョブ `check-head-branch` は、`main` だけの必須の検査である
-- **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
+- **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` と、ラベル `claude-review` を付けたときにだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
   `claude-review` が正しさを見て、`claude-perspective-review` が下の表の観点ごとに 1 つずつ走る
   Actions の経路の進め方と出力は `.github/review-prompts/actions.md` が持ち、どの md も PR の base の版が読まれる
 - **再レビューが要るなら PR コメントで `@claude` を名指しする**（起動するのは `claude.yml` の側）
-  人間が `ready_for_review` か再オープンで掛け直す手もあるが、そちらは人間の操作である
+  人間が `ready_for_review`・再オープン・ラベル `claude-review` の付け直しで再実行する手もあるが、そちらは人間の操作である
 - **歴史の裏どり（`claude-history-review.yml`）は自動では走らない**
   `@historian` を含むコメントだけが起動する
 - **`Lint PR body`（`lint-pr-body.yml`）は PR を開いた回と本文を編集した回に走る**
@@ -133,7 +133,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 
 ### レビューを掛け直す
 
-自動レビューが走るのは PR を開いた回だけなので、指摘へ対応した後の再レビューは自分で起こす。
+自動レビューは push では走らないので、指摘へ対応した後の再レビューは自分で起こす。
 
 1. 指摘を読み、同意できるものを直す
    指摘は決定ではないので、同意できないものは直さず根拠を添えて返信する
