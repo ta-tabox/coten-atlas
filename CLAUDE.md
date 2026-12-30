@@ -2,7 +2,7 @@
 
 コテンラジオの各シリーズを世界地図×時系列にマッピングし、どの場所・どの時代の話か、どのシリーズと近接するかを一望できる Web アプリ。
 転職ポートフォリオ（coten-career と接続）として公開する。
-ポートフォリオとして見せられる品質に届くまで作り、その基準（完了条件の閾値）は `docs/ROADMAP.md` が持つ。
+ポートフォリオとして見せられる品質に届くまで作り、届いたかは人間が判定する。
 恒久運用を前提にした造りにしない。
 
 ## git
@@ -31,8 +31,10 @@
   担当は `claude`・`human` で、本文の 1 行目の「**担当**」と一致させ、両方が本体なら両方を付ける
   成果物の種類は `ui`・`lib`・`tooling`・`harness`・`design`・`documentation` で、`catalog/` の値だけを見直す issue は `history-review` で代える
   補助のラベル（`upstream`・`low-priority` など）は当たるときだけ足し、各ラベルの意味は `gh api repos/ta-tabox/coten-atlas/labels` の説明が持つ
-  着手の順序は `docs/ROADMAP.md` が持つので、順序を待つだけの issue に `blocked` を付けない
+  先に閉じる issue は本文の「前提」に書き、順序を待つだけの issue に `blocked` を付けない
   ラベルは起票の呼び出しで `-f 'labels[]=ui'` のように渡し、付け忘れた issue は `gh api repos/ta-tabox/coten-atlas/issues/<N>/labels -f 'labels[]=ui'` で足す
+- **1 issue = 1 セッション = 1 PR**
+  1 セッションに収まらない実装は、一つの issue で `pnpm check` が緑になる単位に、着手の前に割る
 - **戻せない操作（force push・履歴の書き換え・ブランチやタグの削除）・`gh pr merge`・`gh release` は、その都度人間に諾否を訊く**
   マージは main への push が本番デプロイや migration を起こしうるので、戻る操作に入れない
   例外は `main` と `develop` 以外の名前付きブランチへの `--force-with-lease` で、スタック型 PR の積み直しのために Claude が訊かずに行う
@@ -53,11 +55,12 @@ issue を閉じてよいかを判定する入口は `pnpm check` の一本だけ
 ## 文書の層（矛盾したら上位が勝つ）
 
 `docs/VISION.md`（なぜ。**未作成**、#41 が起こす）> `docs/ARCHITECTURE.md`（現況。理由を持たない）
-> `docs/HARNESS.md`（検証・実行環境）> `docs/ROADMAP.md`（順序・完了条件の閾値）。
+> `docs/HARNESS.md`（検証・実行環境）。
 決定と経緯は `docs/adr/`——1決定1レコード・**追記のみ**・覆すときは supersede
 （規約は同 `README.md`）。状態と作業単位は GitHub Issues。
+着手の順序と残りの作業の一覧はリポジトリの外で人間が管理し、文書に書かない。
 
-**申し送りの層は持たない**（理由は [ADR-20260901-retire-next-md（文書の層を四つに限る）](docs/adr/20260901-retire-next-md.md)）。
+**申し送りの層は持たない**（理由は [ADR-20261230-order-outside-repository（作業の順序をリポジトリに置かない）](docs/adr/20261230-order-outside-repository.md)）。
 続きは開いている issue の一覧から拾い、構造に関わる未決は `docs/ARCHITECTURE.md` §8 が引き取る。
 
 ## 規約の入口
