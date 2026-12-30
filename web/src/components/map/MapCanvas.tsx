@@ -45,6 +45,7 @@ import SiteHeader from "@/components/site-header/SiteHeader";
 import type { EraScale } from "@/lib/era/scale";
 import { getEraWindow, getLockedWindow } from "@/lib/era/window";
 import { formatTimeRange } from "@/lib/format";
+import { BASEMAP_COLORS } from "@/lib/map/basemap-colors";
 import {
   INITIAL_VIEW_STATE,
   MAP_WORKER_URL,
@@ -381,8 +382,13 @@ export default function MapCanvas({
       maxPitch={0}
       keyboard={isMapInteractive}
       workerUrl={MAP_WORKER_URL}
-      // MapLibreMap は container の `className` を受け取らないので、寸法だけは Tailwind のユーティリティでなく style で渡す。
-      style={{ width: "100%", height: "100dvh" }}
+      // MapLibreMap は container の `className` を受け取らないので、寸法と地の色は Tailwind のユーティリティでなく style で渡す。
+      // 縦に長い画面では地図の南北の端の外側が見えるので、海の色で塗って地図の続きに見せる。
+      style={{
+        width: "100%",
+        height: "100dvh",
+        backgroundColor: BASEMAP_COLORS.water,
+      }}
       interactiveLayerIds={[
         SERIES_UNDERLAY_LAYER.id,
         SELECTED_ABOVE_CLUSTER_LAYER_IDS.underlay,

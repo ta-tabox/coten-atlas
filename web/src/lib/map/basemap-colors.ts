@@ -1,5 +1,5 @@
 /**
- * ベースマップのスタイルの JSON から、水域・陸地・境界・道路・地名の文字の色を公開画面の配色へ揃えたスタイルを作る純関数と、その色の定数を置く。
+ * ベースマップのスタイルの JSON から、水域・陸地・氷・境界・道路・地名と海の名前の文字の色を公開画面の配色へ揃えたスタイルを作る純関数と、その色の定数を置く。
  * スタイルの取得は持たず、地図の部品が持つ。
  *
  * 取得したスタイルを描画の前に書き換える理由は `@/lib/map/basemap-labels` と同じである。
@@ -8,14 +8,19 @@
 
 /**
  * ベースマップの色の表で、値の唯一の持ち主である。
- * MapLibre の paint だけが読む値で、CSS は読まないので、`globals.css` にトークンを持たない。
+ * MapLibre の paint と、地図の外側の余白を塗る部品だけが読む値なので、`globals.css` にトークンを持たない。
+ *
+ * 陸地と水域がどちらも寒色だと、時代の絞り込みで薄くなった茶の点が水域や海岸線と見分けにくいので、陸地は暖色、水域は寒色にする。
+ * 陸地の値は古い地図の羊皮紙に似せた淡い黄みの色、水域の値は coten.co.jp が使う淡い青である。
  */
 export const BASEMAP_COLORS = {
-  land: "#f9f7f2",
-  water: "#dce6f2",
-  boundary: "#aeb9c7",
-  road: "#ece9e1",
+  land: "#f5eddb",
+  ice: "#faf6ec",
+  water: "#adcbf0",
+  boundary: "#b3a894",
+  road: "#e6dfcf",
   label: "#3b322c",
+  "water-label": "#33507f",
 } as const;
 
 type BasemapColorName = keyof typeof BASEMAP_COLORS;
@@ -28,6 +33,7 @@ type BasemapColorName = keyof typeof BASEMAP_COLORS;
  */
 const LAYER_IDS_BY_COLOR: Record<BasemapColorName, readonly string[]> = {
   land: ["background", "park", "landuse_residential", "landcover_wood"],
+  ice: ["landcover_ice_shelf", "landcover_glacier"],
   water: ["water", "waterway"],
   boundary: ["boundary_2", "boundary_3", "boundary_disputed"],
   label: [
@@ -41,6 +47,7 @@ const LAYER_IDS_BY_COLOR: Record<BasemapColorName, readonly string[]> = {
     "label_country_2",
     "label_country_1",
   ],
+  "water-label": ["water_name_point_label", "water_name_line_label"],
   road: [
     "tunnel_motorway_casing",
     "highway_path",
@@ -95,7 +102,7 @@ function toBasemapColorLayer<Layer extends StyleLayer>(layer: Layer): Layer {
 }
 
 /**
- * `style` の水域・陸地・境界・道路・地名のレイヤの色を `BASEMAP_COLORS` に置き換えた、新しいスタイルを返す。
+ * `style` の水域・陸地・氷・境界・道路・地名・海の名前のレイヤの色を `BASEMAP_COLORS` に置き換えた、新しいスタイルを返す。
  * `style` は書き換えない。
  *
  * `style.layers` が配列でなければ throw する。
