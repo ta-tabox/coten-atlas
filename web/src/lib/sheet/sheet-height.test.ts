@@ -21,8 +21,20 @@ function measuredWithContent(content: number | null): MeasuredSheetHeights {
 }
 
 describe("halfHeightPx", () => {
-  it("画面の高さの半分を返す", () => {
-    expect(halfHeightPx(800)).toBe(400);
+  it.each([
+    { name: "高い画面なら、画面の高さの半分", heightPx: 800, expected: 400 },
+    {
+      name: "半分が 24rem より低い画面なら、24rem",
+      heightPx: 664,
+      expected: 384,
+    },
+    {
+      name: "24rem が画面の高さの 6 割を超えるなら、6 割",
+      heightPx: 500,
+      expected: 300,
+    },
+  ])("$name を返す", ({ heightPx, expected }) => {
+    expect(halfHeightPx({ heightPx, rootFontSizePx: 16 })).toBe(expected);
   });
 });
 
@@ -82,12 +94,13 @@ describe("getSheetHeightStyle", () => {
   it.each([
     { stage: "collapsed", content: 500, expected: "40px" },
     { stage: "peek", content: 500, expected: "160px" },
-    { stage: "half", content: 500, expected: "50dvh" },
+    { stage: "half", content: 500, expected: "clamp(50dvh, 24rem, 60dvh)" },
     { stage: "expanded", content: null, expected: "calc(100dvh - 5.5rem)" },
     {
       stage: "expanded",
       content: 500,
-      expected: "clamp(50dvh, 500px, calc(100dvh - 5.5rem))",
+      expected:
+        "clamp(clamp(50dvh, 24rem, 60dvh), 500px, calc(100dvh - 5.5rem))",
     },
   ] as const)(
     "$stage の段で中身の高さが $content なら $expected を返す",

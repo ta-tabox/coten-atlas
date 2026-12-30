@@ -9,9 +9,15 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { getOnMapSeriesCards, hasRunningMotion } from "@scripts/e2e";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
+import { halfHeightPx } from "@/lib/sheet/sheet-height";
 
 /** シートの上端が、段の高さから外れてよい幅（px）。 */
 const TOP_TOLERANCE_PX = 16;
+
+/** `half` の段のシートの上端の位置（px）を、画面の高さ（px）から求めて返す。 */
+function getHalfSheetTop(heightPx: number): number {
+  return heightPx - halfHeightPx({ heightPx, rootFontSizePx: 16 });
+}
 
 /** 最も高く広げた `expanded` の段のシートの上端の位置（px）。 */
 const EXPANDED_SHEET_TOP_PX = 5.5 * 16;
@@ -486,7 +492,7 @@ test("peek の段で漏斗のボタンを押すとシートが half の段へ広
   });
 });
 
-test("取っ手を上へ動かすと一覧の項目が出て、シートの上端が画面の高さの半分の付近に来る", async ({
+test("取っ手を上へ動かすと一覧の項目が出て、シートの上端が half の段の高さの付近に来る", async ({
   page,
 }) => {
   await withSheetPage(page, async ({ size, sheet, listItem }) => {
@@ -497,7 +503,7 @@ test("取っ手を上へ動かすと一覧の項目が出て、シートの上�
     const listSheet = await getRect(sheet);
 
     expect(
-      Math.abs(listSheet.y - size.height / 2),
+      Math.abs(listSheet.y - getHalfSheetTop(size.height)),
       `シートの上端 ${listSheet.y}`,
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
   });
@@ -760,7 +766,7 @@ test("一覧から 1 件選ぶと、一覧のシートが隠れ、詳細のシ�
     const size = getViewport(page);
 
     expect(
-      Math.abs(detailRect.y - size.height / 2),
+      Math.abs(detailRect.y - getHalfSheetTop(size.height)),
       `詳細のシートの上端 ${detailRect.y}`,
     ).toBeLessThanOrEqual(TOP_TOLERANCE_PX);
   });

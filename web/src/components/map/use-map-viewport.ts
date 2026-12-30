@@ -14,6 +14,7 @@ import {
   HEADER_HEIGHT_PX,
   PANEL_RIGHT_EDGE_PX,
 } from "@/components/screen/panel-layout";
+import { readSheetViewport } from "@/components/sheet-height/measure-sheet";
 import { getDelayedEasing } from "@/lib/map/camera-easing";
 import { toNearestWorldCopy } from "@/lib/map/world-copy";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
@@ -135,7 +136,7 @@ export function useMapViewport({
       isDesktop,
       isPanelOpen,
       isDetailCardOpen: true,
-      sheetTargetHeightPx: halfHeightPx(window.innerHeight),
+      sheetTargetHeightPx: halfHeightPx(readSheetViewport()),
     });
 
     const currentCenter = map.getCenter();

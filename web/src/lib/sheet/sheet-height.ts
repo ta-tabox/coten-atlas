@@ -5,8 +5,13 @@
 
 import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
 
-/** `half` の段のシートの高さが、画面の高さ（`dvh`）に占める割合。 */
-const SHEET_HALF_RATIO = 0.5;
+/**
+ * `half` の段のシートの高さ。
+ * 画面の高さ（`dvh`）の `minRatio` 倍にし、`contentRem` より低くなる画面では、`maxRatio` 倍を超えない範囲で `contentRem` まで高くする。
+ *
+ * `contentRem` は、幅 390px の画面で、era スライダーと、開いたタグの列のすべての行が収まる高さである。
+ */
+const SHEET_HALF = { minRatio: 0.5, contentRem: 24, maxRatio: 0.6 } as const;
 
 /**
  * `expanded` の段で、画面の上端に残す高さ（rem）。
@@ -30,9 +35,18 @@ export type MeasuredSheetHeights = {
   content: number | null;
 };
 
-/** `half` の段のシートの高さ（px）を、画面の高さ（`viewportHeight`、px）から求めて返す。 */
-export function halfHeightPx(viewportHeight: number): number {
-  return viewportHeight * SHEET_HALF_RATIO;
+/** `half` の段のシートの高さ（px）を、画面の大きさから求めて返す。 */
+export function halfHeightPx({
+  heightPx,
+  rootFontSizePx,
+}: SheetViewport): number {
+  return Math.max(
+    heightPx * SHEET_HALF.minRatio,
+    Math.min(
+      SHEET_HALF.contentRem * rootFontSizePx,
+      heightPx * SHEET_HALF.maxRatio,
+    ),
+  );
 }
 
 /**
@@ -67,7 +81,7 @@ export function getSheetHeightPx(
   viewport: SheetViewport,
 ): number {
   if (stage === SHEET_STAGE.half) {
-    return halfHeightPx(viewport.heightPx);
+    return halfHeightPx(viewport);
   }
 
   if (stage === SHEET_STAGE.expanded) {
@@ -75,17 +89,14 @@ export function getSheetHeightPx(
 
     return measured.content === null
       ? maxPx
-      : Math.max(
-          halfHeightPx(viewport.heightPx),
-          Math.min(measured.content, maxPx),
-        );
+      : Math.max(halfHeightPx(viewport), Math.min(measured.content, maxPx));
   }
 
   return stage === SHEET_STAGE.peek ? measured.peek : measured.collapsed;
 }
 
 /** `half` の段のシートの `height` に渡す値。 */
-const HALF_HEIGHT_STYLE = `${SHEET_HALF_RATIO * 100}dvh`;
+const HALF_HEIGHT_STYLE = `clamp(${SHEET_HALF.minRatio * 100}dvh, ${SHEET_HALF.contentRem}rem, ${SHEET_HALF.maxRatio * 100}dvh)`;
 
 /** `expanded` の段のシートの `height` に渡す、最も高い値。 */
 const MAX_EXPANDED_HEIGHT_STYLE = `calc(100dvh - ${SHEET_EXPANDED_TOP_REM}rem)`;
