@@ -39,10 +39,10 @@ export default function TagFilterClearButton({
       <PressRippleButton
         as={Button}
         variant="tertiary"
-        size="small"
+        size="compact"
         onPress={onClear}
       >
-        <CloseIcon className="size-3.5" />
+        <CloseIcon className="size-4" />
         絞り込みを解除
       </PressRippleButton>
     </div>

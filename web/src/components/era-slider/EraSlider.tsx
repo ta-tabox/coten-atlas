@@ -297,10 +297,10 @@ export default function EraSlider({
       </label>
 
       {/* 選択の有無で並ぶものが替わっても行の高さが変わらないよう、高さの下限を `Button` の `small`・`icon` の高さに合わせる。 */}
-      <div className="mb-2 flex min-h-7.5 items-center justify-between gap-2">
+      <div className="mb-1 flex min-h-control items-center justify-between gap-2">
         {selectionHeading ?? <EraSliderWindowLabel years={windowYears} />}
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           {selectionAction}
 
           <EraSliderIconButton
@@ -309,9 +309,9 @@ export default function EraSlider({
             onClick={toggleZoom}
             icon={
               isZoomed ? (
-                <ZoomOutIcon className="size-3.5" />
+                <ZoomOutIcon className="size-control-icon" />
               ) : (
-                <ZoomInIcon className="size-3.5" />
+                <ZoomInIcon className="size-control-icon" />
               )
             }
           />
@@ -330,7 +330,7 @@ export default function EraSlider({
             isShown={isZoomed}
             isDisabled={viewMin <= 0}
             edge="start"
-            icon={<ChevronsLeftIcon className="size-3" />}
+            icon={<ChevronsLeftIcon className="size-4" />}
             onClick={() =>
               setViewMin(panViewMinBy(viewMin, -getPanStep(eraCount), zoomSpan))
             }
@@ -398,7 +398,7 @@ export default function EraSlider({
             isShown={isZoomed}
             isDisabled={viewMin >= 1 - zoomSpan}
             edge="end"
-            icon={<ChevronsRightIcon className="size-3" />}
+            icon={<ChevronsRightIcon className="size-4" />}
             onClick={() =>
               setViewMin(panViewMinBy(viewMin, getPanStep(eraCount), zoomSpan))
             }
@@ -407,14 +407,14 @@ export default function EraSlider({
 
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute top-0 z-20 h-11.5 transition-[left,right] duration-200 ease-out-expo ${isZoomed ? "inset-x-6" : "inset-x-0"}`}
+          className={`pointer-events-none absolute top-0 z-20 h-11.5 transition-[left,right] duration-200 ease-out-expo ${isZoomed ? "inset-x-era-pan" : "inset-x-0"}`}
         >
           {/* つまみは枠の外へはみ出すので、つまみ自身もトラックと同じポインタの操作を受ける。before 擬似要素は、つまみより広く押せる範囲を足す。 */}
           <div
             data-testid="era-slider-thumb"
-            // つまみがトラックの両端で枠の外へはみ出さないよう、中心を両端から幅の半分（0.3125rem）より内側に留める。
+            // つまみがトラックの両端で枠の外へはみ出さないよう、中心を両端から幅の半分（0.4375rem）より内側に留める。
             style={{
-              left: `clamp(0.3125rem, ${thumbPercent}%, calc(100% - 0.3125rem))`,
+              left: `clamp(0.4375rem, ${thumbPercent}%, calc(100% - 0.4375rem))`,
             }}
             className="era-slider-thumb"
             data-visible={isThumbVisible ? "true" : undefined}
@@ -425,7 +425,7 @@ export default function EraSlider({
         {/* 境目の年は era 名のセルと同じ区間を別の形で示すだけなので、スクリーンリーダーには読ませない。 */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute bottom-0 h-3 text-[0.5625rem] font-medium text-ink-muted/70 tabular-nums transition-[left,right] duration-200 ease-out-expo ${isZoomed ? "inset-x-6" : "inset-x-0"}`}
+          className={`pointer-events-none absolute bottom-0 h-3 text-[0.5625rem] font-medium text-ink-muted/70 tabular-nums transition-[left,right] duration-200 ease-out-expo ${isZoomed ? "inset-x-era-pan" : "inset-x-0"}`}
         >
           {boundaryLabels.map(({ key, text, leftPercent }) => (
             <span

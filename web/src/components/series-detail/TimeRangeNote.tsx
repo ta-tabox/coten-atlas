@@ -112,7 +112,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
       <PressRippleButton
         as={Button}
         variant="tertiary"
-        size={isUncertain ? "small" : "icon"}
+        size={isUncertain ? "compact" : "icon"}
         popoverTarget={noteId}
         aria-expanded={isOpen}
         aria-label={isUncertain ? undefined : "年代の説明"}
@@ -121,7 +121,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
       >
         {isUncertain && "諸説あり"}
         <span ref={iconRef}>
-          <InfoIcon className="size-3.5" />
+          <InfoIcon className="size-4" />
         </span>
       </PressRippleButton>
       <span

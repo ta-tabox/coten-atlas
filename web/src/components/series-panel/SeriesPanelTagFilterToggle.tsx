@@ -42,7 +42,7 @@ export default function SeriesPanelTagFilterToggle({
   return (
     <PressRippleButton
       as={Button}
-      size={isCompact ? "icon" : "small"}
+      size={isCompact ? "icon" : "compact"}
       isActive={isOpen}
       data-tag-filter-toggle={isCompact ? "compact" : "text"}
       aria-expanded={isOpen}
@@ -51,7 +51,7 @@ export default function SeriesPanelTagFilterToggle({
     >
       {/* 点の有無でボタンの幅と山形の位置が変わらないよう、点は幅を取らずにアイコンの角へ重ねる。 */}
       <span className="relative flex-none">
-        <FilterIcon className="size-3.5" />
+        <FilterIcon className={isCompact ? "size-control-icon" : "size-4"} />
         {/* 消えるときも縮む動きを見せるため、隠している間も描いたままにする。 */}
         <span
           aria-hidden="true"

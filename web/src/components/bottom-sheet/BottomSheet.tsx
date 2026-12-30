@@ -209,7 +209,9 @@ export default function BottomSheet({
         className="ml-auto min-w-0 shrink animate-panel-in tabular-nums motion-reduce:animate-none"
       >
         <HistoryIcon className="size-3.5 flex-none" />
-        <span className="truncate">{eraSlider.windowLabel}</span>
+        <span className="truncate text-[0.8125rem]">
+          {eraSlider.windowLabel}
+        </span>
       </Button>
     );
 
@@ -261,7 +263,7 @@ export default function BottomSheet({
         <div
           ref={headingRowRef}
           inert={stage === SHEET_STAGE.collapsed}
-          className="flex min-h-9.5 flex-none items-center justify-between gap-1.5 px-frame-inset pb-2"
+          className="flex min-h-[calc(var(--spacing-control)+--spacing(1))] flex-none items-center justify-between gap-1 px-frame-inset pb-1"
         >
           {modeSwitch}
           {!isHalfOrExpandedStage && lowStageAction && (

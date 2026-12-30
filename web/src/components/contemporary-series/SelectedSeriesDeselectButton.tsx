@@ -34,9 +34,9 @@ export default function SelectedSeriesDeselectButton({
       {/* カードの地が赤いので、× の地はグレーでなく同じ赤を濃くした色にする。 */}
       <span
         data-deselect-mark
-        className="flex size-7.5 flex-none items-center justify-center rounded-full transition-colors duration-200 group-hover:bg-selected/10 group-active:bg-selected/18 group-active:duration-0 motion-reduce:transition-none"
+        className="flex size-8 flex-none items-center justify-center rounded-full transition-colors duration-200 group-hover:bg-selected/10 group-active:bg-selected/18 group-active:duration-0 motion-reduce:transition-none"
       >
-        <CloseIcon className="size-4" />
+        <CloseIcon className="size-control-icon" />
       </span>
     </PressRippleButton>
   );

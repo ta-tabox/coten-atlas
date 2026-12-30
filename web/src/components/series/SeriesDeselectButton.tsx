@@ -28,7 +28,7 @@ export default function SeriesDeselectButton({
       aria-label="選択を解除"
       onPress={onDeselect}
     >
-      <CloseIcon className="size-4" />
+      <CloseIcon className="size-control-icon" />
     </PressRippleButton>
   );
 }

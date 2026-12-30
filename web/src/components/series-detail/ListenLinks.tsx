@@ -55,7 +55,7 @@ export default function ListenLinks({
               <NewTabLink
                 href={url}
                 // 動きを減らす設定では波が出ないので、押してから `PRESSED_MS` の間は地の色を出す。
-                className="group flex size-10 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:data-pressed:bg-action-fill/20"
+                className="group flex size-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:data-pressed:bg-action-fill/20"
               >
                 <Icon className="size-8" />
                 {/* 配信基盤の規定がマークの改変を禁じるので、矢印はマークに重ねず、マークの外の右上の隅に置く。 */}

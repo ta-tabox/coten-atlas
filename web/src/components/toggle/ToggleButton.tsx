@@ -8,9 +8,12 @@ export type ToggleVariant = "small" | "medium" | "wide";
 
 /** 種類ごとの、ボタンの高さ・角・文字。 */
 const VARIANT_CLASS_NAMES: Record<ToggleVariant, string> = {
-  small: "h-6 rounded-full px-2.5 text-[0.75rem] aria-pressed:font-bold",
-  medium: "h-6.5 rounded-full px-2 text-[0.8125rem] font-medium",
-  wide: "min-h-8 rounded-control-inner px-1 text-[0.8125rem] font-medium",
+  small:
+    "h-6.5 rounded-full px-3 text-[0.8125rem] touch-area-y aria-pressed:font-bold max-md:h-8",
+  // 枠の余白（上下に 1px ずつ）を足すと、同じ行に並ぶ `Button` と同じ高さになる。
+  medium:
+    "h-[calc(var(--spacing-control)-2px)] rounded-full px-1.75 text-control font-medium",
+  wide: "min-h-9 rounded-control-inner px-1 text-control font-medium",
 };
 
 type ToggleButtonProps = {
@@ -46,7 +49,7 @@ export default function ToggleButton({
           onPress();
         }
       }}
-      className={`flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${VARIANT_CLASS_NAMES[variant]} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
+      className={`relative flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${VARIANT_CLASS_NAMES[variant]} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
       {count !== null && (

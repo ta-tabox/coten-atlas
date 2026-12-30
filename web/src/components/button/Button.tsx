@@ -23,14 +23,18 @@ const COLOR_CLASS_NAMES = {
 
 /** 大きさごとの、高さと横の余白と文字の大きさ。 */
 const SIZE_CLASS_NAMES = {
-  small: "h-7.5 px-2.5 text-[0.75rem]",
-  medium: "h-9 px-4 text-[0.875rem]",
-  icon: "size-7.5",
-  iconLarge: "size-10",
+  compact: "relative h-9 px-3 text-[0.8125rem] touch-area-y",
+  small: "h-control px-2.5 text-control",
+  medium: "h-10 px-4 text-[0.875rem]",
+  icon: "size-control",
+  iconLarge: "size-12",
 } as const;
 
 type ButtonBaseProps = Omit<ComponentProps<"button">, "type"> & {
-  /** `icon` と `iconLarge` は、文字を出さずにアイコンだけを入れる円で、`icon` は `small` と同じ高さ、`iconLarge` は `medium` より高い。 */
+  /**
+   * `icon` と `iconLarge` は、文字を出さずにアイコンだけを入れる円で、`icon` は `small` と同じ高さ、`iconLarge` は `medium` より高い。
+   * `compact` は、スマホの幅で `small` より低くし、押せる範囲だけを広げる。
+   */
   size: keyof typeof SIZE_CLASS_NAMES;
   /**
    * 1 枚の枠の中にほかのボタンと並べるとき true にし、角の丸みと影を付けない。

@@ -133,6 +133,15 @@
   --spacing-header: 3.5rem;
   /* 一覧パネル・詳細カード・一覧と詳細のシートの、枠から中身までの左右の余白。 */
   --spacing-frame-inset: 1rem;
+  /* 主なボタンの高さと、アイコンだけのボタンの中のアイコンの大きさ。
+     スマホの幅では、指で押しやすい大きさ（44px）に広げる。 */
+  --spacing-control: 2.25rem;
+  --spacing-control-icon: 1.125rem;
+  /* 拡大した era スライダーの、両端のボタンの幅。 */
+  --spacing-era-pan: 1.75rem;
+
+  /* 主なボタンの文字。 */
+  --text-control: 0.8125rem;
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
@@ -261,6 +270,28 @@
         )
         scale(0);
       opacity: 0;
+    }
+  }
+}
+
+@media (width < 48rem) {
+  :root {
+    --spacing-control: 2.75rem;
+    --spacing-control-icon: 1.375rem;
+    --spacing-era-pan: 2.5rem;
+    --text-control: 0.875rem;
+  }
+}
+
+/* `touch-area-y` は、スマホの幅で、見た目を変えずに押せる範囲を上下へ 5px ずつ広げる。
+   一覧を狭めないよう 44px より低くするボタンに当て、当てる要素には `relative` も付ける。
+   波を切り取る `overflow-hidden` を同じ要素に付けると、広げた範囲も切れる。 */
+@utility touch-area-y {
+  @media (width < 48rem) {
+    &::before {
+      position: absolute;
+      inset: -0.3125rem 0;
+      content: "";
     }
   }
 }

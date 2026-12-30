@@ -34,13 +34,18 @@ export default function SiteHeader() {
         </p>
       </div>
 
-      <nav className="flex items-baseline gap-2 text-xs sm:gap-3 sm:text-sm">
-        <ExternalTextLink href={OFFICIAL_SITE_URL} note="新しいタブで開く">
+      <nav className="flex items-baseline gap-2 text-sm sm:gap-3">
+        {/* 文字の大きさのままでは指で押しにくいので、どちらのリンクも、押せる範囲を文字の外へ広げる。 */}
+        <ExternalTextLink
+          href={OFFICIAL_SITE_URL}
+          note="新しいタブで開く"
+          className="before:absolute before:-inset-y-3 before:inset-x-0"
+        >
           Official
         </ExternalTextLink>
         <Link
           href="/about"
-          className="muted-link inline-flex items-center gap-1 whitespace-nowrap"
+          className="muted-link relative inline-flex items-center gap-1 whitespace-nowrap before:absolute before:-inset-x-1 before:-inset-y-3"
         >
           About
         </Link>
