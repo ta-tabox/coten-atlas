@@ -193,7 +193,7 @@ catalog/
 `series.json` の例の `2` はスパルタ、`7` は世界三大宗教の、フィードでの `itunes:season` の値である。
 
 - **1 シリーズ = `season` の 1 値**
-  `ROADMAP.md` の完了判定がシリーズ数を数えるので、複数の season を 1 件へ束ねない
+  複数の season を 1 件へ束ねず、フィードで番外編を除く回が持つ season の値を、`COTEN RADIOショート` の回も含めてすべて `series.json` に載せる
 - エピソードとシリーズの割当キーは `season` で、エピソードの `season` は `season-corrections.json`・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に最初に決まった値である（理由は [ADR-20260915-season-assignment-precedence（season の決め方の順序）](adr/20260915-season-assignment-precedence.md)）
   シリーズもエピソードも `season` を持ち、シリーズでは必須、エピソードでは決まらない回があるので nullable
 - `season-corrections.json` には、題名と `itunes:season` から正しい season が決まらない回と、題名の `NN` と `itunes:season` の食い違いを確かめた回を書く

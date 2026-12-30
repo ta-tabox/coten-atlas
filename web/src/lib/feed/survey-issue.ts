@@ -62,7 +62,7 @@ function formatBody({
 ## 目的
 
 配信フィードに現れた season ${season} のシリーズを \`catalog/series.json\` へ載せる。
-\`docs/ROADMAP.md\` の完了条件の閾値の 1 番目は、判定する時点のフィードで数えた全シリーズが \`series.json\` に在ることなので、この season を載せて閾値を満たし直す。
+\`docs/ARCHITECTURE.md\` §3 は、フィードの season をすべて \`series.json\` に載せると決めているので、season ${season} を載せて揃え直す。
 
 ## 事実（起票した時点の配信フィード）
 
