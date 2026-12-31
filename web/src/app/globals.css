@@ -78,6 +78,9 @@
   --color-window: var(--palette-blue);
   /* ページや外部サイトへ移る文字のリンク。 */
   --color-link: var(--palette-blue);
+  /* 本文の中の、下線付きのリンク。
+     `--color-link` は白い地とのコントラスト比が 4.5:1 に届かず、本文の大きさの文字には薄い。 */
+  --color-link-body: #3f689a;
   /* 次の 4 色は地図の円と輪の色でもあり、`@/lib/map/layers/shared` の `MAP_COLORS` が同じ値を持つので、値を変えるときは両方を直す。 */
   --color-dot: #8c4a32;
   --color-dot-mid: #a8705a;

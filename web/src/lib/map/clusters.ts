@@ -7,7 +7,7 @@
  */
 
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { WORLD_SIZE_AT_ZOOM_0_PX } from "@/lib/map/map-zoom";
+import { toWorldPx } from "@/lib/map/mercator";
 
 /**
  * 事物をクラスターにまとめる、中心間の距離（px）。
@@ -29,20 +29,6 @@ export type LocusCluster = {
   locusIds: string[];
   seriesIds: string[];
 };
-
-/** 経度と緯度を、ズーム `zoom` の Web メルカトルの画面上の位置（px）へ直す。 */
-function toWorldPx(
-  [longitude, latitude]: readonly [number, number],
-  zoom: number,
-): { x: number; y: number } {
-  const worldSize = WORLD_SIZE_AT_ZOOM_0_PX * 2 ** zoom;
-  const sin = Math.sin((latitude * Math.PI) / 180);
-
-  return {
-    x: ((longitude + 180) / 360) * worldSize,
-    y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * worldSize,
-  };
-}
 
 /**
  * `loci` のうち `shownLocusIds` の事物を、ズーム `zoom` の画面上で、先に並んだ事物から中心間が `CLUSTER_DISTANCE_PX` 以内の事物をまとめ、2 件以上のまとまりだけをクラスターにして返す。
