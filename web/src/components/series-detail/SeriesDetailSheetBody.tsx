@@ -234,7 +234,7 @@ export default function SeriesDetailSheetBody({
   return (
     <>
       <div className="flex items-start gap-3 px-frame-inset">
-        <h2 className="grow font-heading text-[1.2rem] font-bold text-heading">
+        <h2 className="grow pt-1 font-heading text-[1.2rem] font-bold text-heading">
           {series.title}
         </h2>
         <SeriesDeselectButton onDeselect={onDeselect} />
@@ -268,7 +268,7 @@ export default function SeriesDetailSheetBody({
         <section
           ref={sectionRef}
           aria-label={selected.label}
-          className="[--sticky-top:2.5rem] in-data-sheet-content-overflow:min-h-full"
+          className="[--sticky-top:2.75rem] in-data-sheet-content-overflow:min-h-full"
         >
           {/* 同じ時代の年表は、自分の見出しをタブの行の下に留め、隠れる行を薄くするので、ぼかしを重ねない。 */}
           <StickyHeader hasEdge={selected.id !== "contemporary"}>

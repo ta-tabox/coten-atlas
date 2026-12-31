@@ -62,14 +62,8 @@ export default function NewTabLink({
       }}
     >
       {children}
-      {/* 中身の外へはみ出す矢印を切らないよう、波はリンクでなく専用の要素で切り取る。 */}
       {isPressed && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
-        >
-          <PressRipple origin={origin} onEnd={clearRipple} />
-        </span>
+        <PressRipple origin={origin} onEnd={clearRipple} isBehindContent />
       )}
     </a>
   );

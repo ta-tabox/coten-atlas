@@ -14,15 +14,15 @@ const VARIANT_CLASS_NAMES: Record<
   { frame: string; background: string }
 > = {
   small: {
-    frame: "w-fit grid-cols-[auto_auto] p-0.5",
+    frame: "w-fit grid-cols-[auto_auto] rounded-full p-0.5",
     background: "rounded-full",
   },
   medium: {
-    frame: "w-fit grid-cols-[auto_auto] p-px",
+    frame: "w-fit grid-cols-[auto_auto] rounded-full p-px",
     background: "rounded-full",
   },
   wide: {
-    frame: "grid-cols-2 gap-0.5 border border-rule p-0.75",
+    frame: "grid-cols-2 gap-0.5 rounded-control border border-rule p-0.75",
     background: "rounded-control-inner",
   },
 };
@@ -53,9 +53,7 @@ export default function Toggle({
   const { frame, background } = VARIANT_CLASS_NAMES[variant];
 
   return (
-    <div
-      className={`relative isolate grid rounded-control bg-fill font-body ${frame}`}
-    >
+    <div className={`relative isolate grid bg-fill font-body ${frame}`}>
       <ToggleBackground
         isSecondSelected={isSecondSelected}
         className={background}

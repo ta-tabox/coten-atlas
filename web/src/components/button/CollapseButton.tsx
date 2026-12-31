@@ -45,7 +45,7 @@ export default function CollapseButton({
       aria-expanded={isExpanded}
       data-collapse-direction={direction}
     >
-      <Icon className="size-5" />
+      <Icon />
     </Button>
   );
 }
