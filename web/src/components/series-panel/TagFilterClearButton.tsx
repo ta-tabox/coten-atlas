@@ -42,7 +42,7 @@ export default function TagFilterClearButton({
         size="small"
         onPress={onClear}
       >
-        <CloseIcon className="size-3.5" />
+        <CloseIcon />
         絞り込みを解除
       </PressRippleButton>
     </div>

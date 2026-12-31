@@ -84,7 +84,7 @@ export default function MapZoomControls({ viewPadding }: MapZoomControlsProps) {
         size="icon"
         isGrouped
         label="拡大"
-        icon={<PlusIcon className="size-4.5" />}
+        icon={<PlusIcon />}
         isDisabled={!isZoomInEnabled}
         onPress={(event) => zoomBy(1, event)}
       />
@@ -93,7 +93,7 @@ export default function MapZoomControls({ viewPadding }: MapZoomControlsProps) {
         size="icon"
         isGrouped
         label="縮小"
-        icon={<MinusIcon className="size-4.5" />}
+        icon={<MinusIcon />}
         isDisabled={!isZoomOutEnabled}
         onPress={(event) => zoomBy(-1, event)}
       />

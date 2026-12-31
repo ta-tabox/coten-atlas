@@ -7,7 +7,7 @@
  * 配信元が XML の要素名や属性名を変えたら直すのは `parse.ts`、こちらが変わるのは値の規則が変わったときである。
  *
  * 正規化を二つ引き受ける。
- * `guid` は先頭に空白を持つ回が 5 件あるので trim する（trim しないと同じ回が毎回「新規」に見える）。
+ * `guid` は先頭に空白を持つ回があるので trim する（trim しないと同じ回が毎回「新規」に見える）。
  * `pubDate` は RFC 822 の GMT で来るので ISO 8601 へ直す。
  *
  * 入口は parseFeedItem。
@@ -92,7 +92,7 @@ const optionalDurationSecSchema = z
 /**
  * `parse.ts` が全欄を文字列か欠落へ正規化したフィードの 1 件を、型と制約の付いたエピソード 1 件（`FeedItem`）へ変える zod スキーマ。
  *
- * `season` は `itunes:season` で、752 件中 176 件（番外編・特別編・告知）が持たない。
+ * `season` は `itunes:season` で、番外編・特別編・告知の回は持たない。
  * `episodeNumber` と `durationSec` は読む画面が無いので episodes.json へ保存しない。
  */
 export const feedItemSchema = z.object({

@@ -51,7 +51,7 @@ export default function SeriesPanelTagFilterToggle({
     >
       {/* 点の有無でボタンの幅と山形の位置が変わらないよう、点は幅を取らずにアイコンの角へ重ねる。 */}
       <span className="relative flex-none">
-        <FilterIcon className="size-3.5" />
+        <FilterIcon />
         {/* 消えるときも縮む動きを見せるため、隠している間も描いたままにする。 */}
         <span
           aria-hidden="true"
@@ -63,7 +63,7 @@ export default function SeriesPanelTagFilterToggle({
       <span className={isCompact ? "sr-only" : ""}>タグで絞り込む</span>
       {isFiltering && <span className="sr-only">（絞り込み中）</span>}
       {!isCompact && (
-        <ChevronDownIcon className="size-4 transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+        <ChevronDownIcon className="transition-transform duration-200 ease-tap group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       )}
     </PressRippleButton>
   );

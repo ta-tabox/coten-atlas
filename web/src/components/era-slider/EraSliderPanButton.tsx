@@ -29,7 +29,8 @@ export default function EraSliderPanButton({
   icon,
   onClick,
 }: EraSliderPanButtonProps) {
-  const shownClass = edge === "start" ? "w-6 border-r" : "w-6 border-l";
+  const shownClass =
+    edge === "start" ? "w-era-pan border-r" : "w-era-pan border-l";
 
   return (
     <button

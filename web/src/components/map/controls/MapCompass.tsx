@@ -26,12 +26,7 @@ export default function MapCompass() {
       <MapControlButton
         size="iconLarge"
         label="北を上に戻す"
-        icon={
-          <CompassIcon
-            className="size-6"
-            style={{ transform: `rotate(${-bearing}deg)` }}
-          />
-        }
+        icon={<CompassIcon style={{ transform: `rotate(${-bearing}deg)` }} />}
         onPress={(event) =>
           map?.resetNorth(
             { duration: CONTROL_DURATION_MS },

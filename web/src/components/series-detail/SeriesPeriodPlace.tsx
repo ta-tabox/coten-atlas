@@ -36,8 +36,8 @@ export default function SeriesPeriodPlace({
   return (
     <div className="mt-1 text-[0.85rem] text-ink-muted">
       {series.timeRange !== TIME_RANGE_UNTIMED && (
-        // 注釈のボタンの有無でシートの最も低い段の高さが変わらないよう、ボタンの高さの分を常に空ける。
-        <p className="flex min-h-7.5 items-center">
+        // 注釈のボタンの有無でシートの最も低い段の高さが変わらないよう、行の高さを決め、行より高いボタンは上下へはみ出させる。
+        <p className="flex h-7.5 items-center">
           <SeriesPeriod
             timeRange={series.timeRange}
             approximateYears={series.approximateYears ?? []}

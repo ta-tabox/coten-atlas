@@ -8,9 +8,12 @@ export type ToggleVariant = "small" | "medium" | "wide";
 
 /** 種類ごとの、ボタンの高さ・角・文字。 */
 const VARIANT_CLASS_NAMES: Record<ToggleVariant, string> = {
-  small: "h-6 rounded-full px-2.5 text-[0.75rem] aria-pressed:font-bold",
-  medium: "h-6.5 rounded-full px-2 text-[0.8125rem] font-medium",
-  wide: "min-h-8 rounded-control-inner px-1 text-[0.8125rem] font-medium",
+  // 広い画面では、`Toggle` の `frame` の余白を足した高さを、`SeriesPanelTagFilter` のタグのボタンの高さに揃える。
+  small:
+    "h-6.5 rounded-full px-3 text-[0.8125rem] touch-area aria-pressed:font-bold max-md:h-8",
+  // 右端のボタンが出入りしても行の高さが変わらないよう、`Toggle` の `frame` の余白を足した高さを、同じ行に並ぶ `Button` の高さに揃える。
+  medium: "h-8.5 rounded-full px-1.75 text-[0.875rem] font-medium",
+  wide: "min-h-9 rounded-control-inner px-1 text-[0.8125rem] font-medium",
 };
 
 type ToggleButtonProps = {
@@ -46,7 +49,7 @@ export default function ToggleButton({
           onPress();
         }
       }}
-      className={`flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${VARIANT_CLASS_NAMES[variant]} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
+      className={`relative flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${VARIANT_CLASS_NAMES[variant]} ${isSelected ? "text-heading" : "text-ink-muted hover:text-ink"}`}
     >
       {label}
       {count !== null && (

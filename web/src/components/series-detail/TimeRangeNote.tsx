@@ -121,7 +121,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
       >
         {isUncertain && "諸説あり"}
         <span ref={iconRef}>
-          <InfoIcon className="size-3.5" />
+          <InfoIcon />
         </span>
       </PressRippleButton>
       <span
@@ -140,6 +140,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
           </span>
           {/*
             押せる範囲を `after` で吹き出しの全体へ広げ、どこを押しても閉じ、どこにマウスを載せても閉じるボタンをホバーの状態にする。
+            `after` の基準を吹き出しにするため、`Button` の `relative` を打ち消す。
             吹き出しは DOM ではシートの中にあるので、押下を止めないと、後ろのシートがタップかドラッグとして受けて動く。
           */}
           <Button
@@ -149,9 +150,9 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
             aria-label="注釈を閉じる"
             onPointerDown={(event) => event.stopPropagation()}
             onBlur={closeOnFocusLeave}
-            className="-mt-1 -mr-2 after:absolute after:inset-0 after:rounded-box"
+            className="static! -mt-1 -mr-2 after:absolute after:inset-0 after:rounded-box"
           >
-            <CloseIcon className="size-3.5" />
+            <CloseIcon />
           </Button>
         </span>
         {/* 矢印の大きさを変えるときは、`ARROW_GAP_PX` と、下の `left` の計算に使う矢印の半幅も合わせる。 */}

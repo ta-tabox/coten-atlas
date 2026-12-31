@@ -1,0 +1,26 @@
+# Dependabot が開く PR の種類を決める。
+# target-branch を書くと、同じ package-ecosystem の設定が脆弱性を直す PR に効かなくなるので、書かない。
+# 書かなければ、どの PR も既定のブランチ（develop）へ向く。
+
+version: 2
+updates:
+  # 脆弱性を直す PR だけを受ける。
+  # open-pull-requests-limit の 0 は版の更新の PR だけを止め、脆弱性を直す PR には効かない。
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
+
+  # SHA で固定した Actions は、更新の PR を受けないと古い版のまま残る。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore

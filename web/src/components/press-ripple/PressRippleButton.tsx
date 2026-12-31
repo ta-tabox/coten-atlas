@@ -53,7 +53,7 @@ export default function PressRippleButton<
       {...buttonProps}
       onClick={press}
       data-rippling={origin !== null || undefined}
-      className={`relative overflow-hidden ${className}`}
+      className={`relative ${className}`}
     >
       {children}
       <PressRipple origin={origin} onEnd={clearRipple} />

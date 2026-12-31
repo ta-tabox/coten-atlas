@@ -3,7 +3,7 @@
  * ファイル単体の検査は各スキーマが持つが、参照の指す先や区間の重なりは両方のファイルを並べないと見えない。
  *
  * 検査はどれも「データは在るのに、壊れ方が画面にもエラーにも出ず気付けない」形を失敗にする。
- * - episodes → series（brokenSeriesReferences）: `seriesId` が実在するシリーズを指し、その `season` とも一致すること。
+ * - episodes → series（brokenSeriesReferences）: `seriesId` が実在するシリーズを指し、回の `season` がそのシリーズの `season` と一致すること（season の無いシリーズの回は null）。
  *   series 側の `id` は人手で変わりうるので、変えた後に同期を回し忘れると episodes 側の参照だけが古いまま残る
  * - series → loci（brokenAnchors）: `anchor` の宣言が現物と合うこと。
  *   指す先を欠いた代表点も、事物を持ってしまった位置なしも、地図には「その点が無い」としか出ない
@@ -36,7 +36,9 @@ export function brokenSeriesReferences(
   episodes: EpisodeCollection,
   series: SeriesList,
 ): string[] {
-  const seasonsById = new Map(series.map(({ id, season }) => [id, season]));
+  const seasonsById = new Map(
+    series.map(({ id, season }) => [id, season ?? null]),
+  );
 
   const problems: string[] = [];
 
