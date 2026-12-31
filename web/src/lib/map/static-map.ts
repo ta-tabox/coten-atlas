@@ -4,7 +4,7 @@
  */
 
 import { LAND_RINGS } from "@/lib/map/land-outline";
-import { toWorldPx } from "@/lib/map/world-px";
+import { toWorldPx } from "@/lib/map/mercator";
 import type { LocusCollection } from "@/lib/schema/locus";
 
 /**

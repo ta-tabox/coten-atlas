@@ -7,7 +7,7 @@
  */
 
 import type { MapLocusCollection } from "@/lib/map/loci";
-import { toWorldPx } from "@/lib/map/world-px";
+import { toWorldPx } from "@/lib/map/mercator";
 
 /**
  * 事物をクラスターにまとめる、中心間の距離（px）。
