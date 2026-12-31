@@ -550,6 +550,16 @@
         "timeRange": "series",
         "name": "江戸"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-122.143, 37.442] },
+      "properties": {
+        "id": "palo-alto",
+        "seriesId": "peter-thiel",
+        "timeRange": "series",
+        "name": "パロアルト"
+      }
     }
   ]
 }
