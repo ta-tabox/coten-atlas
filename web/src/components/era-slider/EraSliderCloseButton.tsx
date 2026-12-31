@@ -34,7 +34,7 @@ export default function EraSliderCloseButton({
         <EraSliderIconButton
           label="時代スライダーを閉じる"
           onClick={onClose}
-          icon={<CloseIcon className="size-4.5" />}
+          icon={<CloseIcon />}
         />
       </div>
     </div>

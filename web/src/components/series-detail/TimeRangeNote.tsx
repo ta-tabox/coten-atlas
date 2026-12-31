@@ -121,7 +121,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
       >
         {isUncertain && "諸説あり"}
         <span ref={iconRef}>
-          <InfoIcon className="size-4" />
+          <InfoIcon />
         </span>
       </PressRippleButton>
       <span
@@ -152,7 +152,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
             onBlur={closeOnFocusLeave}
             className="static! -mt-1 -mr-2 after:absolute after:inset-0 after:rounded-box"
           >
-            <CloseIcon className="size-3.5" />
+            <CloseIcon />
           </Button>
         </span>
         {/* 矢印の大きさを変えるときは、`ARROW_GAP_PX` と、下の `left` の計算に使う矢印の半幅も合わせる。 */}

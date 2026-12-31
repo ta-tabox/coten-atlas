@@ -208,7 +208,7 @@ export default function BottomSheet({
         onClick={() => eraSlider.onShownChange(true)}
         className="ml-auto min-w-0 shrink animate-panel-in tabular-nums motion-reduce:animate-none"
       >
-        <HistoryIcon className="size-3.5 flex-none" />
+        <HistoryIcon className="flex-none" />
         <span className="truncate">{eraSlider.windowLabel}</span>
       </Button>
     );

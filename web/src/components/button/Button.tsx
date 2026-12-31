@@ -21,12 +21,15 @@ const COLOR_CLASS_NAMES = {
   tertiary: "text-action hover:bg-fill active:bg-ink/10 active:duration-0",
 } as const;
 
-/** 大きさごとの、高さと横の余白と文字の大きさ。 */
+/**
+ * 大きさごとの、高さと横の余白と、文字と中のアイコンの大きさ。
+ * アイコンの大きさは `:where` で詳細度を 0 にし、使う側がアイコンに付けた大きさを優先する。
+ */
 const SIZE_CLASS_NAMES = {
-  small: "h-9 px-2.5 text-[0.8125rem]",
+  small: "h-9 px-2.5 text-[0.8125rem] [:where(&_svg)]:size-4",
   medium: "h-10 px-4 text-[0.875rem]",
-  icon: "size-9",
-  iconLarge: "size-11",
+  icon: "size-9 [:where(&_svg)]:size-4.5",
+  iconLarge: "size-11 [:where(&_svg)]:size-6.5",
 } as const;
 
 type ButtonBaseProps = Omit<ComponentProps<"button">, "type"> & {

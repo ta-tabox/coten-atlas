@@ -29,7 +29,7 @@ export default function EraSliderDeselectButton({
       onPress={onDeselect}
     >
       選択を解除
-      <CloseIcon className="size-4" />
+      <CloseIcon />
     </PressRippleButton>
   );
 }

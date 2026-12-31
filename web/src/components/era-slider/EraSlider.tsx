@@ -306,13 +306,7 @@ export default function EraSlider({
             label="表示範囲を拡大して細かく調整する"
             isPressed={isZoomed}
             onClick={toggleZoom}
-            icon={
-              isZoomed ? (
-                <ZoomOutIcon className="size-4.5" />
-              ) : (
-                <ZoomInIcon className="size-4.5" />
-              )
-            }
+            icon={isZoomed ? <ZoomOutIcon /> : <ZoomInIcon />}
           />
 
           {onClose !== null && (
