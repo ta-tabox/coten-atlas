@@ -8,6 +8,7 @@ export type ToggleVariant = "small" | "medium" | "wide";
 
 /** 種類ごとの、ボタンの高さ・角・文字。 */
 const VARIANT_CLASS_NAMES: Record<ToggleVariant, string> = {
+  // 広い画面では、`Toggle` の `frame` の余白を足した高さを、`SeriesPanelTagFilter` のタグのボタンの高さに揃える。
   small:
     "h-6.5 rounded-full px-3 text-[0.8125rem] touch-area aria-pressed:font-bold max-md:h-8",
   // 右端のボタンが出入りしても行の高さが変わらないよう、`Toggle` の `frame` の余白を足した高さを、同じ行に並ぶ `Button` の高さに揃える。
