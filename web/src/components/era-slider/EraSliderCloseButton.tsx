@@ -28,13 +28,13 @@ export default function EraSliderCloseButton({
     <div
       data-testid="era-slider-close"
       inert={!isShown}
-      className={`flex justify-end transition-[width,margin,opacity] duration-(--duration-sheet) ease-out-expo motion-reduce:transition-none ${isShown ? "w-control" : "-ml-1.5 w-0 opacity-0"}`}
+      className={`flex justify-end transition-[width,margin,opacity] duration-(--duration-sheet) ease-out-expo motion-reduce:transition-none ${isShown ? "w-9" : "-ml-1.5 w-0 opacity-0"}`}
     >
       <div className="shrink-0">
         <EraSliderIconButton
           label="時代スライダーを閉じる"
           onClick={onClose}
-          icon={<CloseIcon className="size-control-icon" />}
+          icon={<CloseIcon className="size-4.5" />}
         />
       </div>
     </div>

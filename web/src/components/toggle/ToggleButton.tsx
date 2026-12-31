@@ -10,10 +10,9 @@ export type ToggleVariant = "small" | "medium" | "wide";
 const VARIANT_CLASS_NAMES: Record<ToggleVariant, string> = {
   small:
     "h-6.5 rounded-full px-3 text-[0.8125rem] touch-area aria-pressed:font-bold max-md:h-8",
-  // `Toggle` の `frame` の余白を足した高さを、同じ行に並ぶ `Button` の高さに揃える。
-  medium:
-    "h-[calc(var(--spacing-control)-2px)] rounded-full px-1.75 text-control font-medium",
-  wide: "min-h-9 rounded-control-inner px-1 text-control font-medium",
+  // 右端のボタンが出入りしても行の高さが変わらないよう、`Toggle` の `frame` の余白を足した高さを、同じ行に並ぶ `Button` の高さに揃える。
+  medium: "h-8.5 rounded-full px-1.75 text-[0.875rem] font-medium",
+  wide: "min-h-9 rounded-control-inner px-1 text-[0.8125rem] font-medium",
 };
 
 type ToggleButtonProps = {

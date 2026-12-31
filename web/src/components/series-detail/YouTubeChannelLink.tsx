@@ -17,7 +17,7 @@ export default function YouTubeChannelLink() {
     <ExternalTextLink
       href={CHANNEL_URL}
       note="YouTube の公式チャンネルを新しいタブで開く"
-      className="min-h-7.5 items-center text-control max-md:min-h-9"
+      className="min-h-7.5 items-center text-[0.8125rem] max-md:text-[0.875rem] max-md:min-h-9"
     >
       <YouTubeIcon className="size-4 flex-none" />
       <span>@cotenradio</span>

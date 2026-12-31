@@ -296,8 +296,7 @@ export default function EraSlider({
         時代
       </label>
 
-      {/* 選択の有無で並ぶものが替わっても行の高さが変わらないよう、高さの下限を `Button` の `small`・`icon` の高さに合わせる。 */}
-      <div className="mb-1 flex min-h-control items-center justify-between gap-2">
+      <div className="mb-1 flex items-center justify-between gap-2">
         {selectionHeading ?? <EraSliderWindowLabel years={windowYears} />}
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -309,9 +308,9 @@ export default function EraSlider({
             onClick={toggleZoom}
             icon={
               isZoomed ? (
-                <ZoomOutIcon className="size-control-icon" />
+                <ZoomOutIcon className="size-4.5" />
               ) : (
-                <ZoomInIcon className="size-control-icon" />
+                <ZoomInIcon className="size-4.5" />
               )
             }
           />

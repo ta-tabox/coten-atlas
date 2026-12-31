@@ -133,16 +133,10 @@
   --spacing-header: 3.5rem;
   /* 一覧パネル・詳細カード・一覧と詳細のシートの、枠から中身までの左右の余白。 */
   --spacing-frame-inset: 1rem;
-  /* 主なボタンの高さと、アイコンだけのボタンの中のアイコンの大きさ。 */
-  --spacing-control: 2.25rem;
-  --spacing-control-icon: 1.125rem;
   /* 拡大した era スライダーの、両端のボタンの幅。 */
   --spacing-era-pan: 1.75rem;
   /* era スライダーのつまみの幅。 */
   --spacing-era-thumb: 0.875rem;
-
-  /* 主なボタンの文字。 */
-  --text-control: 0.8125rem;
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
@@ -278,7 +272,6 @@
 @media (width < 48rem) {
   :root {
     --spacing-era-pan: 2.5rem;
-    --text-control: 0.875rem;
   }
 }
 
