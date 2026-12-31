@@ -518,7 +518,7 @@ export function getSeriesEndYear(
 }
 
 /**
- * `catalogSeries` の `timeRange` を、両端とも年で持つ形にして返す。
+ * シリーズ 1 件（`CatalogSeries`）の `timeRange` を、両端とも年で持つ形にして返す。
  * `end` が `SERIES_END_PRESENT` なら、`presentEnd` を `end` に置いて `isOngoing` を付ける。
  *
  * `presentEnd` が `start` より前なら、逆転した範囲になるので throw する。
