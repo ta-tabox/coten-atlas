@@ -202,10 +202,23 @@ export const yearRangeSchema = z
 /** 主題が現在まで続いていて終わりの年が無いことを、`timeRange` の `end` に年の代わりに置いて表す値。 */
 export const SERIES_END_PRESENT = "present";
 
+/** 両端を年で持つ、シリーズの年代の範囲で、両端の年を含む。 */
+export type SeriesTimeRange = {
+  start: number;
+
+  /** 主題が現在まで続いていれば、今の年になる。 */
+  end: number;
+
+  /**
+   * 主題が現在まで続くシリーズだけが持つ。
+   * `end` は比べるための年なので、文字にする側は年の代わりに「現在」と書く。
+   */
+  isOngoing?: true;
+};
+
 /**
  * シリーズの `timeRange` に置く、`start` と `end` の組の zod スキーマを返す。
  * `end` が `SERIES_END_PRESENT` なら、年を比べる側が終わりの年の有無を見分けずに済むよう、`presentEnd` の年に置き換え、主題が現在まで続いていることを `isOngoing` に残す。
- * 文字にする側は、`isOngoing` が true なら終わりの年の代わりに「現在」と書く。
  *
  * start == end の 1 年の出来事を表せるよう、両端を含む閉区間とする。
  * era の区間は半開（end を含まない）なので、重なりを判定する側は端の扱いを混同しない。
@@ -216,10 +229,11 @@ function createSeriesTimeRangeSchema(presentEnd: number) {
       start: z.int(),
       end: z.union([z.int(), z.literal(SERIES_END_PRESENT)]),
     })
-    .transform(({ start, end }) =>
-      end === SERIES_END_PRESENT
-        ? { start, end: presentEnd, isOngoing: true }
-        : { start, end },
+    .transform(
+      ({ start, end }): SeriesTimeRange =>
+        end === SERIES_END_PRESENT
+          ? { start, end: presentEnd, isOngoing: true }
+          : { start, end },
     )
     .superRefine(reportReversedRange);
 }
@@ -497,9 +511,6 @@ export type SeriesListInput = z.input<SeriesListSchema>;
 
 export type SeriesList = z.infer<SeriesListSchema>;
 export type Series = SeriesList[number];
-export type SeriesTimeRange = z.infer<
-  ReturnType<typeof createSeriesTimeRangeSchema>
->;
 export type ApproximateYear = z.infer<typeof approximateYearSchema>;
 
 /**
