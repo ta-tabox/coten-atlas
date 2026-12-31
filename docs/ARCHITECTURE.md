@@ -146,7 +146,7 @@ catalog/
     "id": "sekai-sandai-shukyo",
     "title": "世界三大宗教",
     "anchor": "unlocated", // 位置なし。JSON に定数は無いので文字列をそのまま書き、コードは ANCHOR_UNLOCATED の名で読む。地図に出ず、横断テーマのモードの一覧に出る（§4）
-    "timeRange": "untimed", // 時期なし。コードは TIME_RANGE_UNTIMED の名で読む。置けるのは種別が概念史だけの位置なしのシリーズに限る
+    "timeRange": "untimed", // 時期なし。コードは TIME_RANGE_UNTIMED の名で読む。置けるのは横断テーマのシリーズに限る
     "region": "地域なし",
     "season": 7,
     "links": {},
@@ -213,6 +213,8 @@ catalog/
   どちらも `references.ts` が見る
   代表点の geometry が Point であることは、第一段階では `loci.geojson` のスキーマが Point しか通さないので `references.ts` の側では見ない
   位置なしは段階を問わず代表点を持たない
+- 横断テーマは、種別が `概念史` だけで位置なしのシリーズを指す（`web/src/lib/schema/series.ts` の `isCrossTheme`）
+  一覧の「横断テーマ」のタブは種別を見ず、位置なしのシリーズを全部並べる
 - 事物の `id` は事物間で一意
   `"unlocated"` は位置なしの印に使うので、事物の `id` には使えない
 - 事物の `timeRange` は年の閉区間か、シリーズの `timeRange` と同じことを表す `"series"` のどちらか
@@ -223,7 +225,7 @@ catalog/
 - 主題が現在まで続くシリーズの `timeRange` は、始まりの年と `"end": "present"` の組で書く（理由は [ADR-20261231-series-open-end（現在まで続くシリーズの `end`）](adr/20261231-series-open-end.md)）
   ファイルを読んでスキーマに通すときに今の年へ置き換えるので、年の比較はどのシリーズも年どうしで行い、文字にするときだけ終わりを「現在」と書く
 - シリーズの `timeRange` は年の閉区間か、始まりの年と `"end": "present"` の組か、時期を持たないことを表す `"untimed"` のどれか（理由は [ADR-20260910-untimed-concept-series（時期なしの概念史のシリーズ）](adr/20260910-untimed-concept-series.md)）
-  `"untimed"` を置けるのは、種別が `概念史` だけで位置なしのシリーズに限る
+  `"untimed"` を置けるのは横断テーマに限る
   そのうち主題が終わっていて両端を史実の年で言えるシリーズは、`"untimed"` でなく年を書く
   位置なしのシリーズは事物を持たないので、事物の `"series"` が `"untimed"` へ解決されることは無い
 - 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（注釈を公開する理由は [ADR-20261226-publish-own-curation（独自に決めた情報の公開）](adr/20261226-publish-own-curation.md)）
@@ -246,7 +248,7 @@ catalog/
   値を足すときは、`web/src/lib/schema/series.ts` の `SERIES_REGIONS` と同じ skill の一覧を両方書き換え、足す理由を新しい ADR に書く
   `tags` は種別（`人物` / `集団` / `出来事` / `概念史` の閉じた集合から最低 1 つ）と主題（`web/src/lib/schema/series.ts` の `SERIES_TOPIC_TAGS` の閉じた集合から 0 個以上）を合わせて 4 個以内で、`eras.json` の区分と同じ粒度の時代名と地域名を入れない
   `幕末` や `三国志` のように era より細かい時代の名は主題として入れてよい
-- `region` が `SERIES_REGIONS` の値であること・種別が最低 1 つ在ること・主題が `SERIES_TOPIC_TAGS` の語であること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズの種別が `概念史` だけで位置なしであることは、`web/src/lib/schema/series.ts` が検査する
+- `region` が `SERIES_REGIONS` の値であること・種別が最低 1 つ在ること・主題が `SERIES_TOPIC_TAGS` の語であること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズが横断テーマであることは、`web/src/lib/schema/series.ts` が検査する
   外の知識が要る判定（区画を一つ選ぶと嘘になるか、`id` の表記が読みどおりか）は検査に入らない
 - スキーマの現物は `web/src/lib/schema/` の zod が持つ
   この節と食い違ったらスキーマが正で、`pnpm test`（`web/tests/catalog.test.ts`）が `catalog/` 全体をそれに掛ける

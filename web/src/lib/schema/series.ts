@@ -25,7 +25,7 @@ export const ANCHOR_UNLOCATED = "unlocated";
 
 /**
  * シリーズが年代を持たないことを、`timeRange` に年の範囲の代わりに置いて表す値。
- * 置けるのは種別が `概念史` だけで位置なしのシリーズに限る。
+ * 置けるのは横断テーマ（`isCrossTheme`）のシリーズに限る。
  * 限る理由は docs/adr/20260910-untimed-concept-series.md が持つ。
  */
 export const TIME_RANGE_UNTIMED = "untimed";
@@ -345,6 +345,22 @@ function listTitleIssues({ title }: SeriesFields): string[] {
 }
 
 /**
+ * シリーズが横断テーマかを返す。
+ * 横断テーマは、種別が `概念史` だけで、地図に代表点を持たないシリーズである。
+ *
+ * 一覧の「横断テーマ」のタブは種別を見ず、地図に出ない位置なしのシリーズを全部並べる（`listCrossThemeSeries`）。
+ */
+function isCrossTheme({ tags, anchor }: SeriesFields): boolean {
+  const categories = tags.filter(isCategoryTag);
+
+  return (
+    categories.length === 1 &&
+    categories[0] === "概念史" &&
+    anchor === ANCHOR_UNLOCATED
+  );
+}
+
+/**
  * 時期なしのシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
  * 時期を持つシリーズには空の配列を返す。
  */
@@ -353,15 +369,12 @@ function listUntimedIssues(series: SeriesFields): string[] {
     return [];
   }
 
-  const categories = series.tags.filter(isCategoryTag);
   const issues: string[] = [];
 
-  if (categories.length !== 1 || categories[0] !== "概念史") {
-    issues.push("tags の種別が概念史だけでない");
-  }
-
-  if (series.anchor !== ANCHOR_UNLOCATED) {
-    issues.push(`anchor が ${ANCHOR_UNLOCATED} でない`);
+  if (!isCrossTheme(series)) {
+    issues.push(
+      `横断テーマ（tags の種別が概念史だけで、anchor が ${ANCHOR_UNLOCATED}）でない`,
+    );
   }
 
   for (const key of ["approximateYears", "timeRangeNote"] as const) {
