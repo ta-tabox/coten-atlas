@@ -43,12 +43,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 1
 
       # ランタイムは mise で入れる（toolchain.md）。版はルートの mise.toml が持つ。CI に書き下ろさない。
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4
 
       - run: pnpm install --frozen-lockfile
 
@@ -73,7 +73,7 @@ jobs:
       # 静的出力は web/out に出るので、パスはリポジトリのルートから見た形で書く。
       - name: Upload artifact
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: web/out
 
@@ -84,7 +84,7 @@ jobs:
 
       - name: Upload staging artifact
         if: github.ref != 'refs/heads/main'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: staging-site
           path: web/out
@@ -110,13 +110,13 @@ jobs:
     steps:
       # checkout は置き場にあるファイルを消すので、成果物の取得より先に行う。
       - name: Checkout scripts
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 1
           sparse-checkout: scripts
 
       - name: Download staging artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: staging-site
           path: site
@@ -199,12 +199,12 @@ jobs:
       # deploy-pages は GitHub が配信の成功を返すまで待って終わるので、検証環境のように配信された版を待つステップは置かない。
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
       # 到達テストのスクリプトを取り出す。
       # このジョブは成果物を作らないので、取り出すのは scripts/ だけにする。
       - name: Checkout reachability test
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 1
           sparse-checkout: scripts
