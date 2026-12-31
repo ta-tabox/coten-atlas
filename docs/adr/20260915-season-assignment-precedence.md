@@ -1,8 +1,8 @@
 # エピソードの割当に使う season を、訂正表・題名の先頭の `【NN-M】`・`itunes:season` の順に決める（20260829-season-as-assignment-key を supersede）
 
-- **状態**: 採用
+- **状態**: supersede 済み（→ 20261230-seasonless-series-by-title-name）
 - **決定日**: 2026-09-15
-- **関係する ADR**: 20260829-season-as-assignment-key（この ADR が supersede する）、20260904-two-layer-data-without-inbox（データの二層分離と、未割当を溜めない決定）
+- **関係する ADR**: 20261230-seasonless-series-by-title-name（この決定を supersede する）、20260829-season-as-assignment-key（この ADR が supersede する）、20260904-two-layer-data-without-inbox（データの二層分離と、未割当を溜めない決定）
 
 ## 文脈
 

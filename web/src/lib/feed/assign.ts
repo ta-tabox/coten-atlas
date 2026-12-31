@@ -3,9 +3,10 @@
  * 訂正表とシリーズ一覧の読み込みは持たず、`scripts/sync-feed.ts` が持つ。
  *
  * 割当に使う season は、訂正表・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に、最初に決まったものを使う。
- * 題名の末尾の `【COTEN RADIO ○○編N】` は、`編` が無い回・前後編の回・開き `【` が欠落した回があるので、シリーズ名を取り出して当てにいかない。
- * どの順でも season が決まらない回は未割当のまま残り、機械で検出できないものをここで推測しない。
- * 順序の理由は `docs/adr/20260915-season-assignment-precedence.md` が持つ。
+ * どの順でも season が決まらない回は、題名の末尾の `【COTEN RADIO <名前>編<回>】` の `<名前>` を、season の無いシリーズの `feedSeriesName` と照合する。
+ * 題名の末尾には、`編` が無い回・前後編の回・開き `【` が欠落した回があるので、season を持つシリーズの割当には使わない。
+ * どちらでも決まらない回は未割当のまま残り、機械で検出できないものをここで推測しない。
+ * 順序の理由は `docs/adr/20261230-seasonless-series-by-title-name.md` が持つ。
  *
  * 入口は `getSeasonKey` と `getSeriesId`。
  */
@@ -35,16 +36,36 @@ const BONUS_TITLE_PREFIX = "【番外編＃";
 const TITLE_SEASON_PATTERN = /^【([1-9]\d*)-\d+】/;
 
 /**
- * フィードの 1 件の割当に使う season と、その season をどの情報から決めたか。
+ * 題名の末尾の `【COTEN RADIO <名前>編<回>】` に当たる正規表現。
+ * 括弧の中の `<名前>` をシリーズ名として取り出す。
+ *
+ * 短い回のシリーズは `【COTEN RADIOショート <名前>編<回>】` と書くので、`COTEN RADIO` の直後から空白までの語は読み飛ばす。
+ */
+const TITLE_SERIES_NAME_PATTERN = /【COTEN RADIO[^ 【】]* ([^【】]+?)編\d*】$/;
+
+/**
+ * フィードの 1 件の割当に使う season と、その season をどの情報から決めたか（`source`）。
  *
  * `getSeasonKey` が作り、同期が `getSeriesId` へ渡す。
- * `source` が `"feed"` の回は題名から番号を読めなかった回なので、同期が警告に使う。
- * `"none"` は、番外編か、題名にも `itunes:season` にも番号が無い回である。
+ * 並びは `getSeasonKey` が当てはめる順である。
+ * season の決め方だけを表すので、題名の末尾のシリーズ名は持たず、`getSeriesId` が題名から取り出す。
  */
 export type SeasonKey =
+  /** 番外編の回で、どのシリーズにも割り当てない。 */
+  | { source: "bonus"; season: null }
+  /**
+   * 訂正表に行が在る回で、season は行に書いた値。
+   * null は、どのシリーズにも割り当てないと人間が決めた回を表す。
+   */
   | { source: "correction"; season: number | null }
+  /** 題名が `【NN-M】` で始まる回で、season は `NN`。 */
   | { source: "title"; season: number }
+  /**
+   * 題名から番号を読めず、`itunes:season` の値を使う回。
+   * 番号の誤りを題名と比べて見つけられないので、同期が警告に出す。
+   */
   | { source: "feed"; season: number }
+  /** 題名にも `itunes:season` にも番号が無い回で、`getSeriesId` が題名の末尾のシリーズ名で照合する。 */
   | { source: "none"; season: null };
 
 /**
@@ -57,7 +78,7 @@ export function getSeasonKey(
   corrections: SeasonCorrectionList,
 ): SeasonKey {
   if (isBonusEpisode(item)) {
-    return { source: "none", season: null };
+    return { source: "bonus", season: null };
   }
 
   const correction = findCorrection(corrections, item.guid);
@@ -80,18 +101,36 @@ export function getSeasonKey(
 }
 
 /**
- * `getSeasonKey` が決めた season（`season`）を `series` の各シリーズの `season` と照合し、一致したシリーズの id を返す。
- * `season` が null か、どのシリーズも `season` を持たなければ null で、呼ぶ側が未割当として扱う。
+ * フィードの 1 件 `item` を割り当てるシリーズを `series` から探し、その id を返す。
+ * 照合に season と題名の末尾のシリーズ名のどちらを使うかを、`getSeasonKey` の結果（`key`）で選ぶ。
+ * 割り当てない回と、一致するシリーズが無い回は null で、呼ぶ側が未割当として扱う。
  */
 export function getSeriesId(
-  season: number | null,
+  item: FeedItem,
+  key: SeasonKey,
   series: SeriesList,
 ): string | null {
-  if (season === null) {
-    return null;
+  switch (key.source) {
+    case "bonus":
+      return null;
+    case "correction":
+      return key.season === null
+        ? null
+        : getSeriesIdBySeason(key.season, series);
+    case "title":
+    case "feed":
+      return getSeriesIdBySeason(key.season, series);
+    case "none":
+      return getSeriesIdByTitleSeriesName(item.title, series);
   }
+}
 
-  return getSeasonIndex(series).get(season) ?? null;
+/**
+ * 題名（`title`）の末尾の `【COTEN RADIO <名前>編<回>】` から `<名前>` を返す。
+ * 題名がその形で終わらなければ null。
+ */
+export function getTitleSeriesName(title: string): string | null {
+  return TITLE_SERIES_NAME_PATTERN.exec(title)?.[1] ?? null;
 }
 
 /**
@@ -114,6 +153,34 @@ export function listUncorrectedSeasonMismatches(
       findCorrection(corrections, item.guid) === null
     );
   });
+}
+
+/**
+ * `series` から `season` が一致するシリーズを探し、その id を返す。
+ * 一致するシリーズが無ければ null。
+ */
+function getSeriesIdBySeason(
+  season: number,
+  series: SeriesList,
+): string | null {
+  return series.find((entry) => entry.season === season)?.id ?? null;
+}
+
+/**
+ * 題名 `title` の末尾のシリーズ名と `feedSeriesName` が一致するシリーズを `series` から探し、その id を返す。
+ * 題名の末尾からシリーズ名を取り出せないか、一致するシリーズが無ければ null。
+ */
+function getSeriesIdByTitleSeriesName(
+  title: string,
+  series: SeriesList,
+): string | null {
+  const name = getTitleSeriesName(title);
+
+  if (name === null) {
+    return null;
+  }
+
+  return series.find((entry) => entry.feedSeriesName === name)?.id ?? null;
 }
 
 /**
@@ -148,13 +215,4 @@ function getTitleSeason(title: string): number | null {
   }
 
   return Number(match[1]);
-}
-
-/**
- * シリーズの全件（`series`）から、season をキー、シリーズの id を値にした索引を作る。
- *
- * season がシリーズ間で一意であることは `seriesListSchema` が見ているので、ここで衝突を数え直さない。
- */
-function getSeasonIndex(series: SeriesList): Map<number, string> {
-  return new Map(series.map(({ season, id }) => [season, id]));
 }

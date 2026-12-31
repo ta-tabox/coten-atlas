@@ -57,10 +57,10 @@ describe("episodeSchema", () => {
     expect(parsed.seriesId).toBeNull();
   });
 
-  it("season の無い回に seriesId が付いていれば落とす", () => {
-    const result = episodeSchema.safeParse({ ...episode, season: null });
+  it("season の無いシリーズに割り当たった、season が null で seriesId を持つ回を通す", () => {
+    const parsed = episodeSchema.parse({ ...episode, season: null });
 
-    expect(result.success).toBe(false);
+    expect(parsed.seriesId).toBe("teisei-roma");
   });
 
   it("正規化前の RFC 822 の pubDate を落とす", () => {

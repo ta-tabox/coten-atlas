@@ -9,7 +9,7 @@ import type { SeasonCorrectionList } from "@/lib/schema/season-correction";
 import type { Series } from "@/lib/schema/series";
 
 /** 割当だけを見たいので、代表点と年代は当たり障りのない値で埋める。 */
-function series(id: string, season: number): Series {
+function series(id: string, season?: number): Series {
   return {
     id,
     title: id,
@@ -77,6 +77,26 @@ const SERIES = [
   series("saladin-to-jujigun", 40),
   series("lincoln", 62),
 ];
+
+/** 配信フィードにシリーズの番号が無い回で、題名は配信フィードの値をそのまま写してある。 */
+const THIEL_ITEM = item({
+  guid: "e00445dd-947d-43b9-9c2d-360604189e25",
+  title:
+    "【特別編】巨大テックとピーター・ティール 〜道なき道の歩き方〜【COTEN RADIO ピーター・ティール編1】",
+  season: null,
+});
+
+/** `SERIES` に、season の代わりに `feedSeriesName` を持つシリーズを足した一覧。 */
+const SEASONLESS_SERIES: Series[] = [
+  ...SERIES,
+  {
+    ...series("thiel"),
+    feedSeriesName: "ピーター・ティール",
+  },
+];
+
+/** 題名にも `itunes:season` にも番号が無い回の `getSeasonKey` の結果。 */
+const NO_SEASON = { source: "none", season: null } as const;
 
 /** 空の訂正表。 */
 const NO_CORRECTIONS: SeasonCorrectionList = [];
@@ -153,7 +173,7 @@ describe("getSeasonKey", () => {
     ];
 
     expect(getSeasonKey(bonus, corrections)).toEqual({
-      source: "none",
+      source: "bonus",
       season: null,
     });
   });
@@ -193,22 +213,65 @@ describe("getSeriesId", () => {
   ])(
     "訂正表が空でも、$label を $seriesId へ割り当てる",
     ({ mislabeled, seriesId }) => {
-      const { season } = getSeasonKey(mislabeled, NO_CORRECTIONS);
+      const key = getSeasonKey(mislabeled, NO_CORRECTIONS);
 
-      expect(getSeriesId(season, SERIES)).toBe(seriesId);
+      expect(getSeriesId(mislabeled, key, SERIES)).toBe(seriesId);
     },
   );
 
   it("season を持つシリーズが無ければ null を返す", () => {
-    expect(getSeriesId(65, SERIES)).toBeNull();
+    const key = { source: "title", season: 65 } as const;
+
+    expect(getSeriesId(item({}), key, SERIES)).toBeNull();
   });
 
-  it("season が null なら、シリーズが在っても null を返す", () => {
-    expect(getSeriesId(null, SERIES)).toBeNull();
+  it("season が決まらず、題名の末尾にシリーズ名も無い回は null を返す", () => {
+    const special = item({ title: "【特別編】年末のごあいさつ", season: null });
+
+    expect(getSeriesId(special, NO_SEASON, SERIES)).toBeNull();
   });
 
   it("シリーズが 1 件も無ければ null を返す", () => {
-    expect(getSeriesId(66, [])).toBeNull();
+    const key = { source: "title", season: 66 } as const;
+
+    expect(getSeriesId(item({}), key, [])).toBeNull();
+  });
+
+  it("season が決まらない回は、題名の末尾のシリーズ名が feedSeriesName と一致するシリーズへ割り当てる", () => {
+    expect(getSeriesId(THIEL_ITEM, NO_SEASON, SEASONLESS_SERIES)).toBe("thiel");
+  });
+
+  it("season が決まらない回は、題名の末尾のシリーズ名が season を持つシリーズの title と同じでも割り当てない", () => {
+    const numbered = [{ ...series("thiel", 69), title: "ピーター・ティール" }];
+
+    expect(getSeriesId(THIEL_ITEM, NO_SEASON, numbered)).toBeNull();
+  });
+
+  it("season が決まった回は、題名の末尾のシリーズ名が feedSeriesName と一致しても、season で割り当てる", () => {
+    const key = { source: "title", season: 62 } as const;
+
+    expect(getSeriesId(THIEL_ITEM, key, SEASONLESS_SERIES)).toBe("lincoln");
+  });
+
+  it("訂正表で season を null にした回は、題名の末尾のシリーズ名が一致しても割り当てない", () => {
+    const key = { source: "correction", season: null } as const;
+
+    expect(getSeriesId(THIEL_ITEM, key, SEASONLESS_SERIES)).toBeNull();
+  });
+
+  it("番外編は、題名の末尾のシリーズ名が一致しても割り当てない", () => {
+    const bonus = item({
+      title: "【番外編＃151】収録の裏側【COTEN RADIO ピーター・ティール編10】",
+      season: null,
+    });
+
+    expect(
+      getSeriesId(
+        bonus,
+        getSeasonKey(bonus, NO_CORRECTIONS),
+        SEASONLESS_SERIES,
+      ),
+    ).toBeNull();
   });
 });
 

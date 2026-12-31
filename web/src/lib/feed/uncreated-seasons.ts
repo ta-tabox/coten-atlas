@@ -9,16 +9,9 @@
  * 入口は listUncreatedSeasons と listUnreportedSeasons。
  */
 
+import { getTitleSeriesName } from "@/lib/feed/assign";
 import type { Assignment } from "@/lib/feed/episode";
 import type { FeedItem } from "@/lib/feed/schema";
-
-/**
- * 題の末尾の `【COTEN RADIO <名前>編<回>】` に当たる正規表現。
- * 括弧の中の `<名前>` をシリーズ名として取り出す。
- *
- * 短い回のシリーズは `【COTEN RADIOショート <名前>編<回>】` と書くので、`COTEN RADIO` の直後から空白までの語は読み飛ばす。
- */
-const TITLE_SERIES_NAME_PATTERN = /【COTEN RADIO[^ 【】]* ([^【】]+?)編\d*】$/;
 
 /**
  * `series.json` にシリーズが無いシリーズ番号 1 件の要約。
@@ -101,16 +94,8 @@ function toUncreatedSeason(
 
   return {
     season,
-    seriesName: getSeriesName(first.title),
+    seriesName: getTitleSeriesName(first.title),
     episodeCount: seasonItems.length,
     firstEpisode: { title: first.title, pubDate: first.pubDate },
   };
-}
-
-/**
- * 題（`title`）の末尾の `【COTEN RADIO <名前>編<回>】` から `<名前>` を返す。
- * 題がその形で終わらなければ null。
- */
-function getSeriesName(title: string): string | null {
-  return TITLE_SERIES_NAME_PATTERN.exec(title)?.[1] ?? null;
 }
