@@ -165,6 +165,18 @@ jobs:
           scripts/wait-for-deployed-commit.sh "$PAGE_URL" "$GITHUB_SHA"
           scripts/check-reachability.sh "$PAGE_URL"
 
+      # 成果物の全ページは add-noindex.sh が検証するので、配信された側はトップページだけを見る。
+      # この commit が配信されるまで、直前の到達テストのステップが待っている。
+      - name: Check served page has noindex
+        env:
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
+        run: |
+          html=$(curl -fsS --retry 3 "$PAGE_URL")
+          if ! grep -qE '<meta name="robots"[^>]*noindex' <<< "$html"; then
+            echo "::error::$PAGE_URL の HTML に noindex が無い。検証環境が検索結果に出る"
+            exit 1
+          fi
+
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: build
