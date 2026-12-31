@@ -735,5 +735,43 @@
     "feedSeriesName": "ピーター・ティール",
     "links": {},
     "tags": ["人物", "技術", "政治", "宗教"]
+  },
+  {
+    "id": "ukraina-to-rossiya",
+    "title": "ウクライナとロシア",
+    "anchor": "kyiv",
+    "timeRange": { "start": 882, "end": "present" },
+    "timeRangeNote": {
+      "kind": "uncertain",
+      "text": "始まりは、オレグがキーウを攻略したと年代記が伝える882年です。年代記は後の時代にまとめられたもので、実際の年には諸説あります。"
+    },
+    "region": "ヨーロッパ",
+    "episodeGuids": [
+      "eeded264-869d-4789-b418-67c6eee6c473",
+      "f62c5e57-2bba-403f-95ac-66c315c9e4c9",
+      "5c9a41cd-56d7-44a6-a610-3784c6e5238d",
+      "57db8b0a-f766-4201-ab7e-5495ed58f166",
+      "ec4f85c4-3deb-4436-b1e8-63efe464d83e",
+      "991de219-34fe-4875-8d11-1b3ea928ea4c"
+    ],
+    "links": {},
+    "tags": ["集団", "政治", "戦争", "外交"]
+  },
+  {
+    "id": "zaibatsu-no-rekishi",
+    "title": "財閥の歴史",
+    "anchor": "nihonbashi",
+    "timeRange": { "start": 1590, "end": 1951 },
+    "timeRangeNote": {
+      "kind": "basis",
+      "text": "始まりは住友家の事業の祖とされる蘇我理右衛門が京都で銅の精錬を始めた年、終わりは財閥の解体を担った持株会社整理委員会が廃止された年です。"
+    },
+    "region": "日本",
+    "episodeGuids": [
+      "a809ba32-9592-4dcb-9e34-1e6897be632a",
+      "47b514e1-9b35-49f0-821b-8015326d192a"
+    ],
+    "links": {},
+    "tags": ["集団", "経済", "技術", "政治"]
   }
 ]
