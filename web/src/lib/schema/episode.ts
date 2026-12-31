@@ -4,7 +4,7 @@
  *
  * ここが検査するのは**正規化後**の形で、正規化そのものは同期側の仕事である。
  * フィードの `pubDate` は RFC 822 で来るので、ISO 8601 へ直してから書く。
- * `guid` は初期の 5 件が先頭に空白の付いた URL なので、突き合わせのキーにする前に trim して書く。
+ * `guid` は初期の一部の回が先頭に空白の付いた URL なので、突き合わせのキーにする前に trim して書く。
  * 未正規化の値をここで直して受けると同期側の破れが見えなくなるので、直さずに拒否する。
  *
  * `season` が割当キーで、`seriesId` はそれをシリーズ側の `season` と照合した結果である。
@@ -26,7 +26,7 @@ import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
 export const episodeSchema = z.strictObject({
   /**
    * 差分同期が突き合わせに使う RSS の `<guid>`。
-   * 大半は UUID だが、初期の 5 件だけ `<guid> https://anchor.fm/coten/episodes/94COTEN-RADIO-ebu6ld</guid>` のように先頭へ空白の付いた URL が来る。
+   * 大半は UUID だが、初期の一部の回だけ `<guid> https://anchor.fm/coten/episodes/94COTEN-RADIO-ebu6ld</guid>` のように先頭へ空白の付いた URL が来る。
    */
   guid: trimmedNonEmptyStringSchema,
 

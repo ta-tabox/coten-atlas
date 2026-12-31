@@ -36,7 +36,7 @@ describe("setAppleUrls", () => {
   });
 
   it("前後に空白を持つ guid の回も、trim 済みの guid の URL で結ぶ", () => {
-    // 初期の 5 件は RSS の guid の前に空白が付く。
+    // 初期の一部の回は RSS の guid の前に空白が付く。
     // episodes.json は trim 済みの guid を持つので、API の guid も trim 済みで渡る。
     const result = setAppleUrls(
       [episode({ guid: "https://anchor.fm/coten/episodes/94" })],
