@@ -21,12 +21,12 @@ const COLOR_CLASS_NAMES = {
   tertiary: "text-action hover:bg-fill active:bg-ink/10 active:duration-0",
 } as const;
 
-/** 大きさごとの、高さと横の余白と文字の大きさ。 */
+/** 大きさごとの、高さと横の余白と、文字と中のアイコンの大きさ。 */
 const SIZE_CLASS_NAMES = {
-  small: "h-7.5 px-2.5 text-[0.75rem]",
-  medium: "h-9 px-4 text-[0.875rem]",
-  icon: "size-7.5",
-  iconLarge: "size-10",
+  small: "h-9 px-2.5 text-[0.8125rem] [&_svg]:size-4",
+  medium: "h-10 px-4 text-[0.875rem]",
+  icon: "size-9 [&_svg]:size-4.5",
+  iconLarge: "size-11 [&_svg]:size-6.5",
 } as const;
 
 type ButtonBaseProps = Omit<ComponentProps<"button">, "type"> & {
@@ -89,10 +89,11 @@ export default function Button({
   const textColorClassName = isIconOnly ? "text-ink-muted" : "text-ink";
 
   return (
+    // 並べたボタンの押せる範囲が重ならないよう、左右は上下より狭く広げる。
     <button
       type="button"
       {...buttonProps}
-      className={`inline-flex flex-none cursor-pointer items-center justify-center gap-1 font-body font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-focus motion-reduce:transition-none ${shapeClassName} ${shadowClassName} ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
+      className={`relative inline-flex flex-none [&_svg]:flex-none touch-area [--touch-area-x:0.1875rem] cursor-pointer items-center justify-center gap-1 font-body font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] duration-200 focus-visible:outline-2 focus-visible:outline-focus motion-reduce:transition-none ${shapeClassName} ${shadowClassName} ${SIZE_CLASS_NAMES[size]} ${COLOR_CLASS_NAMES[color]} ${color === "secondary" ? textColorClassName : ""} ${className}`}
     />
   );
 }

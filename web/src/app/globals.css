@@ -133,6 +133,10 @@
   --spacing-header: 3.5rem;
   /* 一覧パネル・詳細カード・一覧と詳細のシートの、枠から中身までの左右の余白。 */
   --spacing-frame-inset: 1rem;
+  /* 拡大した era スライダーの、両端のボタンの幅。 */
+  --spacing-era-pan: 1.75rem;
+  /* era スライダーのつまみの幅。 */
+  --spacing-era-thumb: 0.875rem;
 
   --radius-box: 1.25rem;
   --radius-control: 0.875rem;
@@ -261,6 +265,27 @@
         )
         scale(0);
       opacity: 0;
+    }
+  }
+}
+
+@media (width < 48rem) {
+  :root {
+    --spacing-era-pan: 2.5rem;
+  }
+}
+
+/* `touch-area` は、スマホの幅で、見た目を変えずに押せる範囲を広げる。
+   広げる量は、上下を `--touch-area-y`、左右を `--touch-area-x` で変え、左右は省けば広げない。
+   44px より小さく見せるボタンに当て、当てる要素には `relative` も付ける。
+   波を切り取る `overflow-hidden` を同じ要素に付けると、広げた範囲も切れる。 */
+@utility touch-area {
+  @media (width < 48rem) {
+    &::before {
+      position: absolute;
+      inset: calc(-1 * var(--touch-area-y, 0.3125rem))
+        calc(-1 * var(--touch-area-x, 0rem));
+      content: "";
     }
   }
 }

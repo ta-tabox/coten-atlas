@@ -11,15 +11,11 @@
 }
 
 @utility era-slider-cell {
-  @apply absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-window/5 px-0.5 text-[0.6875rem] font-medium whitespace-nowrap text-ink-muted transition-[left,width,background-color,color] duration-250 ease-out-expo;
+  @apply absolute inset-y-0 flex items-center justify-center overflow-hidden border-r border-rule bg-window/5 px-0.5 text-[0.75rem] font-medium whitespace-nowrap text-ink-muted transition-[left,width,background-color,color] duration-250 ease-out-expo;
 
   /* 最後の era の右には、トラックの枠の罫線があるので、セルの罫線を重ねて二重にしない。 */
   &:last-child {
     @apply border-r-0;
-  }
-
-  [data-zoomed="true"] & {
-    @apply text-[0.75rem];
   }
 
   &[data-emphasized="true"] {
@@ -37,11 +33,11 @@
 }
 
 @utility era-slider-thumb {
-  @apply absolute -bottom-1 h-4 w-2.5 -translate-x-1/2 touch-none rounded-full border-2 border-paper bg-window opacity-0 shadow-sm transition-[left,opacity] duration-200 ease-out-expo;
+  @apply absolute -bottom-1 h-5 w-era-thumb -translate-x-1/2 touch-none rounded-full border-2 border-paper bg-window opacity-0 shadow-sm transition-[left,opacity] duration-200 ease-out-expo;
 
   /* つまみは小さいので、見える範囲より広く押せるようにする。 */
   &::before {
-    @apply absolute -inset-2;
+    @apply absolute -inset-3;
     content: "";
   }
 

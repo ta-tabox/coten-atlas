@@ -75,6 +75,39 @@ describe("seriesListSchema", () => {
   });
 });
 
+describe("割当キーの検査", () => {
+  const seasonless = seriesWith({
+    season: undefined,
+    feedSeriesName: "スパルタ",
+  });
+
+  it("season が無くても、feedSeriesName があれば通す", () => {
+    expect(seriesListSchema.safeParse([seasonless]).success).toBe(true);
+  });
+
+  it.each([
+    { label: "どちらも無い", overrides: { season: undefined } },
+    { label: "両方ある", overrides: { feedSeriesName: "スパルタ" } },
+  ])("season と feedSeriesName が$labelシリーズを拒否する", ({ overrides }) => {
+    const result = seriesListSchema.safeParse([seriesWith(overrides)]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("同じ feedSeriesName を 2 シリーズが持つと拒否する", () => {
+    const result = seriesListSchema.safeParse([
+      seasonless,
+      seriesWith({
+        id: "sparta-2",
+        season: undefined,
+        feedSeriesName: "スパルタ",
+      }),
+    ]);
+
+    expect(result.success).toBe(false);
+  });
+});
+
 describe("手で書く欄の語彙の検査", () => {
   it("一覧に無い region を拒否する", () => {
     const result = seriesListSchema.safeParse([

@@ -78,7 +78,7 @@ jobs:
       - run: pnpm check:static
 
   # ビルドの後に、ブラウザを立てる段を Playwright の project ごとに分けて回す。
-  # ビルドは約 9 秒で、成果物を渡すジョブの完了を待つより短いので、ジョブごとにやり直す。
+  # ビルドは、成果物を渡すジョブの完了を待つより短く終わるので、ジョブごとにやり直す。
   browser:
     needs: changes
     if: needs.changes.outputs.code != 'false'

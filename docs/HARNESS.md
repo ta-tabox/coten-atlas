@@ -1,7 +1,7 @@
 # HARNESS — 検証と実行環境
 
 何をもって「動いた」と言えるか、どこで動かすか。
-**なぜ**は `VISION.md`（未作成）、**どう**は `ARCHITECTURE.md`、**決定**は `docs/adr/`。
+**なぜ**は `VISION.md`、**どう**は `ARCHITECTURE.md`、**決定**は `docs/adr/`。
 
 ## 1. 検証の層構造
 
@@ -57,7 +57,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 ファイル名が担当を決めるので、置き場所よりファイル名を間違えないほうが効く。
 
 ブラウザのバイナリは `pnpm check` が取りに行かない。
-`pnpm check` は繰り返し打つエントリポイントなので、そのたびに 600MB を超えるダウンロードの要否を確かめに行かせない。
+`pnpm check` は繰り返し打つエントリポイントなので、そのたびに大きなダウンロードの要否を確かめに行かせない。
 入っていないと L4 と L5 だけが落ちる。
 入れるのは §3 の準備（`pnpm exec playwright install chromium webkit` と、WebKit の OS の依存の `pnpm exec playwright install-deps webkit`）である。
 
@@ -107,12 +107,12 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
   ボットが開く PR（配信フィードの同期の `sync/episodes` と、`main` から `develop` へ戻す PR）の run は承認待ちになり、人が PR の画面の「Approve and run workflows」を押すと走る
 - **`PR head branch`（`pr-head-branch.yml`）は `main` への PR でだけ走る**
   head のブランチを検査するジョブ `check-head-branch` は、`main` だけの必須の検査である
-- **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` でだけ走る**
+- **自動レビュー（`claude-code-review.yml`）は `opened` / `ready_for_review` / `reopened` と、ラベル `claude-review` を付けたときにだけ走る**
   push は `synchronize` なので拾わず、レビュー指摘へ対応して push しても再レビューは来ない
   `claude-review` が正しさを見て、`claude-perspective-review` が下の表の観点ごとに 1 つずつ走る
   Actions の経路の進め方と出力は `.github/review-prompts/actions.md` が持ち、どの md も PR の base の版が読まれる
 - **再レビューが要るなら PR コメントで `@claude` を名指しする**（起動するのは `claude.yml` の側）
-  人間が `ready_for_review` か再オープンで掛け直す手もあるが、そちらは人間の操作である
+  人間が `ready_for_review`・再オープン・ラベル `claude-review` の付け直しで再実行する手もあるが、そちらは人間の操作である
 - **歴史の裏どり（`claude-history-review.yml`）は自動では走らない**
   `@historian` を含むコメントだけが起動する
 - **`Lint PR body`（`lint-pr-body.yml`）は PR を開いた回と本文を編集した回に走る**
@@ -144,7 +144,7 @@ E2E は同じ端末の条件ごとの project（名前は `e2e-` で始まり、
 
 ### レビューを掛け直す
 
-自動レビューが走るのは PR を開いた回だけなので、指摘へ対応した後の再レビューは自分で起こす。
+自動レビューは push では走らないので、指摘へ対応した後の再レビューは自分で起こす。
 
 1. 指摘を読み、同意できるものを直す
    指摘は決定ではないので、同意できないものは直さず根拠を添えて返信する
@@ -164,7 +164,7 @@ Actions 経由の Claude はコメントしか残せないので、レビュー�
 ### 歴史の裏どりを呼ぶ
 
 `catalog/series.json` の `timeRange` と `catalog/loci.geojson` の座標は人手で決める値で、生没年が 50 年ずれていても `pnpm check` は緑になる。
-裏どりは三本目のワークフロー（`claude-history-review.yml`）が担い、コードのレビューとは別の起動語で呼ぶ（分ける理由は [ADR-20260909-history-review-lane（歴史の裏どりのワークフロー）](adr/20260909-history-review-lane.md)）。
+裏どりは専用のワークフロー（`claude-history-review.yml`）が担い、コードのレビューとは別の起動語で呼ぶ（分ける理由は [ADR-20260909-history-review-lane（歴史の裏どりのワークフロー）](adr/20260909-history-review-lane.md)）。
 
 - `gh pr comment <PR番号> --body "@historian この 6 件の timeRange と代表点を裏どりして"` で呼ぶ
   issue コメントでも同じように起動するので、`catalog/` へ載せる前に対象表へ対して呼べる
@@ -179,7 +179,7 @@ Actions 経由の Claude はコメントしか残せないので、レビュー�
   同じ欄を二度裏どりしたときは、後の回の典拠だけを残す
 
 歴史側への指示は **`.github/historian-prompt.md`** が全文を持つ。
-役割・対象・典拠の規則・報告の書式・実行の制約の 5 節で、直すのはこのファイルである。
+役割・対象・典拠の規則・報告の書式・実行の制約の節を持ち、直すのはこのファイルである。
 ワークフローは `--append-system-prompt-file` でこれを渡すだけなので、YAML の側に指示は書かれていない。
 
 **渡すのは default branch の版に固定してある。**
@@ -326,7 +326,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 `.claude/settings.json` の `permissions` と PreToolUse フックのうち、設定の値だけでは理由が読めないものを並べる。
 どの操作を人間に訊くかの方針は `CLAUDE.md`「git」節が持つ。
 
-- **ask の `git push --force` 系・`--delete`・`--mirror` と、`gh api` の DELETE の2パターン**
+- **ask の `git push --force` 系・`--delete`・`--mirror` と、`gh api` の DELETE**
   権限のパターンは前方一致で、`git push origin --force` のようにフラグが後ろに来る語順を拾えない
   語順に依存しない判定はフックが持ち、ask の列挙はフックを外したときの下限として残す
 - **フックの `if` を `Bash(git:*)`・`Bash(gh:*)` のコマンド名で絞る**

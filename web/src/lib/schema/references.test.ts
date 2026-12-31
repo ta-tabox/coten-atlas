@@ -24,7 +24,7 @@ import {
 function seriesListOf(
   ...entries: {
     id: string;
-    season: number;
+    season?: number;
     anchor?: string;
     timeRange?: Series["timeRange"];
   }[]
@@ -97,6 +97,24 @@ describe("brokenSeriesReferences", () => {
     );
 
     expect(problems).toEqual([]);
+  });
+
+  it("season の無い回が season の無いシリーズを指していれば空", () => {
+    const problems = brokenSeriesReferences(
+      episodeCollectionOf({ guid: "a", season: null, seriesId: "sparta" }),
+      seriesListOf({ id: "sparta" }),
+    );
+
+    expect(problems).toEqual([]);
+  });
+
+  it("season の無い回が season を持つシリーズを指していれば名指す", () => {
+    const problems = brokenSeriesReferences(
+      episodeCollectionOf({ guid: "a", season: null, seriesId: "sparta" }),
+      seriesListOf({ id: "sparta", season: 2 }),
+    );
+
+    expect(problems).toEqual([expect.stringContaining("sparta")]);
   });
 
   it("どのシリーズにも無い seriesId を名指す", () => {

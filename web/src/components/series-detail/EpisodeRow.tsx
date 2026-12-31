@@ -96,7 +96,7 @@ export default function EpisodeRow({
         onPress={press}
         data-episode-row
         data-open={isOpen || isOpening || undefined}
-        className={`block w-full cursor-pointer rounded-control border border-transparent bg-fill pr-9 pb-2.5 pl-3.5 text-left transition-colors duration-150 motion-reduce:transition-none episode-active:border-action/45 episode-active:bg-action-fill/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
+        className={`block w-full cursor-pointer overflow-hidden rounded-control border border-transparent bg-fill pr-9 pb-2.5 pl-3.5 text-left transition-colors duration-150 motion-reduce:transition-none episode-active:border-action/45 episode-active:bg-action-fill/6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${episodeNumber === null ? "pt-2.5" : "pt-5"}`}
       >
         {episodeNumber !== null && (
           <span

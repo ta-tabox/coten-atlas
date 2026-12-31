@@ -19,13 +19,13 @@ export default function EraSliderWindowLabel({
         aria-hidden="true"
         className="era-slider-window h-2.75 w-3 shrink-0 self-center rounded-xs"
       />
-      <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
+      <span className="text-[0.8125rem] whitespace-nowrap text-ink-muted">
         表示中
       </span>
       {/* スライダーの aria-valuetext が同じ範囲を読み上げるので、スクリーンリーダーには重ねて読ませない。 */}
       <p
         aria-hidden="true"
-        className="text-[0.8125rem] font-medium whitespace-nowrap text-ink tabular-nums"
+        className="text-[0.8125rem] max-md:text-[0.875rem] font-medium whitespace-nowrap text-ink tabular-nums"
       >
         {years}
       </p>
