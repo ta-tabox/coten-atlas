@@ -361,21 +361,27 @@ function listUntimedIssues(series: SeriesFields): string[] {
   );
 }
 
-/**
- * 主題が現在まで続くシリーズの `approximateYears` が終わりを指していれば、報告する文の配列で返し、無ければ空の配列を返す。
- * 終わりの年が無いので、「頃」を付ける相手が無い。
- */
-function listOngoingIssues({
-  timeRange,
+/** `approximateYears` が、「頃」を付ける年の無い終わりを指している点を、報告する文の配列で返し、無ければ空の配列を返す。 */
+function listApproximateEndIssues({
   approximateYears,
 }: SeriesFields): string[] {
-  const isOngoing = timeRange !== TIME_RANGE_UNTIMED && timeRange.isOngoing;
-
-  return isOngoing && approximateYears?.includes("end")
-    ? [
-        `timeRange の end が ${SERIES_END_PRESENT} なのに、approximateYears に end がある`,
-      ]
+  return approximateYears?.includes("end")
+    ? ["approximateYears に end がある"]
     : [];
+}
+
+/**
+ * 主題が現在まで続くシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
+ * 主題が終わったシリーズと時期なしのシリーズには空の配列を返す。
+ */
+function listOngoingIssues(series: SeriesFields): string[] {
+  if (series.timeRange === TIME_RANGE_UNTIMED || !series.timeRange.isOngoing) {
+    return [];
+  }
+
+  return listApproximateEndIssues(series).map(
+    (issue) => `timeRange の end が ${SERIES_END_PRESENT} なのに、${issue}`,
+  );
 }
 
 /**
