@@ -109,7 +109,9 @@ catalog/
     "anchor": "sparta-city", // 代表点の事物 id（loci.geojson の properties.id）
     "timeRange": { "start": -900, "end": -200 }, // 両端を含む閉区間。負値 = BC
     "region": "ヨーロッパ",
-    "season": 2, // 割当キー。itunes:season の値。フィードに season が無いシリーズは、代わりに "feedSeriesName"（題名の末尾の【COTEN RADIO <名前>編<回>】の <名前>）を持つ
+    "season": 2, // 割当キー。itunes:season の値
+    // フィードに season が無いシリーズは、"season" の欄を持たず、次の欄を割当キーに持つ
+    // "feedSeriesName": "ピーター・ティール" … 題名が【COTEN RADIO ピーター・ティール編1】で終わる回を割り当てる
     "links": {}, // シリーズ単位の配信ページは存在しないので、何を指すかは未決定
     "tags": ["集団", "戦争"]
   },
