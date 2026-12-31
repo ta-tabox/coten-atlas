@@ -16,7 +16,7 @@ import type {
   SeasonCorrection,
   SeasonCorrectionList,
 } from "@/lib/schema/season-correction";
-import type { SeriesList } from "@/lib/schema/series";
+import type { CatalogSeriesList } from "@/lib/schema/series";
 
 /**
  * 割当から除く番外編の回を見分ける、題名の先頭の文字列。
@@ -108,7 +108,7 @@ export function getSeasonKey(
 export function getSeriesId(
   item: FeedItem,
   key: SeasonKey,
-  series: SeriesList,
+  series: CatalogSeriesList,
 ): string | null {
   switch (key.source) {
     case "bonus":
@@ -161,7 +161,7 @@ export function listUncorrectedSeasonMismatches(
  */
 function getSeriesIdBySeason(
   season: number,
-  series: SeriesList,
+  series: CatalogSeriesList,
 ): string | null {
   return series.find((entry) => entry.season === season)?.id ?? null;
 }
@@ -172,7 +172,7 @@ function getSeriesIdBySeason(
  */
 function getSeriesIdByTitleSeriesName(
   title: string,
-  series: SeriesList,
+  series: CatalogSeriesList,
 ): string | null {
   const name = getTitleSeriesName(title);
 

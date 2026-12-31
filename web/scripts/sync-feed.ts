@@ -77,7 +77,7 @@ import {
   parseSeasonCorrections,
   type SeasonCorrectionList,
 } from "@/lib/schema/season-correction";
-import { parseSeries, type SeriesList } from "@/lib/schema/series";
+import { type CatalogSeriesList, parseSeries } from "@/lib/schema/series";
 
 /**
  * 公式 RSS の在り処。
@@ -117,7 +117,7 @@ async function fetchFeed(url: string): Promise<string> {
  * ファイルがまだ無い日は、失敗にせず空のシリーズ一覧として扱う。
  * シリーズを 1 件も書いていない段階でも同期が通ることが、人間がシリーズを書き始める入口になる。
  */
-function readSeries(file: string): SeriesList {
+function readSeries(file: string): CatalogSeriesList {
   if (!fs.existsSync(file)) {
     console.error(
       `${path.relative(process.cwd(), file)} がまだ無いので、全件を未割当として扱う`,

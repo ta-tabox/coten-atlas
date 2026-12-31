@@ -17,8 +17,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   ANCHOR_UNLOCATED,
+  type CatalogSeriesList,
   parseSeries,
-  type SeriesList,
 } from "@/lib/schema/series";
 
 /**
@@ -31,7 +31,7 @@ const SERIES_FILE = fileURLToPath(
 );
 
 /** シードを読んで検査に通したもの。 */
-function seedSeries(): SeriesList {
+function seedSeries(): CatalogSeriesList {
   return parseSeries(JSON.parse(fs.readFileSync(SERIES_FILE, "utf8")));
 }
 

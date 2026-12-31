@@ -9,10 +9,10 @@ import fs from "node:fs";
 import path from "node:path";
 import type { JSHandle, Locator, Page } from "@playwright/test";
 import { openExport, type Viewport } from "@scripts/smoke";
-import { parseSeries, type SeriesList } from "@/lib/schema/series";
+import { type CatalogSeriesList, parseSeries } from "@/lib/schema/series";
 
 /** 配信物のディレクトリ（`root`）の元になった `catalog/series.json` を読み、スキーマを通したシリーズの一覧を返す。 */
-export function loadCatalogSeries(root: string): SeriesList {
+export function loadCatalogSeries(root: string): CatalogSeriesList {
   const file = path.join(root, "../../catalog/series.json");
 
   return parseSeries(JSON.parse(fs.readFileSync(file, "utf8")));

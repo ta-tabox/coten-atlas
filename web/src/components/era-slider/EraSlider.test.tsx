@@ -605,6 +605,52 @@ describe("EraSlider", () => {
     ).toEqual(["1000", "1900"]);
   });
 
+  it("ビルドした年に始まり現在まで続く期間に窓を固定すると、始まりの年と「現在」を 1 つの文字にまとめて描く", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: PRESENT_END, end: PRESENT_END, isOngoing: true }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(screen.getByTestId("era-boundary-year")).toHaveTextContent(
+      `${PRESENT_END}–現在`,
+    );
+  });
+
+  it("現在まで続く期間に窓を固定すると、帯の終わりの年と読み上げの終わりを「現在」にする", () => {
+    render(
+      <EraSlider
+        lockedWindow={{ start: 1000, end: PRESENT_END, isOngoing: true }}
+        eras={ERAS}
+        presentEnd={PRESENT_END}
+        position={0}
+        onPositionChange={() => {}}
+        zoomedEraCount={2}
+        onClose={null}
+        selectionHeading={null}
+        selectionAction={null}
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("era-boundary-year")
+        .map((label) => label.textContent),
+    ).toEqual(["1000", "現在"]);
+    expect(screen.getByRole("slider")).toHaveAttribute(
+      "aria-valuetext",
+      "1000年〜現在",
+    );
+  });
+
   it("窓を固定し、帯が狭くて両端の年が重なるなら、1 つの文字にまとめて描く", () => {
     render(
       <EraSlider

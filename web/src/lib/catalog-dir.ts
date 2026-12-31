@@ -23,7 +23,7 @@ import {
   brokenLocusSeriesReferences,
   lociOutsideSeriesTimeRange,
 } from "@/lib/schema/references";
-import { parseSeries, type SeriesList } from "@/lib/schema/series";
+import { type CatalogSeriesList, parseSeries } from "@/lib/schema/series";
 
 /**
  * 目録（`catalog/`）の絶対パスで、読み書きの関数が `dir` を省いたときの既定値。
@@ -54,7 +54,7 @@ function writeCatalogFile(fileName: string, text: string, dir: string): void {
 }
 
 /** `series.json` のシリーズ全件を読み、`parseSeries` の検査に通して返す。 */
-export function loadSeries(dir = CATALOG_DIR): SeriesList {
+export function loadSeries(dir = CATALOG_DIR): CatalogSeriesList {
   return parseSeries(readCatalogFile("series.json", dir));
 }
 

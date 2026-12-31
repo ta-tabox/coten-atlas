@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   parseSeries,
+  resolvePresentEnds,
+  SERIES_END_PRESENT,
   seriesListSchema,
   seriesTimeRangeSchema,
   TIME_RANGE_UNTIMED,
@@ -222,6 +224,73 @@ describe("時期を持たないことを表す timeRange", () => {
     ]);
 
     expect(result.success).toBe(false);
+  });
+});
+
+describe("主題が現在まで続くことを表す timeRange の end", () => {
+  const ongoing = { timeRange: { start: 1967, end: SERIES_END_PRESENT } };
+
+  it("始まりの年と組にすれば受ける", () => {
+    expect(parseSeries([seriesWith(ongoing)])[0].timeRange).toEqual(
+      ongoing.timeRange,
+    );
+  });
+
+  it('"present" 以外の文字列の end は拒否する', () => {
+    expect(() =>
+      parseSeries([seriesWith({ timeRange: { start: 1967, end: "now" } })]),
+    ).toThrow(/timeRange/);
+  });
+
+  it("approximateYears が終わりを指していれば拒否する", () => {
+    expect(() =>
+      parseSeries([seriesWith({ ...ongoing, approximateYears: ["end"] })]),
+    ).toThrow(/approximateYears に end がある/);
+  });
+
+  it("approximateYears が始まりだけを指していれば受ける", () => {
+    expect(() =>
+      parseSeries([seriesWith({ ...ongoing, approximateYears: ["start"] })]),
+    ).not.toThrow();
+  });
+});
+
+describe("resolvePresentEnds", () => {
+  it("現在まで続くシリーズの終わりを presentEnd の年にし、続いていることを残す", () => {
+    const list = parseSeries([
+      seriesWith({ timeRange: { start: 1967, end: SERIES_END_PRESENT } }),
+    ]);
+
+    expect(resolvePresentEnds(list, 2026)[0].timeRange).toEqual({
+      start: 1967,
+      end: 2026,
+      isOngoing: true,
+    });
+  });
+
+  it("終わりの年を持つシリーズと時期を持たないシリーズの timeRange を変えない", () => {
+    const list = parseSeries([
+      sparta,
+      seriesWith({
+        id: "okane",
+        season: 12,
+        anchor: "unlocated",
+        timeRange: TIME_RANGE_UNTIMED,
+        tags: ["概念史"],
+      }),
+    ]);
+
+    expect(
+      resolvePresentEnds(list, 2026).map(({ timeRange }) => timeRange),
+    ).toEqual([sparta.timeRange, TIME_RANGE_UNTIMED]);
+  });
+
+  it("presentEnd が始まりより前なら throw する", () => {
+    const list = parseSeries([
+      seriesWith({ timeRange: { start: 1967, end: SERIES_END_PRESENT } }),
+    ]);
+
+    expect(() => resolvePresentEnds(list, 1966)).toThrow(/sparta/);
   });
 });
 
