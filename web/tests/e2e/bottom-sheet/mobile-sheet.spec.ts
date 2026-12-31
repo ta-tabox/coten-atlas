@@ -1058,18 +1058,6 @@ test("peek の段で、押せる要素でない中身を押すと expanded の�
   });
 });
 
-/** 一覧の先頭のシリーズを選び、詳細のシートが `half` の段で止まるまで待つ。 */
-async function openDetail(
-  page: Page,
-  detailSheet: Locator,
-  listItem: Locator,
-): Promise<void> {
-  await swipeHandle(page, -70);
-  await listItem.click();
-  await expect(detailSheet).toHaveAttribute("data-stage", "half");
-  await getRect(detailSheet);
-}
-
 /** エピソードの一覧が、`expanded` の段のシートに収まらないシリーズの id。 */
 const LONG_SERIES_ID = "mughal-teikoku";
 
@@ -1123,13 +1111,13 @@ async function isInsideSheet(
 test("詳細のシートの half の段に、エピソードの 1 件目の全体と 2 件目の頭が見える", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ size, detailSheet, listItem }) => {
-    await openDetail(page, detailSheet, listItem);
-
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     const rows = detailSheet.locator("ol > li");
 
     expect(await isInsideSheet(rows.nth(0), detailSheet)).toBe(true);
-    expect((await getRect(rows.nth(1))).y).toBeLessThan(size.height);
+    expect((await getRect(rows.nth(1))).y).toBeLessThan(
+      getViewport(page).height,
+    );
   });
 });
 
@@ -1387,8 +1375,7 @@ test("half の段でエピソードの行を押すと、expanded の段へ広が
 test("expanded の段で年代とタグが見えているときにエピソードの行を押すと、スクロールせずに配信基盤のリンクが出る", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ detailSheet, listItem }) => {
-    await openDetail(page, detailSheet, listItem);
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet.getByTestId("bottom-sheet-handle").click();
     await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
     await getRect(detailSheet);
@@ -1408,9 +1395,7 @@ test("expanded の段で年代とタグが見えているときにエピソー�
 test("expanded の段でエピソードの行を続けて押すと、配信基盤のリンクが押すたびに開閉する", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ detailSheet, listItem }) => {
-    await openDetail(page, detailSheet, listItem);
-
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     const row = detailSheet.locator("ol > li").first().getByRole("button");
     const popover = detailSheet.locator("[data-listen-popover]:popover-open");
 
@@ -1439,9 +1424,7 @@ for (const { from, swipeTarget } of [
   test(`expanded の段で配信基盤のリンクを出したまま${from}の上から下へ動かすと、リンクが消えて half の段へ移る`, async ({
     page,
   }) => {
-    await withSheetPage(page, async ({ detailSheet, listItem }) => {
-      await openDetail(page, detailSheet, listItem);
-
+    await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
       const halfHeight = (await getRect(detailSheet)).height;
 
       await detailSheet.getByTestId("bottom-sheet-handle").click();
@@ -1468,8 +1451,7 @@ for (const { from, swipeTarget } of [
 test("配信基盤のリンクを出したまま取っ手をキーボードで押して half の段へ戻すと、リンクが消える", async ({
   page,
 }) => {
-  await withSheetPage(page, async ({ detailSheet, listItem }) => {
-    await openDetail(page, detailSheet, listItem);
+  await withSeriesDetail(page, LONG_SERIES_ID, async (detailSheet) => {
     await detailSheet.locator("ol > li").first().getByRole("button").click();
 
     const popover = detailSheet.locator("[data-listen-popover]:popover-open");
