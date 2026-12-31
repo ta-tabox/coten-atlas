@@ -95,6 +95,20 @@ const SEASONLESS_SERIES: Series[] = [
   },
 ];
 
+/** 番号も、題名の末尾のシリーズ名も無い回で、guid と題名は配信フィードの値をそのまま写してある。 */
+const ZAIBATSU_ITEM = item({
+  guid: "a809ba32-9592-4dcb-9e34-1e6897be632a",
+  title:
+    "【特別編】財閥の歴史　〜日本の近代化を担った老舗たちの系譜〜(前編)【COTEN RADIO】",
+  season: null,
+});
+
+/** `ZAIBATSU_ITEM` の回を `episodeGuids` に並べたシリーズを、`SEASONLESS_SERIES` に足した一覧。 */
+const GUID_SERIES: Series[] = [
+  ...SEASONLESS_SERIES,
+  { ...series("zaibatsu"), episodeGuids: [ZAIBATSU_ITEM.guid] },
+];
+
 /** 題名にも `itunes:season` にも番号が無い回の `getSeasonKey` の結果。 */
 const NO_SEASON = { source: "none", season: null } as const;
 
@@ -251,6 +265,24 @@ describe("getSeriesId", () => {
     const key = { source: "title", season: 62 } as const;
 
     expect(getSeriesId(THIEL_ITEM, key, SEASONLESS_SERIES)).toBe("lincoln");
+  });
+
+  it("season が決まらない回は、guid を episodeGuids に持つシリーズへ割り当てる", () => {
+    expect(getSeriesId(ZAIBATSU_ITEM, NO_SEASON, GUID_SERIES)).toBe("zaibatsu");
+  });
+
+  it("guid を episodeGuids に持つシリーズがある回は、題名の末尾のシリーズ名が別のシリーズと一致しても、guid で割り当てる", () => {
+    const thielWithZaibatsuGuid = { ...THIEL_ITEM, guid: ZAIBATSU_ITEM.guid };
+
+    expect(getSeriesId(thielWithZaibatsuGuid, NO_SEASON, GUID_SERIES)).toBe(
+      "zaibatsu",
+    );
+  });
+
+  it("season が決まった回は、guid を episodeGuids に持つシリーズがあっても、season で割り当てる", () => {
+    const key = { source: "title", season: 62 } as const;
+
+    expect(getSeriesId(ZAIBATSU_ITEM, key, GUID_SERIES)).toBe("lincoln");
   });
 
   it("訂正表で season を null にした回は、題名の末尾のシリーズ名が一致しても割り当てない", () => {

@@ -88,7 +88,7 @@ catalog/
       "title": "【66-10】五賢帝時代はじまる！…【COTEN RADIO 帝政ローマ編10】",
       "pubDate": "2026-08-19T21:00:00Z", // ISO 8601。RFC 822（フィードは全件 GMT）からの正規化は同期側
       "season": 66, // 割当に使った season（§5 の手順 2）。決まらない回（番外編・特別編・告知と、season の無いシリーズの回）は null
-      "seriesId": "teisei-roma", // season か題名の末尾のシリーズ名から割当。未割当なら null
+      "seriesId": "teisei-roma", // season・guid・題名の末尾のシリーズ名のどれかから割当。未割当なら null
       // 基盤ごとの回の URL。同期は前回の同じ guid の回から引き継ぎ、Apple Podcasts と Spotify の分は API から取り直す。フィードからは作らない。空の基盤は、詳細カードがその回のボタンを押せない形で描く
       "links": {
         "apple-podcasts": "https://podcasts.apple.com/jp/podcast/id1450522865?i=…",
@@ -110,8 +110,9 @@ catalog/
     "timeRange": { "start": -900, "end": -200 }, // 両端を含む閉区間。負値 = BC
     "region": "ヨーロッパ",
     "season": 2, // 割当キー。itunes:season の値
-    // フィードに season が無いシリーズは、"season" の欄を持たず、次の欄を割当キーに持つ
+    // フィードに season が無いシリーズは、"season" の欄を持たず、次の欄のどちらかを割当キーに持つ
     // "feedSeriesName": "ピーター・ティール" … 題名が【COTEN RADIO ピーター・ティール編1】で終わる回を割り当てる
+    // "episodeGuids": ["a809ba32-…", "47b514e1-…"] … 並べた guid の回を割り当てる。題名の末尾にシリーズ名が無く、配信が終わったシリーズに使う
     "links": {}, // シリーズ単位の配信ページは存在しないので、何を指すかは未決定
     "tags": ["集団", "戦争"]
   },
@@ -196,9 +197,9 @@ catalog/
 - **1 シリーズ = `season` の 1 値**
   複数の season を 1 件へ束ねず、フィードで番外編を除く回が持つ season の値を、`COTEN RADIOショート` の回も含めてすべて `series.json` に載せる
 - エピソードとシリーズの割当キーは `season` で、エピソードの `season` は `season-corrections.json`・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に最初に決まった値である
-  `season` が決まらない回は、題名の末尾のシリーズ名が `feedSeriesName` と一致するシリーズへ割り当てる
-  シリーズは `season` と `feedSeriesName` のどちらか一方だけを持ち、エピソードの `season` は決まらない回があるので nullable
-  順序の理由は [ADR-20261230-seasonless-series-by-title-name（season の無いシリーズの割当）](adr/20261230-seasonless-series-by-title-name.md) が持つ
+  `season` が決まらない回は、guid を `episodeGuids` に持つシリーズへ割り当て、無ければ、題名の末尾のシリーズ名が `feedSeriesName` と一致するシリーズへ割り当てる
+  シリーズは `season`・`feedSeriesName`・`episodeGuids` のどれか一つだけを持ち、エピソードの `season` は決まらない回があるので nullable
+  順序の理由は [ADR-20261231-series-episode-guids（シリーズに回の guid を並べる割当）](adr/20261231-series-episode-guids.md) が持つ
 - `season-corrections.json` には、題名と `itunes:season` から正しい season が決まらない回と、題名の `NN` と `itunes:season` の食い違いを確かめた回を書く
   行を書いた回は、題名と `itunes:season` より行の `season` で割り当たり、同期の食い違いの警告からも外れる
 - `id` はシリーズ名のローマ字を kebab-case にした手書きの値で、フィードから機械で決まる値ではない
@@ -394,14 +395,14 @@ catalog/
 - `web/scripts/sync-feed.ts`（`web/package.json` の scripts に `sync` として登録）:
   1. RSS を取得し、guid で episodes.json と差分
   2. フィード全件の season を season-corrections.json・題名の先頭の `【NN-M】`・`itunes:season` の順に決め、series.json の各シリーズの `season` と照合して seriesId を割り当てる
-     season が決まらない回は、番外編と訂正表で外した回を除き、題名の末尾のシリーズ名を `feedSeriesName` と照合する
+     season が決まらない回は、番外編と訂正表で外した回を除き、guid を `episodeGuids` と、題名の末尾のシリーズ名を `feedSeriesName` と、この順に照合する
   3. Apple Podcasts の lookup API（最新の 200 回）で、guid が一致する回の `links["apple-podcasts"]` を書く
      取得に失敗したら警告だけを出し、`links` を触らずに同期を続ける
   4. 環境変数に Spotify の認証情報（`docs/HARNESS.md` §5）があれば、Spotify の Web API の最新の 50 回を取得し、公開日（UTC の日付）と均した題が一致し、`links["spotify"]` を持たない回に URL を書く
      認証情報が無いときと取得に失敗したときは警告だけを出し、`links` を触らずに同期を続ける
      一度書いた URL は上書きせず、複数の回に当たる回は結ばない
   5. 結果サマリを stdout へ
-     未割当は「規則で確定」（season が決まらずシリーズ名も当たらない回・番外編・訂正表で外した回）と「シリーズ未作成」に割って数える
+     未割当は「規則で確定」（season が決まらず guid もシリーズ名も当たらない回・番外編・訂正表で外した回）と「シリーズ未作成」に割って数える
      Apple Podcasts と Spotify の回の URL を持つ回と結べなかった回も、基盤ごとに数える
   6. `--existing-issue-titles`（既存の issue の題の入力）と `--survey-issues-out`（書き出し先）を渡したときだけ、「シリーズ未作成」の season のうちシーズン調査の issue がまだ無いものについて、issue の題と本文を JSON のファイルへ書く
   7. `--report-out`（書き出し先）を渡したときだけ、前回の episodes.json との差（新しい回・割当が変わった回・フィードから消えた回）を、題とシリーズ名の表の Markdown で書く
@@ -485,7 +486,7 @@ RSS 同期（`sync-feed.ts`）は `web/src/` のモジュールを import し `p
 
 - 一つのエピソードが複数シリーズに跨る回（対談・番外編）の見せ方
   `seriesId` は単数 nullable なので、一つの回は一つのシリーズにだけ入る
-  番外編と、season も `feedSeriesName` も当たらない特別編はどのシリーズにも割り当たらず、詳細カードはシリーズに割り当たった回だけを出す
+  番外編と、割当キーのどれにも当たらない特別編はどのシリーズにも割り当たらず、詳細カードはシリーズに割り当たった回だけを出す
   番外編・特別編を詳細カードに出すと決めたときに、どのシリーズの下に見せるかを決める
 - 位置なしのシリーズに第二段階の事物を持たせるか
   第一段階の規則は「事物を持たない」で、代表点を持たないことは段階を問わず決まっている

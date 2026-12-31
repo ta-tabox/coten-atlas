@@ -1,8 +1,8 @@
 # season の無いシリーズの回を、題名の末尾のシリーズ名で割り当てる（20260915-season-assignment-precedence を supersede）
 
-- **状態**: 採用
+- **状態**: supersede 済み（→ 20261231-series-episode-guids）
 - **決定日**: 2026-12-30
-- **関係する ADR**: 20260915-season-assignment-precedence（この ADR が supersede する）、20260904-two-layer-data-without-inbox（データの二層分離と、未割当を溜めない決定）
+- **関係する ADR**: 20261231-series-episode-guids（この決定を supersede する）、20260915-season-assignment-precedence（この ADR が supersede する）、20260904-two-layer-data-without-inbox（データの二層分離と、未割当を溜めない決定）
 
 ## 文脈
 
