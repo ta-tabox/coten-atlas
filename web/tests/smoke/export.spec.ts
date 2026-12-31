@@ -42,12 +42,12 @@ test("配信物に管理画面が混ざっていない", () => {
   expect(listAdminPaths(EXPORT_ROOT)).toEqual([]);
 });
 
-for (const rel of ["icon", "apple-touch-icon"]) {
-  test(`${rel} の指定が、配信物に在る画像を指す`, async ({ page }) => {
+for (const iconKind of ["icon", "apple-touch-icon"]) {
+  test(`${iconKind} の指定が、配信物に在る画像を指す`, async ({ page }) => {
     await observe(page, EXPORT_ROOT);
 
     const href = await page
-      .locator(`link[rel="${rel}"]`)
+      .locator(`link[rel="${iconKind}"]`)
       .evaluate((link: HTMLLinkElement) => link.href);
     const { pathname } = new URL(href);
     const file = resolveWithinRoot(EXPORT_ROOT, pathname);
