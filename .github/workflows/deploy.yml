@@ -3,6 +3,7 @@ name: Deploy
 # develop と hotfix/* の内容を検証環境（別リポジトリの GitHub Pages）へ、main の内容を本番の GitHub Pages へ配信する。
 # 本番へ出す前に人が検証環境で見て確かめる区切りは、develop（か hotfix/*）から main への PR のマージが持つ。
 # 品質の判定は持たない（型・静的・テストは check.yml が見る）。
+# 検索結果に載せるのは本番だけなので、noindex を検証環境の成果物にだけ入れ、本番の成果物に無いことを配信の前に検証する。
 # 配信の後にしか分からないので、配信されたページの src・href のパスへ到達できるかだけは、配信するジョブの後段の到達テスト（scripts/check-reachability.sh）が検証する。
 # ランタイムの立て方は check.yml と揃える（食い違うと、check が緑の commit で配信だけが落ちる）。
 
@@ -63,6 +64,11 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ${{ github.ref != 'refs/heads/main' && format('/{0}', env.STAGING_REPOSITORY_NAME) || '' }}
         run: pnpm build
 
+      # 本番に noindex が入ると検索結果から消えるので、見つけたら配信の前に止める。
+      - name: Check production is indexable
+        if: github.ref == 'refs/heads/main'
+        run: ../scripts/check-indexable.sh out
+
       # このステップは uses: なので defaults の working-directory が効かない。
       # 静的出力は web/out に出るので、パスはリポジトリのルートから見た形で書く。
       - name: Upload artifact
@@ -102,11 +108,23 @@ jobs:
       url: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
 
     steps:
+      # checkout は置き場にあるファイルを消すので、成果物の取得より先に行う。
+      - name: Checkout scripts
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          sparse-checkout: scripts
+
       - name: Download staging artifact
         uses: actions/download-artifact@v8
         with:
           name: staging-site
           path: site
+
+      # ビルドで出し分けると本番と検証環境の成果物の中身が分かれるので、配信の直前に入れる。
+      # robots.txt でクロールを禁じると、検索エンジンが noindex を読めなくなるので併用しない。
+      - name: Add noindex to staging
+        run: scripts/add-noindex.sh site
 
       # GitHub Actions から配信する方式（deploy-pages）は自分のリポジトリにしか配信できないので、検証用リポジトリの gh-pages ブランチへ push し、そのブランチから配信させる。
       # 履歴を持たせないのは、検証環境が直近の 1 版だけを表示すれば足りるからで、残すとビルドの成果物でリポジトリが膨らむ。
@@ -139,12 +157,6 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Deploy $GITHUB_SHA"
           git push --force "$STAGING_REMOTE" gh-pages
 
-      - name: Checkout reachability test
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 1
-          sparse-checkout: scripts
-
       # 待たずに到達テストを回すと、前の版を検証して緑になる。
       - name: Reachability test
         env:
@@ -152,6 +164,18 @@ jobs:
         run: |
           scripts/wait-for-deployed-commit.sh "$PAGE_URL" "$GITHUB_SHA"
           scripts/check-reachability.sh "$PAGE_URL"
+
+      # 成果物の全ページは add-noindex.sh が検証するので、配信された側はトップページだけを見る。
+      # この commit が配信されるまで、直前の到達テストのステップが待っている。
+      - name: Check served page has noindex
+        env:
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ env.STAGING_REPOSITORY_NAME }}/
+        run: |
+          html=$(curl -fsS --retry 3 "$PAGE_URL")
+          if ! grep -qE '<meta name="robots"[^>]*noindex' <<< "$html"; then
+            echo "::error::$PAGE_URL の HTML に noindex が無い。検証環境が検索結果に出る"
+            exit 1
+          fi
 
   deploy:
     if: github.ref == 'refs/heads/main'
