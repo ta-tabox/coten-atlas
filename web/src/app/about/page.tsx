@@ -43,20 +43,20 @@ export default function AboutPage() {
       </div>
 
       {/* カードの上下に背景の地図を残すため、ページでなくカードの中身をスクロールさせる。 */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 py-10 sm:py-12">
-        <main className="flex max-h-full w-full max-w-176 flex-col overflow-hidden rounded-box border border-frame bg-paper text-base leading-[1.9] shadow-panel">
-          <ScrollFrame className="px-5 pt-6 pb-10 sm:px-14 sm:pt-10 sm:pb-14">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 py-4 sm:px-4 sm:py-12">
+        <main className="flex max-h-full w-full max-w-176 flex-col overflow-hidden rounded-box border border-frame bg-paper text-base leading-[1.7] shadow-panel">
+          <ScrollFrame className="px-5 pt-5 pb-8 sm:px-14 sm:pt-10 sm:pb-14">
             <nav className="text-sm">
               <Link href="/" className="muted-link">
                 ← 地図へ戻る
               </Link>
             </nav>
 
-            <h1 className="mt-5 font-heading text-[1.75rem] leading-tight font-bold text-heading">
+            <h1 className="mt-4 font-heading text-2xl leading-tight font-bold text-heading">
               このサイトについて
             </h1>
 
-            <p className="mt-4">
+            <p className="mt-3">
               コテンラジオ（COTEN
               RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望するサイトです。
             </p>

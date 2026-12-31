@@ -13,9 +13,9 @@ type AboutSectionProps = {
 /** 前の節との境の線を上に引き、見出し（`title`）の下に `children` を並べた節を描く。 */
 export default function AboutSection({ title, children }: AboutSectionProps) {
   return (
-    <section className="mt-10 border-t border-rule pt-9">
-      <h2 className="font-heading text-xl font-bold text-heading">{title}</h2>
-      <div className="mt-4 space-y-3.5 [&_code]:rounded-sm [&_code]:bg-fill [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[0.875em]">
+    <section className="mt-7 border-t border-rule pt-6">
+      <h2 className="font-heading text-lg font-bold text-heading">{title}</h2>
+      <div className="mt-3 space-y-2.5 [&_code]:rounded-sm [&_code]:bg-fill [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[0.875em]">
         {children}
       </div>
     </section>
