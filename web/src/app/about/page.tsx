@@ -10,7 +10,7 @@
  * 画面の側で全文を持つのはこの 1 枚だけにする。
  * 画面上端のヘッダーが担うのは公式への導線とこのページへの到達で、表記の全文は持たない。
  *
- * 背景の地図は飾りで、`catalog/` の代表点をビルド時に読んで描く。
+ * 背景の地図は飾りで、隣の `map.svg/route.ts` がビルド時に書き出す。
  */
 
 import type { Metadata } from "next";
@@ -22,7 +22,6 @@ import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon";
 import GitHubIcon from "@/components/icons/GitHubIcon";
 import ScrollFrame from "@/components/scroll/ScrollFrame";
 import SiteHeader from "@/components/site-header/SiteHeader";
-import { loadLoci } from "@/lib/catalog-dir";
 import { OFFICIAL_SITE_URL } from "@/lib/links/official-url";
 import { SITE_TITLE } from "@/lib/site/title";
 
@@ -35,7 +34,7 @@ export default function AboutPage() {
   return (
     <div className="flex h-dvh flex-col font-body text-ink">
       <div className="fixed inset-0">
-        <AboutMap loci={loadLoci()} />
+        <AboutMap />
       </div>
 
       <div className="relative">
