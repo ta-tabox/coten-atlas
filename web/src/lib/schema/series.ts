@@ -375,25 +375,29 @@ function listUntimedIssues(series: SeriesFields): string[] {
   );
 }
 
-/** `approximateYears` が、「頃」を付ける年の無い終わりを指している点を、報告する文の配列で返し、無ければ空の配列を返す。 */
-function listApproximateEndIssues({
-  approximateYears,
-}: SeriesFields): string[] {
-  return approximateYears?.includes("end")
-    ? ["approximateYears に end がある"]
-    : [];
+/** `approximateYears` が、終わりの年に「頃」を付けると指定しているかを返す。 */
+function hasApproximateEnd({ approximateYears }: SeriesFields): boolean {
+  return approximateYears?.includes("end") ?? false;
 }
 
 /**
  * 主題が現在まで続くシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
  * 主題が終わったシリーズと時期なしのシリーズには空の配列を返す。
+ *
+ * 終わりの年があるときだけ意味を持つ欄か値をスキーマに足したら、それを置いていないかの検査をここに足す。
  */
 function listOngoingIssues(series: SeriesFields): string[] {
   if (series.timeRange === TIME_RANGE_UNTIMED || !series.timeRange.isOngoing) {
     return [];
   }
 
-  return listApproximateEndIssues(series).map(
+  const issues: string[] = [];
+
+  if (hasApproximateEnd(series)) {
+    issues.push("approximateYears に end がある");
+  }
+
+  return issues.map(
     (issue) => `timeRange の end が ${SERIES_END_PRESENT} なのに、${issue}`,
   );
 }
