@@ -10,7 +10,7 @@
  * 画面の側で全文を持つのはこの 1 枚だけにする。
  * 画面上端のヘッダーが担うのは公式への導線とこのページへの到達で、表記の全文は持たない。
  *
- * 上端の地図は飾りで、`catalog/` の代表点をビルド時に読んで描く。
+ * 背景の地図は飾りで、`catalog/` の代表点をビルド時に読んで描く。
  */
 
 import type { Metadata } from "next";
@@ -32,25 +32,27 @@ export const metadata: Metadata = {
 /** 出典と引用の範囲・ライセンスの全文を載せた、このサイトについてのページを描く。 */
 export default function AboutPage() {
   return (
-    <div className="min-h-dvh bg-paper font-body text-ink">
-      <SiteHeader currentPage="about" />
-
-      <div className="h-56 sm:h-80">
+    <div className="min-h-dvh font-body text-ink">
+      <div className="fixed inset-0">
         <AboutMap loci={loadLoci()} />
       </div>
 
-      <main className="relative mx-auto -mt-8 max-w-184 rounded-t-box bg-paper px-5 pt-6 pb-20 sm:-mt-20 sm:px-14 sm:pt-9">
+      <div className="sticky top-0 z-(--z-header)">
+        <SiteHeader currentPage="about" />
+      </div>
+
+      <main className="relative mx-3 my-4 max-w-176 rounded-box border border-frame bg-paper px-5 pt-6 pb-10 text-base leading-[1.9] shadow-panel sm:mx-auto sm:my-8 sm:px-14 sm:pt-10 sm:pb-14">
         <nav className="text-sm">
           <Link href="/" className="muted-link">
             ← 地図へ戻る
           </Link>
         </nav>
 
-        <h1 className="mt-6 font-heading text-2xl font-bold text-heading sm:text-[1.75rem]">
+        <h1 className="mt-5 font-heading text-[1.75rem] leading-tight font-bold text-heading">
           このサイトについて
         </h1>
 
-        <p className="mt-3 leading-[1.8] text-ink-muted">
+        <p className="mt-4">
           コテンラジオ（COTEN
           RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望するサイトです。
         </p>
@@ -77,7 +79,7 @@ export default function AboutPage() {
           </AboutLink>
         </AboutSection>
 
-        <AboutSection title="ライセンス" size="small">
+        <AboutSection title="ライセンス">
           <p>コードは MIT ライセンスです。</p>
 
           <p>

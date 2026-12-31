@@ -23,8 +23,8 @@ export default function AboutLink({
   children,
 }: AboutLinkProps) {
   return (
-    <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-3">
-      <span className="text-sm text-ink-muted">{label}</span>
+    <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <span className="text-ink-muted">{label}</span>
       <NewTabLink
         href={href}
         className="-mx-1 inline-block rounded-control px-1 text-link-body underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
