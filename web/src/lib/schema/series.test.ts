@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
+  createSeriesListSchema,
   parseSeries,
-  resolvePresentEnds,
   SERIES_END_PRESENT,
-  seriesListSchema,
-  seriesTimeRangeSchema,
+  type SeriesList,
   TIME_RANGE_UNTIMED,
+  yearRangeSchema,
 } from "@/lib/schema/series";
+
+/** 現在まで続くシリーズの終わりに置く年。 */
+const PRESENT_END = 2026;
+
+const seriesListSchema = createSeriesListSchema(PRESENT_END);
+
+/** `PRESENT_END` を渡して `parseSeries` を呼ぶ。 */
+function parseSeriesNow(input: unknown): SeriesList {
+  return parseSeries(input, PRESENT_END);
+}
 
 /** docs/ARCHITECTURE.md「データモデル」の例をそのまま写した 1 件。 */
 const sparta = {
@@ -25,15 +35,15 @@ function seriesWith(overrides: Record<string, unknown>): unknown {
   return { ...sparta, ...overrides };
 }
 
-describe("seriesListSchema", () => {
+describe("createSeriesListSchema", () => {
   it("ARCHITECTURE の例をそのまま通す", () => {
-    const parsed = parseSeries([sparta]);
+    const parsed = parseSeriesNow([sparta]);
 
     expect(parsed[0].id).toBe("sparta");
   });
 
   it("位置なしの印を anchor に受ける", () => {
-    const parsed = parseSeries([seriesWith({ anchor: "unlocated" })]);
+    const parsed = parseSeriesNow([seriesWith({ anchor: "unlocated" })]);
 
     expect(parsed[0].anchor).toBe("unlocated");
   });
@@ -55,7 +65,7 @@ describe("seriesListSchema", () => {
   });
 
   it("summary を持つ 1 件を parseSeries が拒否する", () => {
-    expect(() => parseSeries([seriesWith({ summary: "" })])).toThrow();
+    expect(() => parseSeriesNow([seriesWith({ summary: "" })])).toThrow();
   });
 
   it("id が重複した 2 件を落とす", () => {
@@ -126,7 +136,7 @@ describe("手で書く欄の語彙の検査", () => {
   });
 
   it("種別が 2 つある tags を受ける", () => {
-    const parsed = parseSeries([seriesWith({ tags: ["人物", "出来事"] })]);
+    const parsed = parseSeriesNow([seriesWith({ tags: ["人物", "出来事"] })]);
 
     expect(parsed[0].tags).toEqual(["人物", "出来事"]);
   });
@@ -156,13 +166,13 @@ describe("手で書く欄の語彙の検査", () => {
   });
 
   it("主題の一覧に在る語だけを持つ tags を受ける", () => {
-    const parsed = parseSeries([seriesWith({ tags: ["人物", "教育"] })]);
+    const parsed = parseSeriesNow([seriesWith({ tags: ["人物", "教育"] })]);
 
     expect(parsed[0].tags).toEqual(["人物", "教育"]);
   });
 
   it("era より細かい時代名を持つ tags を受ける", () => {
-    const parsed = parseSeries([seriesWith({ tags: ["人物", "幕末"] })]);
+    const parsed = parseSeriesNow([seriesWith({ tags: ["人物", "幕末"] })]);
 
     expect(parsed[0].tags).toEqual(["人物", "幕末"]);
   });
@@ -176,21 +186,21 @@ describe("手で書く欄の語彙の検査", () => {
   });
 });
 
-describe("seriesTimeRangeSchema", () => {
+describe("yearRangeSchema", () => {
   it("紀元前を負値で受ける", () => {
-    const parsed = seriesTimeRangeSchema.parse({ start: -800, end: -146 });
+    const parsed = yearRangeSchema.parse({ start: -800, end: -146 });
 
     expect(parsed.start).toBe(-800);
   });
 
   it("start と end が同じ年でも受ける", () => {
-    expect(
-      seriesTimeRangeSchema.safeParse({ start: 1600, end: 1600 }).success,
-    ).toBe(true);
+    expect(yearRangeSchema.safeParse({ start: 1600, end: 1600 }).success).toBe(
+      true,
+    );
   });
 
   it("start が end より後なら落とす", () => {
-    const result = seriesTimeRangeSchema.safeParse({ start: 280, end: 180 });
+    const result = yearRangeSchema.safeParse({ start: 280, end: 180 });
 
     expect(result.success).toBe(false);
   });
@@ -205,7 +215,7 @@ describe("時期を持たないことを表す timeRange", () => {
   };
 
   it("種別が概念史だけで位置なしのシリーズなら受ける", () => {
-    const parsed = parseSeries([seriesWith(untimedConcept)]);
+    const parsed = parseSeriesNow([seriesWith(untimedConcept)]);
 
     expect(parsed[0].timeRange).toBe(TIME_RANGE_UNTIMED);
   });
@@ -230,67 +240,34 @@ describe("時期を持たないことを表す timeRange", () => {
 describe("主題が現在まで続くことを表す timeRange の end", () => {
   const ongoing = { timeRange: { start: 1967, end: SERIES_END_PRESENT } };
 
-  it("始まりの年と組にすれば受ける", () => {
-    expect(parseSeries([seriesWith(ongoing)])[0].timeRange).toEqual(
-      ongoing.timeRange,
-    );
+  it("終わりを presentEnd の年にし、続いていることを残す", () => {
+    expect(parseSeriesNow([seriesWith(ongoing)])[0].timeRange).toEqual({
+      start: 1967,
+      end: PRESENT_END,
+      isOngoing: true,
+    });
+  });
+
+  it("presentEnd が始まりより前なら拒否する", () => {
+    expect(() => parseSeries([seriesWith(ongoing)], 1966)).toThrow(/逆転/);
   });
 
   it('"present" 以外の文字列の end は拒否する', () => {
     expect(() =>
-      parseSeries([seriesWith({ timeRange: { start: 1967, end: "now" } })]),
+      parseSeriesNow([seriesWith({ timeRange: { start: 1967, end: "now" } })]),
     ).toThrow(/timeRange/);
   });
 
   it("approximateYears が終わりを指していれば拒否する", () => {
     expect(() =>
-      parseSeries([seriesWith({ ...ongoing, approximateYears: ["end"] })]),
+      parseSeriesNow([seriesWith({ ...ongoing, approximateYears: ["end"] })]),
     ).toThrow(/approximateYears に end がある/);
   });
 
   it("approximateYears が始まりだけを指していれば受ける", () => {
     expect(() =>
-      parseSeries([seriesWith({ ...ongoing, approximateYears: ["start"] })]),
+      parseSeriesNow([seriesWith({ ...ongoing, approximateYears: ["start"] })]),
     ).not.toThrow();
-  });
-});
-
-describe("resolvePresentEnds", () => {
-  it("現在まで続くシリーズの終わりを presentEnd の年にし、続いていることを残す", () => {
-    const list = parseSeries([
-      seriesWith({ timeRange: { start: 1967, end: SERIES_END_PRESENT } }),
-    ]);
-
-    expect(resolvePresentEnds(list, 2026)[0].timeRange).toEqual({
-      start: 1967,
-      end: 2026,
-      isOngoing: true,
-    });
-  });
-
-  it("終わりの年を持つシリーズと時期を持たないシリーズの timeRange を変えない", () => {
-    const list = parseSeries([
-      sparta,
-      seriesWith({
-        id: "okane",
-        season: 12,
-        anchor: "unlocated",
-        timeRange: TIME_RANGE_UNTIMED,
-        tags: ["概念史"],
-      }),
-    ]);
-
-    expect(
-      resolvePresentEnds(list, 2026).map(({ timeRange }) => timeRange),
-    ).toEqual([sparta.timeRange, TIME_RANGE_UNTIMED]);
-  });
-
-  it("presentEnd が始まりより前なら throw する", () => {
-    const list = parseSeries([
-      seriesWith({ timeRange: { start: 1967, end: SERIES_END_PRESENT } }),
-    ]);
-
-    expect(() => resolvePresentEnds(list, 1966)).toThrow(/sparta/);
   });
 });
 
@@ -305,7 +282,7 @@ describe("年代と代表点の不確かさを表す欄", () => {
       anchorNote: "伝承地",
     };
 
-    expect(parseSeries([seriesWith(notes)])[0]).toMatchObject(notes);
+    expect(parseSeriesNow([seriesWith(notes)])[0]).toMatchObject(notes);
   });
 
   it.each([
@@ -313,7 +290,7 @@ describe("年代と代表点の不確かさを表す欄", () => {
     ["approximateYears", ["start"]],
   ])("時期を持たないシリーズに %s があれば拒否する", (key, value) => {
     expect(() =>
-      parseSeries([
+      parseSeriesNow([
         seriesWith({
           anchor: "unlocated",
           timeRange: TIME_RANGE_UNTIMED,
@@ -326,7 +303,9 @@ describe("年代と代表点の不確かさを表す欄", () => {
 
   it("位置なしのシリーズに anchorNote があれば拒否する", () => {
     expect(() =>
-      parseSeries([seriesWith({ anchor: "unlocated", anchorNote: "伝承地" })]),
+      parseSeriesNow([
+        seriesWith({ anchor: "unlocated", anchorNote: "伝承地" }),
+      ]),
     ).toThrow(/anchorNote がある/);
   });
 
@@ -335,21 +314,21 @@ describe("年代と代表点の不確かさを表す欄", () => {
     ["一覧に無い種類の", { kind: "other", text: "始まりの年です。" }],
     ["文の無い", { kind: "uncertain" }],
   ])("%s注釈を拒否する", (_label, timeRangeNote) => {
-    expect(() => parseSeries([seriesWith({ timeRangeNote })])).toThrow(
+    expect(() => parseSeriesNow([seriesWith({ timeRangeNote })])).toThrow(
       /timeRangeNote/,
     );
   });
 
   it("approximateYears に端の名前でない語があれば拒否する", () => {
     expect(() =>
-      parseSeries([seriesWith({ approximateYears: ["middle"] })]),
+      parseSeriesNow([seriesWith({ approximateYears: ["middle"] })]),
     ).toThrow();
   });
 });
 
 describe("parseSeries", () => {
   it("落とした理由を文脈付きで投げる", () => {
-    expect(() => parseSeries([seriesWith({ region: "ギリシア" })])).toThrow(
+    expect(() => parseSeriesNow([seriesWith({ region: "ギリシア" })])).toThrow(
       /series/,
     );
   });

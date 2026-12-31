@@ -33,13 +33,16 @@ import {
   lociOutsideSeriesTimeRange,
   seriesOutsideEraSpace,
 } from "@/lib/schema/references";
-import { parseSeries } from "@/lib/schema/series";
+import { parseSeries, type SeriesListInput } from "@/lib/schema/series";
 
 /**
  * 目録（`catalog/`）の置き場。
  * リポジトリのルート直下で、`web/` の外にある。
  */
 const CATALOG_DIR = fileURLToPath(new URL("../../catalog", import.meta.url));
+
+/** 現在まで続くシリーズの終わりと、終わっていない era の右端に置く年。 */
+const presentEnd = getPresentEnd(new Date());
 
 /** `catalog/` 直下の 1 本を文字列のまま読む。 */
 function readCatalogText(fileName: string): string {
@@ -69,7 +72,7 @@ describe("catalog/", () => {
     // まだ生成されていないファイルは飛ばす。
     // 実在しないものを失敗にしても、報せる中身が無い。
     it.skipIf(!fs.existsSync(file))(`${fileName} がスキーマに合う`, () => {
-      expect(() => parse(readCatalogFile(fileName))).not.toThrow();
+      expect(() => parse(readCatalogFile(fileName), presentEnd)).not.toThrow();
     });
   }
 
@@ -87,7 +90,7 @@ describe("catalog/", () => {
     "episodes.json の seriesId が series.json の実在する id と season を指す",
     () => {
       const episodes = parseEpisodes(readCatalogFile("episodes.json"));
-      const series = parseSeries(readCatalogFile("series.json"));
+      const series = parseSeries(readCatalogFile("series.json"), presentEnd);
 
       expect(brokenSeriesReferences(episodes, series)).toEqual([]);
     },
@@ -99,7 +102,7 @@ describe("catalog/", () => {
     ["gilgamesh", "uncertain"],
     ["seppuku", "basis"],
   ])("series.json の %s が、種類が %s の年代の注釈を持つ", (id, kind) => {
-    const series = parseSeries(readCatalogFile("series.json"));
+    const series = parseSeries(readCatalogFile("series.json"), presentEnd);
 
     expect(series.find((item) => item.id === id)?.timeRangeNote?.kind).toBe(
       kind,
@@ -113,7 +116,7 @@ describe("catalog/", () => {
   it.skipIf(withoutSeriesAndLoci)(
     "series.json の anchor が loci.geojson の実在する代表点を指す",
     () => {
-      const series = parseSeries(readCatalogFile("series.json"));
+      const series = parseSeries(readCatalogFile("series.json"), presentEnd);
       const loci = parseLoci(readCatalogFile("loci.geojson"));
 
       expect(brokenAnchors(series, loci)).toEqual([]);
@@ -123,7 +126,7 @@ describe("catalog/", () => {
   it.skipIf(withoutSeriesAndLoci)(
     "loci.geojson の seriesId が series.json の実在するシリーズを指す",
     () => {
-      const series = parseSeries(readCatalogFile("series.json"));
+      const series = parseSeries(readCatalogFile("series.json"), presentEnd);
       const loci = parseLoci(readCatalogFile("loci.geojson"));
 
       expect(brokenLocusSeriesReferences(loci, series)).toEqual([]);
@@ -133,7 +136,7 @@ describe("catalog/", () => {
   it.skipIf(withoutSeriesAndLoci)(
     "loci.geojson の timeRange が series.json の timeRange に収まる",
     () => {
-      const series = parseSeries(readCatalogFile("series.json"));
+      const series = parseSeries(readCatalogFile("series.json"), presentEnd);
       const loci = parseLoci(readCatalogFile("loci.geojson"));
 
       expect(lociOutsideSeriesTimeRange(loci, series)).toEqual([]);
@@ -144,7 +147,8 @@ describe("catalog/", () => {
   it.skipIf(!fs.existsSync(seriesFile))(
     "series.json を読んで書き出すと、元のファイルとバイト単位で一致する",
     () => {
-      const series = parseSeries(readCatalogFile("series.json"));
+      // スキーマを通した値は現在まで続くシリーズの終わりが年に置き換わっているので、通す前の値を書き出す。
+      const series = readCatalogFile("series.json") as SeriesListInput;
 
       expect(toSeriesJsonText(series)).toBe(readCatalogText("series.json"));
     },
@@ -163,9 +167,8 @@ describe("catalog/", () => {
   it.skipIf(!fs.existsSync(seriesFile) || !fs.existsSync(erasFile))(
     "series.json の timeRange が eras.json の era 空間に収まる",
     () => {
-      const series = parseSeries(readCatalogFile("series.json"));
+      const series = parseSeries(readCatalogFile("series.json"), presentEnd);
       const eras = parseEras(readCatalogFile("eras.json"));
-      const presentEnd = getPresentEnd(new Date());
 
       expect(seriesOutsideEraSpace({ series, eras, presentEnd })).toEqual([]);
     },

@@ -24,9 +24,7 @@ import { ERA_END_PRESENT, type EraList, getEndYear } from "@/lib/schema/era";
 import { type LocusCollection, TIME_RANGE_OF_SERIES } from "@/lib/schema/locus";
 import {
   ANCHOR_UNLOCATED,
-  type CatalogSeriesList,
-  getSeriesEndYear,
-  SERIES_END_PRESENT,
+  type SeriesList,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
 
@@ -36,7 +34,7 @@ import {
  */
 export function brokenSeriesReferences(
   episodes: EpisodeCollection,
-  series: CatalogSeriesList,
+  series: SeriesList,
 ): string[] {
   const seasonsById = new Map(
     series.map(({ id, season }) => [id, season ?? null]),
@@ -74,7 +72,7 @@ export function brokenSeriesReferences(
  * 壊れていなければ空。
  */
 export function brokenAnchors(
-  series: CatalogSeriesList,
+  series: SeriesList,
   loci: LocusCollection,
 ): string[] {
   const lociById = new Map(
@@ -128,7 +126,7 @@ export function brokenAnchors(
  */
 export function brokenLocusSeriesReferences(
   loci: LocusCollection,
-  series: CatalogSeriesList,
+  series: SeriesList,
 ): string[] {
   const seriesIds = new Set(series.map(({ id }) => id));
   const properties = loci.features.map((feature) => feature.properties);
@@ -153,7 +151,7 @@ export function brokenLocusSeriesReferences(
  */
 export function lociOutsideSeriesTimeRange(
   loci: LocusCollection,
-  series: CatalogSeriesList,
+  series: SeriesList,
 ): string[] {
   const timeRangesBySeriesId = new Map(
     series.map(({ id, timeRange }) => [id, timeRange]),
@@ -174,10 +172,7 @@ export function lociOutsideSeriesTimeRange(
       continue;
     }
 
-    const isAfterSpan =
-      span.end !== SERIES_END_PRESENT && timeRange.end > span.end;
-
-    if (timeRange.start < span.start || isAfterSpan) {
+    if (timeRange.start < span.start || timeRange.end > span.end) {
       problems.push(
         `locus ${id}: timeRange（${timeRange.start}..${timeRange.end}）がシリーズ ${seriesId} の timeRange（${span.start}..${span.end}）からはみ出している`,
       );
@@ -200,7 +195,7 @@ export function seriesOutsideEraSpace({
   eras,
   presentEnd,
 }: {
-  series: CatalogSeriesList;
+  series: SeriesList;
   eras: EraList;
   presentEnd: number;
 }): string[] {
@@ -225,7 +220,7 @@ export function seriesOutsideEraSpace({
       );
     }
 
-    if (getSeriesEndYear(timeRange, presentEnd) > spaceEnd) {
+    if (timeRange.end > spaceEnd) {
       problems.push(
         `series ${id}: timeRange の end（${timeRange.end}）が era 空間の終わり（${spaceEndSource}、${spaceEnd}）より後ろへはみ出している`,
       );

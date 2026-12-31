@@ -178,37 +178,51 @@ const MAX_TAGS = 4;
  */
 const TITLE_PREFIXES = ["ショート", "ジンブンガク"];
 
+/** 年の範囲（`range`）の `start` が `end` より後なら、`ctx` へ報告する。 */
+function reportReversedRange(
+  range: { start: number; end: number },
+  ctx: z.RefinementCtx,
+): void {
+  if (range.start > range.end) {
+    ctx.addIssue({
+      code: "custom",
+      message: `timeRange が逆転している（start=${range.start} > end=${range.end}）`,
+    });
+  }
+}
+
 /**
- * シリーズの `timeRange` に置く、`start` と `end` の年の組の zod スキーマ。
+ * 両端の年を含む年の範囲の zod スキーマ。
  * 負値は紀元前を指す。
- * start == end の 1 年の出来事を表せるよう、両端を含む閉区間とする。
- * era の区間は半開（end を含まない）なので、重なりを判定する側は端の扱いを混同しない。
  */
-export const seriesTimeRangeSchema = z
-  .strictObject({
-    start: z.int(),
-    end: z.int(),
-  })
-  .superRefine((range, ctx) => {
-    if (range.start > range.end) {
-      ctx.addIssue({
-        code: "custom",
-        message: `timeRange が逆転している（start=${range.start} > end=${range.end}）`,
-      });
-    }
-  });
+export const yearRangeSchema = z
+  .strictObject({ start: z.int(), end: z.int() })
+  .superRefine(reportReversedRange);
 
 /** 主題が現在まで続いていて終わりの年が無いことを、`timeRange` の `end` に年の代わりに置いて表す値。 */
 export const SERIES_END_PRESENT = "present";
 
 /**
- * 主題が現在まで続くシリーズの `timeRange` に置く、始まりの年と `SERIES_END_PRESENT` の組の zod スキーマ。
- * 事物の `timeRange` には使えない。
+ * シリーズの `timeRange` に置く、`start` と `end` の組の zod スキーマを返す。
+ * `end` が `SERIES_END_PRESENT` なら、年を比べる側が終わりの年の有無を見分けずに済むよう、`presentEnd` の年に置き換え、主題が現在まで続いていることを `isOngoing` に残す。
+ * 文字にする側は、`isOngoing` が true なら終わりの年の代わりに「現在」と書く。
+ *
+ * start == end の 1 年の出来事を表せるよう、両端を含む閉区間とする。
+ * era の区間は半開（end を含まない）なので、重なりを判定する側は端の扱いを混同しない。
  */
-const ongoingTimeRangeSchema = z.strictObject({
-  start: z.int(),
-  end: z.literal(SERIES_END_PRESENT),
-});
+function createSeriesTimeRangeSchema(presentEnd: number) {
+  return z
+    .strictObject({
+      start: z.int(),
+      end: z.union([z.int(), z.literal(SERIES_END_PRESENT)]),
+    })
+    .transform(({ start, end }) =>
+      end === SERIES_END_PRESENT
+        ? { start, end: presentEnd, isOngoing: true }
+        : { start, end },
+    )
+    .superRefine(reportReversedRange);
+}
 
 /**
  * `approximateYears` に置ける、`timeRange` の端の名前。
@@ -217,10 +231,10 @@ const ongoingTimeRangeSchema = z.strictObject({
 const approximateYearSchema = z.enum(["start", "end"]);
 
 /**
- * シリーズ 1 件の、欄ごとの形だけを見る zod スキーマ。
- * 欄どうしの組み合わせは見ないので、外へは出さず、使う側は `seriesSchema` を読む。
+ * `presentEnd` が無くても形の決まる欄の zod スキーマ。
+ * `timeRange` は `createSeriesFieldsSchema` が足す。
  */
-const seriesFieldsSchema = z.strictObject({
+const seriesFixedFieldsSchema = z.strictObject({
   /** エピソードの `seriesId` と事物の `seriesId` が指す先。 */
   id: trimmedNonEmptyStringSchema,
 
@@ -243,16 +257,6 @@ const seriesFieldsSchema = z.strictObject({
    * 位置なしのシリーズには置けない。
    */
   anchorNote: trimmedNonEmptyStringSchema.optional(),
-
-  /**
-   * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
-   * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
-   */
-  timeRange: z.union([
-    seriesTimeRangeSchema,
-    ongoingTimeRangeSchema,
-    z.literal(TIME_RANGE_UNTIMED),
-  ]),
 
   /**
    * 並立する説が数年ずれるだけの端で、詳細の年に「頃」を付ける。
@@ -300,7 +304,24 @@ const seriesFieldsSchema = z.strictObject({
   tags: z.array(trimmedNonEmptyStringSchema),
 });
 
-type SeriesFields = z.infer<typeof seriesFieldsSchema>;
+/**
+ * シリーズ 1 件の、欄ごとの形だけを見る zod スキーマを返す。
+ * 欄どうしの組み合わせは見ないので、外へは出さず、使う側は `createSeriesSchema` を呼ぶ。
+ */
+function createSeriesFieldsSchema(presentEnd: number) {
+  return seriesFixedFieldsSchema.extend({
+    /**
+     * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
+     * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
+     */
+    timeRange: z.union([
+      createSeriesTimeRangeSchema(presentEnd),
+      z.literal(TIME_RANGE_UNTIMED),
+    ]),
+  });
+}
+
+type SeriesFields = z.infer<ReturnType<typeof createSeriesFieldsSchema>>;
 
 /** `title` の規則に反する点を、報告する文の配列で返し、無ければ空の配列を返す。 */
 function listTitleIssues({ title }: SeriesFields): string[] {
@@ -348,8 +369,7 @@ function listOngoingIssues({
   timeRange,
   approximateYears,
 }: SeriesFields): string[] {
-  const isOngoing =
-    timeRange !== TIME_RANGE_UNTIMED && timeRange.end === SERIES_END_PRESENT;
+  const isOngoing = timeRange !== TIME_RANGE_UNTIMED && timeRange.isOngoing;
 
   return isOngoing && approximateYears?.includes("end")
     ? [
@@ -411,34 +431,35 @@ function listTagIssues({ tags }: SeriesFields): string[] {
 }
 
 /**
- * `catalog/series.json` の要素 1 件の zod スキーマ。
+ * `catalog/series.json` の要素 1 件の zod スキーマを返す。
  * 地図の描画・一覧パネル・詳細カード・RSS 同期の全部がここを読む。
  */
-export const seriesSchema = seriesFieldsSchema.superRefine((series, ctx) => {
-  const messages = [
-    ...listTitleIssues(series),
-    ...listUntimedIssues(series),
-    ...listOngoingIssues(series),
-    ...listUnlocatedIssues(series),
-    ...listAssignmentKeyIssues(series),
-    ...listTagIssues(series),
-  ];
+function createSeriesSchema(presentEnd: number) {
+  return createSeriesFieldsSchema(presentEnd).superRefine((series, ctx) => {
+    const messages = [
+      ...listTitleIssues(series),
+      ...listUntimedIssues(series),
+      ...listOngoingIssues(series),
+      ...listUnlocatedIssues(series),
+      ...listAssignmentKeyIssues(series),
+      ...listTagIssues(series),
+    ];
 
-  for (const message of messages) {
-    ctx.addIssue({ code: "custom", message });
-  }
-});
+    for (const message of messages) {
+      ctx.addIssue({ code: "custom", message });
+    }
+  });
+}
 
 /**
- * `catalog/series.json` の全体の zod スキーマ。
+ * `catalog/series.json` の全体の zod スキーマを返す。
  * `eras.json` と同じ素の配列で、GeoJSON ではない。
  *
  * `id`・`season`・`feedSeriesName` の重複をここで拒否する。
  * `id` はエピソードと事物が指す先の鍵で、`season` と `feedSeriesName` は同期が回のシリーズを探す鍵なので、重複すると指す先が一つに定まらない。
  */
-export const seriesListSchema = z
-  .array(seriesSchema)
-  .superRefine((list, ctx) => {
+export function createSeriesListSchema(presentEnd: number) {
+  return z.array(createSeriesSchema(presentEnd)).superRefine((list, ctx) => {
     for (const id of getDuplicates(list.map((series) => series.id))) {
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
@@ -461,25 +482,18 @@ export const seriesListSchema = z
       });
     }
   });
+}
 
-/** `catalog/series.json` に書かれたままのシリーズで、`timeRange` の `end` が `SERIES_END_PRESENT` でありうる。 */
-export type CatalogSeries = z.infer<typeof seriesSchema>;
-export type CatalogSeriesList = z.infer<typeof seriesListSchema>;
+type SeriesListSchema = ReturnType<typeof createSeriesListSchema>;
 
-/** 両端を年で持つ、シリーズの年代の範囲。 */
-export type SeriesTimeRange = z.infer<typeof seriesTimeRangeSchema> & {
-  /**
-   * 主題が現在まで続いていれば true。
-   * `end` は比べるための年なので、文字にするときは年の代わりに「現在」と書く。
-   */
-  isOngoing?: true;
-};
+/** `catalog/series.json` に書く、スキーマを通す前のシリーズの全件。 */
+export type SeriesListInput = z.input<SeriesListSchema>;
 
-/** `timeRange` の両端を `resolvePresentEnds` が年にしたシリーズ。 */
-export type Series = Omit<CatalogSeries, "timeRange"> & {
-  timeRange: SeriesTimeRange | typeof TIME_RANGE_UNTIMED;
-};
-export type SeriesList = Series[];
+export type SeriesList = z.infer<SeriesListSchema>;
+export type Series = SeriesList[number];
+export type SeriesTimeRange = z.infer<
+  ReturnType<typeof createSeriesTimeRangeSchema>
+>;
 export type ApproximateYear = z.infer<typeof approximateYearSchema>;
 
 /**
@@ -494,11 +508,12 @@ export function isTimedSeries(series: Series): series is TimedSeries {
 }
 
 /**
- * `catalog/series.json` から読んだ値（`input`）を `seriesListSchema` に通して返す。
+ * `catalog/series.json` から読んだ値（`input`）を `createSeriesListSchema` のスキーマに通して返す。
+ * 主題が現在まで続くシリーズの終わりは、`presentEnd` の年になる。
  * 合わなければ、どの要素のどこが合わないかを添えて投げる。
  */
-export function parseSeries(input: unknown): CatalogSeriesList {
-  const parsed = seriesListSchema.safeParse(input);
+export function parseSeries(input: unknown, presentEnd: number): SeriesList {
+  const parsed = createSeriesListSchema(presentEnd).safeParse(input);
 
   if (!parsed.success) {
     throw new Error(
@@ -507,56 +522,4 @@ export function parseSeries(input: unknown): CatalogSeriesList {
   }
 
   return parsed.data;
-}
-
-/** `timeRange` の終わりの年を返し、`end` が `SERIES_END_PRESENT` なら `presentEnd` を返す。 */
-export function getSeriesEndYear(
-  timeRange: Exclude<CatalogSeries["timeRange"], typeof TIME_RANGE_UNTIMED>,
-  presentEnd: number,
-): number {
-  return timeRange.end === SERIES_END_PRESENT ? presentEnd : timeRange.end;
-}
-
-/**
- * シリーズ 1 件（`CatalogSeries`）の `timeRange` を、両端とも年で持つ形にして返す。
- * `end` が `SERIES_END_PRESENT` なら、`presentEnd` を `end` に置いて `isOngoing` を付ける。
- *
- * `presentEnd` が `start` より前なら、逆転した範囲になるので throw する。
- */
-function resolveTimeRange(
-  { id, timeRange }: CatalogSeries,
-  presentEnd: number,
-): Series["timeRange"] {
-  if (timeRange === TIME_RANGE_UNTIMED) {
-    return timeRange;
-  }
-
-  const { start } = timeRange;
-  const end = getSeriesEndYear(timeRange, presentEnd);
-
-  if (timeRange.end !== SERIES_END_PRESENT) {
-    return { start, end };
-  }
-
-  if (end < start) {
-    throw new Error(
-      `presentEnd=${presentEnd} が series ${id} の始まり（${start}）より前にある`,
-    );
-  }
-
-  return { start, end, isOngoing: true };
-}
-
-/**
- * `catalog/series.json` のシリーズの全件（`list`）の、`SERIES_END_PRESENT` の `end` を `presentEnd` の年に置き換えて返す。
- * 画面の部品と年を比べる関数が、終わりの年の有無を見分けずに済むよう、画面へ渡す前に呼ぶ。
- */
-export function resolvePresentEnds(
-  list: CatalogSeriesList,
-  presentEnd: number,
-): SeriesList {
-  return list.map((series) => ({
-    ...series,
-    timeRange: resolveTimeRange(series, presentEnd),
-  }));
 }

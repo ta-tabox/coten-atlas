@@ -8,13 +8,12 @@
 import AnchorEditor from "@/components/admin/AnchorEditor";
 import { loadCommittedLoci, loadLoci, loadSeries } from "@/lib/catalog-dir";
 import { getPresentEnd } from "@/lib/era/scale";
-import { resolvePresentEnds } from "@/lib/schema/series";
 
 /** `catalog/` から読んだシリーズと事物の全件と、最後のコミットにある事物の全件を `AnchorEditor` へ渡し、管理画面を描く。 */
 export default function AdminPage() {
   return (
     <AnchorEditor
-      seriesList={resolvePresentEnds(loadSeries(), getPresentEnd(new Date()))}
+      seriesList={loadSeries(getPresentEnd(new Date()))}
       initialLoci={loadLoci()}
       committedLoci={loadCommittedLoci()}
     />

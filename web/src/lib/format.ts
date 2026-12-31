@@ -7,7 +7,7 @@ import type { ApproximateYear, SeriesTimeRange } from "@/lib/schema/series";
 
 /**
  * `year` を「前800」「550」の形式の、単位「年」を付けない文字列へ整形する。
- * 負値は紀元前なので「前」を付け、0 と正値は数字だけにする（符号の意味は `@/lib/schema/series` の `seriesTimeRangeSchema` が正）。
+ * 負値は紀元前なので「前」を付け、0 と正値は数字だけにする（符号の意味は `@/lib/schema/series` の `yearRangeSchema` が正）。
  */
 export function formatYearWithoutUnit(year: number): string {
   return year < 0 ? `前${-year}` : `${year}`;

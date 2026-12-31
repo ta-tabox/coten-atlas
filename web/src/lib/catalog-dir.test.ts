@@ -22,7 +22,7 @@ import type { LocusCollection } from "@/lib/schema/locus";
 
 describe("loadSeries", () => {
   it("現物を読んで検査に通す", () => {
-    expect(loadSeries().length).toBeGreaterThan(0);
+    expect(loadSeries(2026).length).toBeGreaterThan(0);
   });
 });
 

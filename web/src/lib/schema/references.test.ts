@@ -15,9 +15,8 @@ import {
 } from "@/lib/schema/references";
 import {
   ANCHOR_UNLOCATED,
-  type CatalogSeries,
-  type CatalogSeriesList,
-  SERIES_END_PRESENT,
+  type Series,
+  type SeriesList,
   TIME_RANGE_UNTIMED,
 } from "@/lib/schema/series";
 
@@ -27,9 +26,9 @@ function seriesListOf(
     id: string;
     season?: number;
     anchor?: string;
-    timeRange?: CatalogSeries["timeRange"];
+    timeRange?: Series["timeRange"];
   }[]
-): CatalogSeriesList {
+): SeriesList {
   return entries.map(({ id, season, anchor, timeRange }) => ({
     id,
     title: id,
@@ -198,21 +197,6 @@ describe("seriesOutsideEraSpace", () => {
     });
 
     expect(problems).toEqual([expect.stringContaining("primordial")]);
-  });
-
-  it("現在まで続くシリーズを、末尾の era が終わっていなければ通し、終わっていれば名指す", () => {
-    const series = seriesListOf({
-      id: "ongoing",
-      season: 6,
-      timeRange: { start: 1400, end: SERIES_END_PRESENT },
-    });
-
-    expect(
-      seriesOutsideEraSpace({ series, eras: openEnded, presentEnd }),
-    ).toEqual([]);
-    expect(seriesOutsideEraSpace({ series, eras: closed, presentEnd })).toEqual(
-      [expect.stringContaining("ongoing")],
-    );
   });
 
   it("末尾の era が終わっていなければ、presentEnd より後ろへはみ出す timeRange を名指す", () => {
@@ -394,29 +378,6 @@ describe("lociOutsideSeriesTimeRange", () => {
     );
 
     expect(problems).toEqual([expect.stringContaining("sparta-city")]);
-  });
-
-  it("現在まで続くシリーズでは、始まりより前の年だけを名指す", () => {
-    const problems = lociOutsideSeriesTimeRange(
-      lociOf(
-        {
-          id: "stanford",
-          seriesId: "thiel",
-          timeRange: { start: 1985, end: 1992 },
-        },
-        {
-          id: "frankfurt",
-          seriesId: "thiel",
-          timeRange: { start: 1960, end: 1967 },
-        },
-      ),
-      seriesListOf({
-        id: "thiel",
-        timeRange: { start: 1967, end: SERIES_END_PRESENT },
-      }),
-    );
-
-    expect(problems).toEqual([expect.stringContaining("frankfurt")]);
   });
 
   it("シリーズと一致する印を置いた事物は見ない", () => {

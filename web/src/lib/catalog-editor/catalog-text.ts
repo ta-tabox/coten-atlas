@@ -8,7 +8,7 @@
  */
 
 import type { LocusCollection } from "@/lib/schema/locus";
-import type { CatalogSeriesList } from "@/lib/schema/series";
+import type { SeriesListInput } from "@/lib/schema/series";
 
 /** 改行して書く配列と object の、一段ごとの字下げ。 */
 const INDENT = "  ";
@@ -92,7 +92,7 @@ function toCatalogText(
 }
 
 /** シリーズの全件を、1 件ごとと各件の欄ごとに改行し、欄の値は年代の注釈を除いて 1 行に収めた、`catalog/series.json` の書式の文字列にする。 */
-export function toSeriesJsonText(series: CatalogSeriesList): string {
+export function toSeriesJsonText(series: SeriesListInput): string {
   return toCatalogText(series, EXPANDED_PATHS.series);
 }
 

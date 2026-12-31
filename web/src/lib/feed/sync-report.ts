@@ -10,7 +10,7 @@
 
 import type { Assignment } from "@/lib/feed/episode";
 import type { Episode } from "@/lib/schema/episode";
-import type { CatalogSeriesList } from "@/lib/schema/series";
+import type { SeriesList } from "@/lib/schema/series";
 
 /**
  * 配信日を日本時間の日付で出すための、UTC からのずれ（ミリ秒）。
@@ -26,7 +26,7 @@ const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 export type SyncReportInput = {
   assignments: readonly Assignment[];
   previous: ReadonlyMap<string, Episode>;
-  series: CatalogSeriesList;
+  series: SeriesList;
 };
 
 /**

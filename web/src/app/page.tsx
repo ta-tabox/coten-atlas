@@ -14,12 +14,11 @@ import MapCanvas from "@/components/map/MapCanvas";
 import { loadEras, loadLoci, loadSeries } from "@/lib/catalog-dir";
 import { getPresentEnd } from "@/lib/era/scale";
 import { toMapLoci } from "@/lib/map/loci";
-import { resolvePresentEnds } from "@/lib/schema/series";
 
 /** `catalog/` から読んだシリーズ・事物・時代区分とビルドした時点の年を `MapCanvas` へ渡し、地図のトップページを描く。 */
 export default function Page() {
   const presentEnd = getPresentEnd(new Date());
-  const seriesList = resolvePresentEnds(loadSeries(), presentEnd);
+  const seriesList = loadSeries(presentEnd);
 
   return (
     <MapCanvas
