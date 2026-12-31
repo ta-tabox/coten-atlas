@@ -15,10 +15,10 @@ const ZOOM = 5;
 
 /**
  * 描く範囲の北西と南東の角（経度と緯度）。
- * 陸地と海が半々に近いヨーロッパを中央に収め、`LAND_RINGS` が陸地を持つ範囲の内側に置く。
+ * 中央に重なる本文のカードの左にヨーロッパ、右に日本が見えるように取り、`LAND_RINGS` が陸地を持つ範囲の内側に置く。
  */
-const NORTH_WEST = [-14.5, 60] as const;
-const SOUTH_EAST = [43, 25.5] as const;
+const NORTH_WEST = [-12, 66.5] as const;
+const SOUTH_EAST = [160, -13] as const;
 
 /** 経度と緯度を、SVG のパスに書く「x y」の文字列へ直す。 */
 function toPathPoint(coordinates: readonly [number, number]): string {

@@ -30,8 +30,11 @@ describe("getStaticMap", () => {
     expect(getStaticMap(createLoci([0, 0])).dotsPath).toBe("M8192 8192h0");
   });
 
-  it("ローマの点は、描く範囲の内側に入る", () => {
-    const { viewBox, dotsPath } = getStaticMap(createLoci([12.5, 41.9]));
+  it.each<[string, [number, number]]>([
+    ["ローマ", [12.5, 41.9]],
+    ["東京", [139.7, 35.7]],
+  ])("%s の点は、描く範囲の内側に入る", (_name, coordinates) => {
+    const { viewBox, dotsPath } = getStaticMap(createLoci(coordinates));
     const [left, top, width, height] = viewBox.split(" ").map(Number);
     const [x, y] = dotsPath.slice(1, -2).split(" ").map(Number);
 

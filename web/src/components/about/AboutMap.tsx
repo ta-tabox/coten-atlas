@@ -10,18 +10,19 @@ import type { LocusCollection } from "@/lib/schema/locus";
 /**
  * `loci` の代表点を打った地図を描き、上に載る本文より目立たないように半透明の白を重ねる。
  * 縦横比が合わない分は、地図の中央を残して端を切る。
+ * カードの左右に地図が見えない幅では、地図の左端のヨーロッパだけを枠に収める。
  * 飾りなので、スクリーンリーダーには読ませない。
  */
 export default function AboutMap({ loci }: { loci: LocusCollection }) {
   const { viewBox, landPath, dotsPath } = getStaticMap(loci);
 
   return (
-    <div className="relative size-full">
+    <div className="relative size-full overflow-hidden">
       <svg
         viewBox={viewBox}
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
-        className="size-full"
+        className="h-full w-[350%] max-w-none lg:w-full"
         style={{ backgroundColor: BASEMAP_COLORS.water }}
       >
         <path d={landPath} fill={BASEMAP_COLORS.land} />
