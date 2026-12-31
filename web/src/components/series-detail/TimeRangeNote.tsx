@@ -112,7 +112,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
       <PressRippleButton
         as={Button}
         variant="tertiary"
-        size={isUncertain ? "extraSmall" : "icon"}
+        size={isUncertain ? "small" : "icon"}
         popoverTarget={noteId}
         aria-expanded={isOpen}
         aria-label={isUncertain ? undefined : "年代の説明"}
@@ -140,6 +140,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
           </span>
           {/*
             押せる範囲を `after` で吹き出しの全体へ広げ、どこを押しても閉じ、どこにマウスを載せても閉じるボタンをホバーの状態にする。
+            `after` の基準を吹き出しにするため、`Button` の `relative` を打ち消す。
             吹き出しは DOM ではシートの中にあるので、押下を止めないと、後ろのシートがタップかドラッグとして受けて動く。
           */}
           <Button
@@ -149,7 +150,7 @@ export default function TimeRangeNote({ note }: { note: TimeRangeNoteValue }) {
             aria-label="注釈を閉じる"
             onPointerDown={(event) => event.stopPropagation()}
             onBlur={closeOnFocusLeave}
-            className="-mt-1 -mr-2 after:absolute after:inset-0 after:rounded-box"
+            className="static! -mt-1 -mr-2 after:absolute after:inset-0 after:rounded-box"
           >
             <CloseIcon className="size-3.5" />
           </Button>

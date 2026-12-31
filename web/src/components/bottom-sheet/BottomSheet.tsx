@@ -209,9 +209,7 @@ export default function BottomSheet({
         className="ml-auto min-w-0 shrink animate-panel-in tabular-nums motion-reduce:animate-none"
       >
         <HistoryIcon className="size-3.5 flex-none" />
-        <span className="truncate text-[0.8125rem]">
-          {eraSlider.windowLabel}
-        </span>
+        <span className="truncate">{eraSlider.windowLabel}</span>
       </Button>
     );
 

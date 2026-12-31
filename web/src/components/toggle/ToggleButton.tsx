@@ -9,7 +9,7 @@ export type ToggleVariant = "small" | "medium" | "wide";
 /** 種類ごとの、ボタンの高さ・角・文字。 */
 const VARIANT_CLASS_NAMES: Record<ToggleVariant, string> = {
   small:
-    "h-6.5 rounded-full px-3 text-[0.8125rem] touch-area-y aria-pressed:font-bold max-md:h-8",
+    "h-6.5 rounded-full px-3 text-[0.8125rem] touch-area aria-pressed:font-bold max-md:h-8",
   // `Toggle` の `frame` の余白を足した高さを、同じ行に並ぶ `Button` の高さに揃える。
   medium:
     "h-[calc(var(--spacing-control)-2px)] rounded-full px-1.75 text-control font-medium",

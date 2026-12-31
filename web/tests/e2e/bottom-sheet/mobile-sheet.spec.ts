@@ -428,13 +428,13 @@ test("peek から half の段へ移すと、閉じるボタンの幅が途中の
     await expect(sheet).toHaveAttribute("data-stage", "half");
     await expect
       .poll(async () => (await closeButton.boundingBox())?.width)
-      .toBe(44);
+      .toBe(36);
 
     const [closedWidth, midwayWidth] = await widths.jsonValue();
 
     expect(closedWidth).toBe(0);
     expect(midwayWidth).toBeGreaterThan(0);
-    expect(midwayWidth).toBeLessThan(44);
+    expect(midwayWidth).toBeLessThan(36);
   });
 });
 

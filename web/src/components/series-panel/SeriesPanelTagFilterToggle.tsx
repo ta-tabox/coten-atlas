@@ -42,7 +42,7 @@ export default function SeriesPanelTagFilterToggle({
   return (
     <PressRippleButton
       as={Button}
-      size={isCompact ? "icon" : "extraSmall"}
+      size={isCompact ? "icon" : "small"}
       isActive={isOpen}
       data-tag-filter-toggle={isCompact ? "compact" : "text"}
       aria-expanded={isOpen}

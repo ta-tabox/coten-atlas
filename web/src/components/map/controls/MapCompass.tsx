@@ -28,7 +28,7 @@ export default function MapCompass() {
         label="北を上に戻す"
         icon={
           <CompassIcon
-            className="size-7"
+            className="size-6.5"
             style={{ transform: `rotate(${-bearing}deg)` }}
           />
         }

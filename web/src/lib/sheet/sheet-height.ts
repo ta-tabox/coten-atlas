@@ -11,7 +11,7 @@ import { SHEET_STAGE, type SheetStage } from "@/lib/sheet/sheet";
  *
  * `contentRem` は、開いたタグの列が画面の下へはみ出さないよう、era スライダーとタグの列を足した高さより高くする。
  */
-const SHEET_HALF = { minRatio: 0.5, contentRem: 24, maxRatio: 0.6 } as const;
+const SHEET_HALF = { minRatio: 0.5, contentRem: 23, maxRatio: 0.6 } as const;
 
 /**
  * `expanded` の段で、画面の上端に残す高さ（rem）。
