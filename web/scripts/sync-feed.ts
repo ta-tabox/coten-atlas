@@ -56,6 +56,7 @@ import {
   fetchSpotifyLatest,
   fetchSpotifyUnlinked,
 } from "@scripts/sync/spotify";
+import { getPresentEnd } from "@/lib/era/scale";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
   getSeasonKey,
@@ -126,7 +127,7 @@ function readSeries(file: string): SeriesList {
     return [];
   }
 
-  return parseSeries(readJsonFile(file));
+  return parseSeries(readJsonFile(file), getPresentEnd(new Date()));
 }
 
 /**

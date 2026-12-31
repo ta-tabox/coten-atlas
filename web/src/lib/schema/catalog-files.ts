@@ -16,9 +16,13 @@ import { parseSeries } from "@/lib/schema/series";
 
 /**
  * `catalog/` のファイル名をキー、そのファイルを検査する `parse*` の関数を値にした対応表。
+ * 関数の `presentEnd` は、`series.json` の現在まで続くシリーズの終わりに置く年である。
  * `episodes.json` は同期が初めて書くので、それまでは実在しない。
  */
-export const CATALOG_VALIDATORS = new Map<string, (input: unknown) => unknown>([
+export const CATALOG_VALIDATORS = new Map<
+  string,
+  (input: unknown, presentEnd: number) => unknown
+>([
   ["eras.json", parseEras],
   ["series.json", parseSeries],
   ["loci.geojson", parseLoci],

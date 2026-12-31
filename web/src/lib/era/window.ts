@@ -34,8 +34,9 @@ export const WINDOW_WIDTH_IN_ERAS = 0.5;
  * カレントウィンドウ（地図と一覧パネルが、シリーズを描くかと点の濃さを決めるのに使う年の範囲）の両端の年で、両端を含む。
  *
  * 選択が無いときは era スライダーの位置の周りに `WINDOW_WIDTH_IN_ERAS` 区間ぶん取り、シリーズを選んでいる間は選択中のシリーズの期間になる（`getEraWindow` が正）。
+ * 選択中のシリーズの主題が現在まで続いているときだけ `isOngoing` が true になる。
  */
-export type CurrentWindow = YearRange;
+export type CurrentWindow = SeriesTimeRange;
 
 /**
  * 地図と一覧パネルが使うカレントウィンドウを返す。

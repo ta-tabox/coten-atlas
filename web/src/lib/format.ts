@@ -7,11 +7,14 @@ import type { ApproximateYear, SeriesTimeRange } from "@/lib/schema/series";
 
 /**
  * `year` を「前800」「550」の形式の、単位「年」を付けない文字列へ整形する。
- * 負値は紀元前なので「前」を付け、0 と正値は数字だけにする（符号の意味は `@/lib/schema/series` の `seriesTimeRangeSchema` が正）。
+ * 負値は紀元前なので「前」を付け、0 と正値は数字だけにする（符号の意味は `@/lib/schema/series` の `yearRangeSchema` が正）。
  */
 export function formatYearWithoutUnit(year: number): string {
   return year < 0 ? `前${-year}` : `${year}`;
 }
+
+/** 主題が現在まで続く範囲の、終わりの年の代わりに書く語。 */
+const PRESENT_LABEL = "現在";
 
 /** `year` を「前800年」「550年」の形式の文字列へ整形する。 */
 export function formatYear(year: number): string {
@@ -19,20 +22,38 @@ export function formatYear(year: number): string {
 }
 
 /**
+ * `range` を年 1 つだけで書くかを返す。
+ * 主題が現在まで続く範囲（`isOngoing`）は、両端の年が同じでも終わりを「現在」と書くので false を返す。
+ */
+export function isSingleYearRange(range: SeriesTimeRange): boolean {
+  return range.start === range.end && !range.isOngoing;
+}
+
+/**
+ * `range` の終わりを、単位「年」を付けない文字列へ整形する。
+ * 主題が現在まで続く範囲（`isOngoing`）なら「現在」を返す。
+ */
+export function formatRangeEndWithoutUnit(range: SeriesTimeRange): string {
+  return range.isOngoing ? PRESENT_LABEL : formatYearWithoutUnit(range.end);
+}
+
+/**
  * `range` を「前800〜550」の形式の、単位「年」を付けない文字列へ整形する。
  * `start` と `end` が同じ年なら、その年 1 つだけを返す（理由は `formatTimeRange` と同じ）。
+ * 主題が現在まで続く範囲（`isOngoing`）は、終わりを「現在」にする。
  */
 export function formatTimeRangeWithoutUnit(range: SeriesTimeRange): string {
-  if (range.start === range.end) {
+  if (isSingleYearRange(range)) {
     return formatYearWithoutUnit(range.start);
   }
 
-  return `${formatYearWithoutUnit(range.start)}〜${formatYearWithoutUnit(range.end)}`;
+  return `${formatYearWithoutUnit(range.start)}〜${formatRangeEndWithoutUnit(range)}`;
 }
 
 /**
  * `range` を「前800年〜550年」の形式の文字列へ整形する。
  * `start` と `end` が同じ年なら、その年 1 つだけを返す。
+ * 主題が現在まで続く範囲（`isOngoing`）は、終わりを「現在」にする。
  *
  * `timeRange` は両端を含む閉区間で、`start === end` は 1 年の出来事を表す。
  * 「前660年〜前660年」と両端を書くと、幅のある年代と区別が付かない。
@@ -49,13 +70,18 @@ export function formatApproximateTimeRange(
   range: SeriesTimeRange,
   approximateYears: readonly ApproximateYear[],
 ): string {
+  const startSuffix = approximateYears.includes("start") ? "頃" : "";
+
+  if (range.isOngoing) {
+    return `${formatYear(range.start)}${startSuffix}〜${PRESENT_LABEL}`;
+  }
+
   if (range.start === range.end) {
     const suffix = approximateYears.length > 0 ? "頃" : "";
 
     return `${formatYear(range.start)}${suffix}`;
   }
 
-  const startSuffix = approximateYears.includes("start") ? "頃" : "";
   const endSuffix = approximateYears.includes("end") ? "頃" : "";
 
   return `${formatYear(range.start)}${startSuffix}〜${formatYear(range.end)}${endSuffix}`;

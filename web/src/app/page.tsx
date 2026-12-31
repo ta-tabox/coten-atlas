@@ -17,14 +17,15 @@ import { toMapLoci } from "@/lib/map/loci";
 
 /** `catalog/` から読んだシリーズ・事物・時代区分とビルドした時点の年を `MapCanvas` へ渡し、地図のトップページを描く。 */
 export default function Page() {
-  const seriesList = loadSeries();
+  const presentEnd = getPresentEnd(new Date());
+  const seriesList = loadSeries(presentEnd);
 
   return (
     <MapCanvas
       loci={toMapLoci(loadLoci(), seriesList)}
       seriesList={seriesList}
       eras={loadEras()}
-      presentEnd={getPresentEnd(new Date())}
+      presentEnd={presentEnd}
     />
   );
 }

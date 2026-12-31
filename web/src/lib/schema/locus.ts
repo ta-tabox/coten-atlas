@@ -17,7 +17,7 @@
 import * as z from "zod";
 import { getDuplicates } from "@/lib/schema/duplicates";
 import { pointSchema } from "@/lib/schema/geojson";
-import { ANCHOR_UNLOCATED, seriesTimeRangeSchema } from "@/lib/schema/series";
+import { ANCHOR_UNLOCATED, yearRangeSchema } from "@/lib/schema/series";
 import { trimmedNonEmptyStringSchema } from "@/lib/schema/text";
 
 /**
@@ -43,7 +43,7 @@ const locusIdSchema = trimmedNonEmptyStringSchema.refine(
  * 代表点はシリーズ全体を代表するので年を写さず、`TIME_RANGE_OF_SERIES` を置く（この決まりは 2 つのファイルを並べないと見えないので、`references.ts` が見る）。
  */
 const locusTimeRangeSchema = z.union([
-  seriesTimeRangeSchema,
+  yearRangeSchema,
   z.literal(TIME_RANGE_OF_SERIES),
 ]);
 
