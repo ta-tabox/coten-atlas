@@ -1,5 +1,5 @@
 /**
- * シリーズの代表点を打ち、白く覆った、動かない飾りの地図を描く部品を置く。
+ * シリーズの代表点を打ち、半透明の白を重ねた、動かない飾りの地図を描く部品を置く。
  * 投影と描く範囲は持たず、`@/lib/map/static-map` が持つ。
  */
 
@@ -8,7 +8,7 @@ import { getStaticMap } from "@/lib/map/static-map";
 import type { LocusCollection } from "@/lib/schema/locus";
 
 /**
- * `loci` の代表点を打った地図を描き、横断テーマモードの地図と同じ見え方で覆う。
+ * `loci` の代表点を打った地図を描き、上に載る本文より目立たないように半透明の白を重ねる。
  * 縦横比が合わない分は、地図の中央を残して端を切る。
  * 飾りなので、スクリーンリーダーには読ませない。
  */
@@ -34,7 +34,7 @@ export default function AboutMap({ loci }: { loci: LocusCollection }) {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <div className="absolute inset-0 bg-paper/60 backdrop-grayscale" />
+      <div className="absolute inset-0 bg-paper/50" />
     </div>
   );
 }
