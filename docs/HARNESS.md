@@ -1,7 +1,7 @@
 # HARNESS — 検証と実行環境
 
 何をもって「動いた」と言えるか、どこで動かすか。
-**なぜ**は `VISION.md`（在るかどうかは `CLAUDE.md`「文書の層」が持つ）、**どう**は `ARCHITECTURE.md`、**決定**は `docs/adr/`。
+**なぜ**は `VISION.md`、**どう**は `ARCHITECTURE.md`、**決定**は `docs/adr/`。
 
 ## 1. 検証の層構造
 
