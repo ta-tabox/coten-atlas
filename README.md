@@ -15,7 +15,7 @@
 - **era スライダー**: 画面の下で、時代区分を等幅に並べたスライダーを動かして時代を選ぶ
   選んだ位置の前後の年の範囲（カレントウィンドウ）を、文字とスライダーの上の帯で示す
   地図に描くのはカレントウィンドウと重なるシリーズだけで、重なりが大きいほど円を濃くする
-- **一覧パネル**: 地図に出ているシリーズと、位置なしのシリーズを別々の区画に並べる
+- **一覧パネル**: 地図に出ているシリーズと、横断テーマ（位置なしのシリーズ）を、タブで切り替えて並べる
   位置なしのシリーズは、お金の歴史のように舞台を 1 点に置くと誤りになるシリーズで、地図には描かない
   パネルで選ぶと地図が代表点へ移動し、地図で選ぶとパネルの行が選択中の表示に変わる
 - **詳細カード**: 選択中のシリーズの名前・年代・エピソード一覧を表示する
@@ -53,7 +53,7 @@ Next.js を static export し、GitHub Pages から静的ファイルだけを�
 `series.json` は geometry を持たず、地図の点は `loci.geojson` が持ち、点の側が `seriesId` でシリーズを指す。
 いまの段階では、各シリーズが代表点を 1 つ持つか `anchor` に `"unlocated"` を置いて位置なしを宣言し、版図や経路の図形は持たない。
 
-理由は [ADR-20260902-two-phase-location（位置情報の二段階）](docs/adr/20260902-two-phase-location.md) と [ADR-20260902-series-and-loci（シリーズと事物の分離）](docs/adr/20260902-series-and-loci.md) が持つ。
+理由は [ADR-20260902-two-phase-location（位置情報の二段階）](docs/adr/20260902-two-phase-location.md) と [ADR-20261113-locus-display-name（シリーズと事物の分離）](docs/adr/20261113-locus-display-name.md) が持つ。
 
 ### 時代の近さを、地図の点の濃さで見せる
 
@@ -79,7 +79,7 @@ MapLibre が出す DOM は canvas と attribution だけで、Popup と built-in
 ## 検証と開発の進め方
 
 判定は `web/` で打つ `pnpm check` の一本で、CI（`.github/workflows/check.yml`）は同じ段を並列のジョブに分けて回す。
-`pnpm check` は `tsc`・Biome・Vitest・`next build`・Playwright のスモークを安い順に回し、スモークは外部への通信を遮断して配信物が自足しているかを見る。
+`pnpm check` は `tsc`・Biome・Vitest・`next build`・Playwright のスモークと E2E を安い順に回し、スモークは外部への通信を遮断して配信物が自足しているかを見る。
 Vitest は、`catalog/` の現物がスキーマとファイルをまたぐ参照の整合に合うかも検査する。
 作業は既定のブランチの `develop` へ入れ、`.github/workflows/deploy.yml` が検証環境（別リポジトリの GitHub Pages）へ配信します。
 人が検証環境で確かめた後に `develop` から `main` への PR をマージすると、本番の GitHub Pages へ配信します。
@@ -96,7 +96,7 @@ Vitest は、`catalog/` の現物がスキーマとファイルをまたぐ参�
 | [.claude/rules/](.claude/rules/)              | コード・文章・UI の規約                                           |
 | [.claude/skills/](.claude/skills/)            | 判断の例と、シリーズの値を決める手順                              |
 | [.claude/hooks/](.claude/hooks/)              | force push と戻せない `gh api` の書き込みを人間の確認へ回すフック |
-| `.github/workflows/claude-code-review.yml`    | PR を開いたときの自動レビュー（正しさと規約の二観点）             |
+| `.github/workflows/claude-code-review.yml`    | PR を開いたときの自動レビュー（正しさと、規約・設計・安全の観点） |
 | `.github/workflows/claude.yml`                | コメントで `@claude` と名指したときの再レビュー                   |
 | `.github/workflows/claude-history-review.yml` | コメントで `@historian` と名指したときの歴史の裏どり              |
 | `scripts/lint-vocabulary.sh`                  | コミット本文と PR 本文の禁止語の報告                              |
