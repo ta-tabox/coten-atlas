@@ -11,14 +11,14 @@ import type { LocusCollection } from "@/lib/schema/locus";
  * SVG の座標を取る地図のズーム。
  * 座標を整数に丸めても、デスクトップの幅で輪郭が崩れない大きさにする。
  */
-const ZOOM = 3;
+const ZOOM = 5;
 
 /**
  * 描く範囲の北西と南東の角（経度と緯度）。
- * 点の多いヨーロッパから日本までを収め、`LAND_RINGS` が陸地を持つ範囲の内側に置く。
+ * 陸地と海が半々に近いヨーロッパを中央に収め、`LAND_RINGS` が陸地を持つ範囲の内側に置く。
  */
-const NORTH_WEST = [-11.5, 62] as const;
-const SOUTH_EAST = [143, -5] as const;
+const NORTH_WEST = [-14.5, 60] as const;
+const SOUTH_EAST = [43, 25.5] as const;
 
 /** 経度と緯度を、SVG のパスに書く「x y」の文字列へ直す。 */
 function toPathPoint(coordinates: readonly [number, number]): string {

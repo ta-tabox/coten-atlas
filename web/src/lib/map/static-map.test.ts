@@ -27,11 +27,11 @@ function createLoci(coordinates: [number, number]): LocusCollection {
 
 describe("getStaticMap", () => {
   it("経度 0・緯度 0 の点を、世界地図の中央に長さ 0 の線で置く", () => {
-    expect(getStaticMap(createLoci([0, 0])).dotsPath).toBe("M2048 2048h0");
+    expect(getStaticMap(createLoci([0, 0])).dotsPath).toBe("M8192 8192h0");
   });
 
-  it("東京の点は、描く範囲の内側に入る", () => {
-    const { viewBox, dotsPath } = getStaticMap(createLoci([139.7, 35.7]));
+  it("ローマの点は、描く範囲の内側に入る", () => {
+    const { viewBox, dotsPath } = getStaticMap(createLoci([12.5, 41.9]));
     const [left, top, width, height] = viewBox.split(" ").map(Number);
     const [x, y] = dotsPath.slice(1, -2).split(" ").map(Number);
 
