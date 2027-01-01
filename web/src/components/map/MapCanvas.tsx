@@ -436,7 +436,7 @@ export default function MapCanvas({
         <div
           data-cross-theme-veil
           aria-hidden="true"
-          className="absolute inset-0 z-(--z-map-cover) bg-paper/60 backdrop-grayscale"
+          className="absolute inset-0 z-(--z-map-cover) bg-paper/60"
         />
       )}
 
