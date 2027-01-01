@@ -54,7 +54,7 @@ issue を閉じてよいかを判定する入口は `pnpm check` の一本だけ
 
 ## 文書の層（矛盾したら上位が勝つ）
 
-`docs/VISION.md`（なぜ。**未作成**、#41 が起こす）> `docs/ARCHITECTURE.md`（現況。理由を持たない）
+`docs/VISION.md`（なぜ）> `docs/ARCHITECTURE.md`（現況。理由を持たない）
 > `docs/HARNESS.md`（検証・実行環境）。
 決定と経緯は `docs/adr/`——1決定1レコード・**追記のみ**・覆すときは supersede
 （規約は同 `README.md`）。状態と作業単位は GitHub Issues。
