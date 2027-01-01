@@ -25,7 +25,7 @@ function createLoci(coordinates: [number, number]): LocusCollection {
   };
 }
 
-/** SVG の文字列（`svg`）から、点を置いた位置の x と yを返す。 */
+/** SVG の文字列（`svg`）から、点を置いた位置の x と y を返す。 */
 function getDot(svg: string): number[] {
   const match = /M(\d+) (\d+)h0/.exec(svg);
 
