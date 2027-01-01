@@ -139,6 +139,7 @@ for it in ET.parse(sys.stdin).getroot().iter("item"):
 ## 4. 値を決めて書く
 
 1. skill `series-vocabulary` の手順 1〜8 を、シリーズごとに上から当てる
+   割当の欄（`season`・`feedSeriesName`・`episodeGuids`）は、`docs/ARCHITECTURE.md` §3「回をシリーズへ割り当てる欄の選び方」の表で一つ選ぶ
 2. 束を時代で割っているなら、`timeRange` が束の時代に収まらないシリーズは、別の束へ移してよい
    移す先が並行するセッションの束なら、移す前にその PR か issue へコメントし、両方の対象表を直す
 3. `catalog/series.json` と `catalog/loci.geojson` へ、`season` の順に要素を足す

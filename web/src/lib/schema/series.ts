@@ -433,6 +433,7 @@ function listUnlocatedIssues({ anchor, anchorNote }: SeriesFields): string[] {
 
 /**
  * 回をシリーズへ割り当てるキーの欄の名前。
+ * どの欄を選ぶかは、`docs/ARCHITECTURE.md`「回をシリーズへ割り当てる欄の選び方」の表が正。
  * 割当キーの欄をスキーマに足したら、ここにも足す。
  */
 const ASSIGNMENT_KEYS = ["season", "feedSeriesName", "episodeGuids"] as const;

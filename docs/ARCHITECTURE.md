@@ -196,12 +196,8 @@ catalog/
 
 - **1 シリーズ = `season` の 1 値**
   複数の season を 1 件へ束ねず、フィードで番外編を除く回が持つ season の値を、`COTEN RADIOショート` の回も含めてすべて `series.json` に載せる
-- エピソードとシリーズの割当キーは `season` で、エピソードの `season` は `season-corrections.json`・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に最初に決まった値である
-  `season` が決まらない回は、guid を `episodeGuids` に持つシリーズへ割り当て、無ければ、題名の末尾のシリーズ名が `feedSeriesName` と一致するシリーズへ割り当てる
-  シリーズは `season`・`feedSeriesName`・`episodeGuids` のどれか一つだけを持ち、エピソードの `season` は決まらない回があるので nullable
-  順序の理由は [ADR-20261231-series-episode-guids（シリーズに回の guid を並べる割当）](adr/20261231-series-episode-guids.md) が持つ
-- `season-corrections.json` には、題名と `itunes:season` から正しい season が決まらない回と、題名の `NN` と `itunes:season` の食い違いを確かめた回を書く
-  行を書いた回は、題名と `itunes:season` より行の `season` で割り当たり、同期の食い違いの警告からも外れる
+- エピソードの `season` は、割当に使った season を持ち、season が決まらない回は null にする
+  どの欄で割り当てるかは「回をシリーズへ割り当てる欄の選び方」の表が持つ
 - `id` はシリーズ名のローマ字を kebab-case にした手書きの値で、フィードから機械で決まる値ではない
   同じ値を二つのシリーズが要求したら、どちらかを変える
   重複はスキーマが落とし、変えた後に残る古い参照（エピソードの `seriesId`・事物の `seriesId`）は `references.ts` が落とすので、黙って壊れることは無い
@@ -255,6 +251,26 @@ catalog/
   この節と食い違ったらスキーマが正で、`pnpm test`（`web/tests/catalog.test.ts`）が `catalog/` 全体をそれに掛ける
   ファイル単体の検査に加えて、ファイルをまたぐ整合——`episodes.json` の `seriesId` が実在する id と season を指すか、`series.json` の `anchor` が実在する事物を指すか、事物の `seriesId` が実在するシリーズを指すか、`timeRange` が `eras.json` の era 空間に収まるか（`"untimed"` のシリーズを除く）——も同じテストが見る（`web/src/lib/schema/references.ts`）
 - 人物伝（吉田松陰など）は活動の中心地を代表点、生涯年代を `timeRange` とする
+
+### 回をシリーズへ割り当てる欄の選び方
+
+シリーズを載せるときは `series.json` に割当の欄を一つ書き、回ごとの例外だけを `season-corrections.json` に書く。
+
+| 場合                                                                       | 書くファイル              | 書く欄           | 例                             |
+| -------------------------------------------------------------------------- | ------------------------- | ---------------- | ------------------------------ |
+| シリーズの回に番号がある                                                   | `series.json`             | `season`         | スパルタ                       |
+| 番号が無く、どの回の題名も末尾が `【COTEN RADIO <名前>編<回>】`            | `series.json`             | `feedSeriesName` | ピーター・ティール             |
+| 番号が無く、題名の末尾に `<名前>` の無い回があり、配信が終わっている       | `series.json`             | `episodeGuids`   | ウクライナとロシア・財閥の歴史 |
+| 番号のあるシリーズの回のうち、番号の誤り・欠落・食い違いを人間が確かめた回 | `season-corrections.json` | 正しい `season`  | サラディンと十字軍の 40-6      |
+| 番号かシリーズ名が当たる回を、どのシリーズにも入れない                     | `season-corrections.json` | `"season": null` | なし                           |
+| 題名が `【番外編＃` で始まる                                               | 書かない                  | なし             | 番外編                         |
+
+- 番号は、題名の先頭の `【NN-M】` の `NN` か、フィードの `itunes:season` を指す
+- シリーズは `season`・`feedSeriesName`・`episodeGuids` のどれか一つだけを持つ
+- 一つの回に複数が当たるときは、番外編の除外・`season-corrections.json`・`【NN-M】` の `NN`・`itunes:season`・`episodeGuids`・`feedSeriesName` の順に、最初に当たったものを使う
+- 次の 2 つの場合は、使う欄がまだ無い
+  番号が無く題名の末尾に `<名前>` も無いまま配信が続くシリーズと、番号の付いた回を番号の無いシリーズへ入れる場合である
+- 順序の理由は [ADR-20261231-series-episode-guids（シリーズに回の guid を並べる割当）](adr/20261231-series-episode-guids.md) が持つ
 
 ### 時系列（era）モデル
 
