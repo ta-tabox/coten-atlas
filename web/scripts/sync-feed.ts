@@ -56,6 +56,7 @@ import {
   fetchSpotifyLatest,
   fetchSpotifyUnlinked,
 } from "@scripts/sync/spotify";
+import { getPresentEnd } from "@/lib/era/scale";
 import { setAppleUrls } from "@/lib/feed/apple-links";
 import {
   getSeasonKey,
@@ -112,7 +113,7 @@ async function fetchFeed(url: string): Promise<string> {
 
 /**
  * 人間が書いたシリーズ一覧を読む。
- * 割当はこの中身の `season` か `feedSeriesName` と照合するので、どちらにも当たらないエピソードは未割当になる。
+ * 割当はこの中身の `season`・`episodeGuids`・`feedSeriesName` と照合するので、どれにも当たらないエピソードは未割当になる。
  *
  * ファイルがまだ無い日は、失敗にせず空のシリーズ一覧として扱う。
  * シリーズを 1 件も書いていない段階でも同期が通ることが、人間がシリーズを書き始める入口になる。
@@ -126,7 +127,7 @@ function readSeries(file: string): SeriesList {
     return [];
   }
 
-  return parseSeries(readJsonFile(file));
+  return parseSeries(readJsonFile(file), getPresentEnd(new Date()));
 }
 
 /**
@@ -201,10 +202,35 @@ function warnUnmatchedCorrections(
 }
 
 /**
+ * シリーズの `episodeGuids` のうち、そのシリーズに割り当たった回が無い guid を報せる。
+ *
+ * guid を書き間違えたときと、その回が番外編か、season が決まって別の割当になったときに起き、シリーズの回が欠けたまま残る。
+ */
+function warnUnmatchedEpisodeGuids(
+  assignments: Assignment[],
+  series: SeriesList,
+): void {
+  const seriesIdByGuid = new Map(
+    assignments.map(({ item, seriesId }) => [item.guid, seriesId]),
+  );
+  const unmatched = series.flatMap(({ id, episodeGuids = [] }) =>
+    episodeGuids
+      .filter((guid) => seriesIdByGuid.get(guid) !== id)
+      .map((guid) => `${guid}（${id}）`),
+  );
+
+  if (unmatched.length > 0) {
+    console.error(
+      `series.json の episodeGuids のうち、シリーズに割り当たらない guid が ${unmatched.length} 件ある: ${unmatched.join(", ")}`,
+    );
+  }
+}
+
+/**
  * 前回は付いていた seriesId が外れた回を報せる。
  *
  * サマリは未割当の数しか出さないので、割当が外れた回はその数に紛れる。
- * `series.json` から `season` か `feedSeriesName` を消したり書き換えたりすると起きるので、黙って直すと地図からその回が消えたことに気付けない。
+ * `series.json` から `season`・`episodeGuids`・`feedSeriesName` を消したり書き換えたりすると起きるので、黙って直すと地図からその回が消えたことに気付けない。
  */
 function warnLostAssignments(
   assignments: Assignment[],
@@ -316,7 +342,7 @@ function reportSummary(assignments: Assignment[], added: Assignment[]): void {
     `フィード ${assignments.length} 件 / 新規 ${added.length} 件 / 割当 ${assignments.length - unassigned.length} 件 / 未割当 ${unassigned.length} 件`,
   );
   console.log(
-    `  規則で確定      ${settledByRule.length} 件（season が決まらずシリーズ名も当たらない回・番外編・訂正表で外した回）`,
+    `  規則で確定      ${settledByRule.length} 件（season が決まらず guid もシリーズ名も当たらない回・番外編・訂正表で外した回）`,
   );
   console.log(
     `  シリーズ未作成  ${awaitingEpisodeCount} 件（season ${uncreated.length} 件）`,
@@ -475,6 +501,7 @@ async function main(): Promise<void> {
     return { item, key, seriesId: getSeriesId(item, key, series) };
   });
 
+  warnUnmatchedEpisodeGuids(assignments, series);
   warnLostAssignments(assignments, previous);
   warnReassigned(assignments, previous);
   warnFeedSeasonAssignments(assignments);

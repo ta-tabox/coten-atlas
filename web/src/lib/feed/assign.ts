@@ -3,10 +3,10 @@
  * 訂正表とシリーズ一覧の読み込みは持たず、`scripts/sync-feed.ts` が持つ。
  *
  * 割当に使う season は、訂正表・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に、最初に決まったものを使う。
- * どの順でも season が決まらない回は、題名の末尾の `【COTEN RADIO <名前>編<回>】` の `<名前>` を、season の無いシリーズの `feedSeriesName` と照合する。
+ * どの順でも season が決まらない回は、guid を `episodeGuids` に並べたシリーズへ割り当て、そのシリーズが無ければ、題名の末尾の `【COTEN RADIO <名前>編<回>】` の `<名前>` を `feedSeriesName` と照合する。
  * 題名の末尾には、`編` が無い回・前後編の回・開き `【` が欠落した回があるので、season を持つシリーズの割当には使わない。
- * どちらでも決まらない回は未割当のまま残り、機械で検出できないものをここで推測しない。
- * 順序の理由は `docs/adr/20261230-seasonless-series-by-title-name.md` が持つ。
+ * どれでも決まらない回は未割当のまま残り、`getSeriesId` は機械で検出できないものを推測しない。
+ * 順序の理由は `docs/adr/20261231-series-episode-guids.md` が持つ。
  *
  * 入口は `getSeasonKey` と `getSeriesId`。
  */
@@ -48,7 +48,7 @@ const TITLE_SERIES_NAME_PATTERN = /【COTEN RADIO[^ 【】]* ([^【】]+?)編\d*
  *
  * `getSeasonKey` が作り、同期が `getSeriesId` へ渡す。
  * 並びは `getSeasonKey` が当てはめる順である。
- * season の決め方だけを表すので、題名の末尾のシリーズ名は持たず、`getSeriesId` が題名から取り出す。
+ * season の決め方だけを表すので、guid と題名の末尾のシリーズ名は持たず、`getSeriesId` が回から取り出す。
  */
 export type SeasonKey =
   /** 番外編の回で、どのシリーズにも割り当てない。 */
@@ -65,7 +65,7 @@ export type SeasonKey =
    * 番号の誤りを題名と比べて見つけられないので、同期が警告に出す。
    */
   | { source: "feed"; season: number }
-  /** 題名にも `itunes:season` にも番号が無い回で、`getSeriesId` が題名の末尾のシリーズ名で照合する。 */
+  /** 題名にも `itunes:season` にも番号が無い回で、`getSeriesId` が guid と題名の末尾のシリーズ名で照合する。 */
   | { source: "none"; season: null };
 
 /**
@@ -102,7 +102,7 @@ export function getSeasonKey(
 
 /**
  * フィードの 1 件 `item` を割り当てるシリーズを `series` から探し、その id を返す。
- * 照合に season と題名の末尾のシリーズ名のどちらを使うかを、`getSeasonKey` の結果（`key`）で選ぶ。
+ * season で照合するか、guid と題名の末尾のシリーズ名で照合するかを、`getSeasonKey` の結果（`key`）で選ぶ。
  * 割り当てない回と、一致するシリーズが無い回は null で、呼ぶ側が未割当として扱う。
  */
 export function getSeriesId(
@@ -121,7 +121,10 @@ export function getSeriesId(
     case "feed":
       return getSeriesIdBySeason(key.season, series);
     case "none":
-      return getSeriesIdByTitleSeriesName(item.title, series);
+      return (
+        getSeriesIdByGuid(item.guid, series) ??
+        getSeriesIdByTitleSeriesName(item.title, series)
+      );
   }
 }
 
@@ -164,6 +167,14 @@ function getSeriesIdBySeason(
   series: SeriesList,
 ): string | null {
   return series.find((entry) => entry.season === season)?.id ?? null;
+}
+
+/**
+ * `series` から `episodeGuids` に `guid` を持つシリーズを探し、その id を返す。
+ * 持つシリーズが無ければ null。
+ */
+function getSeriesIdByGuid(guid: string, series: SeriesList): string | null {
+  return series.find((entry) => entry.episodeGuids?.includes(guid))?.id ?? null;
 }
 
 /**

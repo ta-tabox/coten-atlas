@@ -25,7 +25,7 @@ export const ANCHOR_UNLOCATED = "unlocated";
 
 /**
  * シリーズが年代を持たないことを、`timeRange` に年の範囲の代わりに置いて表す値。
- * 置けるのは種別が `概念史` だけで位置なしのシリーズに限る。
+ * 置けるのは横断テーマ（`isCrossTheme`）のシリーズに限る。
  * 限る理由は docs/adr/20260910-untimed-concept-series.md が持つ。
  */
 export const TIME_RANGE_UNTIMED = "untimed";
@@ -178,25 +178,65 @@ const MAX_TAGS = 4;
  */
 const TITLE_PREFIXES = ["ショート", "ジンブンガク"];
 
+/** 年の範囲（`range`）の `start` が `end` より後なら、`ctx` へ報告する。 */
+function reportReversedRange(
+  range: { start: number; end: number },
+  ctx: z.RefinementCtx,
+): void {
+  if (range.start > range.end) {
+    ctx.addIssue({
+      code: "custom",
+      message: `timeRange が逆転している（start=${range.start} > end=${range.end}）`,
+    });
+  }
+}
+
 /**
- * シリーズの `timeRange` に置く、`start` と `end` の年の組の zod スキーマ。
+ * 両端の年を含む年の範囲の zod スキーマ。
  * 負値は紀元前を指す。
+ */
+export const yearRangeSchema = z
+  .strictObject({ start: z.int(), end: z.int() })
+  .superRefine(reportReversedRange);
+
+/** 主題が現在まで続いていて終わりの年が無いことを、`timeRange` の `end` に年の代わりに置いて表す値。 */
+export const SERIES_END_PRESENT = "present";
+
+/** 両端を年で持つ、シリーズの年代の範囲で、両端の年を含む。 */
+export type SeriesTimeRange = {
+  start: number;
+
+  /** 主題が現在まで続いていれば、今の年になる。 */
+  end: number;
+
+  /**
+   * 主題が現在まで続くシリーズだけが持つ。
+   * `end` は比べるための年なので、文字にする側は年の代わりに「現在」と書く。
+   */
+  isOngoing?: true;
+};
+
+/**
+ * シリーズの `timeRange` に置く、`start` と `end` の組の zod スキーマを返す。
+ * `end` が `SERIES_END_PRESENT` なら、年を比べる側が終わりの年の有無を見分けずに済むよう、`presentEnd` の年に置き換え、主題が現在まで続いていることを `isOngoing` に残す。
+ *
  * start == end の 1 年の出来事を表せるよう、両端を含む閉区間とする。
  * era の区間は半開（end を含まない）なので、重なりを判定する側は端の扱いを混同しない。
  */
-export const seriesTimeRangeSchema = z
-  .strictObject({
-    start: z.int(),
-    end: z.int(),
-  })
-  .superRefine((range, ctx) => {
-    if (range.start > range.end) {
-      ctx.addIssue({
-        code: "custom",
-        message: `timeRange が逆転している（start=${range.start} > end=${range.end}）`,
-      });
-    }
-  });
+function createSeriesTimeRangeSchema(presentEnd: number) {
+  return z
+    .strictObject({
+      start: z.int(),
+      end: z.union([z.int(), z.literal(SERIES_END_PRESENT)]),
+    })
+    .transform(
+      ({ start, end }): SeriesTimeRange =>
+        end === SERIES_END_PRESENT
+          ? { start, end: presentEnd, isOngoing: true }
+          : { start, end },
+    )
+    .superRefine(reportReversedRange);
+}
 
 /**
  * `approximateYears` に置ける、`timeRange` の端の名前。
@@ -205,10 +245,10 @@ export const seriesTimeRangeSchema = z
 const approximateYearSchema = z.enum(["start", "end"]);
 
 /**
- * シリーズ 1 件の、欄ごとの形だけを見る zod スキーマ。
- * 欄どうしの組み合わせは見ないので、外へは出さず、使う側は `seriesSchema` を読む。
+ * `presentEnd` が無くても形の決まる欄の zod スキーマ。
+ * `timeRange` は `createSeriesFieldsSchema` が足す。
  */
-const seriesFieldsSchema = z.strictObject({
+const seriesFixedFieldsSchema = z.strictObject({
   /** エピソードの `seriesId` と事物の `seriesId` が指す先。 */
   id: trimmedNonEmptyStringSchema,
 
@@ -233,12 +273,6 @@ const seriesFieldsSchema = z.strictObject({
   anchorNote: trimmedNonEmptyStringSchema.optional(),
 
   /**
-   * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
-   * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
-   */
-  timeRange: z.union([seriesTimeRangeSchema, z.literal(TIME_RANGE_UNTIMED)]),
-
-  /**
    * 並立する説が数年ずれるだけの端で、詳細の年に「頃」を付ける。
    * 時期を持たないシリーズには置けない。
    */
@@ -261,7 +295,7 @@ const seriesFieldsSchema = z.strictObject({
   /**
    * 割当キーになる `itunes:season` の値。
    * 1 シリーズ = 1 値で、複数を束ねない。
-   * 配信フィードに season が無いシリーズは持たず、代わりに `feedSeriesName` を持つ。
+   * 配信フィードに season が無いシリーズは持たず、代わりに `feedSeriesName` か `episodeGuids` を持つ。
    */
   season: z.int().positive().optional(),
 
@@ -270,6 +304,12 @@ const seriesFieldsSchema = z.strictObject({
    * 題名の字面と一字でも違うと、どの回も割り当たらない。
    */
   feedSeriesName: trimmedNonEmptyStringSchema.optional(),
+
+  /**
+   * `season` が無く、回の題名の末尾にシリーズ名も無いシリーズの割当キーで、割り当てる回の RSS の `<guid>` を並べる。
+   * 続きの回は guid を足すまで割り当たらないので、配信が終わったシリーズにだけ使う。
+   */
+  episodeGuids: z.array(trimmedNonEmptyStringSchema).min(1).optional(),
 
   /**
    * シリーズ単位の配信ページの URL を、配信基盤ごとに持つ欄。
@@ -284,12 +324,45 @@ const seriesFieldsSchema = z.strictObject({
   tags: z.array(trimmedNonEmptyStringSchema),
 });
 
-type SeriesFields = z.infer<typeof seriesFieldsSchema>;
+/**
+ * シリーズ 1 件の、欄ごとの形だけを見る zod スキーマを返す。
+ * 欄どうしの組み合わせは見ないので、外へは出さず、使う側は `createSeriesSchema` を呼ぶ。
+ */
+function createSeriesFieldsSchema(presentEnd: number) {
+  return seriesFixedFieldsSchema.extend({
+    /**
+     * era スライダーのカレントウィンドウと比べる、シリーズが扱う年代の範囲（時期を持たなければ `TIME_RANGE_UNTIMED`）。
+     * era スライダーのカレントウィンドウとの重なり率（0..1）をイージングに通した値が点の濃さになり、濃さの段で点の色が決まる。
+     */
+    timeRange: z.union([
+      createSeriesTimeRangeSchema(presentEnd),
+      z.literal(TIME_RANGE_UNTIMED),
+    ]),
+  });
+}
+
+type SeriesFields = z.infer<ReturnType<typeof createSeriesFieldsSchema>>;
 
 /** `title` の規則に反する点を、報告する文の配列で返し、無ければ空の配列を返す。 */
 function listTitleIssues({ title }: SeriesFields): string[] {
   return TITLE_PREFIXES.filter((name) => title.startsWith(name)).map(
     (name) => `title が番組内のコーナー名で始まっている: ${name}`,
+  );
+}
+
+/**
+ * シリーズが横断テーマかを返す。
+ * 横断テーマは、種別が `概念史` だけで、地図に代表点を持たないシリーズである。
+ *
+ * 一覧の「横断テーマ」のタブは種別を見ず、地図に出ない位置なしのシリーズを全部並べる（`listCrossThemeSeries`）。
+ */
+function isCrossTheme({ tags, anchor }: SeriesFields): boolean {
+  const categories = tags.filter(isCategoryTag);
+
+  return (
+    categories.length === 1 &&
+    categories[0] === "概念史" &&
+    anchor === ANCHOR_UNLOCATED
   );
 }
 
@@ -302,15 +375,12 @@ function listUntimedIssues(series: SeriesFields): string[] {
     return [];
   }
 
-  const categories = series.tags.filter(isCategoryTag);
   const issues: string[] = [];
 
-  if (categories.length !== 1 || categories[0] !== "概念史") {
-    issues.push("tags の種別が概念史だけでない");
-  }
-
-  if (series.anchor !== ANCHOR_UNLOCATED) {
-    issues.push(`anchor が ${ANCHOR_UNLOCATED} でない`);
+  if (!isCrossTheme(series)) {
+    issues.push(
+      `横断テーマ（tags の種別が概念史だけで、anchor が ${ANCHOR_UNLOCATED}）でない`,
+    );
   }
 
   for (const key of ["approximateYears", "timeRangeNote"] as const) {
@@ -324,6 +394,33 @@ function listUntimedIssues(series: SeriesFields): string[] {
   );
 }
 
+/** `approximateYears` が、終わりの年に「頃」を付けると指定しているかを返す。 */
+function hasApproximateEnd({ approximateYears }: SeriesFields): boolean {
+  return approximateYears?.includes("end") ?? false;
+}
+
+/**
+ * 主題が現在まで続くシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
+ * 主題が終わったシリーズと時期なしのシリーズには空の配列を返す。
+ *
+ * 終わりの年があるときだけ意味を持つ欄か値をスキーマに足したら、その欄か値を置いていないかの検査を `listOngoingIssues` に足す。
+ */
+function listOngoingIssues(series: SeriesFields): string[] {
+  if (series.timeRange === TIME_RANGE_UNTIMED || !series.timeRange.isOngoing) {
+    return [];
+  }
+
+  const issues: string[] = [];
+
+  if (hasApproximateEnd(series)) {
+    issues.push("approximateYears に end がある");
+  }
+
+  return issues.map(
+    (issue) => `timeRange の end が ${SERIES_END_PRESENT} なのに、${issue}`,
+  );
+}
+
 /**
  * 位置なしのシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
  * 代表点を持つシリーズには空の配列を返す。
@@ -334,18 +431,27 @@ function listUnlocatedIssues({ anchor, anchorNote }: SeriesFields): string[] {
     : [];
 }
 
-/** 割当キーの `season` と `feedSeriesName` が、どちらも無いか両方ある点を、報告する文の配列で返し、無ければ空の配列を返す。 */
-function listAssignmentKeyIssues({
-  season,
-  feedSeriesName,
-}: SeriesFields): string[] {
-  if (season === undefined && feedSeriesName === undefined) {
-    return ["season も feedSeriesName も無い"];
+/**
+ * 回をシリーズへ割り当てるキーの欄の名前。
+ * どの欄を選ぶかは、`docs/ARCHITECTURE.md`「エピソードをシリーズへ割り当てる欄の選び方」の表が正。
+ * 割当キーの欄をスキーマに足したら、`ASSIGNMENT_KEYS` にも足す。
+ */
+const ASSIGNMENT_KEYS = ["season", "feedSeriesName", "episodeGuids"] as const;
+
+/** 割当キーの欄（`ASSIGNMENT_KEYS`）がちょうど 1 つでない点を、報告する文の配列で返し、無ければ空の配列を返す。 */
+function listAssignmentKeyIssues(series: SeriesFields): string[] {
+  const issues: string[] = [];
+  const keys = ASSIGNMENT_KEYS.filter((key) => series[key] !== undefined);
+
+  if (keys.length === 0) {
+    issues.push(`割当キー（${ASSIGNMENT_KEYS.join(" / ")}）が 1 つも無い`);
   }
 
-  return season !== undefined && feedSeriesName !== undefined
-    ? ["season と feedSeriesName の両方がある"]
-    : [];
+  if (keys.length > 1) {
+    issues.push(`割当キーが 2 つ以上ある: ${keys.join(" / ")}`);
+  }
+
+  return issues;
 }
 
 /** `tags` の規則に反する点を、報告する文の配列で返し、無ければ空の配列を返す。 */
@@ -377,59 +483,61 @@ function listTagIssues({ tags }: SeriesFields): string[] {
 }
 
 /**
- * `catalog/series.json` の要素 1 件の zod スキーマ。
+ * `catalog/series.json` の要素 1 件の zod スキーマを返す。
  * 地図の描画・一覧パネル・詳細カード・RSS 同期の全部がここを読む。
  */
-export const seriesSchema = seriesFieldsSchema.superRefine((series, ctx) => {
-  const messages = [
-    ...listTitleIssues(series),
-    ...listUntimedIssues(series),
-    ...listUnlocatedIssues(series),
-    ...listAssignmentKeyIssues(series),
-    ...listTagIssues(series),
-  ];
+function createSeriesSchema(presentEnd: number) {
+  return createSeriesFieldsSchema(presentEnd).superRefine((series, ctx) => {
+    const messages = [
+      ...listTitleIssues(series),
+      ...listUntimedIssues(series),
+      ...listOngoingIssues(series),
+      ...listUnlocatedIssues(series),
+      ...listAssignmentKeyIssues(series),
+      ...listTagIssues(series),
+    ];
 
-  for (const message of messages) {
-    ctx.addIssue({ code: "custom", message });
-  }
-});
+    for (const message of messages) {
+      ctx.addIssue({ code: "custom", message });
+    }
+  });
+}
 
 /**
- * `catalog/series.json` の全体の zod スキーマ。
+ * `catalog/series.json` の全体の zod スキーマを返す。
  * `eras.json` と同じ素の配列で、GeoJSON ではない。
  *
- * `id`・`season`・`feedSeriesName` の重複をここで拒否する。
- * `id` はエピソードと事物が指す先の鍵で、`season` と `feedSeriesName` は同期が回のシリーズを探す鍵なので、重複すると指す先が一つに定まらない。
+ * `id` と割当キー（`ASSIGNMENT_KEYS`）の値の重複は `createSeriesListSchema` が拒否する。
+ * `id` はエピソードと事物が指す先の鍵で、割当キーは同期が回のシリーズを探す鍵なので、重複すると指す先が一つに定まらない。
  */
-export const seriesListSchema = z
-  .array(seriesSchema)
-  .superRefine((list, ctx) => {
+export function createSeriesListSchema(presentEnd: number) {
+  return z.array(createSeriesSchema(presentEnd)).superRefine((list, ctx) => {
     for (const id of getDuplicates(list.map((series) => series.id))) {
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
 
-    for (const season of getDuplicates(
-      list.flatMap((series) => series.season ?? []),
-    )) {
-      ctx.addIssue({
-        code: "custom",
-        message: `season が複数のシリーズに割り当てられている: ${season}`,
-      });
-    }
+    for (const key of ASSIGNMENT_KEYS) {
+      const values = list.flatMap<number | string>(
+        (series) => series[key] ?? [],
+      );
 
-    for (const name of getDuplicates(
-      list.flatMap((series) => series.feedSeriesName ?? []),
-    )) {
-      ctx.addIssue({
-        code: "custom",
-        message: `feedSeriesName が重複している: ${name}`,
-      });
+      for (const value of getDuplicates(values)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${key} の値が重複している: ${value}`,
+        });
+      }
     }
   });
+}
 
-export type Series = z.infer<typeof seriesSchema>;
-export type SeriesList = z.infer<typeof seriesListSchema>;
-export type SeriesTimeRange = z.infer<typeof seriesTimeRangeSchema>;
+type SeriesListSchema = ReturnType<typeof createSeriesListSchema>;
+
+/** `catalog/series.json` に書く、スキーマを通す前のシリーズの全件。 */
+export type SeriesListInput = z.input<SeriesListSchema>;
+
+export type SeriesList = z.infer<SeriesListSchema>;
+export type Series = SeriesList[number];
 export type ApproximateYear = z.infer<typeof approximateYearSchema>;
 
 /**
@@ -444,11 +552,12 @@ export function isTimedSeries(series: Series): series is TimedSeries {
 }
 
 /**
- * `catalog/series.json` から読んだ値（`input`）を `seriesListSchema` に通して返す。
+ * `catalog/series.json` から読んだ値（`input`）を `createSeriesListSchema` のスキーマに通して返す。
+ * 主題が現在まで続くシリーズの終わりは、`presentEnd` の年になる。
  * 合わなければ、どの要素のどこが合わないかを添えて投げる。
  */
-export function parseSeries(input: unknown): SeriesList {
-  const parsed = seriesListSchema.safeParse(input);
+export function parseSeries(input: unknown, presentEnd: number): SeriesList {
+  const parsed = createSeriesListSchema(presentEnd).safeParse(input);
 
   if (!parsed.success) {
     throw new Error(

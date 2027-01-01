@@ -7,7 +7,11 @@
 import CrossFade from "@/components/motion/presence/CrossFade";
 import type { EraScale } from "@/lib/era/scale";
 import { getWindowPositions } from "@/lib/era/window";
-import { formatYearWithoutUnit } from "@/lib/format";
+import {
+  formatRangeEndWithoutUnit,
+  formatYearWithoutUnit,
+  isSingleYearRange,
+} from "@/lib/format";
 import type { TimedSeries } from "@/lib/schema/series";
 import { listYearTicks } from "@/lib/series/timeline-bar";
 
@@ -85,8 +89,8 @@ export default function ZoomedEraHead({
               {formatYearWithoutUnit(year)}
             </span>
           ))}
-          {frame.end !== frame.start && (
-            <span>{formatYearWithoutUnit(frame.end)}</span>
+          {!isSingleYearRange(frame) && (
+            <span>{formatRangeEndWithoutUnit(frame)}</span>
           )}
         </CrossFade>
       </div>

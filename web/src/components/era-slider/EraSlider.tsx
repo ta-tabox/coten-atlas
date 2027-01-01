@@ -52,7 +52,12 @@ import {
   getWindowPositions,
   WINDOW_WIDTH_IN_ERAS,
 } from "@/lib/era/window";
-import { formatTimeRange, formatYearWithoutUnit } from "@/lib/format";
+import {
+  formatRangeEndWithoutUnit,
+  formatTimeRange,
+  formatYearWithoutUnit,
+  isSingleYearRange,
+} from "@/lib/format";
 import { type EraList, getEndYear } from "@/lib/schema/era";
 
 const SLIDER_ID = "era-slider";
@@ -108,10 +113,10 @@ function getLockedEdgeLabels(
   bandRight: number,
 ): BoundaryLabel[] {
   const start = formatYearWithoutUnit(lockedWindow.start);
-  const end = formatYearWithoutUnit(lockedWindow.end);
+  const end = formatRangeEndWithoutUnit(lockedWindow);
   const center = (bandLeft + bandRight) / 2;
 
-  if (lockedWindow.start === lockedWindow.end) {
+  if (isSingleYearRange(lockedWindow)) {
     return [{ key: "range", text: start, leftPercent: center }];
   }
 

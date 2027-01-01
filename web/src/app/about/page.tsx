@@ -10,14 +10,18 @@
  * 画面の側で全文を持つのはこの 1 枚だけにする。
  * 画面上端のヘッダーが担うのは公式への導線とこのページへの到達で、表記の全文は持たない。
  *
- * 見出しの `font-bold` とリンクの色・下線は飾りではない。
- * Tailwind の preflight が `h1`〜`h6` の font-size / font-weight と `a` の color / text-decoration を inherit にリセットするので、書かないと素の文と同じ見た目になる。
+ * 背景の地図は飾りで、隣の `map.svg/route.ts` がビルド時に書き出す。
  */
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import AboutLink from "@/components/about/AboutLink";
+import AboutMap from "@/components/about/AboutMap";
+import AboutSection from "@/components/about/AboutSection";
 import ExternalLinkIcon from "@/components/icons/ExternalLinkIcon";
 import GitHubIcon from "@/components/icons/GitHubIcon";
+import ScrollFrame from "@/components/scroll/ScrollFrame";
+import SiteHeader from "@/components/site-header/SiteHeader";
 import { OFFICIAL_SITE_URL } from "@/lib/links/official-url";
 import { SITE_TITLE } from "@/lib/site/title";
 
@@ -28,98 +32,87 @@ export const metadata: Metadata = {
 /** 出典と引用の範囲・ライセンスの全文を載せた、このサイトについてのページを描く。 */
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-[38rem] px-6 pt-12 pb-20 font-sans leading-[1.85] text-zinc-900">
-      <nav className="mb-8 text-sm">
-        <Link href="/" className="muted-link">
-          ← 地図へ戻る
-        </Link>
-      </nav>
+    <div className="flex h-dvh flex-col font-body text-ink">
+      <div className="fixed inset-0">
+        <AboutMap />
+      </div>
 
-      <header className="border-b border-zinc-200 pb-7">
-        <h1 className="mb-2.5 text-[1.6rem] font-bold tracking-[0.01em]">
-          このサイトについて
-        </h1>
+      <div className="relative">
+        <SiteHeader currentPage="about" />
+      </div>
 
-        <p className="text-[0.95rem] text-zinc-500">
-          コテンラジオ（COTEN
-          RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望するサイトです。
-        </p>
-      </header>
+      {/* カードの上下に背景の地図を残すため、ページでなくカードの中身をスクロールさせる。 */}
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 py-4 sm:px-4 sm:py-12">
+        <main className="flex max-h-full w-full max-w-176 flex-col overflow-hidden rounded-box border border-frame bg-paper text-base leading-[1.7] shadow-panel">
+          <ScrollFrame className="px-5 pt-5 pb-8 sm:px-14 sm:pt-10 sm:pb-14">
+            <nav className="text-sm">
+              <Link href="/" className="muted-link">
+                ← 地図へ戻る
+              </Link>
+            </nav>
 
-      <section className="mt-11 border-l-2 border-zinc-200 pl-5">
-        <h2 className="mb-3.5 text-[1.05rem] font-bold tracking-[0.04em]">
-          出典と引用の範囲
-        </h2>
+            <h1 className="mt-4 font-heading text-2xl leading-tight font-bold text-heading">
+              このサイトについて
+            </h1>
 
-        <p className="mt-3.5">
-          番組公式とは関係のない、非公式のファンサイトです。
-        </p>
+            <p className="mt-3">
+              コテンラジオ（COTEN
+              RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望するサイトです。
+            </p>
 
-        <p className="mt-3.5">
-          番組そのものの権利は制作元の COTEN に帰属します。
-        </p>
+            <AboutSection title="出典と引用の範囲">
+              <p>番組公式とは関係のない、非公式のファンサイトです。</p>
 
-        <p className="mt-3.5">
-          地図と時代区分の上への整理はこのプロジェクトが独自に行ったもので、番組の見解ではありません。
-        </p>
+              <p>番組そのものの権利は制作元の COTEN に帰属します。</p>
 
-        <p className="mt-3.5">
-          載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使いません。
-        </p>
+              <p>
+                地図と時代区分の上への整理はこのプロジェクトが独自に行ったもので、番組の見解ではありません。
+              </p>
 
-        <p className="mt-6 flex items-baseline gap-3 rounded-md border border-zinc-200 px-3.5 py-2.5 text-[0.95rem] max-[30rem]:flex-col max-[30rem]:items-start max-[30rem]:gap-1.5">
-          <span className="flex-none text-[0.8rem] tracking-[0.04em] text-zinc-500">
-            番組公式
-          </span>
-          <a
-            href={OFFICIAL_SITE_URL}
-            className="inline-flex items-center gap-1.5 text-blue-700 underline underline-offset-2"
-          >
-            <ExternalLinkIcon className="mt-[0.4em] size-[1.05em] flex-none self-start" />
-            COTEN RADIO（制作元 COTEN）
-          </a>
-        </p>
-      </section>
+              <p>
+                載せるのはシリーズ名とエピソードタイトルだけで、番組の説明文・ロゴ・カバーアート・出演者画像は使いません。
+              </p>
 
-      <section className="mt-11 border-l-2 border-zinc-200 pl-5">
-        <h2 className="mb-3.5 text-[1.05rem] font-bold tracking-[0.04em]">
-          ライセンス
-        </h2>
+              <AboutLink
+                label="番組公式"
+                href={OFFICIAL_SITE_URL}
+                icon={ExternalLinkIcon}
+              >
+                COTEN RADIO（制作元 COTEN）
+              </AboutLink>
+            </AboutSection>
 
-        <p className="mt-3.5">コードは MIT ライセンスです。</p>
+            <AboutSection title="ライセンス">
+              <p>コードは MIT ライセンスです。</p>
 
-        <p className="mt-3.5">
-          <code className="font-mono text-[0.85em]">catalog/</code>{" "}
-          のキュレーション層（
-          <code className="font-mono text-[0.85em]">series.json</code>・
-          <code className="font-mono text-[0.85em]">loci.geojson</code>・
-          <code className="font-mono text-[0.85em]">eras.json</code>）は CC BY
-          4.0 で、再利用には帰属表示が必要です。
-        </p>
+              <p>
+                <code>catalog/</code> のキュレーション層（
+                <code>series.json</code>・<code>loci.geojson</code>・
+                <code>eras.json</code>）は CC BY 4.0
+                で、再利用には帰属表示が必要です。
+              </p>
 
-        <p className="mt-3.5">
-          同じ <code className="font-mono text-[0.85em]">catalog/</code> でも{" "}
-          <code className="font-mono text-[0.85em]">episodes.json</code>{" "}
-          は番組の RSS 由来なので、このリポジトリのライセンスは及びません。
-        </p>
+              <p>
+                同じ <code>catalog/</code> でも <code>episodes.json</code>{" "}
+                は番組の RSS
+                由来なので、このリポジトリのライセンスは及びません。
+              </p>
 
-        <p className="mt-3.5">
-          シリーズ名・エピソードタイトル・配信リンクも同じく範囲外で、権利は上の「出典と引用の範囲」のとおり制作元に帰属します。
-        </p>
+              <p>
+                シリーズ名・エピソードタイトル・配信リンクも同じく範囲外で、権利は上の「出典と引用の範囲」のとおり制作元に帰属します。
+              </p>
 
-        <p className="mt-6 flex items-baseline gap-3 rounded-md border border-zinc-200 px-3.5 py-2.5 text-[0.95rem] max-[30rem]:flex-col max-[30rem]:items-start max-[30rem]:gap-1.5">
-          <span className="flex-none text-[0.8rem] tracking-[0.04em] text-zinc-500">
-            リポジトリ
-          </span>
-          <a
-            href="https://github.com/ta-tabox/coten-atlas"
-            className="inline-flex items-center gap-1.5 text-blue-700 underline underline-offset-2"
-          >
-            <GitHubIcon className="mt-[0.4em] size-[1.05em] flex-none self-start" />
-            ta-tabox/coten-atlas
-          </a>
-        </p>
-      </section>
-    </main>
+              <AboutLink
+                label="リポジトリ"
+                href="https://github.com/ta-tabox/coten-atlas"
+                icon={GitHubIcon}
+              >
+                ta-tabox/coten-atlas
+              </AboutLink>
+            </AboutSection>
+          </ScrollFrame>
+        </main>
+      </div>
+    </div>
   );
 }

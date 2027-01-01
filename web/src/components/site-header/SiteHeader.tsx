@@ -13,22 +13,32 @@ import ExternalTextLink from "@/components/link/ExternalTextLink";
 import { OFFICIAL_SITE_URL } from "@/lib/links/official-url";
 import { SITE_TITLE } from "@/lib/site/title";
 
+type SiteHeaderProps = {
+  /**
+   * ヘッダーを置くページ。
+   * `about` は自分の見出しを `h1` に持つので、サイト名を見出しにしない。
+   */
+  currentPage: "map" | "about";
+};
+
 /** 高さをトークン `--spacing-header` に揃えたヘッダーを描く。 */
-export default function SiteHeader() {
+export default function SiteHeader({ currentPage }: SiteHeaderProps) {
+  const SiteName = currentPage === "map" ? "h1" : "p";
+
   return (
     <header
       data-site-header
       className="grid h-header grid-cols-[auto_auto] content-center items-baseline-last justify-between gap-2 border-b border-rule bg-paper px-3 pt-2 font-body text-ink sm:px-5"
     >
       <div>
-        <h1 className="font-heading text-base leading-tight font-bold tracking-normal text-heading sm:text-lg sm:tracking-wide">
+        <SiteName className="font-heading text-base leading-tight font-bold tracking-normal text-heading sm:text-lg sm:tracking-wide">
           <Link
             href="/"
             className="transition-opacity duration-300 hover:opacity-70"
           >
             {SITE_TITLE.name}
           </Link>
-        </h1>
+        </SiteName>
         <p className="text-[0.5625rem] leading-tight tracking-[0.12em] text-ink-muted">
           {SITE_TITLE.subtitle}
         </p>
@@ -46,6 +56,7 @@ export default function SiteHeader() {
         </ExternalTextLink>
         <Link
           href="/about"
+          aria-current={currentPage === "about" ? "page" : undefined}
           className="muted-link relative inline-flex items-center gap-1 whitespace-nowrap touch-area [--touch-area-y:0.75rem]"
         >
           About

@@ -34,10 +34,10 @@ paths:
 - `fetch` を呼ぶのは、「境界を閉じるモジュール」の表で fetch を呼ぶとした行の、閉じるモジュールだけにする
   ベースマップのうちこのリポジトリのコードが取得するのはスタイルの JSON だけにし、タイル・グリフ・スプライトは MapLibre が取得する
 - `node:fs` を import してよいモジュールは biome が見る（`.claude/rules/languages/typescript.project.md`「機械が見ている分」）
-  `"use client"` を付けたモジュールからは `node:fs` へ届かないので、`src/lib/catalog-dir.ts` を呼ぶのは Server Component と Route Handler（`src/app/page.tsx`・`src/app/admin/page.dev.tsx`・`src/app/admin/api/loci/route.dev.ts`）だけにする
+  `"use client"` を付けたモジュールからは `node:fs` へ届かないので、`src/lib/catalog-dir.ts` を呼ぶのは Server Component と Route Handler（`src/app/page.tsx`・`src/app/about/map.svg/route.ts`・`src/app/admin/page.dev.tsx`・`src/app/admin/api/loci/route.dev.ts`）だけにする
 - `catalog/` のファイルは `import` で読まず、`node:fs` か、`public/` へ複製したものを `fetch` で読む
   `catalog/` は `tsconfig.json` の `include` の外にあって `resolveJsonModule` も `.geojson` に効かないので、読み方を二つに限れば `tsconfig.json` にも `vitest.config.ts` にも手当てが要らない
-- ブラウザが取得する自前の URL（`episodes.json`・MapLibre の worker）は、`src/lib/base-path.ts` の `BASE_PATH` を先頭に付けて組む
+- ブラウザが取得する自前の URL（`episodes.json`・MapLibre の worker・`/about` の地図の画像）は、`src/lib/base-path.ts` の `BASE_PATH` を先頭に付けて組む
   GitHub Pages はリポジトリ名を挟んだ場所へ配信するので、付けないと公開後に 404 になる
 - `catalog/`・`public/`・RSS から読んだ値は、読んだモジュールの中で `parseSeries`・`parseLoci`・`parseEras`・`parseEpisodes`・`parseFeed` を通してから渡す
   `tests/catalog.test.ts` は `catalog/` の現物しか見ないので、複製し損ねた値や 404 の HTML はこの検査でしか止まらない

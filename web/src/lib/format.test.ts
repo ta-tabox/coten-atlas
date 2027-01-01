@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatApproximateTimeRange,
   formatCoordinates,
+  formatRangeEndWithoutUnit,
   formatTagCondition,
   formatTimeRange,
   formatTimeRangeWithoutUnit,
@@ -23,6 +24,12 @@ describe("formatTimeRangeWithoutUnit", () => {
     );
   });
 
+  it("現在まで続く年代は、始まりがビルドした年でも終わりを「現在」にする", () => {
+    expect(
+      formatTimeRangeWithoutUnit({ start: 2026, end: 2026, isOngoing: true }),
+    ).toBe("2026〜現在");
+  });
+
   it("同じ年の両端は、その年 1 つだけにする", () => {
     expect(formatTimeRangeWithoutUnit({ start: -660, end: -660 })).toBe(
       "前660",
@@ -30,7 +37,25 @@ describe("formatTimeRangeWithoutUnit", () => {
   });
 });
 
+describe("formatRangeEndWithoutUnit", () => {
+  it("現在まで続く年代の終わりは、年でなく「現在」にする", () => {
+    expect(
+      formatRangeEndWithoutUnit({ start: 1967, end: 2026, isOngoing: true }),
+    ).toBe("現在");
+  });
+
+  it("終わった年代の終わりは、単位を付けない年にする", () => {
+    expect(formatRangeEndWithoutUnit({ start: 1162, end: 1227 })).toBe("1227");
+  });
+});
+
 describe("formatTimeRange", () => {
+  it("現在まで続く年代は、終わりを「現在」にする", () => {
+    expect(formatTimeRange({ start: 1967, end: 2026, isOngoing: true })).toBe(
+      "1967年〜現在",
+    );
+  });
+
   it("紀元前から紀元へ跨る年代は、紀元前の端にだけ「前」を付ける", () => {
     expect(formatTimeRange({ start: -800, end: 550 })).toBe("前800年〜550年");
   });
@@ -57,6 +82,14 @@ describe("formatApproximateTimeRange", () => {
     expect(
       formatApproximateTimeRange({ start: -247, end: -183 }, ["end"]),
     ).toBe("前247年〜前183年頃");
+  });
+
+  it("現在まで続く年代は、始まりの年にだけ「頃」を付ける", () => {
+    expect(
+      formatApproximateTimeRange({ start: 1967, end: 2026, isOngoing: true }, [
+        "start",
+      ]),
+    ).toBe("1967年頃〜現在");
   });
 
   it("端を指さなければ「頃」を付けない", () => {

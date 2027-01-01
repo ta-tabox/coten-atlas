@@ -88,7 +88,7 @@ catalog/
       "title": "【66-10】五賢帝時代はじまる！…【COTEN RADIO 帝政ローマ編10】",
       "pubDate": "2026-08-19T21:00:00Z", // ISO 8601。RFC 822（フィードは全件 GMT）からの正規化は同期側
       "season": 66, // 割当に使った season（§5 の手順 2）。決まらない回（番外編・特別編・告知と、season の無いシリーズの回）は null
-      "seriesId": "teisei-roma", // season か題名の末尾のシリーズ名から割当。未割当なら null
+      "seriesId": "teisei-roma", // season・guid・題名の末尾のシリーズ名のどれかから割当。未割当なら null
       // 基盤ごとの回の URL。同期は前回の同じ guid の回から引き継ぎ、Apple Podcasts と Spotify の分は API から取り直す。フィードからは作らない。空の基盤は、詳細カードがその回のボタンを押せない形で描く
       "links": {
         "apple-podcasts": "https://podcasts.apple.com/jp/podcast/id1450522865?i=…",
@@ -110,8 +110,9 @@ catalog/
     "timeRange": { "start": -900, "end": -200 }, // 両端を含む閉区間。負値 = BC
     "region": "ヨーロッパ",
     "season": 2, // 割当キー。itunes:season の値
-    // フィードに season が無いシリーズは、"season" の欄を持たず、次の欄を割当キーに持つ
+    // フィードに season が無いシリーズは、"season" の欄を持たず、次の欄のどちらかを割当キーに持つ
     // "feedSeriesName": "ピーター・ティール" … 題名が【COTEN RADIO ピーター・ティール編1】で終わる回を割り当てる
+    // "episodeGuids": ["a809ba32-…", "47b514e1-…"] … 並べた guid の回を割り当てる。題名の末尾にシリーズ名が無く、配信が終わったシリーズに使う
     "links": {}, // シリーズ単位の配信ページは存在しないので、何を指すかは未決定
     "tags": ["集団", "戦争"]
   },
@@ -146,7 +147,7 @@ catalog/
     "id": "sekai-sandai-shukyo",
     "title": "世界三大宗教",
     "anchor": "unlocated", // 位置なし。JSON に定数は無いので文字列をそのまま書き、コードは ANCHOR_UNLOCATED の名で読む。地図に出ず、横断テーマのモードの一覧に出る（§4）
-    "timeRange": "untimed", // 時期なし。コードは TIME_RANGE_UNTIMED の名で読む。置けるのは種別が概念史だけの位置なしのシリーズに限る
+    "timeRange": "untimed", // 時期なし。コードは TIME_RANGE_UNTIMED の名で読む。置けるのは横断テーマのシリーズに限る
     "region": "地域なし",
     "season": 7,
     "links": {},
@@ -195,12 +196,8 @@ catalog/
 
 - **1 シリーズ = `season` の 1 値**
   複数の season を 1 件へ束ねず、フィードで番外編を除く回が持つ season の値を、`COTEN RADIOショート` の回も含めてすべて `series.json` に載せる
-- エピソードとシリーズの割当キーは `season` で、エピソードの `season` は `season-corrections.json`・題名の先頭の `【NN-M】` の `NN`・`itunes:season` の順に最初に決まった値である
-  `season` が決まらない回は、題名の末尾のシリーズ名が `feedSeriesName` と一致するシリーズへ割り当てる
-  シリーズは `season` と `feedSeriesName` のどちらか一方だけを持ち、エピソードの `season` は決まらない回があるので nullable
-  順序の理由は [ADR-20261230-seasonless-series-by-title-name（season の無いシリーズの割当）](adr/20261230-seasonless-series-by-title-name.md) が持つ
-- `season-corrections.json` には、題名と `itunes:season` から正しい season が決まらない回と、題名の `NN` と `itunes:season` の食い違いを確かめた回を書く
-  行を書いた回は、題名と `itunes:season` より行の `season` で割り当たり、同期の食い違いの警告からも外れる
+- エピソードの `season` は、割当に使った season を持ち、season が決まらない回は null にする
+  どの欄で割り当てるかは「エピソードをシリーズへ割り当てる欄の選び方」の表が持つ
 - `id` はシリーズ名のローマ字を kebab-case にした手書きの値で、フィードから機械で決まる値ではない
   同じ値を二つのシリーズが要求したら、どちらかを変える
   重複はスキーマが落とし、変えた後に残る古い参照（エピソードの `seriesId`・事物の `seriesId`）は `references.ts` が落とすので、黙って壊れることは無い
@@ -213,6 +210,8 @@ catalog/
   どちらも `references.ts` が見る
   代表点の geometry が Point であることは、第一段階では `loci.geojson` のスキーマが Point しか通さないので `references.ts` の側では見ない
   位置なしは段階を問わず代表点を持たない
+- 横断テーマは、種別が `概念史` だけで位置なしのシリーズを指す（`web/src/lib/schema/series.ts` の `isCrossTheme`）
+  一覧の「横断テーマ」のタブは種別を見ず、位置なしのシリーズを全部並べる
 - 事物の `id` は事物間で一意
   `"unlocated"` は位置なしの印に使うので、事物の `id` には使えない
 - 事物の `timeRange` は年の閉区間か、シリーズの `timeRange` と同じことを表す `"series"` のどちらか
@@ -220,8 +219,10 @@ catalog/
   代表点はシリーズ全体を代表するので、年を写して二重に持たない
   年を書いた事物はそのシリーズの `timeRange` に収まっていなければならない（`references.ts`）
   era スライダーが読むのは事物の `timeRange` で、`"series"` は地図へ渡す形を組むときにシリーズの値へ置き換える
-- シリーズの `timeRange` は年の閉区間か、時期を持たないことを表す `"untimed"` のどちらか（理由は [ADR-20260910-untimed-concept-series（時期なしの概念史のシリーズ）](adr/20260910-untimed-concept-series.md)）
-  `"untimed"` を置けるのは、種別が `概念史` だけで位置なしのシリーズに限る
+- 主題が現在まで続くシリーズの `timeRange` は、始まりの年と `"end": "present"` の組で書く（理由は [ADR-20261231-series-open-end（現在まで続くシリーズの `end`）](adr/20261231-series-open-end.md)）
+  ファイルを読んでスキーマに通すときに今の年へ置き換えるので、年の比較はどのシリーズも年どうしで行い、文字にするときだけ終わりを「現在」と書く
+- シリーズの `timeRange` は年の閉区間か、始まりの年と `"end": "present"` の組か、時期を持たないことを表す `"untimed"` のどれか（理由は [ADR-20260910-untimed-concept-series（時期なしの概念史のシリーズ）](adr/20260910-untimed-concept-series.md)）
+  `"untimed"` を置けるのは横断テーマに限る
   そのうち主題が終わっていて両端を史実の年で言えるシリーズは、`"untimed"` でなく年を書く
   位置なしのシリーズは事物を持たないので、事物の `"series"` が `"untimed"` へ解決されることは無い
 - 年代の確かさと採り方、代表点の確かさは、`timeRangeNote`・`approximateYears`・`anchorNote` の三つの任意の欄が利用者に伝える（注釈を公開する理由は [ADR-20261226-publish-own-curation（独自に決めた情報の公開）](adr/20261226-publish-own-curation.md)）
@@ -244,12 +245,32 @@ catalog/
   値を足すときは、`web/src/lib/schema/series.ts` の `SERIES_REGIONS` と同じ skill の一覧を両方書き換え、足す理由を新しい ADR に書く
   `tags` は種別（`人物` / `集団` / `出来事` / `概念史` の閉じた集合から最低 1 つ）と主題（`web/src/lib/schema/series.ts` の `SERIES_TOPIC_TAGS` の閉じた集合から 0 個以上）を合わせて 4 個以内で、`eras.json` の区分と同じ粒度の時代名と地域名を入れない
   `幕末` や `三国志` のように era より細かい時代の名は主題として入れてよい
-- `region` が `SERIES_REGIONS` の値であること・種別が最低 1 つ在ること・主題が `SERIES_TOPIC_TAGS` の語であること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズの種別が `概念史` だけで位置なしであることは、`web/src/lib/schema/series.ts` が検査する
+- `region` が `SERIES_REGIONS` の値であること・種別が最低 1 つ在ること・主題が `SERIES_TOPIC_TAGS` の語であること・`tags` の上限・era 級の時代名の禁止・`title` が `ショート` と `ジンブンガク` で始まらないこと・`"untimed"` を置いたシリーズが横断テーマであることは、`web/src/lib/schema/series.ts` が検査する
   外の知識が要る判定（区画を一つ選ぶと嘘になるか、`id` の表記が読みどおりか）は検査に入らない
 - スキーマの現物は `web/src/lib/schema/` の zod が持つ
   この節と食い違ったらスキーマが正で、`pnpm test`（`web/tests/catalog.test.ts`）が `catalog/` 全体をそれに掛ける
   ファイル単体の検査に加えて、ファイルをまたぐ整合——`episodes.json` の `seriesId` が実在する id と season を指すか、`series.json` の `anchor` が実在する事物を指すか、事物の `seriesId` が実在するシリーズを指すか、`timeRange` が `eras.json` の era 空間に収まるか（`"untimed"` のシリーズを除く）——も同じテストが見る（`web/src/lib/schema/references.ts`）
 - 人物伝（吉田松陰など）は活動の中心地を代表点、生涯年代を `timeRange` とする
+
+### エピソードをシリーズへ割り当てる欄の選び方
+
+シリーズを載せるときは `series.json` に割当の欄を一つ書き、エピソードごとの例外だけを `season-corrections.json` に書く。
+
+| 場合                                                                                       | 書くファイル              | 書く欄           | 例                             |
+| ------------------------------------------------------------------------------------------ | ------------------------- | ---------------- | ------------------------------ |
+| シリーズのエピソードに番号がある                                                           | `series.json`             | `season`         | スパルタ                       |
+| 番号が無く、どのエピソードの題名も末尾が `【COTEN RADIO <名前>編<回>】`                    | `series.json`             | `feedSeriesName` | ピーター・ティール             |
+| 番号が無く、題名の末尾に `<名前>` の無いエピソードがあり、配信が終わっている               | `series.json`             | `episodeGuids`   | ウクライナとロシア・財閥の歴史 |
+| 番号のあるシリーズのエピソードのうち、番号の誤り・欠落・食い違いを人間が確かめたエピソード | `season-corrections.json` | 正しい `season`  | サラディンと十字軍の 40-6      |
+| 番号かシリーズ名が当たるエピソードを、どのシリーズにも入れない                             | `season-corrections.json` | `"season": null` | なし                           |
+| 題名が `【番外編＃` で始まる                                                               | 書かない                  | なし             | 番外編                         |
+
+- 番号は、題名の先頭の `【NN-M】` の `NN` か、フィードの `itunes:season` を指す
+- シリーズは `season`・`feedSeriesName`・`episodeGuids` のどれか一つだけを持つ
+- 一つのエピソードに複数が当たるときは、番外編の除外・`season-corrections.json`・`【NN-M】` の `NN`・`itunes:season`・`episodeGuids`・`feedSeriesName` の順に、最初に当たったものを使う
+- 次の 2 つの場合は、使う欄がまだ無い
+  番号が無く題名の末尾に `<名前>` も無いまま配信が続くシリーズと、番号の付いたエピソードを番号の無いシリーズへ入れる場合である
+- 順序の理由は [ADR-20261231-series-episode-guids（割り当てるエピソードの guid をシリーズに書く割当）](adr/20261231-series-episode-guids.md) が持つ
 
 ### 時系列（era）モデル
 
@@ -343,7 +364,7 @@ catalog/
 開き方は `README.md`「管理画面でデータを編集する」が持つ。
 
 - **`/about`（このサイトについて）**: static export のページを1枚増やす。出典表記の全文はここに置く
-- **ヘッダー**: 地図の上端の全幅に常に出し、サイト名と非公式の副題・番組公式と `/about` へのリンクを持つ
+- **ヘッダー**: 地図の画面と `/about` の上端の全幅に常に出し、サイト名と非公式の副題・番組公式と `/about` へのリンクを持つ
   一覧パネルと詳細カードはヘッダーの下から並べる
 
 ### シリーズの近接
@@ -390,14 +411,14 @@ catalog/
 - `web/scripts/sync-feed.ts`（`web/package.json` の scripts に `sync` として登録）:
   1. RSS を取得し、guid で episodes.json と差分
   2. フィード全件の season を season-corrections.json・題名の先頭の `【NN-M】`・`itunes:season` の順に決め、series.json の各シリーズの `season` と照合して seriesId を割り当てる
-     season が決まらない回は、番外編と訂正表で外した回を除き、題名の末尾のシリーズ名を `feedSeriesName` と照合する
+     season が決まらない回は、番外編と訂正表で外した回を除き、guid を `episodeGuids` と、題名の末尾のシリーズ名を `feedSeriesName` と、この順に照合する
   3. Apple Podcasts の lookup API（最新の 200 回）で、guid が一致する回の `links["apple-podcasts"]` を書く
      取得に失敗したら警告だけを出し、`links` を触らずに同期を続ける
   4. 環境変数に Spotify の認証情報（`docs/HARNESS.md` §5）があれば、Spotify の Web API の最新の 50 回を取得し、公開日（UTC の日付）と均した題が一致し、`links["spotify"]` を持たない回に URL を書く
      認証情報が無いときと取得に失敗したときは警告だけを出し、`links` を触らずに同期を続ける
      一度書いた URL は上書きせず、複数の回に当たる回は結ばない
   5. 結果サマリを stdout へ
-     未割当は「規則で確定」（season が決まらずシリーズ名も当たらない回・番外編・訂正表で外した回）と「シリーズ未作成」に割って数える
+     未割当は「規則で確定」（season が決まらず guid もシリーズ名も当たらない回・番外編・訂正表で外した回）と「シリーズ未作成」に割って数える
      Apple Podcasts と Spotify の回の URL を持つ回と結べなかった回も、基盤ごとに数える
   6. `--existing-issue-titles`（既存の issue の題の入力）と `--survey-issues-out`（書き出し先）を渡したときだけ、「シリーズ未作成」の season のうちシーズン調査の issue がまだ無いものについて、issue の題と本文を JSON のファイルへ書く
   7. `--report-out`（書き出し先）を渡したときだけ、前回の episodes.json との差（新しい回・割当が変わった回・フィードから消えた回）を、題とシリーズ名の表の Markdown で書く
@@ -481,10 +502,8 @@ RSS 同期（`sync-feed.ts`）は `web/src/` のモジュールを import し `p
 
 - 一つのエピソードが複数シリーズに跨る回（対談・番外編）の見せ方
   `seriesId` は単数 nullable なので、一つの回は一つのシリーズにだけ入る
-  番外編と、season も `feedSeriesName` も当たらない特別編はどのシリーズにも割り当たらず、詳細カードはシリーズに割り当たった回だけを出す
+  番外編と、割当キーのどれにも当たらない特別編はどのシリーズにも割り当たらず、詳細カードはシリーズに割り当たった回だけを出す
   番外編・特別編を詳細カードに出すと決めたときに、どのシリーズの下に見せるかを決める
-- 概念史以外で現在まで続く主題の `end` をどう書くか（era の `end` に置く `"present"` をシリーズにも許すか）
-  当てはまるシリーズが無いので、現物が出たときに決める
 - 位置なしのシリーズに第二段階の事物を持たせるか
   第一段階の規則は「事物を持たない」で、代表点を持たないことは段階を問わず決まっている
   #111 に着手するときに決める

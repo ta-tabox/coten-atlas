@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { toLociGeoJsonText } from "@/lib/catalog-editor/catalog-text";
+import { getPresentEnd } from "@/lib/era/scale";
 import { type EraList, parseEras } from "@/lib/schema/era";
 import { type LocusCollection, parseLoci } from "@/lib/schema/locus";
 import {
@@ -53,9 +54,9 @@ function writeCatalogFile(fileName: string, text: string, dir: string): void {
   fs.renameSync(temporary, file);
 }
 
-/** `series.json` のシリーズ全件を読み、`parseSeries` の検査に通して返す。 */
-export function loadSeries(dir = CATALOG_DIR): SeriesList {
-  return parseSeries(readCatalogFile("series.json", dir));
+/** `series.json` のシリーズ全件を読み、`parseSeries` の検査に `presentEnd` と共に通して返す。 */
+export function loadSeries(presentEnd: number, dir = CATALOG_DIR): SeriesList {
+  return parseSeries(readCatalogFile("series.json", dir), presentEnd);
 }
 
 /** `loci.geojson` の事物の全件を読み、`parseLoci` の検査に通して返す。 */
@@ -103,7 +104,7 @@ export function saveLoci(loci: LocusCollection, dir = CATALOG_DIR): string[] {
     return [error.message];
   }
 
-  const series = loadSeries(dir);
+  const series = loadSeries(getPresentEnd(new Date()), dir);
   const problems = [
     ...brokenAnchors(series, parsed),
     ...brokenLocusSeriesReferences(parsed, series),

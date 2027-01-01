@@ -72,6 +72,30 @@ describe("toSeriesJsonText", () => {
     );
   });
 
+  it("割り当てる回の guid は、1 つずつ改行して書く", () => {
+    const text = toSeriesJsonText([
+      {
+        id: "zaibatsu",
+        title: "財閥",
+        anchor: "nihonbashi",
+        timeRange: { start: 1590, end: 1951 },
+        region: "日本",
+        episodeGuids: ["guid-1", "guid-2"],
+        links: {},
+        tags: ["集団"],
+      },
+    ]);
+
+    expect(text).toContain(
+      [
+        '    "episodeGuids": [',
+        '      "guid-1",',
+        '      "guid-2"',
+        "    ],",
+      ].join("\n"),
+    );
+  });
+
   it("シリーズが 1 件も無ければ空の配列を 1 行で書く", () => {
     expect(toSeriesJsonText([])).toBe("[]\n");
   });

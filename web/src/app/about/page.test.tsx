@@ -38,7 +38,7 @@ describe("出典と引用の範囲", () => {
   it("番組公式へ導線を持つ", () => {
     render(<AboutPage />);
 
-    expect(screen.getByRole("link", { name: /COTEN RADIO/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /制作元 COTEN/ })).toHaveAttribute(
       "href",
       "https://coten.co.jp/services/cotenradio/",
     );
@@ -66,5 +66,17 @@ describe("ライセンス", () => {
     expect(renderedText()).toContain(
       "シリーズ名・エピソードタイトル・配信リンクも同じく範囲外",
     );
+  });
+});
+
+describe("見出し", () => {
+  it("ページの題だけを h1 にする", () => {
+    render(<AboutPage />);
+
+    const headings = screen.getAllByRole("heading", { level: 1 });
+
+    expect(headings.map((heading) => heading.textContent)).toEqual([
+      "このサイトについて",
+    ]);
   });
 });

@@ -2,7 +2,7 @@
  * `catalog/series.json` の現物が、描画の分岐の枝をどちらも持っているかを見る。
  *
  * 見るのはスキーマが見ない観点だけである。
- * 現物が `seriesListSchema` を通ること、`id`・`season` の一意性、`timeRange` が era 空間に収まることは隣の `catalog.test.ts` が既に検査するので、ここでは数えない。
+ * 現物が `createSeriesListSchema` のスキーマを通ること、`id`・`season` の一意性、`timeRange` が era 空間に収まることは隣の `catalog.test.ts` が既に検査するので、`seed.test.ts` では数えない。
  *
  * 描画は、代表点を持つシリーズを地図に出し、位置なしのシリーズを地図に出さず一覧の別区画へ回す。
  * 分岐の枝に対応する現物が無いと、その枝は一度も描かれないまま描画のステップへ渡り、見た目の検証からも漏れる。
@@ -15,6 +15,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { getPresentEnd } from "@/lib/era/scale";
 import {
   ANCHOR_UNLOCATED,
   parseSeries,
@@ -32,7 +33,10 @@ const SERIES_FILE = fileURLToPath(
 
 /** シードを読んで検査に通したもの。 */
 function seedSeries(): SeriesList {
-  return parseSeries(JSON.parse(fs.readFileSync(SERIES_FILE, "utf8")));
+  return parseSeries(
+    JSON.parse(fs.readFileSync(SERIES_FILE, "utf8")),
+    getPresentEnd(new Date()),
+  );
 }
 
 describe("catalog/series.json のシード", () => {

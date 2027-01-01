@@ -2,13 +2,13 @@
  * シリーズと事物の全件から、`catalog/` のファイルへ書く文字列を作る純関数を置く。
  * ファイルへの書き込みは持たず、`@/lib/catalog-dir` が持つ。
  *
- * `catalog/` は人が手で書く書式で、一件ごとの欄は改行し、欄の値（`timeRange`・`geometry`・`tags` など）は、文を持つ年代の注釈（`timeRangeNote`）を除いて 1 行に収める。
+ * `catalog/` は人が手で書く書式で、一件ごとの欄は改行し、欄の値（`timeRange`・`geometry`・`tags` など）は、文を持つ年代の注釈（`timeRangeNote`）と回の guid の並び（`episodeGuids`）を除いて 1 行に収める。
  * `JSON.stringify(value, null, 2)` で書くと欄の値まで展開され、一件を直しただけの保存でも差分が全件に広がる。
  * 例えば `"tags": ["人物", "戦争"]` は 1 行のまま書き、配列の要素ごとに改行しない。
  */
 
 import type { LocusCollection } from "@/lib/schema/locus";
-import type { SeriesList } from "@/lib/schema/series";
+import type { SeriesListInput } from "@/lib/schema/series";
 
 /** 改行して書く配列と object の、一段ごとの字下げ。 */
 const INDENT = "  ";
@@ -19,7 +19,7 @@ const INDENT = "  ";
  * ここに無い位置の値は 1 行に収める。
  */
 const EXPANDED_PATHS = {
-  series: new Set(["", "*", "*.timeRangeNote"]),
+  series: new Set(["", "*", "*.timeRangeNote", "*.episodeGuids"]),
   loci: new Set(["", "features", "features.*", "features.*.properties"]),
 };
 
@@ -91,8 +91,8 @@ function toCatalogText(
   return `${write(value, "", "")}\n`;
 }
 
-/** シリーズの全件を、1 件ごとと各件の欄ごとに改行し、欄の値は年代の注釈を除いて 1 行に収めた、`catalog/series.json` の書式の文字列にする。 */
-export function toSeriesJsonText(series: SeriesList): string {
+/** シリーズの全件を、1 件ごとと各件の欄ごとに改行し、欄の値は年代の注釈と回の guid の並びを除いて 1 行に収めた、`catalog/series.json` の書式の文字列にする。 */
+export function toSeriesJsonText(series: SeriesListInput): string {
   return toCatalogText(series, EXPANDED_PATHS.series);
 }
 

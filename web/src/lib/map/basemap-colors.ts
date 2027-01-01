@@ -10,7 +10,7 @@
 
 /**
  * ベースマップの色の表で、値の唯一の持ち主である。
- * MapLibre の paint と、地図の外側の余白を塗る部品だけが読む値なので、`globals.css` にトークンを持たない。
+ * MapLibre の paint と、地図とその外側の余白を塗る部品だけが読む値なので、`globals.css` にトークンを持たない。
  */
 export const BASEMAP_COLORS = {
   land: "#f5eddb",
