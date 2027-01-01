@@ -403,7 +403,7 @@ function hasApproximateEnd({ approximateYears }: SeriesFields): boolean {
  * 主題が現在まで続くシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
  * 主題が終わったシリーズと時期なしのシリーズには空の配列を返す。
  *
- * 終わりの年があるときだけ意味を持つ欄か値をスキーマに足したら、それを置いていないかの検査を `listOngoingIssues` に足す。
+ * 終わりの年があるときだけ意味を持つ欄か値をスキーマに足したら、その欄か値を置いていないかの検査を `listOngoingIssues` に足す。
  */
 function listOngoingIssues(series: SeriesFields): string[] {
   if (series.timeRange === TIME_RANGE_UNTIMED || !series.timeRange.isOngoing) {
