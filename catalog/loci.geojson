@@ -566,7 +566,7 @@
       "geometry": { "type": "Point", "coordinates": [30.524, 50.45] },
       "properties": {
         "id": "kyiv",
-        "seriesId": "ukraina-to-rossiya",
+        "seriesId": "ukraine-to-russia",
         "timeRange": "series",
         "name": "キーウ"
       }
