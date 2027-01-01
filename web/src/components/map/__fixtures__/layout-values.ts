@@ -52,6 +52,7 @@ export function getDetailValues(
     episodes: { kind: EPISODES_KIND.loading },
     relatedSeries: [],
     contemporarySeries: [],
+    contemporaryPlaceNames: new Map(),
     adjacentSeries: { before: null, after: null },
   };
 }

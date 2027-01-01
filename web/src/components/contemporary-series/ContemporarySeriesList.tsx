@@ -14,6 +14,8 @@ import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 type ContemporarySeriesListProps = {
   /** 重なりの割合の大きい順に並べた、同じ時代のシリーズ。 */
   contemporarySeries: readonly TimedSeries[];
+  /** シリーズの id ごとの代表点の地名で、位置なしのシリーズの値は null。 */
+  placeNames: ReadonlyMap<string, string | null>;
   /** 始まりの年の古い順に並べるか。 */
   isByStartYear: boolean;
   /** 横棒の左端から右端までに当たる年の範囲。 */
@@ -28,6 +30,7 @@ type ContemporarySeriesListProps = {
  */
 export default function ContemporarySeriesList({
   contemporarySeries,
+  placeNames,
   isByStartYear,
   frame,
   onSelect,
@@ -63,6 +66,7 @@ export default function ContemporarySeriesList({
         >
           <ContemporarySeriesItem
             series={series}
+            placeName={placeNames.get(series.id) ?? null}
             frame={frame}
             onSelect={onSelect}
           />

@@ -31,6 +31,7 @@ type ContemporarySeriesSectionProps = ContemporaryTimelineValues & {
 export default function ContemporarySeriesSection({
   selectedSeries,
   contemporarySeries,
+  contemporaryPlaceNames,
   adjacentSeries: { before, after },
   eras,
   presentEnd,
@@ -74,6 +75,7 @@ export default function ContemporarySeriesSection({
           <ContemporarySeriesList
             key={selectedSeries.id}
             contemporarySeries={contemporarySeries}
+            placeNames={contemporaryPlaceNames}
             isByStartYear={isByStartYear}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}

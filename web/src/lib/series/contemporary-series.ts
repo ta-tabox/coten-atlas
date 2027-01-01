@@ -118,6 +118,11 @@ export type ContemporarySeriesValues = {
    * 選択中のシリーズが時期を持たなければ空配列。
    */
   contemporarySeries: TimedSeries[];
+  /**
+   * `contemporarySeries` のシリーズの id ごとの、代表点の事物の地名。
+   * 位置なしのシリーズの値は null。
+   */
+  contemporaryPlaceNames: ReadonlyMap<string, string | null>;
   /** `contemporarySeries` が空のときに代わりに出す、前後で最も近いシリーズ。 */
   adjacentSeries: AdjacentSeries;
 };

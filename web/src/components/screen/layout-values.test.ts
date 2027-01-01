@@ -86,6 +86,7 @@ describe("getSeriesDetailValues", () => {
       },
       relatedSeries: [{ series: ATHENS, sharedTags: ["ペロポネソス"] }],
       contemporarySeries: [ATHENS],
+      contemporaryPlaceNames: new Map([["athens", "athensの都"]]),
       adjacentSeries: { before: null, after: HANNIBAL },
     });
   });

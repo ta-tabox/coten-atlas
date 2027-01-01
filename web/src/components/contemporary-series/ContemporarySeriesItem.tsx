@@ -5,25 +5,36 @@
 
 import TimelineBar from "@/components/contemporary-series/TimelineBar";
 import SeriesSelectButton from "@/components/series/SeriesSelectButton";
+import SeriesTag from "@/components/series/SeriesTag";
+import SeriesPlace from "@/components/series-detail/SeriesPlace";
 import { formatTimeRange } from "@/lib/format";
-import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
+import {
+  REGION_NONE,
+  type SeriesTimeRange,
+  type TimedSeries,
+} from "@/lib/schema/series";
 
 type ContemporarySeriesItemProps = {
   series: TimedSeries;
+  /** 代表点の事物の地名で、位置なしのシリーズは null。 */
+  placeName: string | null;
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
   onSelect: (seriesId: string) => void;
 };
 
 /**
- * 上端に横棒、その下に題名、その下に年代を並べ、右端の上下の中央に山形を置く。
+ * 上端に横棒、その下に題名、年代の行、場所の行、タグの行を並べ、右端の上下の中央に山形を置く。
  * 押すと `onSelect` を呼ぶ。
  *
- * 地をわずかに透かし、行の後ろの年の縦線と、マウスを載せた行の期間の帯（`TimelineHoverBand`）を見せる。
+ * 年代を行どうしで見比べられるようカードの高さを揃え、幅に収まらない地名は末尾を省略し、タグは折り返さない。
+ *
+ * 行の後ろの年の縦線と、マウスを載せた行の期間の帯（`TimelineHoverBand`）が見えるよう、地をわずかに透かす。
  * マウスを載せた行は、帯に重ねても目立つよう、透けない地にする。
  */
 export default function ContemporarySeriesItem({
   series,
+  placeName,
   frame,
   onSelect,
 }: ContemporarySeriesItemProps) {
@@ -38,8 +49,27 @@ export default function ContemporarySeriesItem({
       {/* 横棒の両端を目盛りと揃えるため、ボタンの枠の線の分だけ左右へ広げる。 */}
       <span className="-mx-px block">
         <TimelineBar series={series} frame={frame} />
-        <span className="block pr-9 pl-3.5 text-[0.75rem] leading-5 text-ink-muted tabular-nums">
-          {formatTimeRange(series.timeRange)}
+        <span className="block pr-9 pl-3.5 text-[0.75rem] leading-5 text-ink-muted">
+          <span className="block tabular-nums">
+            {formatTimeRange(series.timeRange)}
+          </span>
+          {/* 地域も地名も無いシリーズのカードが低くならないよう、行の高さを決める。 */}
+          <span className="flex h-5 items-center">
+            <SeriesPlace
+              region={series.region === REGION_NONE ? null : series.region}
+              name={placeName}
+              anchorNote={series.anchorNote ?? null}
+              isCompact={true}
+            />
+          </span>
+        </span>
+        <span
+          data-series-tags
+          className="flex h-5 items-center gap-2.5 overflow-hidden pr-9 pl-3.5"
+        >
+          {series.tags.map((tag) => (
+            <SeriesTag key={tag} tag={tag} />
+          ))}
         </span>
       </span>
     </SeriesSelectButton>

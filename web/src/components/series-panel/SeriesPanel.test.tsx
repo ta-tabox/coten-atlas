@@ -58,6 +58,7 @@ const TAG_FILTER_PROPS: Pick<
 const CONTEMPORARY = {
   selectedSeries: SPARTA,
   contemporarySeries: [ROUSHI],
+  contemporaryPlaceNames: new Map(),
   adjacentSeries: { before: null, after: null },
   eras: [{ id: "ancient", label: "古代", start: -800, end: 550 }],
   presentEnd: 2026,

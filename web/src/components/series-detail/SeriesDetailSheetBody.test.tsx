@@ -92,6 +92,7 @@ const DETAIL_PROPS = {
   episodes: { kind: "loaded", episodes: [EPISODE] },
   relatedSeries: RELATED,
   contemporarySeries: CONTEMPORARIES,
+  contemporaryPlaceNames: new Map(),
   adjacentSeries: { before: null, after: null },
   eras: ERAS,
   presentEnd: 2026,
