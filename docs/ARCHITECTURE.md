@@ -270,7 +270,7 @@ catalog/
 - 一つの回に複数が当たるときは、番外編の除外・`season-corrections.json`・`【NN-M】` の `NN`・`itunes:season`・`episodeGuids`・`feedSeriesName` の順に、最初に当たったものを使う
 - 次の 2 つの場合は、使う欄がまだ無い
   番号が無く題名の末尾に `<名前>` も無いまま配信が続くシリーズと、番号の付いた回を番号の無いシリーズへ入れる場合である
-- 順序の理由は [ADR-20261231-series-episode-guids（シリーズに回の guid を並べる割当）](adr/20261231-series-episode-guids.md) が持つ
+- 順序の理由は [ADR-20261231-series-episode-guids（割り当てる回の guid をシリーズに書く割当）](adr/20261231-series-episode-guids.md) が持つ
 
 ### 時系列（era）モデル
 
