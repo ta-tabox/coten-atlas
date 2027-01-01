@@ -1,126 +1,108 @@
 # coten-atlas
 
-コテンラジオ（COTEN RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望する Web アプリ。
+コテンラジオ（COTEN RADIO）の各シリーズが「いつ・どこの話か」を、世界地図と時系列の上へ置いて一望する Web アプリです。
+番組公式とは関係のない、非公式のファンサイトです。
 
-<https://ta-tabox.github.io/coten-atlas/> で公開している。
+<https://ta-tabox.github.io/coten-atlas/> で公開しています。
 
 <!-- スクリーンショットと操作の動画の置き場 -->
 
-開発中で、残りの作業は GitHub Issues にある。
-
 ## できること
 
-- **地図**: 各シリーズの舞台を代表する地点（代表点）を、世界地図の上に円で描く
-  円を押すと、そのシリーズを選択して詳細カードを開く
-- **era スライダー**: 画面の下で、時代区分を等幅に並べたスライダーを動かして時代を選ぶ
-  選んだ位置の前後の年の範囲（カレントウィンドウ）を、文字とスライダーの上の帯で示す
-  地図に描くのはカレントウィンドウと重なるシリーズだけで、重なりが大きいほど円を濃くする
-- **一覧パネル**: 地図に出ているシリーズと、横断テーマ（位置なしのシリーズ）を、タブで切り替えて並べる
-  位置なしのシリーズは、お金の歴史のように舞台を 1 点に置くと誤りになるシリーズで、地図には描かない
-  パネルで選ぶと地図が代表点へ移動し、地図で選ぶとパネルの行が選択中の表示に変わる
-- **詳細カード**: 選択中のシリーズの名前・年代・エピソード一覧を表示する
-  各エピソードから Spotify と Apple Podcasts のページへ、カードから YouTube の公式チャンネルへ移動できる
-- **このサイトについて（`/about`）**: 出典表記とライセンスの全文を載せる
+- **時代を選んで地図を見る**: 画面の下のスライダーで時代を選ぶと、その時代を扱うシリーズが、舞台を代表する地点に円で出ます
+- **同じ時代をたどる**: シリーズを選ぶと、期間の重なるシリーズだけが地図に残り、年表にも並びます
+- **近い主題をたどる**: 選んだシリーズと主題の近いシリーズへ移れます
+- **横断テーマを見る**: お金の歴史のように舞台を 1 点に決められないシリーズは、地図とは別の一覧に並びます
+- **番組を聴く**: 選んだシリーズのエピソードの一覧から、各回の Spotify と Apple Podcasts のページを開けます
+- **同じ画面を開く**: 選んだシリーズと時代は URL に入るので、リンクを送れば相手も同じ画面を開けます
+
+## なぜ作ったか
+
+作るきっかけは、オスマン帝国のシリーズでした。
+期間が長くて範囲も広く、ほかのシリーズで聴いた人物や国が何度も出てきます。
+それぞれの時系列と位置関係が気になって検索しましたが、文字の解説では直感的に掴めませんでした。
+
+一方で、チンギス・カンのシリーズで聴いた系譜を、オスマン帝国のシリーズの中で再び見つけた驚きがありました。
+別々に覚えていた話が、一つの歴史としてつながった瞬間でした。
+聴いた話の周りと前後の流れを地図と年表で見られれば、話の見え方が変わると考えて作りました。
+
+歴史には、場所や年を一つに決められない題材があります。
+このアプリは、決められないものを「位置なし」「時期なし」と書き、値の典拠をシリーズごとに残します。
+
+何を目指し、何をしないかは [VISION.md](docs/VISION.md) にあります。
 
 ## 設計判断
 
-各項は、いまの形と、理由を持つ ADR へのリンクを並べる。
-リンク先の ADR では、採らなかった案と、決定が覆る条件も読める。
+判断の全文と、決定が覆る条件は、各項の末尾のリンク先にあります。
 
-### サーバと DB を持たずに配信する
+### 位置と時期を決められないことも、データに書く
 
-Next.js を static export し、GitHub Pages から静的ファイルだけを配信する。
-シリーズと地図の点はビルド時に `catalog/` から読み、エピソード一覧だけをブラウザが同じサイトの JSON から取得する。
+シリーズの舞台を版図や遠征の経路で描こうとすると、歴史の調査が終わるまで 1 件も地図に出せません。
+そこで、どのシリーズにも代表する地点を 1 つだけ置き、1 点に置くと誤解を招くシリーズには「位置なし」、年で区切れない概念史のシリーズには「時期なし」と書く形にしました。
+欄を空にする案は、まだ決めていないのか、決められないと判断したのかを読み分けられないので採りませんでした。
 
-理由は [ADR-20260714-nextjs-static-export（static export）](docs/adr/20260714-nextjs-static-export.md) と [ADR-20260823-github-pages（GitHub Pages での配信）](docs/adr/20260823-github-pages.md) が持つ。
+記録: [位置情報の二段階](docs/adr/20260902-two-phase-location.md)・[シリーズと地点の分離](docs/adr/20261113-locus-display-name.md)・[時期なしの概念史シリーズ](docs/adr/20260910-untimed-concept-series.md)
 
-### RSS から同期する層と、人間がキュレーションする層を分ける
+### 年代と場所の裏どりを、コードのレビューと分ける
 
-エピソード（`catalog/episodes.json`）は `pnpm sync` が公式 RSS から毎回組み直し、手で編集しない。
-シリーズの属性と地図の点（`catalog/series.json`・`catalog/loci.geojson`）は人間が書き、エピソードとは `seriesId` で結ぶ。
+年代が 50 年ずれていても、座標が別の大陸を指していても、型やテストの検査は通ります。
+そこで、Web で典拠を探して値と照らす AI のレビューを、コードのレビューとは別に用意しました。
+採った値の典拠はシリーズごとのファイルに残し、ファイルの有無で調査が済んだかが分かります。
+AI に Web 検索をさせない案は、モデルの記憶だけの確認が同じ種類の誤りを繰り返すので採りませんでした。
 
-理由は [ADR-20260904-two-layer-data-without-inbox（データの二層分離）](docs/adr/20260904-two-layer-data-without-inbox.md) が持つ。
+記録: [歴史の裏どりのワークフロー](docs/adr/20260909-history-review-lane.md)・[典拠の置き場](docs/adr/20260910-sources-layer.md)
 
-### データの編集を公開サイトに載せない
+### 公式フィードから取るデータと、人が決めるデータを分ける
 
-`catalog/` の手動層はリポジトリのファイルで、変更はコミットで確定し、PR の diff で読む。
-公開サイトは編集の手段・認証・DB を持たない。
+エピソードは増え続けますが、シリーズの年代と場所は番組のフィードから導けません。
+そこで、エピソードは公式の RSS から自動で組み直し、シリーズの年代と場所は人が別のファイルに書く形にしました。
+フィードのシリーズ番号には誤りと欠けがあるので、エピソードの割当では、人が書いた訂正、題名の番号、フィードの番号の順に見ます。
+訂正だけで直す案は、同じ誤りが配信されるたびに人の手が要るので採りませんでした。
 
-理由は [ADR-20260902-local-only-admin（手元でだけ動く管理画面）](docs/adr/20260902-local-only-admin.md) が持つ。
+記録: [データの二層分離](docs/adr/20260904-two-layer-data-without-inbox.md)・[エピソードの割当](docs/adr/20261231-series-episode-guids.md)
 
-### シリーズと地図の点を分け、位置を段階に分けて持つ
+### サーバを持たず、編集の画面は手元でだけ動かす
 
-`series.json` は geometry を持たず、地図の点は `loci.geojson` が持ち、点の側が `seriesId` でシリーズを指す。
-いまの段階では、各シリーズが代表点を 1 つ持つか `anchor` に `"unlocated"` を置いて位置なしを宣言し、版図や経路の図形は持たない。
+表示するデータはビルドの時点で決まるので、静的なファイルだけを GitHub Pages から配信しています。
+ただ、地図の座標をファイルへ手で書くのは難しいので、地図の上で地点を動かして保存する管理画面を作りました。
+管理画面は開発サーバでだけ開き、変更は git の差分として確かめます。
+公開サイトに管理画面を置く案は、編集する人が一人で頻度も低いのに、認証とデータベースの運用が要るので採りませんでした。
 
-理由は [ADR-20260902-two-phase-location（位置情報の二段階）](docs/adr/20260902-two-phase-location.md) と [ADR-20261113-locus-display-name（シリーズと事物の分離）](docs/adr/20261113-locus-display-name.md) が持つ。
+記録: [static export](docs/adr/20260714-nextjs-static-export.md)・[GitHub Pages での配信](docs/adr/20260823-github-pages.md)・[手元でだけ動く管理画面](docs/adr/20260902-local-only-admin.md)
 
-### 時代の近さを、地図の点の濃さで見せる
+## 作り方
 
-era スライダーは年でなく時代区分を等幅に並べた数直線の上を動き、選んだ位置の前後に時代区分の半分の幅のカレントウィンドウを取る。
-各点はカレントウィンドウとの重なりが大きいほど濃く描き、濃さの計算は MapLibre の式でなく TypeScript の側が持ち、カレントウィンドウと重ならない点は地図に描かない。
+開発は Claude Code と進めています。
+何を作るか、年代と場所にどの値を採るか、設計の決定、画面の文言は人が決めています。
+実装とテスト、歴史の資料の下調べ、設計の記録の下書きは Claude が行っています。
+Claude が従う規約と手順は [CLAUDE.md](CLAUDE.md) と [.claude/](.claude/) にあります。
 
-理由は [ADR-20260907-era-space-window（カレントウィンドウの幅と右端の年）](docs/adr/20260907-era-space-window.md) と [ADR-20260911-era-fade-computed-in-typescript（点の濃さの渡し方）](docs/adr/20260911-era-fade-computed-in-typescript.md) が持つ。
-
-### 地図の上の UI を React で書く
-
-一覧パネル・詳細カード・era スライダーは React と Tailwind で書き、地図の上に重ねる。
-MapLibre が出す DOM は canvas と attribution だけで、Popup と built-in control を使わない。
-
-理由は [ADR-20260831-map-dom-boundary（地図の DOM の境界）](docs/adr/20260831-map-dom-boundary.md) が持つ。
-
-### 歴史の裏どりをコードのレビューと分け、典拠をファイルに残す
-
-`catalog/` の年代と座標は、PR か issue に `@historian` とコメントすると、Web 検索を許した GitHub Actions のワークフローが典拠の URL を添えて裏どりする。
-採った値の典拠は、シリーズごとに `docs/sources/<シリーズ id>.md` へ置く。
-
-理由は [ADR-20260909-history-review-lane（歴史の裏どりのワークフロー）](docs/adr/20260909-history-review-lane.md) と [ADR-20260910-sources-layer（典拠の置き場）](docs/adr/20260910-sources-layer.md) が持つ。
-
-## 検証と開発の進め方
-
-判定は `web/` で打つ `pnpm check` の一本で、CI（`.github/workflows/check.yml`）は同じ段を並列のジョブに分けて回す。
-`pnpm check` は `tsc`・Biome・Vitest・`next build`・Playwright のスモークと E2E を安い順に回し、スモークは外部への通信を遮断して配信物が自足しているかを見る。
-Vitest は、`catalog/` の現物がスキーマとファイルをまたぐ参照の整合に合うかも検査する。
-作業は既定のブランチの `develop` へ入れ、`.github/workflows/deploy.yml` が検証環境（別リポジトリの GitHub Pages）へ配信します。
-人が検証環境で確かめた後に `develop` から `main` への PR をマージすると、本番の GitHub Pages へ配信します。
-どちらの配信も、直後に公開ページの `src`・`href` へ到達できるかを確かめます。
-
-各段が何を見るかと、打ち方は [HARNESS.md](docs/HARNESS.md) が持つ。
-
-開発は Claude Code を使って進める。
-作業単位は GitHub Issues、決定は `docs/adr/` が持つ。
-
-| 置き場                                        | 持つもの                                                          |
-| --------------------------------------------- | ----------------------------------------------------------------- |
-| [CLAUDE.md](CLAUDE.md)                        | セッションの入口（git の運用・文書の層）                          |
-| [.claude/rules/](.claude/rules/)              | コード・文章・UI の規約                                           |
-| [.claude/skills/](.claude/skills/)            | 判断の例と、シリーズの値を決める手順                              |
-| [.claude/hooks/](.claude/hooks/)              | force push と戻せない `gh api` の書き込みを人間の確認へ回すフック |
-| `.github/workflows/claude-code-review.yml`    | PR を開いたときの自動レビュー（正しさと、規約・設計・安全の観点） |
-| `.github/workflows/claude.yml`                | コメントで `@claude` と名指したときの再レビュー                   |
-| `.github/workflows/claude-history-review.yml` | コメントで `@historian` と名指したときの歴史の裏どり              |
-| `scripts/lint-vocabulary.sh`                  | コミット本文と PR 本文の禁止語の報告                              |
-
-本番への出し方と、管理画面の開き方は [HARNESS.md](docs/HARNESS.md) の「運用の手順」にあります。
+検査の入口は、`web/` で実行する `pnpm check` の一つです。
+型、lint、ユニットテスト、ビルド、ブラウザでの動きを順に確かめます。
+準備と各段の役割、本番への出し方、管理画面の開き方は [HARNESS.md](docs/HARNESS.md) にあります。
 
 ## 技術スタック
 
-Next.js (App Router) + TypeScript を static export する。
-地図は MapLibre GL JS、ベースマップは OpenFreeMap positron。
-スタイルは Tailwind v4。
-ツールチェーンは mise + pnpm + Biome、テストは Vitest と Playwright。
+| 用途     | 使うもの                                 |
+| -------- | ---------------------------------------- |
+| アプリ   | Next.js（App Router）・TypeScript・React |
+| 配信     | static export・GitHub Pages              |
+| 地図     | MapLibre GL JS・OpenFreeMap positron     |
+| スタイル | Tailwind CSS v4                          |
+| テスト   | Vitest・Playwright                       |
+| ツール   | mise・pnpm・Biome                        |
 
-確定事項の一覧とそれぞれの根拠は [ARCHITECTURE.md](docs/ARCHITECTURE.md) の「技術スタック（確定事項）」にある。
+選んだ理由へのリンクは [ARCHITECTURE.md](docs/ARCHITECTURE.md) の「技術スタック（確定事項）」にあります。
 
 ## 文書
 
-ルートの `ls` が見せるのは `docs/` までなので、README がその索引を兼ねる。
-各文書の中身はここへ複製しない。
+- [VISION.md](docs/VISION.md): なぜ作るかと、画面の判断で迷ったときの基準
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): 技術スタック・データモデル・ディレクトリ構造のいまの形
+- [HARNESS.md](docs/HARNESS.md): 検査と実行環境、本番への出し方、管理画面の開き方
+- [docs/adr/](docs/adr/): 設計の決定とその理由
+- [docs/sources/](docs/sources/): シリーズごとの年代と場所の典拠
 
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — いまどうなっているか。技術スタック・データモデル・ディレクトリ構造
-- [HARNESS.md](docs/HARNESS.md) — 何をもって「動いた」と言うか。開発の入口（`pnpm check` の打ち方）もここ
-- [.claude/rules/](.claude/rules/) — コードと文章と UI の書き方（Claude Code が読み込む規範）。判断に迷う具体例は skill `coding-standards` が持つ
-- [docs/adr/](docs/adr/) — なぜそう決めたか。1決定1レコードで追記のみ
+残りの作業は [GitHub Issues](https://github.com/ta-tabox/coten-atlas/issues) にあります。
 
 ## 出典と引用の範囲
 
