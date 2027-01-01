@@ -452,6 +452,7 @@ catalog/
 ├── biome-plugins/         # `biome.json` が読む自前の lint の規則（GritQL）
 ├── catalog/               # 人間キュレーション層と時代区分。アプリの外なのでルート側
 ├── docs/                  # リポジトリ自身の文書
+│   ├── VISION.md          # なぜ作るかと、画面の判断の基準
 │   ├── ARCHITECTURE.md    # この文書（現況）
 │   ├── HARNESS.md         # 検証と実行環境
 │   ├── adr/               # 決定と経緯。1決定1レコード
