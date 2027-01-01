@@ -101,31 +101,7 @@ Vitest は、`catalog/` の現物がスキーマとファイルをまたぐ参�
 | `.github/workflows/claude-history-review.yml` | コメントで `@historian` と名指したときの歴史の裏どり              |
 | `scripts/lint-vocabulary.sh`                  | コミット本文と PR 本文の禁止語の報告                              |
 
-### 本番へ出す
-
-本番へ出すのは、`develop` から `main` への PR のマージです。
-
-1. 作業の PR を `develop` へマージすると、検証環境（<https://ta-tabox.github.io/coten-atlas-staging/>）へ配信されます
-2. `develop` から `main` への PR を開きます
-   差分は、検証環境に出ている内容と同じになります
-3. 検証環境で見た目と動線を確かめてから、PR を merge commit でマージします
-   `main` への push で本番へ配信されます
-4. GitHub の画面の Releases → Draft a new release で、`main` に `v<年>.<月>.<日>`（例: `v2026.12.25`）のタグを付け、「Generate release notes」で前回のタグから後にマージした PR の一覧を説明文にして公開します
-   同じ日に二度目を出すときは、末尾に `.2` を足します
-5. `main` にだけある commit（配信フィードの同期の commit や hotfix）があると、`main` から `develop` へ戻す PR が自動で開くので、merge commit でマージします
-
-`develop` に本番へ出せない変更が入っているときに修正だけを出すには、修正を `develop` へ入れた後、`main` から切った `hotfix/<名前>` へその commit を cherry-pick して push します。
-push すると検証環境へ配信されるので、確かめてから `hotfix/<名前>` から `main` への PR をマージし、上の 4 と 5 を行います。
-
-検証環境は一つで、`develop` と `hotfix/*` のうち最後に push した版を表示します。
-`main` へ PR を出せるのは `develop`・`hotfix/*`・配信フィードの同期のボットだけで、ほかのブランチからの PR は検査 `check-head-branch` が失敗します。
-理由は [ADR-20261215-develop-main-branches（develop と main の運用）](docs/adr/20261215-develop-main-branches.md) が持ちます。
-
-### 管理画面でデータを編集する
-
-管理画面は手元の `next dev` でだけ立ち、`web/` で `pnpm dev` を打った後に `http://localhost:3000/coten-atlas/admin` で開く。
-シリーズを選んで地図の代表点をドラッグすると、座標が `catalog/loci.geojson` へ保存される。
-保存はファイルを書き換えるだけなので、`git diff catalog/` で差分を確かめてからコミットし、座標を直したシリーズは典拠のファイル（`docs/sources/<シリーズ id>.md`）の「代表点」節も直す。
+本番への出し方と、管理画面の開き方は [HARNESS.md](docs/HARNESS.md) の「運用の手順」にあります。
 
 ## 技術スタック
 
