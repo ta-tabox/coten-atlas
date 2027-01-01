@@ -1,6 +1,6 @@
 # HARNESS — 検証と実行環境
 
-何をもって「動いた」と言えるか、どこで動かすか、どう本番へ出すか。
+何をもって「動いた」と言えるか、どこで動かすか、どう本番へ出し、どうデータを編集するか。
 **なぜ**は `VISION.md`、**どう**は `ARCHITECTURE.md`、**決定**は `docs/adr/`。
 
 ## 1. 検証の層構造
@@ -380,7 +380,7 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 5. `main` にだけある commit（配信フィードの同期の commit や hotfix）があると、`main` から `develop` へ戻す PR が自動で開くので、merge commit でマージする
 
 `develop` に本番へ出せない変更が入っているときに修正だけを出すには、修正を `develop` へ入れた後、`main` から切った `hotfix/<名前>` へその commit を cherry-pick して push する。
-push すると検証環境へ配信されるので、確かめてから `hotfix/<名前>` から `main` への PR をマージし、上の 4 と 5 を行う。
+push すると検証環境へ配信されるので、確かめてから `hotfix/<名前>` から `main` への PR をマージし、上の手順の 4（タグと Release）と 5（`develop` へ戻す PR）を行う。
 
 検証環境は一つで、`develop` と `hotfix/*` のうち最後に push した版を表示する。
 `main` へ PR を出せるのは `develop`・`hotfix/*`・配信フィードの同期のボットだけで、ほかのブランチからの PR は検査 `check-head-branch` が失敗する。
