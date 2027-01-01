@@ -295,7 +295,7 @@ const seriesFixedFieldsSchema = z.strictObject({
   /**
    * 割当キーになる `itunes:season` の値。
    * 1 シリーズ = 1 値で、複数を束ねない。
-   * 配信フィードに season が無いシリーズは持たず、代わりに `feedSeriesName` を持つ。
+   * 配信フィードに season が無いシリーズは持たず、代わりに `feedSeriesName` か `episodeGuids` を持つ。
    */
   season: z.int().positive().optional(),
 
@@ -304,6 +304,12 @@ const seriesFixedFieldsSchema = z.strictObject({
    * 題名の字面と一字でも違うと、どの回も割り当たらない。
    */
   feedSeriesName: trimmedNonEmptyStringSchema.optional(),
+
+  /**
+   * `season` が無く、回の題名の末尾にシリーズ名も無いシリーズの割当キーで、割り当てる回の RSS の `<guid>` を並べる。
+   * 続きの回は guid を足すまで割り当たらないので、配信が終わったシリーズにだけ使う。
+   */
+  episodeGuids: z.array(trimmedNonEmptyStringSchema).min(1).optional(),
 
   /**
    * シリーズ単位の配信ページの URL を、配信基盤ごとに持つ欄。
@@ -425,18 +431,27 @@ function listUnlocatedIssues({ anchor, anchorNote }: SeriesFields): string[] {
     : [];
 }
 
-/** 割当キーの `season` と `feedSeriesName` が、どちらも無いか両方ある点を、報告する文の配列で返し、無ければ空の配列を返す。 */
-function listAssignmentKeyIssues({
-  season,
-  feedSeriesName,
-}: SeriesFields): string[] {
-  if (season === undefined && feedSeriesName === undefined) {
-    return ["season も feedSeriesName も無い"];
+/**
+ * 回をシリーズへ割り当てるキーの欄の名前。
+ * どの欄を選ぶかは、`docs/ARCHITECTURE.md`「エピソードをシリーズへ割り当てる欄の選び方」の表が正。
+ * 割当キーの欄をスキーマに足したら、ここにも足す。
+ */
+const ASSIGNMENT_KEYS = ["season", "feedSeriesName", "episodeGuids"] as const;
+
+/** 割当キーの欄（`ASSIGNMENT_KEYS`）がちょうど 1 つでない点を、報告する文の配列で返し、無ければ空の配列を返す。 */
+function listAssignmentKeyIssues(series: SeriesFields): string[] {
+  const issues: string[] = [];
+  const keys = ASSIGNMENT_KEYS.filter((key) => series[key] !== undefined);
+
+  if (keys.length === 0) {
+    issues.push(`割当キー（${ASSIGNMENT_KEYS.join(" / ")}）が 1 つも無い`);
   }
 
-  return season !== undefined && feedSeriesName !== undefined
-    ? ["season と feedSeriesName の両方がある"]
-    : [];
+  if (keys.length > 1) {
+    issues.push(`割当キーが 2 つ以上ある: ${keys.join(" / ")}`);
+  }
+
+  return issues;
 }
 
 /** `tags` の規則に反する点を、報告する文の配列で返し、無ければ空の配列を返す。 */
@@ -492,8 +507,8 @@ function createSeriesSchema(presentEnd: number) {
  * `catalog/series.json` の全体の zod スキーマを返す。
  * `eras.json` と同じ素の配列で、GeoJSON ではない。
  *
- * `id`・`season`・`feedSeriesName` の重複をここで拒否する。
- * `id` はエピソードと事物が指す先の鍵で、`season` と `feedSeriesName` は同期が回のシリーズを探す鍵なので、重複すると指す先が一つに定まらない。
+ * `id` と割当キー（`ASSIGNMENT_KEYS`）の値の重複をここで拒否する。
+ * `id` はエピソードと事物が指す先の鍵で、割当キーは同期が回のシリーズを探す鍵なので、重複すると指す先が一つに定まらない。
  */
 export function createSeriesListSchema(presentEnd: number) {
   return z.array(createSeriesSchema(presentEnd)).superRefine((list, ctx) => {
@@ -501,22 +516,17 @@ export function createSeriesListSchema(presentEnd: number) {
       ctx.addIssue({ code: "custom", message: `id が重複している: ${id}` });
     }
 
-    for (const season of getDuplicates(
-      list.flatMap((series) => series.season ?? []),
-    )) {
-      ctx.addIssue({
-        code: "custom",
-        message: `season が複数のシリーズに割り当てられている: ${season}`,
-      });
-    }
+    for (const key of ASSIGNMENT_KEYS) {
+      const values = list.flatMap<number | string>(
+        (series) => series[key] ?? [],
+      );
 
-    for (const name of getDuplicates(
-      list.flatMap((series) => series.feedSeriesName ?? []),
-    )) {
-      ctx.addIssue({
-        code: "custom",
-        message: `feedSeriesName が重複している: ${name}`,
-      });
+      for (const value of getDuplicates(values)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${key} の値が重複している: ${value}`,
+        });
+      }
     }
   });
 }

@@ -560,6 +560,26 @@
         "timeRange": "series",
         "name": "パロアルト"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [30.524, 50.45] },
+      "properties": {
+        "id": "kyiv",
+        "seriesId": "ukraine-to-russia",
+        "timeRange": "series",
+        "name": "キーウ"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [139.773, 35.686] },
+      "properties": {
+        "id": "nihonbashi",
+        "seriesId": "zaibatsu-no-rekishi",
+        "timeRange": "series",
+        "name": "日本橋"
+      }
     }
   ]
 }

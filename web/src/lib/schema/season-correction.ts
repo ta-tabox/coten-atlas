@@ -4,6 +4,7 @@
  *
  * 訂正表は人間が書く手動層で、`catalog/season-corrections.json` の形を持つ。
  * 題名の `【NN-M】` と `itunes:season` から正しい season が決まらない回と、両者の食い違いを人間が確かめた回を、guid で名指して書く。
+ * 番号の無いシリーズの回はここに書かず、`docs/ARCHITECTURE.md`「エピソードをシリーズへ割り当てる欄の選び方」の表に従う。
  * zod の既定は未知のキーをエラーを出さずに取り除き、手書きの書き間違いがどこにも現れないので、スキーマに無いキーを拒否する。
  *
  * 入口は parseSeasonCorrections。

@@ -97,11 +97,41 @@ describe("割当キーの検査", () => {
     expect(seriesListSchema.safeParse([seasonless]).success).toBe(true);
   });
 
+  it("season が無くても、episodeGuids があれば通す", () => {
+    const listed = seriesWith({ season: undefined, episodeGuids: ["guid-1"] });
+
+    expect(seriesListSchema.safeParse([listed]).success).toBe(true);
+  });
+
   it.each([
-    { label: "どちらも無い", overrides: { season: undefined } },
-    { label: "両方ある", overrides: { feedSeriesName: "スパルタ" } },
-  ])("season と feedSeriesName が$labelシリーズを拒否する", ({ overrides }) => {
+    { label: "割当キーが 1 つも無い", overrides: { season: undefined } },
+    {
+      label: "season と feedSeriesName がある",
+      overrides: { feedSeriesName: "スパルタ" },
+    },
+    {
+      label: "season と episodeGuids がある",
+      overrides: { episodeGuids: ["guid-1"] },
+    },
+    {
+      label: "episodeGuids が空の",
+      overrides: { season: undefined, episodeGuids: [] },
+    },
+  ])("$labelシリーズを拒否する", ({ overrides }) => {
     const result = seriesListSchema.safeParse([seriesWith(overrides)]);
+
+    expect(result.success).toBe(false);
+  });
+
+  it("同じ guid を 2 シリーズの episodeGuids が持つと拒否する", () => {
+    const result = seriesListSchema.safeParse([
+      seriesWith({ season: undefined, episodeGuids: ["guid-1"] }),
+      seriesWith({
+        id: "sparta-2",
+        season: undefined,
+        episodeGuids: ["guid-2", "guid-1"],
+      }),
+    ]);
 
     expect(result.success).toBe(false);
   });

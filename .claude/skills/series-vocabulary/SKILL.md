@@ -57,6 +57,7 @@ develop を取り込むたびに、この二つを数え直す。
 | 語の区切り | 語と語の境目と、助詞の前後に `-` を入れる。辞書に一語で載る語と、接頭辞・接尾辞の付いた語は割らない。辞書に一語で載るかは、コトバンクで引けるデジタル大辞泉と精選版日本国語大辞典の見出しで判定し、どちらか一方に一語の見出しがあれば割らない | `sekai-sandai-shukyo`・`shin-no-shikotei`（`shi-kotei` でない）・`america-kaitakushi`（`kaitaku-shi` でない）・`okane-no-rekishi`・`kamakurabushi`（精選版日本国語大辞典にだけ「かまくら‐ぶし」の見出しがある） |
 | 助詞 | 語として残す。`title` の表記に無くても、読みに在れば書く | `saicho-to-kukai`・`sugawara-no-michizane`（`菅原道真`） |
 | カタカナの外来固有名 | カタカナの語形に合うラテン文字の綴りを使う。語形に合う綴りが複数あれば、英語の文献で通用するものを使う | `sparta`（`suparuta` でない）・`hitler`・`alexandros`（`alexander` はアレクサンダーの語形）・`cleopatra`（`kleopatra` でない）・`chinggis-khan`（`genghis-khan` はジンギスの語形） |
+| 現在の国名 | 英語の文献で通用する国名を使い、カタカナの語形に合う表記より優先する。`帝国` などと結び付いて過去の国を指す語は、現在の国名に含めない | `ukraine-to-russia`（`ukraina-to-rossiya` でない）・`france-kakumei`・`mongol-teikoku-shurai`（`mongolia` でない） |
 | 発音区別符号（`š`・`ü`・`é` など） | 付けず、元の字だけを書く | `gilgamesh`（`gilgameš` でない）・`levi-strauss`（`lévi-strauss` でない） |
 | 大文字 | 小文字にする | `hitler`（`Hitler` でない） |
 | `・`・`＝`・空白 | `-` に置き換える | `roshi-soshi`・`levi-strauss`・`julius-caesar` |
