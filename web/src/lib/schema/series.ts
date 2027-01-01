@@ -403,7 +403,7 @@ function hasApproximateEnd({ approximateYears }: SeriesFields): boolean {
  * 主題が現在まで続くシリーズが置けない値を持つ点を、報告する文の配列で返し、無ければ空の配列を返す。
  * 主題が終わったシリーズと時期なしのシリーズには空の配列を返す。
  *
- * 終わりの年があるときだけ意味を持つ欄か値をスキーマに足したら、それを置いていないかの検査をここに足す。
+ * 終わりの年があるときだけ意味を持つ欄か値をスキーマに足したら、その欄か値を置いていないかの検査を `listOngoingIssues` に足す。
  */
 function listOngoingIssues(series: SeriesFields): string[] {
   if (series.timeRange === TIME_RANGE_UNTIMED || !series.timeRange.isOngoing) {
@@ -434,7 +434,7 @@ function listUnlocatedIssues({ anchor, anchorNote }: SeriesFields): string[] {
 /**
  * 回をシリーズへ割り当てるキーの欄の名前。
  * どの欄を選ぶかは、`docs/ARCHITECTURE.md`「エピソードをシリーズへ割り当てる欄の選び方」の表が正。
- * 割当キーの欄をスキーマに足したら、ここにも足す。
+ * 割当キーの欄をスキーマに足したら、`ASSIGNMENT_KEYS` にも足す。
  */
 const ASSIGNMENT_KEYS = ["season", "feedSeriesName", "episodeGuids"] as const;
 
@@ -507,7 +507,7 @@ function createSeriesSchema(presentEnd: number) {
  * `catalog/series.json` の全体の zod スキーマを返す。
  * `eras.json` と同じ素の配列で、GeoJSON ではない。
  *
- * `id` と割当キー（`ASSIGNMENT_KEYS`）の値の重複をここで拒否する。
+ * `id` と割当キー（`ASSIGNMENT_KEYS`）の値の重複は `createSeriesListSchema` が拒否する。
  * `id` はエピソードと事物が指す先の鍵で、割当キーは同期が回のシリーズを探す鍵なので、重複すると指す先が一つに定まらない。
  */
 export function createSeriesListSchema(presentEnd: number) {

@@ -9,7 +9,7 @@ import { getStaticMapSvg } from "@/lib/map/static-map";
 /** static export は、静的と宣言した Route Handler だけをファイルに書き出す。 */
 export const dynamic = "force-static";
 
-/** `catalog/` の代表点を打った地図の SVG を返す。 */
+/** `catalog/` の代表点を置いた地図の SVG を返す。 */
 export function GET(): Response {
   return new Response(getStaticMapSvg(loadLoci()), {
     headers: { "Content-Type": "image/svg+xml" },

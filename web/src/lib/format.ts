@@ -76,7 +76,7 @@ export function formatApproximateTimeRange(
     return `${formatYear(range.start)}${startSuffix}〜${PRESENT_LABEL}`;
   }
 
-  if (range.start === range.end) {
+  if (isSingleYearRange(range)) {
     const suffix = approximateYears.length > 0 ? "頃" : "";
 
     return `${formatYear(range.start)}${suffix}`;
