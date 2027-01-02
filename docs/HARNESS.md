@@ -1,6 +1,6 @@
 # HARNESS — 検証と実行環境
 
-何をもって「動いた」と言えるか、どこで動かすか。
+何をもって「動いた」と言えるか、どこで動かすか、どう本番へ出し、どうデータを編集するか。
 **なぜ**は `VISION.md`、**どう**は `ARCHITECTURE.md`、**決定**は `docs/adr/`。
 
 ## 1. 検証の層構造
@@ -363,3 +363,31 @@ pnpm の既定の store は OS と版で変わるので、本体と worktree が
 - **`claude.yml` の `on:` を絞らない**
   起動の絞りは job 側の `if:` の一本で、`on:` を絞らない理由は [ADR-20260825-gh-review-trigger-narrowing（gh-review の起動の絞り方）](adr/20260825-gh-review-trigger-narrowing.md) が持つ
   run 一覧に `skipped` が並ぶのは正常なので、異常と読んで調べ直さない
+
+## 7. 運用の手順
+
+### 本番へ出す
+
+本番へ出すのは、`develop` から `main` への PR のマージである。
+
+1. 作業の PR を `develop` へマージすると、検証環境（<https://ta-tabox.github.io/coten-atlas-staging/>）へ配信される
+2. `develop` から `main` への PR を開く
+   差分は、検証環境に出ている内容と同じになる
+3. 検証環境で見た目と動線を確かめてから、PR を merge commit でマージする
+   `main` への push で本番へ配信される
+4. GitHub の画面の Releases → Draft a new release で、`main` に `v<年>.<月>.<日>`（例: `v2026.12.25`）のタグを付け、「Generate release notes」で前回のタグから後にマージした PR の一覧を説明文にして公開する
+   同じ日に二度目を出すときは、末尾に `.2` を足す
+5. `main` にだけある commit（配信フィードの同期の commit や hotfix）があると、`main` から `develop` へ戻す PR が自動で開くので、merge commit でマージする
+
+`develop` に本番へ出せない変更が入っているときに修正だけを出すには、修正を `develop` へ入れた後、`main` から切った `hotfix/<名前>` へその commit を cherry-pick して push する。
+push すると検証環境へ配信されるので、確かめてから `hotfix/<名前>` から `main` への PR をマージし、上の手順の 4（タグと Release）と 5（`develop` へ戻す PR）を行う。
+
+検証環境は一つで、`develop` と `hotfix/*` のうち最後に push した版を表示する。
+`main` へ PR を出せるのは `develop`・`hotfix/*`・配信フィードの同期のボットだけで、ほかのブランチからの PR は検査 `check-head-branch` が失敗する。
+理由は [ADR-20261215-develop-main-branches（develop と main の運用）](adr/20261215-develop-main-branches.md) が持つ。
+
+### 管理画面でデータを編集する
+
+管理画面は手元の `next dev` でだけ立ち、`web/` で `pnpm dev` を打った後に `http://localhost:3000/coten-atlas/admin` で開く。
+シリーズを選んで地図の代表点をドラッグすると、座標が `catalog/loci.geojson` へ保存される。
+保存はファイルを書き換えるだけなので、`git diff catalog/` で差分を確かめてからコミットし、座標を直したシリーズは典拠のファイル（`docs/sources/<シリーズ id>.md`）の「代表点」節も直す。
