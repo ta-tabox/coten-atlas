@@ -12,7 +12,7 @@ type SeriesPlaceProps = {
   name: string | null;
   /** 地名に括弧で添える、点の場所が確かでないことを示す語で、無ければ null。 */
   anchorNote: string | null;
-  /** ボタンの中に置く、小さく薄い文字の形にするか。 */
+  /** 年表のカードの形（文字の大きさと色を親から引き継ぐ `span`）にするか。 */
   isCompact?: boolean;
 };
 

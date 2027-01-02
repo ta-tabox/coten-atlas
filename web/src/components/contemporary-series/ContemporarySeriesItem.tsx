@@ -43,18 +43,18 @@ export default function ContemporarySeriesItem({
       seriesId={series.id}
       onSelect={onSelect}
       // キーボードで移ったときに、上端に留まる要素の下へ行が隠れない余白を取る。
-      className="block scroll-mt-[calc(var(--sticky-top,0rem)+var(--timeline-row-top))] bg-paper/86 pb-2 hover:border-bar-overlap/55 hover:bg-paper hover:shadow-bar-overlap"
+      className="block scroll-mt-[calc(var(--sticky-top,0rem)+var(--timeline-row-top))] bg-paper/86 pb-1.5 hover:border-bar-overlap/55 hover:bg-paper hover:shadow-bar-overlap"
       chevronPosition="top-1/2 right-3 -translate-y-1/2"
     >
       {/* 横棒の両端を目盛りと揃えるため、ボタンの枠の線の分だけ左右へ広げる。 */}
       <span className="-mx-px block">
         <TimelineBar series={series} frame={frame} />
-        <span className="block pr-9 pl-3.5 text-[0.75rem] leading-5 text-ink-muted">
-          <span className="block tabular-nums">
-            {formatTimeRange(series.timeRange)}
-          </span>
+        <span className="block pr-9 pl-3.5 text-[0.9rem] leading-5 font-semibold text-ink-muted tabular-nums">
+          {formatTimeRange(series.timeRange)}
+        </span>
+        <span className="block pr-9 pl-3.5 text-[0.6875rem] leading-4 text-ink-muted">
           {/* 地域も地名も無いシリーズのカードが低くならないよう、行の高さを決める。 */}
-          <span className="flex h-5 items-center">
+          <span className="flex h-4 items-center">
             <SeriesPlace
               region={series.region === REGION_NONE ? null : series.region}
               name={placeName}
@@ -62,14 +62,14 @@ export default function ContemporarySeriesItem({
               isCompact={true}
             />
           </span>
-        </span>
-        <span
-          data-series-tags
-          className="flex h-5 items-center gap-2.5 overflow-hidden pr-9 pl-3.5"
-        >
-          {series.tags.map((tag) => (
-            <SeriesTag key={tag} tag={tag} />
-          ))}
+          <span
+            data-series-tags
+            className="flex h-4 items-center gap-2.5 overflow-hidden"
+          >
+            {series.tags.map((tag) => (
+              <SeriesTag key={tag} tag={tag} isCompact={true} />
+            ))}
+          </span>
         </span>
       </span>
     </SeriesSelectButton>
