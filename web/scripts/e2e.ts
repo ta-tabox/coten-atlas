@@ -172,10 +172,12 @@ const DOT_COLOR_TOLERANCE = 60;
 export type CircleOrder = "closest" | "topmost";
 
 /**
- * 地図の動きと読み込みが止まるまで待ち、そのとき地図が描いた絵を PNG の data URL で返す。
+ * 地図の動きと読み込みが止まるまで待ち、アプリが地図の canvas に描き終えた絵を PNG の data URL で返す。
  *
- * `page.screenshot` で撮ると、負荷の高い WebKit が最後に描いたフレームを画面に出さないことがあり、地図の位置と食い違う古い絵になる。
- * canvas の絵は描いたフレームの処理が終わると消えるので、同じフレームの中で地図が呼ぶ `idle` のリスナーで読み取る。
+ * ブラウザが canvas を画面に出す前の絵なので、地図が画面に見えることの検査には使えず、次の不具合があっても正しい絵を返す。
+ *
+ * - CSS で地図が隠れている
+ * - アプリが地図の描き直しを忘れ、画面が古いままになっている
  */
 async function captureIdleMap(page: Page): Promise<string> {
   const map = await getMapInstance(page);
@@ -183,7 +185,10 @@ async function captureIdleMap(page: Page): Promise<string> {
   return map.evaluate(
     (instance) =>
       new Promise<string>((resolve) => {
+        // canvas の絵は描いたフレームの処理が終わると消えるので、同じフレームの中で地図が呼ぶ `idle` のリスナーで読み取る。
         instance.once("idle", () => resolve(instance.getCanvas().toDataURL()));
+
+        // 止まっている地図は `idle` を呼ばないので、1 フレーム描き直させる。
         instance.triggerRepaint();
       }),
   );
@@ -200,6 +205,8 @@ export async function findCirclePoint(
   page: Page,
   options: { dotColor: string; searchTop: number; order: CircleOrder },
 ): Promise<ScreenPoint | null> {
+  // 負荷の高い WebKit は、地図が最後に描いたフレームを画面に出さず、古い絵を残すことがある。
+  // `page.screenshot` で画面を撮ると、古い絵の円の位置を返し、押しても実際の円に当たらないので、canvas の絵を読む。
   const imageUrl = await captureIdleMap(page);
 
   return page.evaluate(
