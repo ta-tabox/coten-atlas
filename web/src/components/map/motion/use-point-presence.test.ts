@@ -228,10 +228,10 @@ describe("usePointPresence", () => {
     vi.runAllTimers();
     vi.useRealTimers();
 
-    expect(removeFeatureState).toHaveBeenCalledWith({
-      source: expect.any(String),
-      id: ATHENS.id,
-    });
+    expect(removeFeatureState).toHaveBeenCalledWith(
+      { source: expect.any(String), id: ATHENS.id },
+      PRESENCE_STATE.scale,
+    );
   });
 
   it("スタイルの読み直しで source が無くなったら、feature-state を設定せずにフレームの繰り返しを止める", () => {
