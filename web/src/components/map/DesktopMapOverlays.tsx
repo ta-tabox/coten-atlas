@@ -72,7 +72,6 @@ export default function DesktopMapOverlays({
       ? {
           selectedSeries: detail.series,
           contemporarySeries: detail.contemporarySeries,
-          contemporaryPlaceNames: detail.contemporaryPlaceNames,
           adjacentSeries: detail.adjacentSeries,
           eras: eraSliderValues.eras,
           presentEnd: eraSliderValues.presentEnd,

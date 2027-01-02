@@ -85,8 +85,7 @@ describe("getSeriesDetailValues", () => {
         episodes: [toEpisode("sparta-1", "sparta")],
       },
       relatedSeries: [{ series: ATHENS, sharedTags: ["ペロポネソス"] }],
-      contemporarySeries: [ATHENS],
-      contemporaryPlaceNames: new Map([["athens", "athensの都"]]),
+      contemporarySeries: [{ series: ATHENS, placeName: "athensの都" }],
       adjacentSeries: { before: null, after: HANNIBAL },
     });
   });

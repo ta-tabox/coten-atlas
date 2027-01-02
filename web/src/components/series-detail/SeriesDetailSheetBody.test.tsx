@@ -68,7 +68,7 @@ const CONTEMPORARIES = [
   toTimedSeries("重なり3", -600, -200),
   toTimedSeries("重なり4", -850, -700),
   toTimedSeries("重なり5", -300, -190),
-];
+].map((series) => ({ series, placeName: null }));
 
 const togglePopover = vi.fn();
 
@@ -92,7 +92,6 @@ const DETAIL_PROPS = {
   episodes: { kind: "loaded", episodes: [EPISODE] },
   relatedSeries: RELATED,
   contemporarySeries: CONTEMPORARIES,
-  contemporaryPlaceNames: new Map(),
   adjacentSeries: { before: null, after: null },
   eras: ERAS,
   presentEnd: 2026,

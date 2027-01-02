@@ -111,18 +111,23 @@ export type AdjacentSeries = {
   after: TimedSeries | null;
 };
 
+/** 年表の 1 行に出す、同じ時代のシリーズとその地名。 */
+export type ContemporarySeries = {
+  series: TimedSeries;
+  /**
+   * 代表点の事物の地名。
+   * 位置なしのシリーズは null。
+   */
+  placeName: string | null;
+};
+
 /** 選択中のシリーズと同じ時代のシリーズと、無いときに代わりに出すシリーズ。 */
 export type ContemporarySeriesValues = {
   /**
-   * `getContemporarySeries` が重なりの割合の大きい順に返したシリーズ。
+   * `getContemporarySeries` が返した順の、同じ時代のシリーズと地名。
    * 選択中のシリーズが時期を持たなければ空配列。
    */
-  contemporarySeries: TimedSeries[];
-  /**
-   * `contemporarySeries` のシリーズの id ごとの、代表点の事物の地名。
-   * 位置なしのシリーズの値は null。
-   */
-  contemporaryPlaceNames: ReadonlyMap<string, string | null>;
+  contemporarySeries: ContemporarySeries[];
   /** `contemporarySeries` が空のときに代わりに出す、前後で最も近いシリーズ。 */
   adjacentSeries: AdjacentSeries;
 };

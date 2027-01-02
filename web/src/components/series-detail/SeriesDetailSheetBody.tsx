@@ -71,7 +71,6 @@ export default function SeriesDetailSheetBody({
   episodes,
   relatedSeries,
   contemporarySeries,
-  contemporaryPlaceNames,
   adjacentSeries,
   eras,
   presentEnd,
@@ -135,7 +134,6 @@ export default function SeriesDetailSheetBody({
           <ContemporarySeriesSection
             selectedSeries={series}
             contemporarySeries={contemporarySeries}
-            contemporaryPlaceNames={contemporaryPlaceNames}
             adjacentSeries={adjacentSeries}
             eras={eras}
             presentEnd={presentEnd}

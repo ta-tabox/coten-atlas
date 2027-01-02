@@ -98,13 +98,10 @@ export function getSeriesDetailValues({
     placeName: getPlaceName(loci, selectedSeries),
     episodes: getSeriesEpisodesState(episodes, selectedSeries.id),
     relatedSeries: getRelatedSeries(seriesList, selectedSeries),
-    contemporarySeries,
-    contemporaryPlaceNames: new Map(
-      contemporarySeries.map((series) => [
-        series.id,
-        getPlaceName(loci, series),
-      ]),
-    ),
+    contemporarySeries: contemporarySeries.map((series) => ({
+      series,
+      placeName: getPlaceName(loci, series),
+    })),
     adjacentSeries: getAdjacentSeries(seriesList, selectedSeries),
   };
 }

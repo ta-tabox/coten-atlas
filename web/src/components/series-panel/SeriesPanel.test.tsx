@@ -57,8 +57,7 @@ const TAG_FILTER_PROPS: Pick<
 /** スパルタを選び、老子・荘子が同じ時代のシリーズになるときの、年表の値。 */
 const CONTEMPORARY = {
   selectedSeries: SPARTA,
-  contemporarySeries: [ROUSHI],
-  contemporaryPlaceNames: new Map(),
+  contemporarySeries: [{ series: ROUSHI, placeName: null }],
   adjacentSeries: { before: null, after: null },
   eras: [{ id: "ancient", label: "古代", start: -800, end: 550 }],
   presentEnd: 2026,
