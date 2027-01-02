@@ -10,8 +10,6 @@ type SeriesPlaceProps = {
   series: Series;
   /** 代表点の事物の日本語の地名で、位置なしのシリーズは null。 */
   name: string | null;
-  /** 地域の名前を、太く濃い文字で目立たせるか。 */
-  isRegionEmphasized?: boolean;
 };
 
 /**
@@ -21,11 +19,7 @@ type SeriesPlaceProps = {
  *
  * 行の高さがシリーズごとに変わらないよう、折り返さず、幅に収まらない地名の末尾を省略する。
  */
-export default function SeriesPlace({
-  series,
-  name,
-  isRegionEmphasized = false,
-}: SeriesPlaceProps) {
+export default function SeriesPlace({ series, name }: SeriesPlaceProps) {
   const region = series.region === REGION_NONE ? null : series.region;
   const anchorNote = series.anchorNote ?? null;
 
@@ -39,15 +33,7 @@ export default function SeriesPlace({
       className="flex min-h-5 min-w-0 items-center gap-[0.45em] whitespace-nowrap"
     >
       <MapPinIcon className="size-[1.05em] flex-none" />
-      {region !== null && (
-        <span
-          className={
-            isRegionEmphasized ? "flex-none font-bold text-ink" : "flex-none"
-          }
-        >
-          {region}
-        </span>
-      )}
+      {region !== null && <span className="flex-none">{region}</span>}
       {region !== null && name !== null && (
         <span aria-hidden="true" className="flex-none text-ink/35">
           ·

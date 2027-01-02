@@ -42,11 +42,7 @@ export default function SeriesPeriodPlace({
         </p>
       )}
       <p className="text-[0.8125rem] empty:hidden">
-        <SeriesPlace
-          series={series}
-          name={placeName}
-          isRegionEmphasized={true}
-        />
+        <SeriesPlace series={series} name={placeName} />
       </p>
     </div>
   );
