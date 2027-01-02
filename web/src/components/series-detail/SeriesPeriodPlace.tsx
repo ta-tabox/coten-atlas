@@ -28,7 +28,7 @@ export default function SeriesPeriodPlace({
   placeName,
 }: SeriesPeriodPlaceProps) {
   return (
-    <div className="mt-1 text-[0.85rem] text-ink-muted">
+    <div className="mt-1 text-[0.8125rem] text-ink-muted">
       {series.timeRange !== TIME_RANGE_UNTIMED && (
         // 注釈のボタンの有無でシートの最も低い段の高さが変わらないよう、行の高さを決め、行より高いボタンは上下へはみ出させる。
         <p className="flex h-7.5 items-center">
@@ -41,7 +41,7 @@ export default function SeriesPeriodPlace({
           )}
         </p>
       )}
-      <p className="text-[0.8125rem] empty:hidden">
+      <p className="empty:hidden">
         <SeriesPlace series={series} name={placeName} />
       </p>
     </div>

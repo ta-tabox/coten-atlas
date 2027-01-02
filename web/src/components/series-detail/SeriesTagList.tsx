@@ -11,7 +11,7 @@ export default function SeriesTagList({ tags }: { tags: readonly string[] }) {
   return (
     <ul
       aria-label="タグ"
-      className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1 text-[0.75rem]"
+      className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1 text-[0.8125rem]"
     >
       {tags.map((tag) => (
         <li key={tag}>
