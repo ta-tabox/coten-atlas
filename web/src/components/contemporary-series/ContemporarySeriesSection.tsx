@@ -42,9 +42,10 @@ export default function ContemporarySeriesSection({
   const [isByStartYear, setIsByStartYear] = useState(false);
   const { start, end } = selectedSeries.timeRange;
 
-  const highlightedRange =
-    contemporarySeries.find(({ series }) => series.id === highlightedSeriesId)
-      ?.series.timeRange ?? null;
+  const highlighted = contemporarySeries.find(
+    ({ series }) => series.id === highlightedSeriesId,
+  );
+  const highlightedRange = highlighted?.series.timeRange ?? null;
 
   return (
     <div className="flex flex-col gap-2.5 pb-1">
