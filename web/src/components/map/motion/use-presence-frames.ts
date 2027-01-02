@@ -10,7 +10,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
 import type { CLUSTER_SOURCE_ID } from "@/lib/map/layers/cluster";
-import { HIDDEN_STATE_CLEAR_MS } from "@/lib/map/layers/point-presence";
+import {
+  HIDDEN_STATE_CLEAR_MS,
+  PRESENCE_STATE,
+} from "@/lib/map/layers/point-presence";
 import type { SERIES_SOURCE_ID } from "@/lib/map/layers/shared";
 
 type MapInstance = ReturnType<MapRef["getMap"]>;
@@ -117,6 +120,19 @@ export function usePresenceFrames<M extends PresenceMotionBase>({
 }
 
 /**
+ * 事物かクラスター（`target`）の feature-state のうち、現れる・消える動きの値だけを外す。
+ * 名前を渡さずに外すと、目立たせる動き（`@/components/map/motion/use-point-highlight`）の倍率も消える。
+ */
+function clearPresenceState(
+  map: MapInstance,
+  target: { source: string; id: string },
+): void {
+  for (const name of Object.values(PRESENCE_STATE)) {
+    map.removeFeatureState(target, name);
+  }
+}
+
+/**
  * 動き終えた事物（`finished`）を動いている事物（`motions`）から外し、消え終えた事物の id を返す。
  * 倍率 0 を外すタイマーは `clearTimers` に足し、地図を外すときにフックの片付けが取り消す。
  */
@@ -139,7 +155,7 @@ function settleFinished<M extends PresenceMotionBase>(
     motions.delete(id);
 
     if (kind === "appear") {
-      map.removeFeatureState({ source: sourceId, id });
+      clearPresenceState(map, { source: sourceId, id });
 
       continue;
     }
@@ -150,7 +166,7 @@ function settleFinished<M extends PresenceMotionBase>(
       clearTimers.delete(timer);
 
       if (!motions.has(id) && map.getSource(sourceId) !== undefined) {
-        map.removeFeatureState({ source: sourceId, id });
+        clearPresenceState(map, { source: sourceId, id });
       }
     }, HIDDEN_STATE_CLEAR_MS);
 

@@ -21,6 +21,7 @@ import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
 import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import { useClusters } from "@/components/map/layers/use-clusters";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
+import PointHighlight from "@/components/map/motion/PointHighlight";
 import SelectionParticles from "@/components/map/motion/SelectionParticles";
 import { usePointMotion } from "@/components/map/motion/use-point-motion";
 import { usePointPresence } from "@/components/map/motion/use-point-presence";
@@ -417,6 +418,12 @@ export default function MapCanvas({
         currentWindow={eraWindow}
         selectedSeries={selectedSeries}
         locusColors={singleLocusColors}
+        clusters={clusters}
+      />
+      <PointHighlight
+        mapRef={mapRef}
+        loci={lociOnMap}
+        singleLocusColors={singleLocusColors}
         clusters={clusters}
       />
 

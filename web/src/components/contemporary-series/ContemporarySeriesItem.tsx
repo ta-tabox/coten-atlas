@@ -29,7 +29,7 @@ type ContemporarySeriesItemProps = {
  *
  * 年代を行どうしで見比べられるようカードの高さを揃え、幅に収まらない地名は末尾を省略し、タグは一部を数にまとめる。
  *
- * 行の後ろの年の縦線と、マウスを載せた行の期間の帯（`TimelineHoverBand`）が見えるよう地をわずかに透かし、マウスを載せた行は帯に重ねても目立つ透けない地にする。
+ * 行の後ろの年の縦線と、指している行の期間の帯（`TimelineHighlightBand`）が見えるよう地をわずかに透かし、マウスを載せた行は帯に重ねても目立つ透けない地にする。
  */
 export default function ContemporarySeriesItem({
   series,

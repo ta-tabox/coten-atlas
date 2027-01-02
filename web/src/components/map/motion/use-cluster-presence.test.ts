@@ -101,10 +101,10 @@ describe("useClusterPresence", () => {
     runFramesAt(MOTION_TOKENS["duration-tap"]);
 
     expect(getLastScale(CD.id)).toBe(1);
-    expect(removeFeatureState).toHaveBeenCalledWith({
-      source: CLUSTER_SOURCE_ID,
-      id: CD.id,
-    });
+    expect(removeFeatureState).toHaveBeenCalledWith(
+      { source: CLUSTER_SOURCE_ID, id: CD.id },
+      PRESENCE_STATE.scale,
+    );
   });
 
   it("消えたクラスターを、縮み終えるまで描くクラスターに残し、縮み終えたら外す", () => {

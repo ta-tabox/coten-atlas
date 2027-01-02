@@ -63,13 +63,13 @@ export function tapScaleAt(elapsedMs: number): number {
 }
 
 /**
- * 選択を外した点の芯が、選択中の大きさから元の大きさへすっと戻る動きの、経過時間（`elapsedMs`）での半径の倍率を返す。
+ * 大きくした点が、始めるときの倍率（`startScale`）から元の大きさへすっと戻る動きの、経過時間（`elapsedMs`）での半径の倍率を返す。
  * 動き終えた後は 1 を返す。
  */
-export function releaseScaleAt(elapsedMs: number): number {
+export function releaseScaleAt(elapsedMs: number, startScale: number): number {
   const progress = clampUnit(elapsedMs / MOTION_TOKENS["duration-release"]);
 
-  return SELECTED_CORE_SCALE + (1 - SELECTED_CORE_SCALE) * easeTap(progress);
+  return startScale + (1 - startScale) * easeTap(progress);
 }
 
 /**

@@ -11,6 +11,7 @@
  */
 
 import MapCanvas from "@/components/map/MapCanvas";
+import SeriesHighlightProvider from "@/components/series-highlight/SeriesHighlightProvider";
 import { loadEras, loadLoci, loadSeries } from "@/lib/catalog-dir";
 import { getPresentEnd } from "@/lib/era/scale";
 import { toMapLoci } from "@/lib/map/loci";
@@ -21,11 +22,13 @@ export default function Page() {
   const seriesList = loadSeries(presentEnd);
 
   return (
-    <MapCanvas
-      loci={toMapLoci(loadLoci(), seriesList)}
-      seriesList={seriesList}
-      eras={loadEras()}
-      presentEnd={presentEnd}
-    />
+    <SeriesHighlightProvider>
+      <MapCanvas
+        loci={toMapLoci(loadLoci(), seriesList)}
+        seriesList={seriesList}
+        eras={loadEras()}
+        presentEnd={presentEnd}
+      />
+    </SeriesHighlightProvider>
   );
 }

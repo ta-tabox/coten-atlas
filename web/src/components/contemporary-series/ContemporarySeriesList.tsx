@@ -6,9 +6,12 @@
  * 並べる順を選ぶ操作は持たず、`SeriesOrderToggle` が持つ。
  */
 
+import { useEffect } from "react";
 import ContemporarySeriesItem from "@/components/contemporary-series/ContemporarySeriesItem";
 import ReorderList from "@/components/motion/reorder/ReorderList";
 import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
+import { readHasMouse } from "@/components/screen/mouse";
+import { useSeriesHighlight } from "@/components/series-highlight/use-series-highlight";
 import type { SeriesTimeRange } from "@/lib/schema/series";
 import type { ContemporarySeries } from "@/lib/series/contemporary-series";
 
@@ -20,8 +23,6 @@ type ContemporarySeriesListProps = {
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
   onSelect: (seriesId: string) => void;
-  /** マウスを載せた行のシリーズの期間を渡し、マウスが行の並びから離れると null を渡す。 */
-  onHoverChange: (range: SeriesTimeRange | null) => void;
 };
 
 /**
@@ -32,8 +33,12 @@ export default function ContemporarySeriesList({
   isByStartYear,
   frame,
   onSelect,
-  onHoverChange,
 }: ContemporarySeriesListProps) {
+  const { setHighlightedSeriesId } = useSeriesHighlight();
+
+  // 行を押して選択が移ると、並びは離れた知らせの無いまま消えるので、消えるときにも知らせる。
+  useEffect(() => () => setHighlightedSeriesId(null), [setHighlightedSeriesId]);
+
   const orderedSeries = isByStartYear
     ? contemporarySeries.toSorted(
         (a, b) => a.series.timeRange.start - b.series.timeRange.start,
@@ -45,7 +50,12 @@ export default function ContemporarySeriesList({
       data-appear-on-select
       aria-label="同じ時代のシリーズ"
       // 行の間のすき間を通るたびに外れないよう、離れたことは行でなく並びで受ける。
-      onPointerLeave={() => onHoverChange(null)}
+      onPointerLeave={() => setHighlightedSeriesId(null)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setHighlightedSeriesId(null);
+        }
+      }}
       className="group/rows flex flex-col gap-1.5"
     >
       {orderedSeries.map(({ series, placeName }) => (
@@ -54,9 +64,16 @@ export default function ContemporarySeriesList({
           itemKey={series.id}
           data-timeline-row
           // タッチでは指を離した後も載ったままになるので、マウスだけを受ける。
+          // タップの後に、ブラウザがマウスの動きも送ることがあるので、マウスを持たない端末では受けない。
           onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") {
-              onHoverChange(series.timeRange);
+            if (event.pointerType === "mouse" && readHasMouse()) {
+              setHighlightedSeriesId(series.id);
+            }
+          }}
+          // マウスや指で押した行にもフォーカスは移るので、ブラウザがフォーカスの線を出すときだけを受ける。
+          onFocus={(event) => {
+            if (event.target.matches(":focus-visible")) {
+              setHighlightedSeriesId(series.id);
             }
           }}
           // 上端に留まる要素の下に隠れ始めた行は、途中で切れて見えないよう薄くする。

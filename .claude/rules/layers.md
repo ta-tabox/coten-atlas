@@ -25,7 +25,7 @@ paths:
 | ブラウザの URL と履歴（`location`・`history`・`popstate`） | 公開の画面は `src/components/screen/use-url-state.ts`（クエリ文字列と状態の写し方は `src/lib/map/url-state.ts`） | 呼ばない | 選択中のシリーズの id と era スライダーの位置 |
 | MapLibre の DOM とイベント（公開の地図の画面・source・layer） | `src/components/map/MapCanvas.tsx`（source と layer は子の `src/components/map/layers/SeriesLayers.tsx`、クラスターの source と layer はその子の `src/components/map/layers/ClusterLayers.tsx`、選択中の点をクラスターの上に描くのはその子の `src/components/map/layers/SelectedSeriesCircleLayer.tsx`、地図の error からベースマップの失敗を判定するのは子のフック `src/components/map/basemap/use-basemap-failure.ts`） | 呼ばない | 描画だけで、値は返さない |
 | MapLibre の DOM とイベント（公開の地図の点の判定） | 押した位置の判定は子のフック `src/components/map/pointer/use-overlap-candidates.ts`、マウスを載せた点の判定は子のフック `src/components/map/pointer/use-hover-tooltip.ts`、どの点の取得も `src/components/map/pointer/targets-under.ts` | 呼ばない | 押した位置の候補の `seriesId` の配列 |
-| MapLibre の DOM とイベント（公開の地図の動き） | 描く事物のクラスターへのまとめは子のフック `src/components/map/layers/use-clusters.ts`、クラスターが現れる・消える動きは子のフック `src/components/map/motion/use-cluster-presence.ts`、点が現れる・消える動きは子のフック `src/components/map/motion/use-point-presence.ts`（どちらも feature-state と filter へ設定する）、その二つの毎フレームの書き換えは孫のフック `src/components/map/motion/use-presence-frames.ts`、選択の変化を知らせるのは子のフック `src/components/map/motion/use-selection-change.ts`、その知らせを受けて選んだ点の動きを paint へ設定するのは子のフック `src/components/map/motion/use-point-motion.ts`、同じ知らせを受けて粒を描くのは子の `src/components/map/motion/SelectionParticles.tsx`、選んだ代表点への地図の中心の移動と、その移動と拡大・縮小のボタンの焦点が除く視野の余白は子のフック `src/components/map/use-map-viewport.ts` | 呼ばない | 描画だけで、値は返さない |
+| MapLibre の DOM とイベント（公開の地図の動き） | 描く事物のクラスターへのまとめは子のフック `src/components/map/layers/use-clusters.ts`、クラスターが現れる・消える動きは子のフック `src/components/map/motion/use-cluster-presence.ts`、点が現れる・消える動きは子のフック `src/components/map/motion/use-point-presence.ts`（どちらも feature-state と filter へ設定する）、指しているシリーズの点とクラスターを目立たせる動きは子の `src/components/map/motion/PointHighlight.tsx`（feature-state へ設定するのはその子のフック `src/components/map/motion/use-point-highlight.ts`）、現れる・消える二つの動きの毎フレームの書き換えは孫のフック `src/components/map/motion/use-presence-frames.ts`、選択の変化を知らせるのは子のフック `src/components/map/motion/use-selection-change.ts`、その知らせを受けて選んだ点の動きを paint へ設定するのは子のフック `src/components/map/motion/use-point-motion.ts`、同じ知らせを受けて粒を描くのは子の `src/components/map/motion/SelectionParticles.tsx`、選んだ代表点への地図の中心の移動と、その移動と拡大・縮小のボタンの焦点が除く視野の余白は子のフック `src/components/map/use-map-viewport.ts` | 呼ばない | 描画だけで、値は返さない |
 | MapLibre の DOM とイベント（公開の地図を動かすボタン） | 拡大と縮小は `src/components/map/controls/MapZoomControls.tsx`、北を上に戻すコンパスは `src/components/map/controls/MapCompass.tsx`（ズームと向きの変化の購読はどちらも子のフック `src/components/map/controls/use-map-camera-value.ts`）、デスクトップの幅で北を上に固定するのは `src/components/map/controls/MapNorthLock.tsx` | 呼ばない | 描画だけで、値は返さない |
 | MapLibre の DOM とイベント（管理画面の地図） | `src/components/admin/map/**`（ベースマップは `EditorMap.tsx`、編集の機能ごとのレイヤはその子） | 呼ばない | ドラッグして離した事物の `LocusPatch` |
 
@@ -71,6 +71,7 @@ paths:
 
 複数の部品が読む状態を並べる。
 持つ部品は state を一つだけ持ち、読む部品へは props で渡す。
+持つ部品と読む部品の間に、値を使わずに下へ渡すだけの部品が続くなら、props でなく context に入れ、読む部品がフックで取り出す。
 
 | 状態 | 持つ部品 | 書く部品 | 読む部品 |
 |---|---|---|---|
@@ -82,6 +83,7 @@ paths:
 | 重なった代表点の候補（`overlap`） | `src/components/map/pointer/use-overlap-candidates.ts` | `MapCanvas` | `SeriesCandidateOverlay` |
 | 地図のズーム（`zoom`、クラスターの組み直しに使う） | `src/components/map/layers/use-clusters.ts` | `MapCanvas` | `useClusters` |
 | 選択の変化（`change`） | `src/components/map/motion/use-selection-change.ts` | `MapCanvas` | `usePointMotion`・`SelectionParticles` |
+| 指しているシリーズ（`highlightedSeriesId`） | `src/components/series-highlight/SeriesHighlightProvider.tsx` | `ContemporarySeriesList` | `PointHighlight`・`ContemporarySeriesSection` |
 | 横断テーマのモードか（`isCrossThemeOpen`） | `src/components/map/use-map-selection.ts` | `useMapSelection`・`SeriesListModeSwitch` | `MapCanvas`・`SeriesPanel`・`SeriesPanelBody`・`DesktopMapOverlays`・`MobileMapSheet`・`useListSheet` |
 | 一覧のシートの段（`listSheet.stage`） | `src/components/map/use-list-sheet.ts` | `useMapSelection`・`MobileMapSheet`・`BottomSheet` | `MobileMapSheet`・`BottomSheet` |
 | 詳細のシートの段（`detailSheetStage`） | `src/components/map/use-map-selection.ts` | `useMapSelection`・`MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` | `MobileMapSheet`・`BottomSheet`・`SeriesDetailSheetBody` |
@@ -101,5 +103,5 @@ paths:
   使う要素の数だけで一つのディレクトリに集めると、名前から中身を判断できなくなる
   色と位置を持たない線画は `src/components/icons/` に、フックと組で動く部品は機能ごとのディレクトリに置く
   外から使う部品が一つで、残りがその部品の中身だけに使われる組（`toggle/`）も、専用のディレクトリに置く
-- 画面の一つの要素に属さない画面全体の状態と寸法（URL との同期・画面の幅・一覧パネルの寸法・エピソードの取得・両方の幅の配置へ渡す一覧と詳細と era スライダーの値の型）は `src/components/screen/` に置く
+- 画面の一つの要素に属さない画面全体の状態と寸法（URL との同期・画面の幅・一覧パネルの寸法・端末がマウスを持つか・エピソードの取得・両方の幅の配置へ渡す一覧と詳細と era スライダーの値の型）は `src/components/screen/` に置く
   地図の置き場に置くと、一覧パネルや詳細カードの配線が地図の置き場を import する向きになる

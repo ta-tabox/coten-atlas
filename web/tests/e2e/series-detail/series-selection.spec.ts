@@ -183,7 +183,7 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
 
   const section = contemporarySection(page);
   const rows = section.getByRole("listitem").getByRole("button");
-  const bands = section.getByTestId("timeline-hover-band");
+  const bands = section.getByTestId("timeline-highlight-band");
   // 帯は、行の後ろと、上端に留まる選択中のシリーズのカードの後ろに 1 本ずつあり、カードの後ろのほうを見る。
   const band = bands.last();
 
