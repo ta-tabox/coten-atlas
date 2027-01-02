@@ -172,7 +172,30 @@ const DOT_COLOR_TOLERANCE = 60;
 export type CircleOrder = "closest" | "topmost";
 
 /**
- * 地図の円が描かれていて、地図の canvas が最前面にある画面上の位置を、スクリーンショットの画素から探して返す。
+ * 地図の動きと読み込みが止まるまで待ち、アプリが地図の canvas に描き終えた絵を PNG の data URL で返す。
+ *
+ * ブラウザが canvas を画面に出す前の絵なので、地図が画面に見えることの検査には使えず、次の不具合があっても正しい絵を返す。
+ *
+ * - CSS で地図が隠れている
+ * - アプリが地図の描き直しを忘れ、画面が古いままになっている
+ */
+async function captureIdleMap(page: Page): Promise<string> {
+  const map = await getMapInstance(page);
+
+  return map.evaluate(
+    (instance) =>
+      new Promise<string>((resolve) => {
+        // canvas の絵は描いたフレームの処理が終わると消えるので、同じフレームの中で地図が呼ぶ `idle` のリスナーで読み取る。
+        instance.once("idle", () => resolve(instance.getCanvas().toDataURL()));
+
+        // 止まっている地図は `idle` を呼ばないので、1 フレーム描き直させる。
+        instance.triggerRepaint();
+      }),
+  );
+}
+
+/**
+ * 地図の円が描かれていて、地図の canvas が最前面にある画面上の位置を、止まった地図の絵の画素から探して返す。
  * `dotColor` は円の色（`#rrggbb`）で、`searchTop`（CSS ピクセル）より上は探さない。
  * 円が描かれていないか、どの円も一覧パネルや詳細カードの下にあれば null を返す。
  *
@@ -182,15 +205,13 @@ export async function findCirclePoint(
   page: Page,
   options: { dotColor: string; searchTop: number; order: CircleOrder },
 ): Promise<ScreenPoint | null> {
-  // 地図の上に重なる要素を隠して撮り、画素の色を canvas の色だけにする。
-  const screenshot = await page.screenshot({
-    style:
-      ".maplibregl-map > :not(.maplibregl-canvas-container) { visibility: hidden !important; }",
-  });
+  // 負荷の高い WebKit は、地図が最後に描いたフレームを画面に出さず、古い絵を残すことがある。
+  // `page.screenshot` で画面を撮ると、古い絵の円の位置を返し、押しても実際の円に当たらないので、canvas の絵を読む。
+  const imageUrl = await captureIdleMap(page);
 
   return page.evaluate(
-    async ({ base64, dotColor, tolerance, searchTop, order }) => {
-      const response = await fetch(`data:image/png;base64,${base64}`);
+    async ({ imageUrl, dotColor, tolerance, searchTop, order }) => {
+      const response = await fetch(imageUrl);
       const bitmap = await createImageBitmap(await response.blob());
       const context = new OffscreenCanvas(
         bitmap.width,
@@ -198,9 +219,7 @@ export async function findCirclePoint(
       ).getContext("2d");
 
       if (context === null) {
-        throw new Error(
-          "スクリーンショットを読む 2d の context を作れなかった",
-        );
+        throw new Error("地図の絵を読む 2d の context を作れなかった");
       }
 
       context.drawImage(bitmap, 0, 0);
@@ -211,7 +230,7 @@ export async function findCirclePoint(
         bitmap.width,
         bitmap.height,
       );
-      // スクリーンショットは端末の画素比で撮られるので、CSS ピクセルへ戻す比を持つ。
+      // canvas は端末の画素比で描かれるので、CSS ピクセルへ戻す比を持つ。
       const scale = width / window.innerWidth;
       const dotRgb = [1, 3, 5].map((start) =>
         Number.parseInt(dotColor.slice(start, start + 2), 16),
@@ -258,7 +277,7 @@ export async function findCirclePoint(
       return null;
     },
     {
-      base64: screenshot.toString("base64"),
+      imageUrl,
       tolerance: DOT_COLOR_TOLERANCE,
       ...options,
     },
@@ -267,6 +286,9 @@ export async function findCirclePoint(
 
 /** ブラウザの中の MapLibre の地図のうち、E2E が呼ぶメソッドだけの型。 */
 export type MapInstance = {
+  getCanvas: () => HTMLCanvasElement;
+  once: (type: "idle", listener: () => void) => void;
+  triggerRepaint: () => void;
   getStyle: () => { layers: { id: string }[] };
   removeLayer: (id: string) => void;
   getZoom: () => number;

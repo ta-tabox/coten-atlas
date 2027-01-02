@@ -2,7 +2,7 @@
  * スマホの幅で、ヘッダーのすぐ下のクラスターを押したとき、候補の一覧の吹き出しが画面の内側に収まり、行を押してシリーズを選べるかを見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  *
- * クラスターの位置はカメラ位置から計算せず、スクリーンショットの画素から探す。
+ * クラスターの位置はカメラ位置から計算せず、地図の絵の画素から探す。
  * 吹き出しは地図の移動で代表点を追うので、押した直後の毎フレームの位置を見る。
  */
 
@@ -62,17 +62,16 @@ test("ヘッダーのすぐ下のクラスターを押すと、吹き出しが�
 }) => {
   const size = getViewport(page);
 
-  // 重なる代表点がある era へ移し、地図の動きが落ち着くのを待つ。
+  // 重なる代表点がある era へ移し、円が描かれるのを待つ。
   await page.getByText("古代", { exact: true }).click();
   await expect
     .poll(() => findCirclePoint(page, FIND_TOPMOST_OPTIONS))
     .not.toBeNull();
 
-  // 地図の動きが落ち着くのを待ってから撮り直すので、寄せ切れなかったときは測り直して、届くまで繰り返す。
+  // ドラッグの後の慣性で行き過ぎることがあるので、寄せ切れなかったときは測り直して、届くまで繰り返す。
   let cluster: ScreenPoint | null = null;
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    await page.waitForTimeout(800);
     cluster = await findCirclePoint(page, FIND_TOPMOST_OPTIONS);
 
     // 円の右の空いた位置を掴んで動かす。
@@ -93,7 +92,9 @@ test("ヘッダーのすぐ下のクラスターを押すと、吹き出しが�
   }
 
   if (cluster === null || Math.abs(cluster.y - CLUSTER_TARGET_Y_PX) >= 10) {
-    throw new Error("クラスターをヘッダーの下へ寄せられなかった");
+    throw new Error(
+      `クラスターをヘッダーの下へ寄せられなかった: 最後に測った位置は ${JSON.stringify(cluster)}`,
+    );
   }
 
   const sheetTop = (await page.getByTestId("bottom-sheet").boundingBox())?.y;
@@ -125,13 +126,18 @@ test("ヘッダーのすぐ下のクラスターを押すと、吹き出しが�
     requestAnimationFrame(sample);
   });
 
-  await page.mouse.click(cluster.x, cluster.y + CLUSTER_CORE_OFFSET_PX);
+  const clickPoint = { x: cluster.x, y: cluster.y + CLUSTER_CORE_OFFSET_PX };
+
+  await page.mouse.click(clickPoint.x, clickPoint.y);
 
   const card = page.getByRole("complementary", {
     name: "重なっているシリーズ",
   });
 
-  await expect(card).toBeVisible();
+  await expect(
+    card,
+    `押した位置は ${JSON.stringify(clickPoint)}`,
+  ).toBeVisible();
   await page.waitForTimeout(1000);
 
   const samples = await page.evaluate(
