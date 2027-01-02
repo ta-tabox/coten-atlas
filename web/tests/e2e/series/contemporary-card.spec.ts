@@ -6,7 +6,7 @@
 import { expect, test } from "@playwright/test";
 import { exportRoot, getViewport, openExport } from "@scripts/smoke";
 
-/** 同じ時代に、地名が最も長いシリーズとタグが 4 個のシリーズを含むシリーズの id。 */
+/** 選ぶと、地名が最も長いシリーズとタグが 4 個のシリーズの両方が年表に並ぶシリーズの id。 */
 const SERIES_ID = "ukraine-to-russia";
 
 test("スマホの幅で、最も長い地名とタグ 4 個のカードは、横にはみ出さずほかのカードと同じ高さになる", async ({

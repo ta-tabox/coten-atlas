@@ -75,7 +75,7 @@ export default function ContemporarySeriesSection({
           <ContemporarySeriesList
             key={selectedSeries.id}
             contemporarySeries={contemporarySeries}
-            placeNames={contemporaryPlaceNames}
+            contemporaryPlaceNames={contemporaryPlaceNames}
             isByStartYear={isByStartYear}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}

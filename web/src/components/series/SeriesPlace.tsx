@@ -1,18 +1,16 @@
 /**
- * 詳細と年表のカードの場所の行として、シリーズの地域と代表点の地名を 1 行に描く部品を置く。
+ * シリーズの地域と代表点の地名を 1 行に描く部品を置く。
  * 地名の取得は持たない。
  */
 
 import MapPinIcon from "@/components/icons/MapPinIcon";
+import { REGION_NONE, type Series } from "@/lib/schema/series";
 
 type SeriesPlaceProps = {
-  /** シリーズが扱う地域の名前で、地域を持たないシリーズは null。 */
-  region: string | null;
+  series: Series;
   /** 代表点の事物の日本語の地名で、位置なしのシリーズは null。 */
   name: string | null;
-  /** 地名に括弧で添える、点の場所が確かでないことを示す語で、無ければ null。 */
-  anchorNote: string | null;
-  /** 年表のカードの形（文字の大きさと色を親から引き継ぐ `span`）にするか。 */
+  /** 文字の大きさと色を親から引き継ぎ、`span` で描くか。 */
   isCompact?: boolean;
 };
 
@@ -24,11 +22,13 @@ type SeriesPlaceProps = {
  * スマホのシートの最も低い段の高さがシリーズごとに変わらないよう、折り返さず、幅に収まらない地名の末尾を省略する。
  */
 export default function SeriesPlace({
-  region,
+  series,
   name,
-  anchorNote,
   isCompact = false,
 }: SeriesPlaceProps) {
+  const region = series.region === REGION_NONE ? null : series.region;
+  const anchorNote = series.anchorNote ?? null;
+
   if (region === null && name === null) {
     return null;
   }

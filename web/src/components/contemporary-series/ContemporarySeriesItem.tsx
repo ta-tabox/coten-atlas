@@ -4,15 +4,11 @@
  */
 
 import TimelineBar from "@/components/contemporary-series/TimelineBar";
+import SeriesPlace from "@/components/series/SeriesPlace";
 import SeriesSelectButton from "@/components/series/SeriesSelectButton";
 import SeriesTag from "@/components/series/SeriesTag";
-import SeriesPlace from "@/components/series-detail/SeriesPlace";
 import { formatTimeRange } from "@/lib/format";
-import {
-  REGION_NONE,
-  type SeriesTimeRange,
-  type TimedSeries,
-} from "@/lib/schema/series";
+import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ContemporarySeriesItemProps = {
   series: TimedSeries;
@@ -29,8 +25,7 @@ type ContemporarySeriesItemProps = {
  *
  * 年代を行どうしで見比べられるようカードの高さを揃え、幅に収まらない地名は末尾を省略し、タグは折り返さない。
  *
- * 行の後ろの年の縦線と、マウスを載せた行の期間の帯（`TimelineHoverBand`）が見えるよう、地をわずかに透かす。
- * マウスを載せた行は、帯に重ねても目立つよう、透けない地にする。
+ * 行の後ろの年の縦線と、マウスを載せた行の期間の帯（`TimelineHoverBand`）が見えるよう地をわずかに透かし、マウスを載せた行は帯に重ねても目立つ透けない地にする。
  */
 export default function ContemporarySeriesItem({
   series,
@@ -55,12 +50,7 @@ export default function ContemporarySeriesItem({
         <span className="block pr-9 pl-3.5 text-[0.6875rem] leading-4 text-ink-muted">
           {/* 地域も地名も無いシリーズのカードが低くならないよう、行の高さを決める。 */}
           <span className="flex h-4 items-center">
-            <SeriesPlace
-              region={series.region === REGION_NONE ? null : series.region}
-              name={placeName}
-              anchorNote={series.anchorNote ?? null}
-              isCompact={true}
-            />
+            <SeriesPlace series={series} name={placeName} isCompact={true} />
           </span>
           <span
             data-series-tags
