@@ -3,6 +3,7 @@
  * 並べる順は持たず、`ContemporarySeriesList` が持つ。
  */
 
+import { Fragment } from "react";
 import TimelineBar from "@/components/contemporary-series/TimelineBar";
 import SeriesPlace from "@/components/series/SeriesPlace";
 import SeriesSelectButton from "@/components/series/SeriesSelectButton";
@@ -56,8 +57,12 @@ export default function ContemporarySeriesItem({
             data-series-tags
             className="flex h-4 items-center gap-2.5 overflow-hidden"
           >
-            {series.tags.map((tag) => (
-              <SeriesTag key={tag} tag={tag} isCompact={true} />
+            {series.tags.map((tag, index) => (
+              // タグの間の空白は、読み上げで前後のタグが一語につながらないために置く。
+              <Fragment key={tag}>
+                {index > 0 && " "}
+                <SeriesTag tag={tag} isCompact={true} />
+              </Fragment>
             ))}
           </span>
         </span>

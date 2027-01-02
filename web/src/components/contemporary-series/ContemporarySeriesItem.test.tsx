@@ -44,7 +44,7 @@ describe("ContemporarySeriesItem", () => {
       "ヨーロッパ·ラコニア",
     );
     expect(card.querySelector("[data-series-tags]")?.textContent).toBe(
-      "#集団#戦争",
+      "#集団 #戦争",
     );
   });
 
