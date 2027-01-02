@@ -27,7 +27,7 @@ export default function ContemporarySeriesTags({
         // タグの間の空白は、読み上げで前後のタグが一語につながらないために置く。
         <Fragment key={tag}>
           {index > 0 && " "}
-          <SeriesTag tag={tag} inheritsTextSize={true} />
+          <SeriesTag tag={tag} />
         </Fragment>
       ))}
       {hiddenTags.length > 0 && (

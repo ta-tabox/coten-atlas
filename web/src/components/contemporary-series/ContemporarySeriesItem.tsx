@@ -58,11 +58,7 @@ export default function ContemporarySeriesItem({
                 <span aria-hidden="true" className="flex-none text-ink/35">
                   ·
                 </span>
-                <SeriesPlace
-                  series={series}
-                  name={placeName}
-                  inheritsTextStyle={true}
-                />
+                <SeriesPlace series={series} name={placeName} />
               </>
             )}
           </span>
