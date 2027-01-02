@@ -36,7 +36,7 @@ export default function ContemporarySeriesList({
 }: ContemporarySeriesListProps) {
   const { setHighlightedSeriesId } = useSeriesHighlight();
 
-  // 行を押して選択が移ると、並びは離れた知らせの無いまま消えるので、消えるときにも知らせる。
+  // 行を押すと選択が移って並びがアンマウントされ、`onPointerLeave` も `onBlur` も呼ばれないので、アンマウントするときにも指しているシリーズを `null` に戻す。
   useEffect(() => () => setHighlightedSeriesId(null), [setHighlightedSeriesId]);
 
   const orderedSeries = isByStartYear
