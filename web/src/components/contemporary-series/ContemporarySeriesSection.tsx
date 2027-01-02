@@ -10,7 +10,7 @@ import AdjacentSeriesCard from "@/components/contemporary-series/AdjacentSeriesC
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import SeriesOrderToggle from "@/components/contemporary-series/SeriesOrderToggle";
 import ZoomedEraSlider from "@/components/contemporary-series/ZoomedEraSlider";
-import type { SeriesTimeRange } from "@/lib/schema/series";
+import { useSeriesHighlight } from "@/components/series-highlight/use-series-highlight";
 import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 type ContemporarySeriesSectionProps = ContemporaryTimelineValues & {
@@ -38,16 +38,14 @@ export default function ContemporarySeriesSection({
   onDeselect,
   isSelectedCardSticky,
 }: ContemporarySeriesSectionProps) {
-  const [hovered, setHovered] = useState<{
-    selectedSeriesId: string;
-    range: SeriesTimeRange | null;
-  } | null>(null);
+  const { highlightedSeriesId } = useSeriesHighlight();
   const [isByStartYear, setIsByStartYear] = useState(false);
   const { start, end } = selectedSeries.timeRange;
 
-  // 行を押して選択が移ると、マウスを載せていた行が離れた知らせの無いまま消えるので、前の選択で載せた行の期間は使わない。
-  const hoveredRange =
-    hovered?.selectedSeriesId === selectedSeries.id ? hovered.range : null;
+  const highlighted = contemporarySeries.find(
+    ({ series }) => series.id === highlightedSeriesId,
+  );
+  const highlightedRange = highlighted?.series.timeRange ?? null;
 
   return (
     <div className="flex flex-col gap-2.5 pb-1">
@@ -65,7 +63,7 @@ export default function ContemporarySeriesSection({
         eras={eras}
         presentEnd={presentEnd}
         selectedSeries={selectedSeries}
-        hoveredRange={hoveredRange}
+        highlightedRange={highlightedRange}
         isSelectedCardSticky={isSelectedCardSticky}
         onDeselect={onDeselect}
       >
@@ -77,9 +75,6 @@ export default function ContemporarySeriesSection({
             isByStartYear={isByStartYear}
             frame={selectedSeries.timeRange}
             onSelect={onSelect}
-            onHoverChange={(range) =>
-              setHovered({ selectedSeriesId: selectedSeries.id, range })
-            }
           />
         )}
       </ZoomedEraSlider>

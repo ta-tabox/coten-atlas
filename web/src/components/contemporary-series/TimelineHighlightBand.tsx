@@ -1,6 +1,6 @@
 /**
- * 年表の行にマウスを載せている間、その行のシリーズの期間を示す縦の色の帯を描く部品を置く。
- * どの行にマウスが載っているかは持たず、使う側が期間を渡す。
+ * 年表の行にマウスを載せているか、キーボードで行を選んでいる間、その行のシリーズの期間を示す縦の色の帯を描く部品を置く。
+ * どの行を指しているかは持たず、使う側が期間を渡す。
  */
 
 import { useState } from "react";
@@ -10,8 +10,8 @@ import { getBarSpan } from "@/lib/series/timeline-bar";
 /** 帯が細くて見失いやすいので色を濃くする、枠に対する幅（0..1）の上限。 */
 const NARROW_WIDTH = 0.06;
 
-type TimelineHoverBandProps = {
-  /** マウスを載せた行のシリーズの期間で、どの行にも載っていなければ null。 */
+type TimelineHighlightBandProps = {
+  /** 指している行のシリーズの期間で、どの行も指していなければ null。 */
   range: SeriesTimeRange | null;
   /** 帯を置く要素の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
@@ -21,10 +21,10 @@ type TimelineHoverBandProps = {
  * `range` の期間の帯を、置いた要素の上端から下端まで描き、`range` が null に変わると、最後の期間の位置で薄くして消す。
  * 一度も `range` を受け取っていなければ何も描かない。
  */
-export default function TimelineHoverBand({
+export default function TimelineHighlightBand({
   range,
   frame,
-}: TimelineHoverBandProps) {
+}: TimelineHighlightBandProps) {
   const [lastRange, setLastRange] = useState(range);
 
   if (range !== null && range !== lastRange) {
@@ -40,7 +40,7 @@ export default function TimelineHoverBand({
   return (
     <div
       aria-hidden="true"
-      data-testid="timeline-hover-band"
+      data-testid="timeline-highlight-band"
       data-visible={range !== null}
       data-narrow={width < NARROW_WIDTH}
       // 枠の右端に短く重なるだけの帯も見えるよう、最小の幅の分を右端から空ける。
@@ -48,7 +48,7 @@ export default function TimelineHoverBand({
         left: `min(${left * 100}%, 100% - 0.375rem)`,
         width: `${width * 100}%`,
       }}
-      className="timeline-hover-band"
+      className="timeline-highlight-band"
     />
   );
 }

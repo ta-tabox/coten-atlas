@@ -1,7 +1,8 @@
 name: Lint PR body
 
 # PR 本文の禁止語を scripts/lint-vocabulary.sh で検査する。
-# コミット本文は commit-msg フックが止めるが、PR 本文は手元を通らないのでここでしか見られない。
+# Claude は PR の作成の前に同じ検査を実行する（CLAUDE.md「git」節）。
+# GitHub の画面から書いた本文は CLAUDE.md の手順を通らないので、ここでも検査する。
 
 on:
   pull_request:

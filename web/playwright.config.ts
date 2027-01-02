@@ -46,6 +46,9 @@ export default defineConfig({
   // 判定の口は pnpm check の一本なので、失敗を握り潰すレポータを挟まない。
   reporter: [["list"]],
 
+  // 落ちた時の画面を `test-results/` に残し、CI はそれを成果物に上げる。
+  use: { screenshot: "only-on-failure" },
+
   // spec は canvas がその条件の viewport の寸法で立つことを判定に使う。
   projects: Object.entries(LAYERS).flatMap(([layer, testDir]) =>
     Object.entries(DEVICES).map(([device, use]) => ({

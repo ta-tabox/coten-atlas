@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePointMotion } from "@/components/map/motion/use-point-motion";
 import type { SelectionChange } from "@/components/map/motion/use-selection-change";
 import { pulseRingAt, tapScaleAt } from "@/lib/map/layers/point-motion";
-import { withPresenceScale } from "@/lib/map/layers/point-presence";
+import { getScaledRadius } from "@/lib/map/layers/point-scale";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
@@ -121,7 +121,7 @@ describe("usePointMotion", () => {
     const coreRadius = Number(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]);
 
     expect(radius).toEqual(
-      withPresenceScale([
+      getScaledRadius([
         "match",
         ["get", "seriesId"],
         "sparta",

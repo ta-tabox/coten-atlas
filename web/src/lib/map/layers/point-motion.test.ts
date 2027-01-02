@@ -47,12 +47,12 @@ describe("tapScaleAt", () => {
 });
 
 describe("releaseScaleAt", () => {
-  it("選択中の倍率から始まり、時間を過ぎたら 1 倍で止まる", () => {
-    expect(releaseScaleAt(0)).toBeCloseTo(SELECTED_CORE_SCALE);
-    expect(releaseScaleAt(MOTION_TOKENS["duration-release"])).toBeCloseTo(1);
-    expect(releaseScaleAt(MOTION_TOKENS["duration-release"] * 3)).toBeCloseTo(
-      1,
-    );
+  it("始めるときの倍率から始まり、時間を過ぎたら 1 倍で止まる", () => {
+    const durationMs = MOTION_TOKENS["duration-release"];
+
+    expect(releaseScaleAt(0, 1.6)).toBeCloseTo(1.6);
+    expect(releaseScaleAt(durationMs, 1.6)).toBeCloseTo(1);
+    expect(releaseScaleAt(durationMs * 3, 1.6)).toBeCloseTo(1);
   });
 });
 

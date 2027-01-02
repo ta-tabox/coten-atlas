@@ -21,6 +21,7 @@ import DesktopMapOverlays from "@/components/map/DesktopMapOverlays";
 import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import { useClusters } from "@/components/map/layers/use-clusters";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
+import PointHighlight from "@/components/map/motion/PointHighlight";
 import SelectionParticles from "@/components/map/motion/SelectionParticles";
 import { usePointMotion } from "@/components/map/motion/use-point-motion";
 import { usePointPresence } from "@/components/map/motion/use-point-presence";
@@ -419,6 +420,12 @@ export default function MapCanvas({
         locusColors={singleLocusColors}
         clusters={clusters}
       />
+      <PointHighlight
+        mapRef={mapRef}
+        loci={lociOnMap}
+        singleLocusColors={singleLocusColors}
+        clusters={clusters}
+      />
 
       {/* ヘッダーは地図の上端の全幅に置く。デスクトップの幅の一覧パネルと詳細カードはヘッダーの下から並べる。 */}
       {/* パネルとカードの上端と最大の高さは、ヘッダーの高さのトークン `--spacing-header` を参照する。 */}
@@ -436,7 +443,7 @@ export default function MapCanvas({
         <div
           data-cross-theme-veil
           aria-hidden="true"
-          className="absolute inset-0 z-(--z-map-cover) bg-paper/60 backdrop-grayscale"
+          className="absolute inset-0 z-(--z-map-cover) bg-paper/60"
         />
       )}
 

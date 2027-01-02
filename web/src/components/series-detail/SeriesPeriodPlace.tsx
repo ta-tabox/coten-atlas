@@ -3,14 +3,10 @@
  * 年代と場所のそれぞれの書き方は持たず、`SeriesPeriod` と `SeriesPlace` が持つ。
  */
 
+import SeriesPlace from "@/components/series/SeriesPlace";
 import SeriesPeriod from "@/components/series-detail/SeriesPeriod";
-import SeriesPlace from "@/components/series-detail/SeriesPlace";
 import TimeRangeNote from "@/components/series-detail/TimeRangeNote";
-import {
-  REGION_NONE,
-  type Series,
-  TIME_RANGE_UNTIMED,
-} from "@/lib/schema/series";
+import { type Series, TIME_RANGE_UNTIMED } from "@/lib/schema/series";
 
 type SeriesPeriodPlaceProps = {
   series: Series;
@@ -31,10 +27,8 @@ export default function SeriesPeriodPlace({
   series,
   placeName,
 }: SeriesPeriodPlaceProps) {
-  const region = series.region === REGION_NONE ? null : series.region;
-
   return (
-    <div className="mt-1 text-[0.85rem] text-ink-muted">
+    <div className="mt-1 text-[0.8125rem] text-ink-muted">
       {series.timeRange !== TIME_RANGE_UNTIMED && (
         // 注釈のボタンの有無でシートの最も低い段の高さが変わらないよう、行の高さを決め、行より高いボタンは上下へはみ出させる。
         <p className="flex h-7.5 items-center">
@@ -47,11 +41,9 @@ export default function SeriesPeriodPlace({
           )}
         </p>
       )}
-      <SeriesPlace
-        region={region}
-        name={placeName}
-        anchorNote={series.anchorNote ?? null}
-      />
+      <p className="empty:hidden">
+        <SeriesPlace series={series} name={placeName} />
+      </p>
     </div>
   );
 }

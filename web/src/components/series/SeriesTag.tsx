@@ -6,7 +6,7 @@
 /** `tag` の頭に「#」を付けて描き、「#」は読み上げに含めない。 */
 export default function SeriesTag({ tag }: { tag: string }) {
   return (
-    <span className="text-[0.75rem] whitespace-nowrap text-ink-muted">
+    <span className="whitespace-nowrap text-ink-muted">
       <span aria-hidden="true">#</span>
       {tag}
     </span>

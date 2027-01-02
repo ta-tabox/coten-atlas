@@ -17,7 +17,7 @@ import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 type ZoomedEraSliderProps = EraScale & {
   selectedSeries: TimedSeries;
   /** 下段に、選択中のシリーズの上端から縦の帯で示す期間で、示さなければ null。 */
-  hoveredRange: SeriesTimeRange | null;
+  highlightedRange: SeriesTimeRange | null;
   /**
    * スクロールしても、選択中のシリーズのカードを上端に留めるか。
    * false なら、カードの上端の横棒だけを留める。
@@ -42,7 +42,7 @@ export default function ZoomedEraSlider({
   eras,
   presentEnd,
   selectedSeries,
-  hoveredRange,
+  highlightedRange,
   isSelectedCardSticky,
   onDeselect,
   children,
@@ -61,7 +61,10 @@ export default function ZoomedEraSlider({
   });
 
   const grid = (
-    <TimelineGrid selectedSeries={selectedSeries} hoveredRange={hoveredRange} />
+    <TimelineGrid
+      selectedSeries={selectedSeries}
+      highlightedRange={highlightedRange}
+    />
   );
   const selectedCard = (
     <SelectedSeriesCard

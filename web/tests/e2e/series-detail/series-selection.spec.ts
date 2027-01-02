@@ -2,7 +2,7 @@
  * 公開画面で一覧パネルの行を押す操作と地図の円を押す操作で、詳細カードが開くかと、選択中の一覧パネルに同じ時代の年表が出るかを見る。
  * 相手は `next build` が吐いた `out/` の実物なので、`pnpm build` の後でしか回せない。
  *
- * 円の画面上の位置は、カメラ位置や地図の `padding` から計算せず、スクリーンショットの画素から探す。
+ * 円の画面上の位置は、カメラ位置や地図の `padding` から計算せず、地図の絵の画素から探す。
  * 計算で求めると、初期のカメラ位置・`padding`・era スライダーの初期位置のどれかを変えた回に、押す位置が円から外れる。
  */
 
@@ -131,7 +131,7 @@ test("年表を下まで読んでシリーズを押すと、選択がそのシ�
 });
 
 test("地図の円を押すと、詳細カードが開く", async ({ page }) => {
-  // 円は地図の load の後に描かれるので、見つかるまで撮り直す。
+  // 円は地図の load の後に描かれるので、見つかるまで測り直す。
   const find = () =>
     findCirclePoint(page, {
       dotColor: MAP_COLORS.dot,
@@ -183,7 +183,7 @@ test("年表の行にマウスを載せると、行の横棒と同じ位置に�
 
   const section = contemporarySection(page);
   const rows = section.getByRole("listitem").getByRole("button");
-  const bands = section.getByTestId("timeline-hover-band");
+  const bands = section.getByTestId("timeline-highlight-band");
   // 帯は、行の後ろと、上端に留まる選択中のシリーズのカードの後ろに 1 本ずつあり、カードの後ろのほうを見る。
   const band = bands.last();
 
