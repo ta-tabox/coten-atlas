@@ -3,7 +3,7 @@
  * 縦線を置く年は、目盛りの年と同じ `listYearTicks` が決める。
  */
 
-import TimelineHoverBand from "@/components/contemporary-series/TimelineHoverBand";
+import TimelineHighlightBand from "@/components/contemporary-series/TimelineHighlightBand";
 import CrossFade from "@/components/motion/presence/CrossFade";
 import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 import { listYearTicks } from "@/lib/series/timeline-bar";
@@ -38,7 +38,11 @@ export default function TimelineGrid({
       </CrossFade>
       {/* 帯がカードの丸い角からはみ出さないよう、カードと同じ丸みの枠で切り抜く。 */}
       <div className="absolute inset-x-0 top-0.5 bottom-0 overflow-hidden rounded-t-lg">
-        <TimelineHoverBand key={id} range={highlightedRange} frame={frame} />
+        <TimelineHighlightBand
+          key={id}
+          range={highlightedRange}
+          frame={frame}
+        />
       </div>
     </div>
   );

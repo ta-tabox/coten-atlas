@@ -124,7 +124,7 @@ test("キーボードでカードを選ぶと、対応する点が目立って�
 }) => {
   const map = await getMapInstance(page);
   const card = getCard(page, SINGLE.title);
-  const band = page.getByTestId("timeline-hover-band").last();
+  const band = page.getByTestId("timeline-highlight-band").last();
 
   // `focus()` だけではブラウザがキーボードの操作と見なさないことがあるので、Tab で隣の行へ移って戻る。
   await card.focus();
