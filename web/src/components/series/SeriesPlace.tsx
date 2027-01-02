@@ -12,6 +12,11 @@ type SeriesPlaceProps = {
   name: string | null;
 };
 
+/** `SeriesPlace` が何かを描くかを返し、区切りを前に置く呼び出し側が、区切りだけを残さないために使う。 */
+export function hasSeriesPlace(series: Series, name: string | null): boolean {
+  return series.region !== REGION_NONE || name !== null;
+}
+
 /**
  * ピンのアイコンに続けて、「中国 · 苦県（伝承地）」の形で、広い範囲から順に描く。
  * 地域と地名の片方しか無ければその片方だけを出し、どちらも無ければ何も描かない。
@@ -23,7 +28,7 @@ export default function SeriesPlace({ series, name }: SeriesPlaceProps) {
   const region = series.region === REGION_NONE ? null : series.region;
   const anchorNote = series.anchorNote ?? null;
 
-  if (region === null && name === null) {
+  if (!hasSeriesPlace(series, name)) {
     return null;
   }
 

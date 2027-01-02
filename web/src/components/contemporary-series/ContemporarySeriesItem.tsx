@@ -5,14 +5,10 @@
 
 import ContemporarySeriesTags from "@/components/contemporary-series/ContemporarySeriesTags";
 import TimelineBar from "@/components/contemporary-series/TimelineBar";
-import SeriesPlace from "@/components/series/SeriesPlace";
+import SeriesPlace, { hasSeriesPlace } from "@/components/series/SeriesPlace";
 import SeriesSelectButton from "@/components/series/SeriesSelectButton";
 import { formatShortTimeRange } from "@/lib/format";
-import {
-  REGION_NONE,
-  type SeriesTimeRange,
-  type TimedSeries,
-} from "@/lib/schema/series";
+import type { SeriesTimeRange, TimedSeries } from "@/lib/schema/series";
 
 type ContemporarySeriesItemProps = {
   series: TimedSeries;
@@ -53,7 +49,7 @@ export default function ContemporarySeriesItem({
             <span className="flex-none font-medium whitespace-nowrap tabular-nums">
               {formatShortTimeRange(series.timeRange)}
             </span>
-            {(series.region !== REGION_NONE || placeName !== null) && (
+            {hasSeriesPlace(series, placeName) && (
               <>
                 <span aria-hidden="true" className="flex-none text-ink/35">
                   ·
