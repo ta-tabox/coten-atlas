@@ -8,6 +8,7 @@
 
 import { useEffect } from "react";
 import ContemporarySeriesItem from "@/components/contemporary-series/ContemporarySeriesItem";
+import { readHasMouse } from "@/components/contemporary-series/mouse";
 import ReorderList from "@/components/motion/reorder/ReorderList";
 import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
 import type { SeriesTimeRange } from "@/lib/schema/series";
@@ -65,10 +66,7 @@ export default function ContemporarySeriesList({
           // タッチでは指を離した後も載ったままになるので、マウスだけを受ける。
           // タップの後に、ブラウザがマウスの動きも送ることがあるので、マウスを持たない端末では受けない。
           onPointerEnter={(event) => {
-            if (
-              event.pointerType === "mouse" &&
-              window.matchMedia("(hover: hover)").matches
-            ) {
+            if (event.pointerType === "mouse" && readHasMouse()) {
               onHighlightChange(series.id);
             }
           }}

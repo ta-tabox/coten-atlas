@@ -1,5 +1,6 @@
 /**
  * 年表のカードが指すシリーズの点とクラスターを目立たせる大きさの倍率を、経過時間から求める関数を置く。
+ * 元の大きさへ戻る動きは持たず、`@/lib/map/layers/point-motion` の `releaseScaleAt` が持つ。
  * 求めた値を地図へ設定するのは持たず、`@/components/map/motion/use-point-highlight` が持つ。
  *
  * 目立たせる点は色も輪も変えず、大きさだけを変える。
@@ -41,14 +42,4 @@ export function highlightScaleAt(
   const settling = (progress - BOUNCE_PART) / (1 - BOUNCE_PART);
 
   return BOUNCE_SCALE + (HIGHLIGHTED_SCALE - BOUNCE_SCALE) * easeTap(settling);
-}
-
-/** 始めるときの倍率（`startScale`）から元の大きさへ戻る動きの、経過時間（`elapsedMs`）での倍率を返す。 */
-export function unhighlightScaleAt(
-  elapsedMs: number,
-  startScale: number,
-): number {
-  const progress = clampUnit(elapsedMs / MOTION_TOKENS["duration-release"]);
-
-  return startScale + (1 - startScale) * easeTap(progress);
 }

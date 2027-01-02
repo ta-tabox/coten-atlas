@@ -17,6 +17,7 @@ import {
   getCoreRadius,
   pulseRingAt,
   releaseScaleAt,
+  SELECTED_CORE_SCALE,
   tapScaleAt,
 } from "@/lib/map/layers/point-motion";
 import { withPointScale } from "@/lib/map/layers/point-scale";
@@ -83,7 +84,7 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
                 selectedSeriesId,
                 selectedScale: tapScaleAt(elapsedMs),
                 previousSeriesId,
-                previousScale: releaseScaleAt(elapsedMs),
+                previousScale: releaseScaleAt(elapsedMs, SELECTED_CORE_SCALE),
               }),
             ),
           );

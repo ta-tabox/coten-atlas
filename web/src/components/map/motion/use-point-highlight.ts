@@ -15,8 +15,9 @@ import type { HighlightTarget } from "@/lib/map/highlight-targets";
 import {
   HIGHLIGHT_SCALE_STATE,
   highlightScaleAt,
-  unhighlightScaleAt,
 } from "@/lib/map/layers/point-highlight";
+import { releaseScaleAt } from "@/lib/map/layers/point-motion";
+import { getPresenceChange } from "@/lib/map/layers/point-presence";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
 type MapInstance = ReturnType<MapRef["getMap"]>;
@@ -44,39 +45,35 @@ function updateMotions(
   const current = new Map(
     targets.map((target) => [`${target.source}/${target.id}`, target]),
   );
+  const highlightedKeys = [...motions]
+    .filter(([, { isHighlighted }]) => isHighlighted)
+    .map(([key]) => key);
+  const { appearingIds, disappearingIds } = getPresenceChange(highlightedKeys, [
+    ...current.keys(),
+  ]);
+  const changedKeys = [...appearingIds, ...disappearingIds];
   const startedAt = performance.now();
-  let isChanged = false;
 
-  for (const [key, motion] of motions) {
-    if (motion.isHighlighted && !current.has(key)) {
-      motions.set(key, {
-        ...motion,
-        isHighlighted: false,
-        startedAt,
-        startScale: motion.scale,
-      });
-      isChanged = true;
-    }
-  }
-
-  for (const [key, target] of current) {
+  for (const key of changedKeys) {
     const motion = motions.get(key);
+    const target = current.get(key) ?? motion?.target;
 
-    if (motion === undefined || !motion.isHighlighted) {
-      const scale = motion?.scale ?? 1;
-
-      motions.set(key, {
-        target,
-        isHighlighted: true,
-        startedAt,
-        startScale: scale,
-        scale,
-      });
-      isChanged = true;
+    if (target === undefined) {
+      continue;
     }
+
+    const scale = motion?.scale ?? 1;
+
+    motions.set(key, {
+      target,
+      isHighlighted: current.has(key),
+      startedAt,
+      startScale: scale,
+      scale,
+    });
   }
 
-  return isChanged;
+  return changedKeys.length > 0;
 }
 
 /**
@@ -113,7 +110,7 @@ function paintMotions(
 
     motion.scale = isHighlighted
       ? highlightScaleAt(elapsedMs, startScale)
-      : unhighlightScaleAt(elapsedMs, startScale);
+      : releaseScaleAt(elapsedMs, startScale);
     map.setFeatureState(target, { [HIGHLIGHT_SCALE_STATE]: motion.scale });
     isMoving ||= elapsedMs < durationMs;
   }
