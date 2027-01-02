@@ -12,7 +12,7 @@ type SeriesPlaceProps = {
   name: string | null;
 };
 
-/** `SeriesPlace` が何かを描くかを返し、区切りを前に置く呼び出し側が、区切りだけを残さないために使う。 */
+/** 地域か地名があって `SeriesPlace` が行を描くなら true を返し、区切りを前に置く呼び出し側が、区切りだけを残さないために使う。 */
 export function hasSeriesPlace(series: Series, name: string | null): boolean {
   return series.region !== REGION_NONE || name !== null;
 }
