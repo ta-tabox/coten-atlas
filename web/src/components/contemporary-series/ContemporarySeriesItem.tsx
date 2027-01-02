@@ -61,7 +61,7 @@ export default function ContemporarySeriesItem({
                 <SeriesPlace
                   series={series}
                   name={placeName}
-                  isCompact={true}
+                  inheritsTextStyle={true}
                 />
               </>
             )}

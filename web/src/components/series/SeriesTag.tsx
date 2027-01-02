@@ -6,14 +6,17 @@
 type SeriesTagProps = {
   tag: string;
   /** 文字の大きさを親から引き継ぐか。 */
-  isCompact?: boolean;
+  inheritsTextSize?: boolean;
 };
 
 /** `tag` の頭に「#」を付けて描き、「#」は読み上げに含めない。 */
-export default function SeriesTag({ tag, isCompact = false }: SeriesTagProps) {
+export default function SeriesTag({
+  tag,
+  inheritsTextSize = false,
+}: SeriesTagProps) {
   return (
     <span
-      className={`whitespace-nowrap text-ink-muted ${isCompact ? "" : "text-[0.75rem]"}`}
+      className={`whitespace-nowrap text-ink-muted ${inheritsTextSize ? "" : "text-[0.75rem]"}`}
     >
       <span aria-hidden="true">#</span>
       {tag}
