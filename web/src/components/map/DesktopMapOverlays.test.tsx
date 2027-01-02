@@ -32,6 +32,7 @@ function toOverlays(props: Partial<OverlaysProps>) {
       eraSliderValues={ERA_SLIDER_VALUES}
       viewPadding={{ top: 0, left: 0, right: 0, bottom: 0 }}
       detail={null}
+      highlight={{ seriesId: null, onChange: () => {} }}
       isDetailCardOpen={true}
       onDetailCardOpenChange={() => {}}
       onSelect={() => {}}

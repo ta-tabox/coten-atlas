@@ -11,7 +11,10 @@
 import { useId } from "react";
 import CollapseButton from "@/components/button/CollapseButton";
 import CollapsiblePanel from "@/components/panel/CollapsiblePanel";
-import type { SeriesListValues } from "@/components/screen/layout-values";
+import type {
+  SeriesHighlight,
+  SeriesListValues,
+} from "@/components/screen/layout-values";
 import ContemporarySeriesPanelBody from "@/components/series-panel/ContemporarySeriesPanelBody";
 import SeriesListModeSwitch from "@/components/series-panel/SeriesListModeSwitch";
 import SeriesPanelBody from "@/components/series-panel/SeriesPanelBody";
@@ -21,7 +24,9 @@ import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-serie
 
 type SeriesPanelProps = SeriesListValues & {
   /** 一覧の代わりに出す同じ時代のシリーズの年表の値で、一覧を出すなら null。 */
-  contemporary: ContemporaryTimelineValues | null;
+  contemporary:
+    | (ContemporaryTimelineValues & { highlight: SeriesHighlight })
+    | null;
   onSelect: (seriesId: string) => void;
   /**
    * 年表の選択中のシリーズのカードを押したときに選択を外す処理。

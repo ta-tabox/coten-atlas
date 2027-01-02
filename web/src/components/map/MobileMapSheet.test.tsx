@@ -33,6 +33,7 @@ function toSheet(props: Partial<SheetProps>) {
       list={LIST_VALUES}
       onCrossThemeOpenChange={() => {}}
       detail={null}
+      highlight={{ seriesId: null, onChange: () => {} }}
       onSelect={() => {}}
       onDeselect={() => true}
       onTagsClear={() => true}

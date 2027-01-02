@@ -21,7 +21,10 @@ import { useIsSheetShown } from "@/components/bottom-sheet/SheetSwap";
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
 import { readReducedMotion } from "@/components/motion/reduced-motion";
 import { waitForSheetMotion } from "@/components/motion/sheet-motion";
-import type { SeriesDetailValues } from "@/components/screen/layout-values";
+import type {
+  SeriesDetailValues,
+  SeriesHighlight,
+} from "@/components/screen/layout-values";
 import ScrollClipCover from "@/components/scroll/ScrollClipCover";
 import StickyHeader from "@/components/scroll/StickyHeader";
 import SeriesDeselectButton from "@/components/series/SeriesDeselectButton";
@@ -53,6 +56,7 @@ type DetailSection = SeriesDetailTab & {
 type SeriesDetailSheetBodyProps = SeriesDetailValues &
   ContemporarySeriesValues &
   EraScale & {
+    highlight: SeriesHighlight;
     stage: SheetStage;
     onStageChange: (stage: SheetStage) => void;
     onSelect: (seriesId: string) => void;
@@ -74,6 +78,7 @@ export default function SeriesDetailSheetBody({
   adjacentSeries,
   eras,
   presentEnd,
+  highlight,
   stage,
   onStageChange,
   onSelect,
@@ -137,6 +142,7 @@ export default function SeriesDetailSheetBody({
             adjacentSeries={adjacentSeries}
             eras={eras}
             presentEnd={presentEnd}
+            highlight={highlight}
             onSelect={onSelect}
             // 題と × のボタンはシートの見出しに出続けるので、年表では、ボタンを置かず、カードも留めない。
             onDeselect={null}

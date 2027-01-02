@@ -33,6 +33,7 @@ import { useDelayedPress } from "@/components/motion/use-delayed-press";
 import {
   type EraSliderValues,
   getSeriesDetailValues,
+  type SeriesHighlight,
   type SeriesListValues,
 } from "@/components/screen/layout-values";
 import { HEADER_HEIGHT_PX } from "@/components/screen/panel-layout";
@@ -118,6 +119,10 @@ export default function MapCanvas({
 
   // 画面に何か所も現れる同じ代表点のうち、押した点から粒を飛ばすために持つ。
   const [pressedLongitude, setPressedLongitude] = useState<number | null>(null);
+
+  const [highlightedSeriesId, setHighlightedSeriesId] = useState<string | null>(
+    null,
+  );
 
   const episodes = useEpisodes();
   const isDesktop = useIsDesktop();
@@ -359,6 +364,11 @@ export default function MapCanvas({
     lockedWindow: getLockedWindow(selectedSeries, eraWindow),
   };
 
+  const highlight: SeriesHighlight = {
+    seriesId: highlightedSeriesId,
+    onChange: setHighlightedSeriesId,
+  };
+
   // react-map-gl は maplibre 本体を実行時に動的 import するので、プリレンダでは空のコンテナだけが出る。
   // MapLibreMap を next/dynamic の ssr: false で包まなくてよい。
   return (
@@ -459,6 +469,7 @@ export default function MapCanvas({
           eraSliderValues={eraSliderValues}
           viewPadding={viewPadding}
           detail={detail}
+          highlight={highlight}
           isDetailCardOpen={isDetailCardOpen}
           onDetailCardOpenChange={changeDetailCardOpen}
           onSelect={selectAfterPress}
@@ -479,6 +490,7 @@ export default function MapCanvas({
           list={list}
           onCrossThemeOpenChange={changeModeAndCloseOverlays}
           detail={detail}
+          highlight={highlight}
           onSelect={selectAfterPress}
           onDeselect={() => deselectAfterPress()}
           onTagsClear={() => clearTagsAfterPress()}

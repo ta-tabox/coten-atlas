@@ -1,6 +1,6 @@
 /**
- * 年表の行にマウスを載せている間、その行のシリーズの期間を示す縦の色の帯を描く部品を置く。
- * どの行にマウスが載っているかは持たず、使う側が期間を渡す。
+ * 年表の行にマウスを載せているか、キーボードで行を選んでいる間、その行のシリーズの期間を示す縦の色の帯を描く部品を置く。
+ * どの行を指しているかは持たず、使う側が期間を渡す。
  */
 
 import { useState } from "react";
@@ -11,7 +11,7 @@ import { getBarSpan } from "@/lib/series/timeline-bar";
 const NARROW_WIDTH = 0.06;
 
 type TimelineHoverBandProps = {
-  /** マウスを載せた行のシリーズの期間で、どの行にも載っていなければ null。 */
+  /** 指している行のシリーズの期間で、どの行も指していなければ null。 */
   range: SeriesTimeRange | null;
   /** 帯を置く要素の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;

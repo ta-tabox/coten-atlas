@@ -14,7 +14,6 @@ import {
   TIME_RANGE_UNTIMED,
   type TimedSeries,
 } from "@/lib/schema/series";
-import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 const SPARTA: TimedSeries = {
   id: "sparta",
@@ -61,7 +60,8 @@ const CONTEMPORARY = {
   adjacentSeries: { before: null, after: null },
   eras: [{ id: "ancient", label: "古代", start: -800, end: 550 }],
   presentEnd: 2026,
-} satisfies ContemporaryTimelineValues;
+  highlight: { seriesId: null, onChange: () => {} },
+} satisfies ComponentProps<typeof SeriesPanel>["contemporary"];
 
 /** 選択中に、タグの絞り込みの列の代わりに出す文。 */
 const PAUSED_NOTE = "タグの絞り込みは、選択を解除すると戻ります。";
@@ -100,7 +100,7 @@ function OpenableSeriesPanel({
   | "isTagFilterOpen"
   | "onTagFilterOpenChange"
 > & {
-  contemporary?: ContemporaryTimelineValues | null;
+  contemporary?: ComponentProps<typeof SeriesPanel>["contemporary"];
   crossThemeSeries?: Series[];
   isCrossThemeOpen?: boolean;
   onCrossThemeOpenChange?: (isOpen: boolean) => void;

@@ -1607,14 +1607,7 @@ test("タップの後にブラウザがマウスの動きも送って年表の�
     await expect(detailSheet).toHaveAttribute("data-stage", "expanded");
     await detailSheet.locator("[data-timeline-row]").nth(1).hover();
 
-    const band = detailSheet.getByTestId("timeline-hover-band");
-
-    await expect(band).toHaveAttribute("data-visible", "true");
-    // 現れる動きの途中の値を見ないよう、動きが終わってから確かめる。
-    await band.evaluate((element) =>
-      Promise.all(element.getAnimations().map(({ finished }) => finished)),
-    );
-    await expect(band).toHaveCSS("opacity", "0");
+    await expect(detailSheet.getByTestId("timeline-hover-band")).toHaveCount(0);
   });
 });
 
