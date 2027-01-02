@@ -4,7 +4,7 @@
  */
 
 import { PRESENCE_STATE } from "@/lib/map/layers/point-presence";
-import { withPointScale } from "@/lib/map/layers/point-scale";
+import { getScaledRadius } from "@/lib/map/layers/point-scale";
 import {
   HALO_WIDTH,
   MAP_COLORS,
@@ -22,13 +22,13 @@ export const CLUSTER_ID_PROPERTY = "clusterId";
 
 /**
  * クラスターの淡い円のレイヤで、地図のクリックとホバーの判定は `CLUSTER_UNDERLAY_LAYER` で取る。
- * 円の大きさには、クラスターごとの動きの倍率（`withPointScale`）を乗じる。
+ * 円の大きさには、クラスターごとの動きの倍率（`getScaledRadius`）を乗じる。
  */
 export const CLUSTER_UNDERLAY_LAYER: SeriesLayerSpecification = {
   id: "series-cluster-underlay",
   type: "circle",
   paint: {
-    "circle-radius": withPointScale(15),
+    "circle-radius": getScaledRadius(15),
     "circle-color": MAP_COLORS.dot,
     "circle-opacity": 0.25,
   },
@@ -42,11 +42,11 @@ export const CLUSTER_CIRCLE_LAYER: SeriesLayerSpecification = {
   id: "series-cluster-circle",
   type: "circle",
   paint: {
-    "circle-radius": withPointScale(9),
+    "circle-radius": getScaledRadius(9),
     "circle-color": MAP_COLORS.dot,
     "circle-stroke-color": MAP_COLORS.paper,
     // 半径 0 のときに縁だけが点として残らないよう、縁の幅にも倍率を乗じる。
-    "circle-stroke-width": withPointScale(HALO_WIDTH),
+    "circle-stroke-width": getScaledRadius(HALO_WIDTH),
   },
 };
 

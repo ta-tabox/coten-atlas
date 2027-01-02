@@ -17,7 +17,7 @@ type CircleRadius = NonNullable<
  * 半径の式（`radius`）に、現れる・消える動きの倍率と、目立たせる動きの倍率を乗じた式を返す。
  * 倍率を設定していない事物とクラスターは 1 倍で描く。
  */
-export function withPointScale(radius: CircleRadius): CircleRadius {
+export function getScaledRadius(radius: CircleRadius): CircleRadius {
   return [
     "*",
     radius,

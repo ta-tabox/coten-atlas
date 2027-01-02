@@ -9,7 +9,7 @@ import {
   getCoreRadius,
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
-import { withPointScale } from "@/lib/map/layers/point-scale";
+import { getScaledRadius } from "@/lib/map/layers/point-scale";
 import {
   getCircleLayer,
   getDotColor,
@@ -175,7 +175,7 @@ describe("seriesCircleLayerIn", () => {
 
     expect(layer.id).toBe(SERIES_CIRCLE_LAYER.id);
     expect(layer.paint?.["circle-radius"]).toEqual(
-      withPointScale(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]),
+      getScaledRadius(SERIES_CIRCLE_LAYER.paint?.["circle-radius"]),
     );
     expect(layer.paint?.["circle-stroke-width"]).toBe(HALO_WIDTH);
   });
@@ -287,7 +287,7 @@ describe("selectionCircleLayerIn", () => {
     });
 
     expect(layer.paint?.["circle-radius"]).toEqual(
-      withPointScale(
+      getScaledRadius(
         getCoreRadius({
           selectedSeriesId: "selected",
           selectedScale: SELECTED_CORE_SCALE,
@@ -351,7 +351,7 @@ describe("getUnderlayLayer", () => {
       core.paint?.["circle-color"],
     );
     expect(underlay.paint?.["circle-radius"]).toEqual(
-      withPointScale(SERIES_UNDERLAY_LAYER.paint?.["circle-radius"]),
+      getScaledRadius(SERIES_UNDERLAY_LAYER.paint?.["circle-radius"]),
     );
     expect(
       Number(SERIES_UNDERLAY_LAYER.paint?.["circle-radius"]),

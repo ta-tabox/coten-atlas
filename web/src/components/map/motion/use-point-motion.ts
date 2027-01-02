@@ -20,7 +20,7 @@ import {
   SELECTED_CORE_SCALE,
   tapScaleAt,
 } from "@/lib/map/layers/point-motion";
-import { withPointScale } from "@/lib/map/layers/point-scale";
+import { getScaledRadius } from "@/lib/map/layers/point-scale";
 import { SELECTED_SERIES_RING_LAYER } from "@/lib/map/layers/selected-series-ring";
 import { SELECTED_ABOVE_CLUSTER_LAYER_IDS } from "@/lib/map/layers/series-circle";
 import { SERIES_CIRCLE_LAYER } from "@/lib/map/layers/shared";
@@ -79,7 +79,7 @@ export function usePointMotion({ mapRef, change }: UsePointMotionArgs): void {
           map.setPaintProperty(
             layerId,
             "circle-radius",
-            withPointScale(
+            getScaledRadius(
               getCoreRadius({
                 selectedSeriesId,
                 selectedScale: tapScaleAt(elapsedMs),
