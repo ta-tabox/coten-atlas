@@ -491,20 +491,6 @@ describe("MapCanvas の地図の中心の移動", () => {
   });
 });
 
-describe("MapCanvas の、年表のカードが指すシリーズ", () => {
-  it("カードがシリーズを指すと、その id を年表へ渡し、地図も選択も動かさない", async () => {
-    await renderMapCanvas(OVERLAPPING_SERIES);
-    selectFromPanel("sparta");
-    easeTo.mockClear();
-
-    act(() => overlaysProps().highlight.onChange("athens"));
-
-    expect(overlaysProps().highlight.seriesId).toBe("athens");
-    expect(overlaysProps().detail?.series).toBe(SPARTA);
-    expect(easeTo).not.toHaveBeenCalled();
-  });
-});
-
 describe("MapCanvas のタグの絞り込み", () => {
   it("一覧パネルでタグを選ぶと、シリーズのレイヤへ渡す事物と一覧パネルのシリーズが、そのタグを持つシリーズに絞られ、地図の上の解除のボタンを押すと絞る前に戻る", async () => {
     await renderMapCanvas();

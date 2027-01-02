@@ -13,7 +13,6 @@ import MapCompass from "@/components/map/controls/MapCompass";
 import type {
   EraSliderValues,
   SeriesDetailValues,
-  SeriesHighlight,
   SeriesListValues,
 } from "@/components/screen/layout-values";
 import SeriesDetailSheetBody from "@/components/series-detail/SeriesDetailSheetBody";
@@ -47,7 +46,6 @@ type MobileMapSheetProps = {
   onCrossThemeOpenChange: (isOpen: boolean) => void;
   /** 選択が無ければ null で、一覧のシートを出す。 */
   detail: (SeriesDetailValues & ContemporarySeriesValues) | null;
-  highlight: SeriesHighlight;
   onSelect: (seriesId: string) => void;
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
@@ -72,7 +70,6 @@ export default function MobileMapSheet({
   list,
   onCrossThemeOpenChange,
   detail,
-  highlight,
   onSelect,
   onDeselect,
   onTagsClear,
@@ -190,7 +187,6 @@ export default function MobileMapSheet({
                   {...detail}
                   eras={eraSliderValues.eras}
                   presentEnd={eraSliderValues.presentEnd}
-                  highlight={highlight}
                   stage={detailStage}
                   onStageChange={onDetailStageChange}
                   onSelect={onSelect}

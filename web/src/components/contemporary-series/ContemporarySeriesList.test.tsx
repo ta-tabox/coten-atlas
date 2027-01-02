@@ -1,25 +1,29 @@
 /**
- * 検証するのは、マウス・タッチ・キーボードのどの操作で、どのシリーズを指していると知らせるかである。
- * 知らせを受けた地図の点の動きは `use-point-highlight.test.ts` が検証する。
+ * 検証するのは、並びへの操作と、その操作が画面のほかの部品へ伝える内容の対応である。
+ * 行の中身の見た目は `ContemporarySeriesItem.test.tsx` が検証し、伝わった先の動きは受け取る部品のテストが検証する。
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ContemporarySeriesList from "@/components/contemporary-series/ContemporarySeriesList";
 import { ATHENS, SPARTA } from "@/components/map/__fixtures__/map-catalog";
+import { SeriesHighlightContext } from "@/components/series-highlight/use-series-highlight";
 
-const onHighlightChange = vi.fn();
+const setHighlightedSeriesId = vi.fn();
 
 /** スパルタの期間の枠に、アテネの行だけを並べて描く。 */
 function renderList() {
   return render(
-    <ContemporarySeriesList
-      contemporarySeries={[{ series: ATHENS, placeName: null }]}
-      isByStartYear={false}
-      frame={SPARTA.timeRange}
-      onSelect={() => {}}
-      onHighlightChange={onHighlightChange}
-    />,
+    <SeriesHighlightContext
+      value={{ highlightedSeriesId: null, setHighlightedSeriesId }}
+    >
+      <ContemporarySeriesList
+        contemporarySeries={[{ series: ATHENS, placeName: null }]}
+        isByStartYear={false}
+        frame={SPARTA.timeRange}
+        onSelect={() => {}}
+      />
+    </SeriesHighlightContext>,
   );
 }
 
@@ -29,7 +33,7 @@ function stubMouse(hasMouse: boolean): void {
 }
 
 beforeEach(() => {
-  onHighlightChange.mockClear();
+  setHighlightedSeriesId.mockClear();
   stubMouse(true);
 });
 
@@ -44,11 +48,11 @@ describe("ContemporarySeriesList", () => {
       pointerType: "mouse",
     });
 
-    expect(onHighlightChange).toHaveBeenLastCalledWith(ATHENS.id);
+    expect(setHighlightedSeriesId).toHaveBeenLastCalledWith(ATHENS.id);
 
     fireEvent.pointerLeave(screen.getByRole("list"), { pointerType: "mouse" });
 
-    expect(onHighlightChange).toHaveBeenLastCalledWith(null);
+    expect(setHighlightedSeriesId).toHaveBeenLastCalledWith(null);
   });
 
   it.each([
@@ -63,7 +67,7 @@ describe("ContemporarySeriesList", () => {
     renderList();
     fireEvent.pointerEnter(screen.getByRole("listitem"), { pointerType });
 
-    expect(onHighlightChange).not.toHaveBeenCalled();
+    expect(setHighlightedSeriesId).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -79,7 +83,7 @@ describe("ContemporarySeriesList", () => {
       vi.spyOn(button, "matches").mockReturnValue(isFocusVisible);
       fireEvent.focus(button);
 
-      expect(onHighlightChange.mock.calls).toEqual(calls);
+      expect(setHighlightedSeriesId.mock.calls).toEqual(calls);
     },
   );
 
@@ -90,11 +94,11 @@ describe("ContemporarySeriesList", () => {
 
     fireEvent.blur(button, { relatedTarget: button });
 
-    expect(onHighlightChange).not.toHaveBeenCalled();
+    expect(setHighlightedSeriesId).not.toHaveBeenCalled();
 
     fireEvent.blur(button, { relatedTarget: document.body });
 
-    expect(onHighlightChange).toHaveBeenLastCalledWith(null);
+    expect(setHighlightedSeriesId).toHaveBeenLastCalledWith(null);
   });
 
   it("離れないまま並びが消えても null を知らせる", () => {
@@ -105,6 +109,6 @@ describe("ContemporarySeriesList", () => {
     });
     unmount();
 
-    expect(onHighlightChange).toHaveBeenLastCalledWith(null);
+    expect(setHighlightedSeriesId).toHaveBeenLastCalledWith(null);
   });
 });

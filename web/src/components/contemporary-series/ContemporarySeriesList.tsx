@@ -8,9 +8,10 @@
 
 import { useEffect } from "react";
 import ContemporarySeriesItem from "@/components/contemporary-series/ContemporarySeriesItem";
-import { readHasMouse } from "@/components/contemporary-series/mouse";
 import ReorderList from "@/components/motion/reorder/ReorderList";
 import ReorderListItem from "@/components/motion/reorder/ReorderListItem";
+import { readHasMouse } from "@/components/screen/mouse";
+import { useSeriesHighlight } from "@/components/series-highlight/use-series-highlight";
 import type { SeriesTimeRange } from "@/lib/schema/series";
 import type { ContemporarySeries } from "@/lib/series/contemporary-series";
 
@@ -22,8 +23,6 @@ type ContemporarySeriesListProps = {
   /** 横棒の左端から右端までに当たる年の範囲。 */
   frame: SeriesTimeRange;
   onSelect: (seriesId: string) => void;
-  /** マウスを載せたか、キーボードのフォーカスが移った行のシリーズの id を渡し、どちらも離れると null を渡す。 */
-  onHighlightChange: (seriesId: string | null) => void;
 };
 
 /**
@@ -34,10 +33,11 @@ export default function ContemporarySeriesList({
   isByStartYear,
   frame,
   onSelect,
-  onHighlightChange,
 }: ContemporarySeriesListProps) {
+  const { setHighlightedSeriesId } = useSeriesHighlight();
+
   // 行を押して選択が移ると、並びは離れた知らせの無いまま消えるので、消えるときにも知らせる。
-  useEffect(() => () => onHighlightChange(null), [onHighlightChange]);
+  useEffect(() => () => setHighlightedSeriesId(null), [setHighlightedSeriesId]);
 
   const orderedSeries = isByStartYear
     ? contemporarySeries.toSorted(
@@ -50,10 +50,10 @@ export default function ContemporarySeriesList({
       data-appear-on-select
       aria-label="同じ時代のシリーズ"
       // 行の間のすき間を通るたびに外れないよう、離れたことは行でなく並びで受ける。
-      onPointerLeave={() => onHighlightChange(null)}
+      onPointerLeave={() => setHighlightedSeriesId(null)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          onHighlightChange(null);
+          setHighlightedSeriesId(null);
         }
       }}
       className="group/rows flex flex-col gap-1.5"
@@ -67,13 +67,13 @@ export default function ContemporarySeriesList({
           // タップの後に、ブラウザがマウスの動きも送ることがあるので、マウスを持たない端末では受けない。
           onPointerEnter={(event) => {
             if (event.pointerType === "mouse" && readHasMouse()) {
-              onHighlightChange(series.id);
+              setHighlightedSeriesId(series.id);
             }
           }}
           // マウスや指で押した行にもフォーカスは移るので、ブラウザがフォーカスの線を出すときだけを受ける。
           onFocus={(event) => {
             if (event.target.matches(":focus-visible")) {
-              onHighlightChange(series.id);
+              setHighlightedSeriesId(series.id);
             }
           }}
           // 上端に留まる要素の下に隠れ始めた行は、途中で切れて見えないよう薄くする。

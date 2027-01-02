@@ -61,13 +61,6 @@ export type SeriesDetailValues = {
   relatedSeries: RelatedSeries[];
 };
 
-/** 年表の期間の帯と地図の点が、どちらも読む、年表のカードが指すシリーズの id と、その id を書き換える関数。 */
-export type SeriesHighlight = {
-  /** マウスを載せているか、キーボードで選んでいるカードのシリーズの id で、どのカードも指していなければ null。 */
-  seriesId: string | null;
-  onChange: (seriesId: string | null) => void;
-};
-
 /** デスクトップの幅とスマホの幅の era スライダーが、同じ値を受け取る時代・位置・固定する窓。 */
 export type EraSliderValues = EraScale & {
   position: number;

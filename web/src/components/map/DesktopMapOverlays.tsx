@@ -14,7 +14,6 @@ import PresenceMotionBox from "@/components/motion/presence/PresenceMotionBox";
 import type {
   EraSliderValues,
   SeriesDetailValues,
-  SeriesHighlight,
   SeriesListValues,
 } from "@/components/screen/layout-values";
 import SeriesDetailCard from "@/components/series-detail/SeriesDetailCard";
@@ -32,7 +31,6 @@ type DesktopMapOverlaysProps = {
   viewPadding: ViewPadding;
   /** 選択が無ければ null で、詳細カードを置かない。 */
   detail: (SeriesDetailValues & ContemporarySeriesValues) | null;
-  highlight: SeriesHighlight;
   isDetailCardOpen: boolean;
   onDetailCardOpenChange: (isOpen: boolean) => void;
   onSelect: (seriesId: string) => void;
@@ -54,7 +52,6 @@ export default function DesktopMapOverlays({
   eraSliderValues,
   viewPadding,
   detail,
-  highlight,
   isDetailCardOpen,
   onDetailCardOpenChange,
   onSelect,
@@ -78,7 +75,6 @@ export default function DesktopMapOverlays({
           adjacentSeries: detail.adjacentSeries,
           eras: eraSliderValues.eras,
           presentEnd: eraSliderValues.presentEnd,
-          highlight,
         }
       : null;
 

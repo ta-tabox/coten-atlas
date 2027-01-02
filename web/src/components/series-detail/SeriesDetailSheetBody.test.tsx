@@ -95,7 +95,6 @@ const DETAIL_PROPS = {
   adjacentSeries: { before: null, after: null },
   eras: ERAS,
   presentEnd: 2026,
-  highlight: { seriesId: null, onChange: () => {} },
   onSelect: () => {},
   onDeselect: () => true,
 } satisfies Partial<ComponentProps<typeof SeriesDetailSheetBody>>;

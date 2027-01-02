@@ -4,12 +4,10 @@
  */
 
 import ContemporarySeriesSection from "@/components/contemporary-series/ContemporarySeriesSection";
-import type { SeriesHighlight } from "@/components/screen/layout-values";
 import ScrollFrame from "@/components/scroll/ScrollFrame";
 import type { ContemporaryTimelineValues } from "@/lib/series/contemporary-series";
 
 type ContemporarySeriesPanelBodyProps = ContemporaryTimelineValues & {
-  highlight: SeriesHighlight;
   onSelect: (seriesId: string) => void;
   /** 押下を受けたら true、前の押下を待っていて受けなければ false を返す。 */
   onDeselect: () => boolean;
