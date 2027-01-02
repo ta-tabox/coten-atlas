@@ -11,7 +11,7 @@ import {
   getCoreRadius,
   SELECTED_CORE_SCALE,
 } from "@/lib/map/layers/point-motion";
-import { withPresenceScale } from "@/lib/map/layers/point-presence";
+import { withPointScale } from "@/lib/map/layers/point-scale";
 import {
   getFades,
   HALO_WIDTH,
@@ -84,7 +84,7 @@ function colorByLocusId(colors: readonly LocusColor[]): CircleColor {
 
 /**
  * `SERIES_CIRCLE_LAYER` に、`colors` の事物だけを描く `filter` と、各事物をその色で塗る `circle-color` を設定したレイヤを返す。
- * 半径には、点が現れる・消える動きの倍率（`withPresenceScale`）を乗じる。
+ * 半径には、事物ごとの動きの倍率（`withPointScale`）を乗じる。
  *
  * 消えていく途中の事物を描き足すときにも、同じ形の `filter` と色を組むので、`@/components/map/motion/use-point-presence` も呼ぶ。
  */
@@ -96,7 +96,7 @@ export function getCircleLayer(
     filter: ["in", ["get", "id"], ["literal", colors.map(({ id }) => id)]],
     paint: {
       ...SERIES_CIRCLE_LAYER.paint,
-      "circle-radius": withPresenceScale(
+      "circle-radius": withPointScale(
         SERIES_CIRCLE_LAYER.paint?.["circle-radius"],
       ),
       "circle-color": colorByLocusId(colors),
@@ -214,7 +214,7 @@ export function getSelectionCircleLayer({
     },
     paint: {
       ...layer.paint,
-      "circle-radius": withPresenceScale(
+      "circle-radius": withPointScale(
         getCoreRadius({
           selectedSeriesId,
           selectedScale: SELECTED_CORE_SCALE,
@@ -246,7 +246,7 @@ export function getUnderlayLayer(
     ...(core.layout === undefined ? {} : { layout: core.layout }),
     paint: {
       ...SERIES_UNDERLAY_LAYER.paint,
-      "circle-radius": withPresenceScale(
+      "circle-radius": withPointScale(
         SERIES_UNDERLAY_LAYER.paint?.["circle-radius"],
       ),
       "circle-color": core.paint?.["circle-color"],

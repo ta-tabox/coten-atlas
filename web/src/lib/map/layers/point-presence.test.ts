@@ -5,8 +5,6 @@ import {
   appearScaleAt,
   disappearScaleAt,
   getPresenceChange,
-  PRESENCE_STATE,
-  withPresenceScale,
 } from "@/lib/map/layers/point-presence";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 
@@ -60,15 +58,5 @@ describe("appearRingAt", () => {
     expect(middle.scale).toBeGreaterThan(start.scale);
     expect(middle.opacity).toBeLessThan(start.opacity);
     expect(appearRingAt(APPEAR_RING_MS).opacity).toBe(0);
-  });
-});
-
-describe("withPresenceScale", () => {
-  it("半径の式に、事物ごとの倍率を乗じ、倍率の無い事物は 1 倍にする", () => {
-    expect(withPresenceScale(6)).toEqual([
-      "*",
-      6,
-      ["coalesce", ["feature-state", PRESENCE_STATE.scale], 1],
-    ]);
   });
 });

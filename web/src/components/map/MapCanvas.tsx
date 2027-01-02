@@ -22,6 +22,7 @@ import SeriesLayers from "@/components/map/layers/SeriesLayers";
 import { useClusters } from "@/components/map/layers/use-clusters";
 import MobileMapSheet from "@/components/map/MobileMapSheet";
 import SelectionParticles from "@/components/map/motion/SelectionParticles";
+import { usePointHighlight } from "@/components/map/motion/use-point-highlight";
 import { usePointMotion } from "@/components/map/motion/use-point-motion";
 import { usePointPresence } from "@/components/map/motion/use-point-presence";
 import { useSelectionChange } from "@/components/map/motion/use-selection-change";
@@ -53,6 +54,7 @@ import {
   MAP_WORKER_URL,
   PUBLIC_MAP_MAX_ZOOM,
 } from "@/lib/map/config";
+import { getHighlightTargets } from "@/lib/map/highlight-targets";
 import {
   getInitialCenter,
   getInitialEraPosition,
@@ -225,6 +227,16 @@ export default function MapCanvas({
     mapRef,
     locusColors: singleLocusColors,
     selectedSeriesId,
+  });
+
+  usePointHighlight({
+    mapRef,
+    targets: getHighlightTargets({
+      seriesId: highlightedSeriesId,
+      loci: lociOnMap,
+      singleLocusIds: new Set(singleLocusColors.map(({ id }) => id)),
+      clusters,
+    }),
   });
 
   /**

@@ -2,7 +2,7 @@
  * 地図の点が現れるときに中心から広がり、消えるときに中心へ縮む動きの、対象の事物と経過時間ごとの値を求める関数を置く。
  * 求めた値を `requestAnimationFrame` で地図へ設定するのは持たず、`@/components/map/motion/use-presence-frames` が持つ。
  *
- * 事物ごとの大きさの倍率は MapLibre の feature-state（`PRESENCE_STATE`）に持たせ、芯と淡い円の半径の式は `withPresenceScale` でその倍率を乗じる。
+ * 事物ごとの大きさの倍率は MapLibre の feature-state（`PRESENCE_STATE`）に持たせ、芯と淡い円の半径の式は `@/lib/map/layers/point-scale` の `withPointScale` でその倍率を乗じる。
  * 選んだ点の芯の動き（`@/lib/map/layers/point-motion`）も `circle-radius` を毎フレーム設定し直すので、倍率を式の外の feature-state に置くと、二つの動きが同じ paint を取り合わない。
  */
 
@@ -14,10 +14,6 @@ import {
 } from "@/lib/map/layers/shared";
 import { MOTION_TOKENS } from "@/lib/motion/tokens";
 import { clampUnit } from "@/lib/unit-interval";
-
-type CircleRadius = NonNullable<
-  SeriesLayerSpecification["paint"]
->["circle-radius"];
 
 /** 点が現れる・消える動きが事物ごとに設定する feature-state の名前。 */
 export const PRESENCE_STATE = {
@@ -96,18 +92,6 @@ export function appearRingAt(elapsedMs: number): {
     scale: 1 + (APPEAR_RING_SPREAD_SCALE - 1) * easeTap(progress),
     opacity: APPEAR_RING_OPACITY * (1 - progress),
   };
-}
-
-/**
- * 半径の式（`radius`）に、事物ごとの `PRESENCE_STATE.scale` の倍率を乗じた式を返す。
- * 倍率を設定していない事物は 1 倍で描く。
- */
-export function withPresenceScale(radius: CircleRadius): CircleRadius {
-  return [
-    "*",
-    radius,
-    ["coalesce", ["feature-state", PRESENCE_STATE.scale], 1],
-  ] as CircleRadius;
 }
 
 /**

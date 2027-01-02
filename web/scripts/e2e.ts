@@ -291,10 +291,17 @@ export type MapInstance = {
   triggerRepaint: () => void;
   getStyle: () => { layers: { id: string }[] };
   removeLayer: (id: string) => void;
+  getCenter: () => { lng: number; lat: number };
   getZoom: () => number;
   getBearing: () => number;
   getPitch: () => number;
   jumpTo: (camera: { zoom?: number; bearing?: number; pitch?: number }) => void;
+  /** 地図に描かれた、`layers` のレイヤの事物と、その feature-state（`state`）を返す。 */
+  queryRenderedFeatures: (options: { layers: string[] }) => {
+    source: string;
+    id?: string | number;
+    state: Record<string, unknown>;
+  }[];
   /** 地図の左上からの位置（px）にある地点の、経度と緯度を返す。 */
   unproject: (point: [number, number]) => { lng: number; lat: number };
 };
