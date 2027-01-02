@@ -2,7 +2,7 @@ name: Lint PR body
 
 # PR 本文の禁止語を scripts/lint-vocabulary.sh で検査する。
 # Claude は PR の作成の前に同じ検査を実行する（CLAUDE.md「git」節）。
-# 画面から書いた本文はその手順を通らないので、ここでも検査する。
+# 画面から書いた本文は CLAUDE.md の手順を通らないので、ここでも検査する。
 
 on:
   pull_request:
