@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * 年表のカードが指すシリーズの点とクラスターを、一度弾ませてから少し大きく保ち、指さなくなったら元の大きさへ戻すフックを置く。
- * どの点とクラスターを目立たせるかは `@/lib/map/highlight-targets` が、経過時間ごとの倍率は `@/lib/map/layers/point-highlight` が求める。
+ * 地図の点とクラスターのうち、渡されたものを一度弾ませてから少し大きく保ち、渡されなくなったら元の大きさへ戻すフックを置く。
+ * どの点とクラスターを目立たせるかは使う側が決め、経過時間ごとの倍率は `@/lib/map/layers/point-highlight` が求める。
  *
  * 倍率は feature-state に設定し、レイヤの paint と filter は書き換えない。
  * 動きを減らす設定（`prefers-reduced-motion`）の端末では、動かさずに大きさだけをすぐ切り替える。
@@ -120,7 +120,7 @@ function paintMotions(
 
 type UsePointHighlightArgs = {
   mapRef: RefObject<MapRef | null>;
-  /** `getHighlightTargets` が返した、目立たせる点とクラスターで、無ければ空配列。 */
+  /** 目立たせる点とクラスターで、無ければ空配列。 */
   targets: readonly HighlightTarget[];
 };
 
