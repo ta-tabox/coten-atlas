@@ -51,6 +51,16 @@ export function formatTimeRangeWithoutUnit(range: SeriesTimeRange): string {
 }
 
 /**
+ * `range` を「前800〜550年」の形式の、単位「年」を末尾に一つだけ付けた文字列へ整形する。
+ * 主題が現在まで続く範囲（`isOngoing`）は、「882〜現在」の形式にする。
+ */
+export function formatShortTimeRange(range: SeriesTimeRange): string {
+  const unit = range.isOngoing ? "" : "年";
+
+  return `${formatTimeRangeWithoutUnit(range)}${unit}`;
+}
+
+/**
  * `range` を「前800年〜550年」の形式の文字列へ整形する。
  * `start` と `end` が同じ年なら、その年 1 つだけを返す。
  * 主題が現在まで続く範囲（`isOngoing`）は、終わりを「現在」にする。

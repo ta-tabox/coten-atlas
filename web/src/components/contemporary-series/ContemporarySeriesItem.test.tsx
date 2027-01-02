@@ -39,12 +39,26 @@ describe("ContemporarySeriesItem", () => {
     const card = renderItem(SPARTA);
 
     expect(card.textContent).toContain("スパルタ");
-    expect(card.textContent).toContain("前800年〜前192年");
+    expect(card.textContent).toContain("前800〜前192年");
     expect(card.querySelector("[data-series-place]")?.textContent).toBe(
       "ヨーロッパ·ラコニア",
     );
     expect(card.querySelector("[data-series-tags]")?.textContent).toBe(
       "#集団 #戦争",
+    );
+  });
+
+  it("タグが 3 個以上なら、残りの数を出し、読み上げには残りのタグを含める", () => {
+    const card = renderItem({
+      ...SPARTA,
+      tags: ["集団", "戦争", "政治", "教育"],
+    });
+
+    expect(card.querySelector("[data-hidden-tag-count]")?.textContent).toBe(
+      "+2",
+    );
+    expect(card.querySelector("[data-series-tags]")?.textContent).toBe(
+      "#集団 #戦争+2 政治 教育",
     );
   });
 

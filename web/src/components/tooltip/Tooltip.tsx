@@ -58,8 +58,8 @@ function placeTooltip(tooltip: HTMLElement, anchor: Element): void {
  */
 export default function Tooltip({ text, children }: TooltipProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLSpanElement>(null);
+  const tooltipRef = useRef<HTMLSpanElement>(null);
   const delay = useTooltipDelay();
 
   // 位置が決まる前のツールチップが一度描かれないよう、`useEffect` でなく `useLayoutEffect` で走らせる。
@@ -117,8 +117,9 @@ export default function Tooltip({ text, children }: TooltipProps) {
   }
 
   return (
+    // 付ける相手をボタンの中にも置けるよう、要素はすべて `span` にする。
     // biome-ignore lint/a11y/noStaticElementInteractions: 操作は `children` が持ち、この要素は `children` から伝播するイベントでツールチップを出し入れするだけにする。
-    <div
+    <span
       ref={wrapperRef}
       onPointerEnter={startHover}
       onPointerLeave={close}
@@ -129,7 +130,7 @@ export default function Tooltip({ text, children }: TooltipProps) {
     >
       {children}
       {isOpen && (
-        <div
+        <span
           ref={tooltipRef}
           popover="manual"
           aria-hidden="true"
@@ -137,8 +138,8 @@ export default function Tooltip({ text, children }: TooltipProps) {
           className="pointer-events-none inset-auto m-0 w-max bg-transparent"
         >
           <TooltipBubble>{text}</TooltipBubble>
-        </div>
+        </span>
       )}
-    </div>
+    </span>
   );
 }

@@ -37,22 +37,45 @@ test("スマホの幅で、最も長い地名とタグ 4 個のカードは、�
         const right = button.getBoundingClientRect().right;
         const place = button.querySelector("[data-series-place]");
         const tags = button.querySelector("[data-series-tags]");
+        const count = button.querySelector("[data-hidden-tag-count]");
 
         return {
           height: button.getBoundingClientRect().height,
           isPlaceInside:
             place === null || place.getBoundingClientRect().right <= right,
-          tagCount: tags?.children.length ?? 0,
-          isEveryTagShown:
-            tags !== null && tags.scrollWidth <= tags.clientWidth,
+          hiddenTagCount: count?.textContent ?? null,
+          isTagRowInside: tags !== null && tags.scrollWidth <= tags.clientWidth,
         };
       }),
     );
 
-    expect(layouts.some((layout) => layout.tagCount === 4)).toBe(true);
+    expect(layouts.some((layout) => layout.hiddenTagCount === "+2")).toBe(true);
     expect(new Set(layouts.map((layout) => layout.height)).size).toBe(1);
     expect(layouts.filter((layout) => !layout.isPlaceInside)).toEqual([]);
-    expect(layouts.filter((layout) => !layout.isEveryTagShown)).toEqual([]);
+    expect(layouts.filter((layout) => !layout.isTagRowInside)).toEqual([]);
+  } finally {
+    server.close();
+  }
+});
+
+test("デスクトップの幅で、残りのタグの数にマウスを載せると、残りのタグがツールチップに出る", async ({
+  page,
+}) => {
+  test.skip(getViewport(page).width < 768, "マウスのある幅だけ");
+
+  const server = await openExport(page, exportRoot(), {
+    pagePath: `/?series=${SERIES_ID}`,
+  });
+
+  try {
+    const count = page
+      .getByRole("list", { name: "同じ時代のシリーズ" })
+      .locator("[data-hidden-tag-count]")
+      .first();
+
+    await count.hover();
+
+    await expect(page.locator("[data-tooltip]")).toContainText("#");
   } finally {
     server.close();
   }

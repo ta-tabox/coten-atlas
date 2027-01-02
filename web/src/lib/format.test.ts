@@ -3,6 +3,7 @@ import {
   formatApproximateTimeRange,
   formatCoordinates,
   formatRangeEndWithoutUnit,
+  formatShortTimeRange,
   formatTagCondition,
   formatTimeRange,
   formatTimeRangeWithoutUnit,
@@ -166,5 +167,19 @@ describe("getEpisodeTitleParts", () => {
         "【2-1】【特別回】スパルタ【COTEN RADIO スパルタ編1】",
       ),
     ).toEqual({ episodeNumber: 1, titleWithoutBrackets: "【特別回】スパルタ" });
+  });
+});
+
+describe("formatShortTimeRange", () => {
+  it("単位の「年」を末尾に一つだけ付ける", () => {
+    expect(formatShortTimeRange({ start: -800, end: -192 })).toBe(
+      "前800〜前192年",
+    );
+  });
+
+  it("現在まで続く範囲には、単位を付けない", () => {
+    expect(
+      formatShortTimeRange({ start: 882, end: 2027, isOngoing: true }),
+    ).toBe("882〜現在");
   });
 });
